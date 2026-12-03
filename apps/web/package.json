@@ -10,10 +10,12 @@
     "prebuild": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@carbon-iq/core": "*",
+    "echarts": "6.1.0",
     "maplibre-gl": "6.20.0",
     "next": "16.5.0",
     "react": "19.3.1",
@@ -24,6 +26,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

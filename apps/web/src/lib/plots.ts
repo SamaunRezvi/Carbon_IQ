@@ -19,8 +19,19 @@ export interface PlotFeature {
   readonly properties: PlotProperties;
 }
 
+export interface DatasetSource {
+  readonly title: string;
+  readonly attribution: string;
+  readonly licence: string;
+  readonly url: string;
+  readonly version: string;
+  readonly retrievedAt: string;
+  readonly excluded: number;
+}
+
 export interface PlotCollection {
   readonly type: "FeatureCollection";
+  readonly source: DatasetSource;
   readonly features: PlotFeature[];
 }
 

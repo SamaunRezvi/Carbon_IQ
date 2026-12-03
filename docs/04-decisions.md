@@ -81,3 +81,9 @@ Decision: pin TypeScript to the 6.0 line.
 Why: the current lint plugin for TypeScript declares support below version 6.1, and the 7.0 release is not yet accepted by it. Next.js 16 and the test runner work with 6.0.
 Cost: the faster 7.0 compiler is not used yet.
 Revisit when the lint plugin supports 7.
+
+## ADR-014. ECharts for dashboard charts
+
+Decision: dashboard charts use Apache ECharts (Apache-2.0), loaded only on the dashboard page and registered module by module.
+Why: one library covers every chart type in FR-31 (bars, scatter, box plots, heat maps, histograms, range charts, treemap, waterfall) and supports a custom font, a colour-blind-safe palette and image export.
+Cost: a larger script than a bars-and-lines library. Charts are drawn on a canvas, so each one also gets a data table for screen readers and CSV export.

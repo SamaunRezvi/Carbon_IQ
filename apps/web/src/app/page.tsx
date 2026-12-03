@@ -10,6 +10,8 @@ export default function HomePage() {
       </p>
       <span className="status">Under development</span>
       <p>
+        <Link href="/dashboard">Dashboard</Link>
+        <br />
         <Link href="/map">Surveyed plots on the map</Link>
         <br />
         <Link href="/estimates">Estimates and reliability by site</Link>
