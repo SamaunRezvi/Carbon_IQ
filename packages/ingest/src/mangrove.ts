@@ -80,6 +80,30 @@ export function aggregateSubplots(rows: readonly Row[], stand: Stand): Subplot[]
   return subplots;
 }
 
+export interface Tree {
+  readonly species: string;
+  /** Diameter at breast height in cm. */
+  readonly dbh: number;
+  /** Height in m. */
+  readonly height: number;
+}
+
+/** The measured trees of the listed subplots, in sheet order. Unmeasured trees are skipped. */
+export function collectTrees(rows: readonly Row[], keep: ReadonlySet<string>): Map<string, Tree[]> {
+  const byPlot = new Map<string, Tree[]>();
+  for (const row of rows) {
+    const id = text(row.plot_id);
+    const dbh = number(row.dbh);
+    const height = number(row.height);
+    if (id === null || !keep.has(id) || dbh === null || height === null) continue;
+    byPlot.set(id, [
+      ...(byPlot.get(id) ?? []),
+      { species: text(row.species_name) ?? "Unknown", dbh, height },
+    ]);
+  }
+  return byPlot;
+}
+
 export interface Exclusion {
   readonly externalId: string;
   readonly reason: string;

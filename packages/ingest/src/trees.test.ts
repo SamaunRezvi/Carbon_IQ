@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { collectTrees } from "./mangrove.js";
+import { toTreeFile } from "./trees.js";
+
+// Invented rows used only to test the shape. They are not survey data.
+const rows = [
+  { plot_id: "A", species_name: "Sp one", dbh: 10, height: 5 },
+  { plot_id: "A", species_name: "Sp two", dbh: 20, height: 8 },
+  { plot_id: "A", species_name: "Sp one", dbh: 12, height: null },
+  { plot_id: "B", species_name: "Sp one", dbh: 7, height: 3 },
+  { plot_id: "C", species_name: "Sp one", dbh: 9, height: 4 },
+];
+
+describe("collectTrees", () => {
+  it("keeps measured trees of the listed subplots only", () => {
+    const trees = collectTrees(rows, new Set(["A", "B"]));
+    expect([...trees.keys()]).toEqual(["A", "B"]);
+    expect(trees.get("A")).toHaveLength(2);
+  });
+
+  it("names a tree without a species Unknown", () => {
+    const trees = collectTrees([{ plot_id: "A", dbh: 1, height: 1 }], new Set(["A"]));
+    expect(trees.get("A")?.[0]?.species).toBe("Unknown");
+  });
+});
+
+describe("toTreeFile", () => {
+  it("indexes species and orders plots by id", () => {
+    const file = toTreeFile(collectTrees(rows, new Set(["B", "A"])));
+    expect(file.species).toEqual(["Sp one", "Sp two"]);
+    expect(Object.keys(file.plots)).toEqual(["A", "B"]);
+    expect(file.plots.A).toEqual([
+      [0, 10, 5],
+      [1, 20, 8],
+    ]);
+  });
+});
