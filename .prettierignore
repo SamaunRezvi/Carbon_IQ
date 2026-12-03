@@ -1,0 +1,7 @@
+node_modules
+dist
+.next
+coverage
+research-local
+assets
+package-lock.json
