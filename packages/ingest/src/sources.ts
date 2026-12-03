@@ -1,0 +1,29 @@
+/** Provenance of the mangrove dataset. Checksums are the ones Figshare publishes for each file. */
+export const MANGROVE_SOURCE = {
+  title: "Vegetation and soil data: mangrove plantations in Bangladesh",
+  attribution: "Mohammad Main Uddin and Catherine Lovelock. Figshare, 2023.",
+  licence: "CC BY 4.0",
+  url: "https://doi.org/10.6084/m9.figshare.22226563",
+  version: "figshare v1",
+  description:
+    "Tree surveys of eight plantation sites (stand ages 10 to 42 years) and a Sundarbans reference site. Tree files only.",
+} as const;
+
+export const MANGROVE_FILES = [
+  {
+    name: "plantations_trees_raw_data.xlsx",
+    stand: "plantation",
+    md5: "f4e43220d168228e7d5235090d7e5c4f",
+  },
+  {
+    name: "reference_sites_trees_raw_data.xlsx",
+    stand: "reference",
+    md5: "c1c2f649eea5706feaf5623498dfa3ed",
+  },
+] as const;
+
+export const STRUCTURE_INDEX = {
+  variable: "stand_structure_index",
+  unit: "cm2 m",
+  method: "Sum of DBH squared times height over the measured trees in the subplot",
+} as const;
