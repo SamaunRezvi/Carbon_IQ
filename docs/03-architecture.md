@@ -1,0 +1,102 @@
+# 03. Architecture
+
+Status: draft for owner approval. Technology names are proposals; decisions are recorded in `04-decisions.md`.
+
+## Overview
+
+```
+Browser (Next.js, TypeScript)
+   |  HTTPS
+Application server (Node, TypeScript)
+   |-- Auth and roles
+   |-- Records API: plots, measurements, credits, consent, ledger
+   |-- Assistant service (LangGraph.js agent, read-only tools)
+   |-- Report and export service
+   |
+   |-- Modelling service (Python, FastAPI)
+   |       estimation, conformal bounds, recalibration, sampling design
+   |       Earth Engine reads for map layers
+   |
+PostgreSQL
+   |-- relational records and the ledger
+   |-- knowledge graph tables (entities, edges)
+   |-- vector index for passages (pgvector)
+
+Knowledge repository (files in this repo, versioned)
+   |-- knowledge units in an open, portable format with provenance
+
+External services
+   |-- Language model provider (swappable)
+   |-- Map tile provider
+   |-- Earth Engine (noncommercial registration)
+```
+
+## Components
+
+### Web client
+Next.js with React and TypeScript. Views: map and plots, plot detail with evidence chain, recalibration, ledger, assistant, simulators, reports. Real maps via a vector map library with a tile provider. 3D scenes with Three.js.
+
+### Application server
+Owns identity, authorisation, records and the ledger. All writes to the ledger go through one module that enforces unit uniqueness and state transitions. The assistant never calls this module.
+
+### Modelling service
+Python. Loads datasets, fits the estimation model, performs leave-one-site-out calibration, serves point estimates and bounds, and runs the recalibration with newly measured plots. Pure Python and widely available libraries only; compiled dependencies that may be blocked on some machines are avoided where practical.
+
+### Assistant service
+A LangGraph.js graph with these nodes:
+
+1. Route: decide whether the question needs the knowledge graph, passage search, a calculation tool or a refusal.
+2. Retrieve: query graph tables and the vector index, return units with identifiers.
+3. Act: call read-only tools (look up a plot, fetch a bound, verify a ledger range, compute a conversion).
+4. Verify: check that each figure in the draft appears in a tool result and each claim has a citation; if not, regenerate or abstain.
+5. Respond: answer in the language of the question with citations.
+
+The graph is a lightweight implementation of knowledge-augmented generation: entities and relations extracted from curated sources, mutual links between graph nodes and source passages, and logical-form style queries for multi-step questions. Whether to adopt the full open-source KAG framework is an open decision (ADR-005).
+
+### Knowledge base
+Curated units stored as files in a documented open format. Each unit records: identifier, text, source, licence, retrieval date, version and reviewer. Units cover carbon accounting guidance, equations and parameters with sources, programme rules and platform documentation. Nothing enters the base without a source.
+
+### Ledger
+Each entry: unit identifier, plot identifier, quantity, method version, interval, state, consent reference, timestamp, previous hash, hash. Batches carry a Merkle root. Verification is a pure function over stored rows. There is no public chain in version 1.
+
+## Data model (core tables)
+
+- source(id, title, licence, url, retrieved_at, attribution)
+- dataset(id, source_id, version, description)
+- site(id, name, region, geometry)
+- plot(id, site_id, geometry, attributes, dataset_id)
+- measurement(id, plot_id, variable, value, unit, method, measured_at, dataset_id, origin)
+- model_version(id, description, trained_on, created_at)
+- estimate(id, plot_id, model_version_id, point, lower, level, created_at)
+- calibration(id, site_id, model_version_id, coverage, haircut, n_plots, created_at)
+- credit_unit(id, plot_id, state, quantity, estimate_id, consent_id)
+- consent(id, plot_id, status, benefit_share, recorded_at, evidence_ref)
+- ledger_entry(id, unit_id, payload, prev_hash, hash, batch_id)
+- ledger_batch(id, merkle_root, created_at)
+- kb_unit(id, text, source_id, version, reviewed_by)
+- kb_edge(from_id, to_id, relation)
+- simulation_run(id, kind, parameters, results, label)
+
+`origin` on a measurement is one of: published_dataset, field_entry, simulation. Simulation rows are excluded from any credit calculation by a database constraint.
+
+## Security
+
+- Authentication with role claims; authorisation checks on the server for every action.
+- Secrets from environment variables, never committed.
+- The assistant uses a database role with read-only grants, and a tool list that contains no write tools.
+- Retrieved passages and user messages are delimited and treated as data. Tool arguments are validated against schemas.
+- Rate limits on the assistant and on exports.
+- Personal data of real project owners, when any exists, is minimised before it reaches the language model.
+- Dependency and secret scanning in CI.
+
+## Deployment
+
+- Web and application server on a managed platform.
+- Modelling service in a container on a managed container host.
+- Managed PostgreSQL.
+- Environments: local, staging, production, each with its own configuration.
+- A recorded walkthrough of the main flow is kept as a fallback for events with unreliable connectivity.
+
+## Reproducibility
+
+Every model and figure is produced by scripts in the repository from stored inputs. Random seeds are fixed. Model versions are recorded with training data identifiers.
