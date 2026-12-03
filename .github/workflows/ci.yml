@@ -40,9 +40,9 @@ jobs:
       - run: npm ci
       - run: npm run check:style
       - run: npm run format:check
+      - run: npm run build
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run build
       - run: npm test
 
   model:
