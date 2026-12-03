@@ -2,6 +2,7 @@ import type { EChartsCoreOption } from "echarts/core";
 import type { DataTable } from "../components/Chart";
 import { POSITIONS, dashPlots, type DashPlot } from "./dashboard-data";
 import { report } from "./estimates";
+import { PALETTE } from "../components/Chart";
 import { boxStats, histogram, median } from "./stats";
 
 export interface Built {
@@ -15,6 +16,7 @@ const LINE = "#d5dcd8";
 const ACCENT = "#1f5c46";
 const WARN = "#b3261e";
 
+const PALETTE_AT = (i: number): string => PALETTE[i % PALETTE.length] ?? "#0072b2";
 const fmt = (v: number): string => Math.round(v).toLocaleString("en");
 const dim = (selected: string | null, site: string): number =>
   selected === null || selected === site ? 1 : 0.3;
@@ -316,6 +318,207 @@ export function boxBySite(visible: readonly DashPlot[]): Built {
           s?.outliers.length ?? 0,
         ];
       }),
+    },
+  };
+}
+
+export function siteProfile(selected: string | null): Built {
+  const maxPlots = Math.max(...report.sites.map((s) => s.plots));
+  const ageRange = (site: string): number => {
+    const ages = dashPlots.filter((p) => p.site === site).map((p) => p.age);
+    return ages.length === 0 ? 0 : Math.max(...ages) - Math.min(...ages);
+  };
+  const maxRange = Math.max(...report.sites.map((s) => ageRange(s.site)), 1);
+  const rows = report.sites.map((s) => ({
+    site: s.site,
+    values: [
+      Number((s.coverage * 100).toFixed(1)),
+      Number(((1 - s.medianHaircut) * 100).toFixed(1)),
+      Number(((s.plots / maxPlots) * 100).toFixed(1)),
+      Number(((ageRange(s.site) / maxRange) * 100).toFixed(1)),
+      Number(
+        (
+          (new Set(dashPlots.filter((p) => p.site === s.site).map((p) => p.position)).size /
+            POSITIONS.length) *
+          100
+        ).toFixed(1),
+      ),
+    ],
+  }));
+  const axes = ["Bound held", "Share kept", "Number of plots", "Age range", "Tidal positions"];
+  return {
+    option: {
+      tooltip: {},
+      legend: { top: 0, type: "scroll" },
+      radar: {
+        radius: "56%",
+        center: ["50%", "58%"],
+        indicator: axes.map((name) => ({ name, max: 100 })),
+        axisName: { color: INK, formatter: (name?: string) => (name ?? "").replace(" ", "\n") },
+        splitArea: { show: false },
+        splitLine: { lineStyle: { color: LINE } },
+      },
+      series: [
+        {
+          type: "radar",
+          data: rows.map((r) => ({
+            name: r.site,
+            value: r.values,
+            lineStyle: { width: selected === r.site ? 3 : 1.5, opacity: dim(selected, r.site) },
+            itemStyle: { opacity: dim(selected, r.site) },
+            areaStyle: { opacity: selected === r.site ? 0.2 : 0 },
+          })),
+        },
+      ],
+    },
+    table: {
+      columns: ["Site", ...axes.map((a) => `${a} (0 to 100)`)],
+      rows: rows.map((r) => [r.site, ...r.values]),
+    },
+  };
+}
+
+export function composition(visible: readonly DashPlot[]): Built {
+  const sites = [...new Set(visible.map((p) => p.site))].sort();
+  const data = sites.map((site, i) => ({
+    name: site,
+    itemStyle: { color: PALETTE_AT(i) },
+    children: POSITIONS.map((position) => ({
+      name: position,
+      value: visible.filter((p) => p.site === site && p.position === position).length,
+    })).filter((c) => c.value > 0),
+  }));
+  return {
+    option: {
+      tooltip: {
+        formatter: (p: { name: string; value: number }) => `${p.name}: ${String(p.value)} plots`,
+      },
+      series: [
+        {
+          type: "treemap",
+          roam: false,
+          nodeClick: false,
+          breadcrumb: { show: false },
+          left: 8,
+          right: 8,
+          top: 8,
+          bottom: 8,
+          label: { fontFamily: '"Times New Roman", Times, serif', fontSize: 13, color: "#fff" },
+          upperLabel: { show: true, height: 24, color: "#fff", fontWeight: "bold" },
+          itemStyle: { borderColor: "#fff", borderWidth: 2, gapWidth: 2 },
+          data,
+        },
+      ],
+    },
+    table: {
+      columns: ["Site", "Position", "Plots"],
+      rows: data.flatMap((d) => d.children.map((c) => [d.name, c.name, c.value])),
+    },
+  };
+}
+
+export function profiles(visible: readonly DashPlot[]): Built {
+  const sites = [...new Set(visible.map((p) => p.site))].sort();
+  return {
+    option: {
+      tooltip: {},
+      legend: { top: 0, type: "scroll" },
+      parallelAxis: [
+        { dim: 0, name: "Age (years)" },
+        { dim: 1, name: "Measured", type: "log" },
+        { dim: 2, name: "Predicted", type: "log" },
+        { dim: 3, name: "Lower bound", type: "log" },
+        { dim: 4, name: "Withheld (%)" },
+      ],
+      parallel: { left: 56, right: 56, top: 64, bottom: 24 },
+      series: sites.map((site) => ({
+        name: site,
+        type: "parallel",
+        lineStyle: { width: 1.2, opacity: 0.5 },
+        data: visible
+          .filter((p) => p.site === site)
+          .map((p) => [
+            p.age,
+            Math.round(p.observed),
+            Math.round(p.point),
+            Math.round(p.lower),
+            Number((p.haircut * 100).toFixed(1)),
+          ]),
+      })),
+    },
+    table: {
+      columns: [
+        "Plot",
+        "Site",
+        "Age (years)",
+        "Measured",
+        "Predicted",
+        "Lower bound",
+        "Withheld (%)",
+      ],
+      rows: visible.map((p) => [
+        p.id,
+        p.site,
+        p.age,
+        Math.round(p.observed),
+        Math.round(p.point),
+        Math.round(p.lower),
+        Number((p.haircut * 100).toFixed(1)),
+      ]),
+    },
+  };
+}
+
+export function waterfall(visible: readonly DashPlot[]): Built {
+  const point = visible.reduce((a, p) => a + p.point, 0);
+  const lower = visible.reduce((a, p) => a + p.lower, 0);
+  const steps = [
+    { name: "Estimate", base: 0, value: point, color: "#0072b2" },
+    { name: "Withheld by the bound", base: lower, value: point - lower, color: "#e69f00" },
+    { name: "Creditable", base: 0, value: lower, color: ACCENT },
+  ];
+  return {
+    option: {
+      grid,
+      tooltip: {
+        trigger: "axis",
+        formatter: (params: { dataIndex: number }[]) => {
+          const step = steps[params[0]?.dataIndex ?? 0];
+          return step === undefined ? "" : `${step.name}: ${fmt(step.value)}`;
+        },
+      },
+      xAxis: { type: "category", data: steps.map((s) => s.name) },
+      yAxis: {
+        type: "value",
+        name: "Structure index, all plots (cm2 m)",
+        nameGap: 64,
+        nameLocation: "middle",
+        axisLabel: { formatter: (v: number) => `${String(Math.round(v / 1_000_000))}M` },
+      },
+      series: [
+        {
+          type: "bar",
+          stack: "w",
+          itemStyle: { color: "transparent" },
+          data: steps.map((s) => s.base),
+        },
+        {
+          type: "bar",
+          stack: "w",
+          label: {
+            show: true,
+            position: "inside",
+            color: "#fff",
+            formatter: (p: { dataIndex: number }) =>
+              fmt((steps[p.dataIndex]?.value ?? 0) / 1000) + "k",
+          },
+          data: steps.map((s) => ({ value: s.value, itemStyle: { color: s.color } })),
+        },
+      ],
+    },
+    table: {
+      columns: ["Step", "Structure index"],
+      rows: steps.map((s) => [s.name, Math.round(s.value)]),
     },
   };
 }

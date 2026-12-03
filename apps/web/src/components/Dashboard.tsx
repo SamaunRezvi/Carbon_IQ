@@ -5,11 +5,15 @@ import { useMemo, useState } from "react";
 import {
   boxBySite,
   byAge,
+  composition,
   heat,
   predictedVsObserved,
+  profiles,
   ranges,
   reliability,
   residuals,
+  siteProfile,
+  waterfall,
 } from "../lib/charts";
 import { dashPlots, dataQuality, headline } from "../lib/dashboard-data";
 import { percent, report } from "../lib/estimates";
@@ -35,6 +39,10 @@ export function Dashboard() {
   const age = useMemo(() => byAge(visible), [visible]);
   const heatmap = useMemo(() => heat(visible), [visible]);
   const box = useMemo(() => boxBySite(visible), [visible]);
+  const spider = useMemo(() => siteProfile(site), [site]);
+  const tiles = useMemo(() => composition(visible), [visible]);
+  const lines = useMemo(() => profiles(visible), [visible]);
+  const flow = useMemo(() => waterfall(visible), [visible]);
 
   return (
     <main className="wide dashboard">
@@ -111,6 +119,26 @@ export function Dashboard() {
         />
       </div>
 
+      <div className="panels">
+        <Chart
+          title="From estimate to creditable amount"
+          description="The bound withholds part of the estimate. Only the green bar could back a credit. Totals are over the plots shown."
+          source={MODEL_SOURCE}
+          option={flow.option}
+          table={flow.table}
+          filename="estimate-to-creditable"
+        />
+        <Chart
+          title="Site profile"
+          description="Five measures per site on a 0 to 100 scale. A larger, rounder shape is a stronger evidence base."
+          source={MODEL_SOURCE}
+          option={spider.option}
+          table={spider.table}
+          filename="site-profile"
+          height={360}
+        />
+      </div>
+
       <h2>Calibration</h2>
       <div className="panels">
         <Chart
@@ -160,6 +188,27 @@ export function Dashboard() {
           option={box.option}
           table={box.table}
           filename="index-spread-by-site"
+        />
+      </div>
+
+      <h2>Evidence base</h2>
+      <div className="panels">
+        <Chart
+          title="Plots by site and position"
+          description="Each block is a group of surveyed plots. Larger blocks mean more evidence."
+          source={FIELD_SOURCE}
+          option={tiles.option}
+          table={tiles.table}
+          filename="plots-by-site-and-position"
+        />
+        <Chart
+          title="Plot profiles"
+          description="Each line is one plot, followed across age, measured value, prediction, lower bound and share withheld. Drag along an axis to select."
+          source={MODEL_SOURCE}
+          option={lines.option}
+          table={lines.table}
+          filename="plot-profiles"
+          height={360}
         />
       </div>
 
