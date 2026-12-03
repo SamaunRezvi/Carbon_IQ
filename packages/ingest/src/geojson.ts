@@ -1,0 +1,50 @@
+import type { Subplot } from "./mangrove.js";
+
+export interface PlotFeature {
+  readonly type: "Feature";
+  readonly geometry: { readonly type: "Point"; readonly coordinates: readonly [number, number] };
+  readonly properties: {
+    readonly id: string;
+    readonly stand: Subplot["stand"];
+    readonly site: string;
+    readonly region: string;
+    readonly position: string | null;
+    readonly ageYears: number | null;
+    readonly trees: number;
+    readonly structureIndex: number;
+  };
+}
+
+export interface PlotCollection {
+  readonly type: "FeatureCollection";
+  readonly features: PlotFeature[];
+}
+
+const round = (value: number, digits: number): number => {
+  const k = 10 ** digits;
+  return Math.round(value * k) / k;
+};
+
+/** Subplots as GeoJSON points, ordered by site then identifier so the file diffs cleanly. */
+export function toGeoJson(subplots: readonly Subplot[]): PlotCollection {
+  const sorted = [...subplots].sort(
+    (a, b) => a.site.localeCompare(b.site) || a.externalId.localeCompare(b.externalId),
+  );
+  return {
+    type: "FeatureCollection",
+    features: sorted.map((p) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: [round(p.lon, 6), round(p.lat, 6)] },
+      properties: {
+        id: p.externalId,
+        stand: p.stand,
+        site: p.site,
+        region: p.region,
+        position: p.position,
+        ageYears: p.age,
+        trees: p.treeCount,
+        structureIndex: round(p.structureIndex, 1),
+      },
+    })),
+  };
+}

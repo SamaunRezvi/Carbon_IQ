@@ -10,7 +10,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "import:mangrove": "node dist/cli.js"
+    "import:mangrove": "node dist/cli.js",
+    "export:plots": "node dist/export.js"
   },
   "dependencies": {
     "@carbon-iq/db": "*",

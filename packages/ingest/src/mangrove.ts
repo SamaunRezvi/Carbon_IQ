@@ -79,3 +79,56 @@ export function aggregateSubplots(rows: readonly Row[], stand: Stand): Subplot[]
   }
   return subplots;
 }
+
+export interface Exclusion {
+  readonly externalId: string;
+  readonly reason: string;
+}
+
+// Subplots of one transect lie within about a kilometre of each other.
+const TRANSECT_RADIUS_KM = 20;
+
+function median(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? Number.NaN;
+}
+
+/** Plot ids look like WT6P1SP2: the transect is the part before the plot number. */
+function transectOf(externalId: string): string {
+  return /^(.+?)P\d+SP\d+$/.exec(externalId)?.[1] ?? externalId;
+}
+
+/**
+ * Set aside subplots whose position disagrees with the rest of their transect. These are
+ * recording errors in the published sheet. They are reported, never corrected by guesswork.
+ */
+export function excludeMisplaced(subplots: readonly Subplot[]): {
+  kept: Subplot[];
+  excluded: Exclusion[];
+} {
+  const groups = new Map<string, Subplot[]>();
+  for (const p of subplots) {
+    const key = `${p.stand}:${transectOf(p.externalId)}`;
+    groups.set(key, [...(groups.get(key) ?? []), p]);
+  }
+  const kept: Subplot[] = [];
+  const excluded: Exclusion[] = [];
+  for (const members of groups.values()) {
+    const lat0 = median(members.map((p) => p.lat));
+    const lon0 = median(members.map((p) => p.lon));
+    for (const p of members) {
+      const dx = (p.lon - lon0) * 111.32 * Math.cos((lat0 * Math.PI) / 180);
+      const dy = (p.lat - lat0) * 110.57;
+      const km = Math.hypot(dx, dy);
+      if (km > TRANSECT_RADIUS_KM) {
+        excluded.push({
+          externalId: p.externalId,
+          reason: `${km.toFixed(0)} km from the other subplots of its transect`,
+        });
+      } else {
+        kept.push(p);
+      }
+    }
+  }
+  return { kept, excluded };
+}

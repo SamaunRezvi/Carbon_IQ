@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregateSubplots, rowsToObjects } from "./mangrove.js";
+import { aggregateSubplots, excludeMisplaced, rowsToObjects, type Subplot } from "./mangrove.js";
 
 // Invented rows used only to test the arithmetic. They are not survey data.
 const base = { site: "Test site", division: "Test division", plot_position: "Middle" };
@@ -53,5 +53,40 @@ describe("aggregateSubplots", () => {
       },
     ];
     expect(aggregateSubplots(rows, "plantation")[0]?.measuredAt).toBe("2020-01-30");
+  });
+});
+
+describe("excludeMisplaced", () => {
+  const at = (externalId: string, lon: number): Subplot => ({
+    externalId,
+    stand: "plantation",
+    site: "S",
+    region: "R",
+    position: null,
+    lat: 22,
+    lon,
+    age: null,
+    measuredAt: null,
+    treeCount: 1,
+    structureIndex: 1,
+  });
+
+  it("sets aside a subplot far from the rest of its transect and says why", () => {
+    const { kept, excluded } = excludeMisplaced([
+      at("WT6P1SP1", 91.03),
+      at("WT6P2SP1", 90.03),
+      at("WT6P2SP2", 90.0301),
+      at("WT7P1SP1", 91.03),
+    ]);
+    expect(kept.map((p) => p.externalId).sort()).toEqual(["WT6P2SP1", "WT6P2SP2", "WT7P1SP1"]);
+    expect(excluded).toHaveLength(1);
+    expect(excluded[0]?.externalId).toBe("WT6P1SP1");
+    expect(excluded[0]?.reason).toMatch(/km from the other subplots/);
+  });
+
+  it("keeps everything when the transect is tight", () => {
+    const { kept, excluded } = excludeMisplaced([at("A1P1SP1", 90), at("A1P2SP1", 90.01)]);
+    expect(kept).toHaveLength(2);
+    expect(excluded).toEqual([]);
   });
 });
