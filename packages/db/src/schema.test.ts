@@ -53,6 +53,8 @@ maybe("schema", () => {
     const url = new URL(adminUrl ?? "");
     url.pathname = `/${dbName}`;
     pool = new pg.Pool({ connectionString: url.toString() });
+    // The database is dropped while the pool shuts down; a late disconnect is expected.
+    pool.on("error", () => undefined);
     await migrate(pool);
   });
 
