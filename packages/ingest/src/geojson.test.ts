@@ -17,13 +17,26 @@ const make = (externalId: string, site: string): Subplot => ({
   structureIndex: 1234.56,
 });
 
+const source = {
+  title: "t",
+  attribution: "a",
+  licence: "l",
+  url: "u",
+  version: "v",
+  retrievedAt: "2026-01-01",
+  excluded: 0,
+};
+
 describe("toGeoJson", () => {
   it("orders by site then id and puts longitude first", () => {
-    const out = toGeoJson([make("B", "Z site"), make("A", "Z site"), make("C", "A site")]);
+    const out = toGeoJson([make("B", "Z site"), make("A", "Z site"), make("C", "A site")], source);
     expect(out.features.map((f) => f.properties.id)).toEqual(["C", "A", "B"]);
     expect(out.features[0]?.geometry.coordinates).toEqual([90.987654, 22.123457]);
   });
+  it("carries the source record", () => {
+    expect(toGeoJson([], source).source).toEqual(source);
+  });
   it("rounds the index to one decimal", () => {
-    expect(toGeoJson([make("A", "S")]).features[0]?.properties.structureIndex).toBe(1234.6);
+    expect(toGeoJson([make("A", "S")], source).features[0]?.properties.structureIndex).toBe(1234.6);
   });
 });
