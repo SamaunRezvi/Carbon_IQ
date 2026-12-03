@@ -1,0 +1,61 @@
+:root {
+  --ink: #1b2a24;
+  --muted: #55645d;
+  --line: #d5dcd8;
+  --paper: #fbfcfb;
+  --accent: #1f5c46;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "Times New Roman", Times, "Noto Serif Bengali", serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.25rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.35rem;
+}
+
+p,
+li {
+  font-size: 1.0625rem;
+}
+
+.lede {
+  color: var(--muted);
+  font-size: 1.1875rem;
+  margin: 0;
+}
+
+.status {
+  display: inline-block;
+  margin-top: 1.5rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.9375rem;
+}

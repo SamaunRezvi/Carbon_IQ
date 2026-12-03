@@ -1,0 +1,19 @@
+export default function HomePage() {
+  return (
+    <main>
+      <h1>Carbon_IQ</h1>
+      <p className="lede">
+        Carbon credits for Bangladesh that an auditor can check, and that never claim more than the
+        evidence supports.
+      </p>
+      <span className="status">Under development</span>
+
+      <h2>How a credit is decided</h2>
+      <ul>
+        <li>The credit is the lower bound of the estimate, not the estimate itself.</li>
+        <li>Every bound is calibrated on sites the model has not seen.</li>
+        <li>Each credit unit is recorded on a hash-chained ledger anyone can re-verify.</li>
+      </ul>
+    </main>
+  );
+}
