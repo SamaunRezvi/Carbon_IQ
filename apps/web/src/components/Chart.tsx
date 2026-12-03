@@ -1,11 +1,23 @@
 "use client";
 
-import { BarChart, BoxplotChart, HeatmapChart, LineChart, ScatterChart } from "echarts/charts";
+import {
+  BarChart,
+  BoxplotChart,
+  HeatmapChart,
+  LineChart,
+  ParallelChart,
+  RadarChart,
+  SankeyChart,
+  ScatterChart,
+  TreemapChart,
+} from "echarts/charts";
 import {
   AriaComponent,
   GridComponent,
   LegendComponent,
   MarkLineComponent,
+  ParallelComponent,
+  RadarComponent,
   TooltipComponent,
   VisualMapComponent,
 } from "echarts/components";
@@ -18,18 +30,33 @@ use([
   BoxplotChart,
   HeatmapChart,
   LineChart,
+  ParallelChart,
+  RadarChart,
+  SankeyChart,
   ScatterChart,
+  TreemapChart,
   AriaComponent,
   GridComponent,
   LegendComponent,
   MarkLineComponent,
+  ParallelComponent,
+  RadarComponent,
   TooltipComponent,
   VisualMapComponent,
   CanvasRenderer,
 ]);
 
 /** Okabe-Ito colours, which stay distinguishable for colour-blind viewers. */
-export const PALETTE: string[] = ["#0072b2", "#e69f00", "#009e73", "#cc79a7", "#56b4e9", "#d55e00"];
+export const PALETTE: string[] = [
+  "#0072b2",
+  "#e69f00",
+  "#009e73",
+  "#cc79a7",
+  "#56b4e9",
+  "#d55e00",
+  "#7a7a7a",
+  "#332288",
+];
 const FONT = '"Times New Roman", Times, "Noto Serif Bengali", serif';
 
 export interface DataTable {

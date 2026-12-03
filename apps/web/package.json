@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Auditor-facing web application.",
   "scripts": {
-    "predev": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core",
+    "predev": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core && npm run build --workspace @carbon-iq/simulator",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core && npm run build --workspace @carbon-iq/simulator",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@carbon-iq/core": "*",
+    "@carbon-iq/simulator": "*",
     "echarts": "6.1.0",
     "maplibre-gl": "6.20.0",
     "next": "16.5.0",
