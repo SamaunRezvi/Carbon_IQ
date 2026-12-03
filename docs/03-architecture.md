@@ -34,15 +34,19 @@ External services
 ## Components
 
 ### Web client
+
 Next.js with React and TypeScript. Views: map and plots, plot detail with evidence chain, recalibration, ledger, assistant, simulators, reports. Real maps via a vector map library with a tile provider. 3D scenes with Three.js.
 
 ### Application server
+
 Owns identity, authorisation, records and the ledger. All writes to the ledger go through one module that enforces unit uniqueness and state transitions. The assistant never calls this module.
 
 ### Modelling service
+
 Python. Loads datasets, fits the estimation model, performs leave-one-site-out calibration, serves point estimates and bounds, and runs the recalibration with newly measured plots. Pure Python and widely available libraries only; compiled dependencies that may be blocked on some machines are avoided where practical.
 
 ### Assistant service
+
 A LangGraph.js graph with these nodes:
 
 1. Route: decide whether the question needs the knowledge graph, passage search, a calculation tool or a refusal.
@@ -54,9 +58,11 @@ A LangGraph.js graph with these nodes:
 The graph is a lightweight implementation of knowledge-augmented generation: entities and relations extracted from curated sources, mutual links between graph nodes and source passages, and logical-form style queries for multi-step questions. Whether to adopt the full open-source KAG framework is an open decision (ADR-005).
 
 ### Knowledge base
+
 Curated units stored as files in a documented open format. Each unit records: identifier, text, source, licence, retrieval date, version and reviewer. Units cover carbon accounting guidance, equations and parameters with sources, programme rules and platform documentation. Nothing enters the base without a source.
 
 ### Ledger
+
 Each entry: unit identifier, plot identifier, quantity, method version, interval, state, consent reference, timestamp, previous hash, hash. Batches carry a Merkle root. Verification is a pure function over stored rows. There is no public chain in version 1.
 
 ## Data model (core tables)

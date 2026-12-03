@@ -4,23 +4,25 @@ Status: draft for owner approval. Identifiers are stable so tests and later docu
 
 ## Roles
 
-| Role | Can do |
-|---|---|
-| Auditor | Read everything, add field measurements, run recalibration, issue or reject credit proposals, export reports, use the assistant |
-| Project owner | Read own plots, credits, consent and benefit-share records |
-| Registry officer | Read verified credits and download exports |
-| Administrator | Manage users and datasets, no authority to alter ledger entries |
+| Role             | Can do                                                                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Auditor          | Read everything, add field measurements, run recalibration, issue or reject credit proposals, export reports, use the assistant |
+| Project owner    | Read own plots, credits, consent and benefit-share records                                                                      |
+| Registry officer | Read verified credits and download exports                                                                                      |
+| Administrator    | Manage users and datasets, no authority to alter ledger entries                                                                 |
 
 The assistant has no role with write access. It runs with the permissions of a read-only service account.
 
 ## Functional requirements
 
 ### Data and provenance
+
 - FR-01. Every dataset, plot and measurement stores source, licence, date, method and a stable identifier.
 - FR-02. Attribution text for each source is shown wherever its data is displayed.
 - FR-03. Imports validate schema and physical ranges and reject records that fail, with a reason.
 
 ### Estimation and crediting
+
 - FR-04. For each plot, the system produces a point estimate and a lower bound at a stated confidence level (default 90 percent).
 - FR-05. Credits are computed from the lower bound only.
 - FR-06. The bound is calibrated on data from other sites (leave-one-site-out), not on the site being credited.
@@ -31,6 +33,7 @@ The assistant has no role with write access. It runs with the permissions of a r
 - FR-11. Quantities that are indices rather than carbon (for example a stand structure index) are labelled as such. Conversion to carbon units is available only when a cited method and parameters are loaded.
 
 ### Ledger
+
 - FR-12. Credit units are written to an append-only ledger. Each entry stores a SHA-256 hash of its content and of the previous entry.
 - FR-13. Each unit has a unique identifier and a state: proposed, issued, retired, rejected.
 - FR-14. A unit cannot be issued twice, and a retired unit cannot be reissued or transferred.
@@ -38,10 +41,12 @@ The assistant has no role with write access. It runs with the permissions of a r
 - FR-16. Entries are grouped in batches with a Merkle root so a single entry can be proven without exposing the others.
 
 ### Consent and benefit
+
 - FR-17. Each credit stores the recorded consent status of the project owner and the agreed benefit share.
 - FR-18. A credit cannot move to issued without a recorded consent status.
 
 ### Auditor assistant
+
 - FR-19. Answers cite knowledge units or records by identifier.
 - FR-20. Every figure in an answer comes from a tool result, not from model text.
 - FR-21. The assistant states when evidence is missing and declines to guess.
@@ -49,15 +54,18 @@ The assistant has no role with write access. It runs with the permissions of a r
 - FR-23. Answers are available in Bangla and English.
 
 ### Simulators
+
 - FR-24. The attack simulator submits generated tampered, duplicated, backdated and out-of-range records and shows detection results per attack type, including misses.
 - FR-25. The emission simulator models a brick kiln, a rice paddy and a factory boiler, plus a mangrove sink. Each source shows its method, inputs, factor source and uncertainty.
 - FR-26. Every simulated figure is labelled as simulated on screen and in exports.
 
 ### Reports and maps
+
 - FR-27. The auditor can export an audit report (printable) and a registry file (machine-readable).
 - FR-28. Maps use real base maps, boundaries and imagery with attribution.
 
 ### Dashboard
+
 - FR-29. A single dashboard gives the auditor an overview of the platform and links to detail views. Every value is computed from stored records. No placeholder numbers.
 - FR-30. Panels (each with its source and last update time):
   1. Headline figures: plots, sites, credit units by state, issued quantity at the lower bound next to the point estimate total, overall coverage, overall haircut, ledger verification status, last calibration.
