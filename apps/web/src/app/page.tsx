@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <main>
@@ -7,6 +9,9 @@ export default function HomePage() {
         evidence supports.
       </p>
       <span className="status">Under development</span>
+      <p>
+        <Link href="/map">View the surveyed plots on the map</Link>
+      </p>
 
       <h2>How a credit is decided</h2>
       <ul>

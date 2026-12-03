@@ -5,3 +5,5 @@ coverage
 research-local
 assets
 package-lock.json
+apps/web/src/data
+apps/web/public/vendor

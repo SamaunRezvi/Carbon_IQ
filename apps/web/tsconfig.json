@@ -5,9 +5,10 @@
     "jsx": "preserve",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "types": ["node"],
+    "types": ["node", "geojson"],
     "noEmit": true,
     "allowJs": false,
+    "resolveJsonModule": true,
     "incremental": true,
     "plugins": [{ "name": "next" }]
   },
