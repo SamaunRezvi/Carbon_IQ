@@ -378,6 +378,12 @@ export function siteProfile(selected: string | null): Built {
   };
 }
 
+const POSITION_SHORT: Record<string, string> = {
+  Landward: "Land",
+  Middle: "Mid",
+  Seaside: "Sea",
+};
+
 export function composition(visible: readonly DashPlot[]): Built {
   const sites = [...new Set(visible.map((p) => p.site))].sort();
   const data = sites.map((site, i) => ({
@@ -391,7 +397,11 @@ export function composition(visible: readonly DashPlot[]): Built {
   return {
     option: {
       tooltip: {
-        formatter: (p: { name: string; value: number }) => `${p.name}: ${String(p.value)} plots`,
+        formatter: (p: { name: string; value: number; treePathInfo: { name: string }[] }) =>
+          `${p.treePathInfo
+            .map((n) => n.name)
+            .filter((n) => n !== "")
+            .join(", ")}: ${String(p.value)} plots`,
       },
       series: [
         {
@@ -403,9 +413,27 @@ export function composition(visible: readonly DashPlot[]): Built {
           right: 8,
           top: 8,
           bottom: 8,
-          label: { fontFamily: '"Times New Roman", Times, serif', fontSize: 13, color: "#fff" },
-          upperLabel: { show: true, height: 24, color: "#fff", fontWeight: "bold" },
-          itemStyle: { borderColor: "#fff", borderWidth: 2, gapWidth: 2 },
+          label: {
+            fontFamily: '"Times New Roman", Times, serif',
+            fontSize: 12,
+            color: "#fff",
+            overflow: "truncate",
+            formatter: (p: { name: string; value: number }) =>
+              `${POSITION_SHORT[p.name] ?? p.name} ${String(p.value)}`,
+          },
+          levels: [
+            {
+              itemStyle: { borderColor: "#fff", borderWidth: 3, gapWidth: 3 },
+              upperLabel: {
+                show: true,
+                height: 22,
+                color: "#fff",
+                fontFamily: '"Times New Roman", Times, serif',
+                fontWeight: "bold",
+              },
+            },
+            { itemStyle: { borderColor: "#fff", borderWidth: 1, gapWidth: 1 } },
+          ],
           data,
         },
       ],

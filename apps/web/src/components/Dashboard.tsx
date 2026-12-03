@@ -195,7 +195,7 @@ export function Dashboard() {
       <div className="panels">
         <Chart
           title="Plots by site and position"
-          description="Each block is a group of surveyed plots. Larger blocks mean more evidence."
+          description="Each block is a group of surveyed plots, with the plot count. Land is landward, Mid is middle, Sea is seaside. Larger blocks mean more evidence."
           source={FIELD_SOURCE}
           option={tiles.option}
           table={tiles.table}
