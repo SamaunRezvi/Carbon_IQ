@@ -30,6 +30,17 @@ Purpose: show, with numbers, how the platform responds to tampering, and publish
 
 Per attack type: number injected, caught, missed, flagged for review; false alarm rate on a clean control set. Misses are shown. The scoreboard states the attack parameters and random seed.
 
+### Implementation notes
+
+The simulator lives in `packages/simulator` and runs on the real plot records and model estimates. It is seeded, so the same seed gives the same numbers, and the page at `/simulator` shows the seed and parameters. Notes from building it:
+
+- Duplicate detection only sends a record to review. Genuine neighbouring subplots can sit under a metre apart, and an early version that rejected near-duplicates rejected two real records.
+- The model, spatial and batch layers also only send records to review. The layers that reject are schema and range, survey window and ledger rules.
+- The batch check compares a submitted batch against draws from other sites. A first version drew from all sites and raised false alarms on about 11 percent of honest batches. Drawing within one other site brought it to 1 to 6 percent.
+- The sampling audit is not simulated, because it is a field process and not a software check.
+- The double claim attack found a real gap: a second unit could be proposed for a plot that already had one. The core package now refuses it (`PLOT_ALREADY_CREDITED`), and a test covers it.
+- With seed 2026 on the 199 modelled plots, 2,972 attacks were injected: about 23 percent rejected, 29 percent flagged and 48 percent missed. Value tampering up to a factor of 2 is mostly missed, coordinate shifts under 0.5 km are not detected, and selective reporting is detected for under 10 percent of batches. These misses are shown on the page on purpose.
+
 ### Honest limits
 
 The simulator tests the platform against attacks we thought of. It does not show resistance to unknown attacks and does not test physical sensor tampering, since no devices exist.
