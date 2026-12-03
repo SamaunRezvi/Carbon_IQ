@@ -625,3 +625,54 @@ tr.bad {
   color: var(--muted);
   font-size: 0.9375rem;
 }
+
+.twin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+
+.twin {
+  position: relative;
+  height: 28rem;
+  border: 1px solid var(--line);
+  background: #f3f5f3;
+}
+
+.twin canvas {
+  display: block;
+}
+
+.twin-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  text-align: right;
+}
+
+@media (max-width: 52rem) {
+  .twin-layout {
+    grid-template-columns: 1fr;
+  }
+}
