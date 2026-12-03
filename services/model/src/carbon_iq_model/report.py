@@ -101,7 +101,8 @@ def main(argv: list[str]) -> int:
         return 1
     collection = json.loads(Path(argv[0]).read_text(encoding="utf-8"))
     report = build_report(collection)
-    Path(argv[1]).write_text(json.dumps(report, separators=(",", ":")) + "\n", encoding="utf-8")
+    text = json.dumps(report, separators=(",", ":")) + "\n"
+    Path(argv[1]).write_text(text, encoding="utf-8", newline="\n")
     overall = report["overall"]
     print(
         f"{overall['plots']} plots, {overall['sites']} sites, "
