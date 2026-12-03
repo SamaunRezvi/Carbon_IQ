@@ -9,6 +9,7 @@ export interface PlotProperties {
   readonly region: string;
   readonly position: string | null;
   readonly ageYears: number | null;
+  readonly surveyedAt: string | null;
   readonly trees: number;
   readonly structureIndex: number;
 }

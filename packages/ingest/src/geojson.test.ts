@@ -36,6 +36,10 @@ describe("toGeoJson", () => {
   it("carries the source record", () => {
     expect(toGeoJson([], source).source).toEqual(source);
   });
+  it("keeps the survey date", () => {
+    const dated = { ...make("A", "S"), measuredAt: "2020-01-30" };
+    expect(toGeoJson([dated], source).features[0]?.properties.surveyedAt).toBe("2020-01-30");
+  });
   it("rounds the index to one decimal", () => {
     expect(toGeoJson([make("A", "S")], source).features[0]?.properties.structureIndex).toBe(1234.6);
   });

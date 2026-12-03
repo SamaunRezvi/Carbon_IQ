@@ -10,6 +10,7 @@ export interface PlotFeature {
     readonly region: string;
     readonly position: string | null;
     readonly ageYears: number | null;
+    readonly surveyedAt: string | null;
     readonly trees: number;
     readonly structureIndex: number;
   };
@@ -55,6 +56,7 @@ export function toGeoJson(subplots: readonly Subplot[], source: DatasetSource): 
         region: p.region,
         position: p.position,
         ageYears: p.age,
+        surveyedAt: p.measuredAt,
         trees: p.treeCount,
         structureIndex: round(p.structureIndex, 1),
       },
