@@ -409,3 +409,17 @@ tr.bad {
   font: inherit;
   cursor: pointer;
 }
+
+.ask {
+  width: min(32rem, 70vw);
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--line);
+  font: inherit;
+}
+
+.answer {
+  white-space: pre-wrap;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  background: #f3f5f3;
+}

@@ -19,6 +19,8 @@ export default function HomePage() {
         <Link href="/ledger">Ledger and credit rules</Link>
         <br />
         <Link href="/simulator">Attack simulator</Link>
+        <br />
+        <Link href="/assistant">Auditor assistant</Link>
       </p>
 
       <h2>How a credit is decided</h2>
