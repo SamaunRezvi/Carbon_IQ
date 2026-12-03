@@ -1,0 +1,23 @@
+{
+  "name": "@carbon-iq/assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Auditor assistant: routes a question, calls read-only tools, drafts an answer and blocks anything it cannot support.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

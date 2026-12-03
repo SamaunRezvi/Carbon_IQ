@@ -1,0 +1,102 @@
+/** A curated passage. Nothing enters the base without a source. */
+export interface KnowledgeUnit {
+  readonly id: string;
+  readonly title: string;
+  readonly text: string;
+  readonly source: string;
+  readonly licence: string;
+  readonly retrieved: string;
+  /** Null until a second person has checked the unit. */
+  readonly reviewer: string | null;
+}
+
+export interface PlotFact {
+  readonly id: string;
+  readonly site: string;
+  readonly stand: string;
+  readonly position: string | null;
+  readonly ageYears: number | null;
+  readonly surveyedAt: string | null;
+  readonly structureIndex: number;
+  readonly point: number | null;
+  readonly lower: number | null;
+  readonly haircut: number | null;
+}
+
+export interface SiteFact {
+  readonly site: string;
+  readonly plots: number;
+  readonly coverage: number;
+  readonly medianHaircut: number;
+}
+
+export interface SourceFact {
+  readonly title: string;
+  readonly attribution: string;
+  readonly licence: string;
+  readonly url: string;
+  readonly retrievedAt: string;
+}
+
+export interface LedgerFact {
+  readonly entries: number;
+  readonly valid: boolean;
+}
+
+/** Everything the tools can read. The assistant gets no write access to any of it. */
+export interface Evidence {
+  readonly plots: readonly PlotFact[];
+  readonly sites: readonly SiteFact[];
+  readonly overall: {
+    readonly plots: number;
+    readonly sites: number;
+    readonly coverage: number;
+    readonly medianHaircut: number;
+    readonly level: number;
+  };
+  readonly sources: readonly SourceFact[];
+  readonly ledger: () => LedgerFact;
+}
+
+export type Language = "en" | "bn";
+
+export interface Fact {
+  readonly label: string;
+  readonly value: string;
+}
+
+/** What a tool returned. Every figure in an answer has to appear here. */
+export interface ToolResult {
+  readonly tool: string;
+  readonly args: Readonly<Record<string, string>>;
+  readonly ok: boolean;
+  /** Identifier an answer cites for this result. */
+  readonly cite: string;
+  readonly facts: readonly Fact[];
+}
+
+export type Outcome = "answer" | "abstain" | "refuse";
+
+export interface Draft {
+  readonly text: string;
+  readonly citations: readonly string[];
+}
+
+export interface Answer {
+  readonly outcome: Outcome;
+  readonly language: Language;
+  readonly text: string;
+  readonly citations: readonly string[];
+  readonly trace: readonly ToolResult[];
+  readonly units: readonly KnowledgeUnit[];
+  /** Why the answer was replaced, when the verify step blocked a draft. */
+  readonly blocked: string | null;
+}
+
+/** Writes a draft from tool results. A language model can replace the default one. */
+export type Drafter = (input: {
+  readonly question: string;
+  readonly language: Language;
+  readonly trace: readonly ToolResult[];
+  readonly units: readonly KnowledgeUnit[];
+}) => Draft;

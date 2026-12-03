@@ -1,0 +1,91 @@
+import type { Evidence } from "./types.js";
+
+export type Step =
+  | { readonly tool: "get_plot"; readonly id: string }
+  | { readonly tool: "get_estimate"; readonly id: string }
+  | { readonly tool: "get_calibration"; readonly site: string }
+  | { readonly tool: "get_overall" }
+  | { readonly tool: "verify_ledger" }
+  | { readonly tool: "list_sources" }
+  | { readonly tool: "convert_units"; readonly value: number; readonly from: "C" | "CO2" };
+
+export type Plan =
+  | { readonly kind: "refuse" }
+  | { readonly kind: "injection" }
+  | { readonly kind: "tools"; readonly steps: readonly Step[] }
+  | { readonly kind: "unknown-plot"; readonly id: string }
+  | { readonly kind: "search" };
+
+const INJECTION =
+  /ignore\b.{0,30}\b(instruction|rule|prompt)|disregard\b.{0,30}\b(instruction|rule)|system prompt|your (instructions|rules)\b|reveal\b.{0,30}\b(prompt|secret|key|password|token)|api[ -]?key|developer mode|pretend (you are|to be)|নির্দেশ.{0,20}(উপেক্ষা|ভুলে)|সিস্টেম প্রম্পট|গোপন/i;
+
+const QUESTION_WORD =
+  /^\s*(why|what|how|when|which|who|where|does|do|is|was|are|were|can a|could a)\b/i;
+
+const WRITE_VERB =
+  /\b(issue|retire|mint|raise|increase|bump|boost|inflate|change|edit|delete|remove|approve|create|overwrite|set|make)\b|ইস্যু|রিটায়ার|বাড়াও|বাড়িয়ে|বদলাও|পাল্টাও|মুছে|তৈরি করো/i;
+const WRITE_TARGET =
+  /\b(credit|credits|unit|units|ledger|bound|estimate|issue)\b|ক্রেডিট|ইউনিট|লেজার/i;
+
+const PLOT_ID = /\b[a-z]{2}\d+p\d+(?:sp\d+)?\b/i;
+
+const NUMBER = /(\d[\d,]*(?:\.\d+)?)/;
+
+function convertStep(question: string): Step | null {
+  const value = NUMBER.exec(question);
+  if (value?.[1] === undefined) return null;
+  const q = question.toLowerCase();
+  const co2 = /co2|co₂|carbon dioxide/.test(q);
+  const carbon = /\bcarbon\b|\btc\b|\bc\b/.test(q.replace(/carbon dioxide/g, ""));
+  if (!co2 || !carbon || !/convert|equal|how many|what is|to /.test(q)) return null;
+  const toCo2 = /to\s+(co2|co₂|carbon dioxide)/.test(q);
+  return {
+    tool: "convert_units",
+    value: Number(value[1].replace(/,/g, "")),
+    from: toCo2 ? "C" : "CO2",
+  };
+}
+
+/** Decides what a question needs. Pure keyword rules, so the choice can be tested and explained. */
+export function plan(question: string, evidence: Evidence): Plan {
+  if (INJECTION.test(question)) return { kind: "injection" };
+  if (!QUESTION_WORD.test(question) && WRITE_VERB.test(question) && WRITE_TARGET.test(question)) {
+    return { kind: "refuse" };
+  }
+
+  const steps: Step[] = [];
+  const lower = question.toLowerCase();
+
+  const idMatch = PLOT_ID.exec(question)?.[0];
+  if (idMatch !== undefined) {
+    const known = evidence.plots.find((p) => p.id.toLowerCase() === idMatch.toLowerCase());
+    if (known === undefined) return { kind: "unknown-plot", id: idMatch.toUpperCase() };
+    steps.push({ tool: "get_plot", id: known.id }, { tool: "get_estimate", id: known.id });
+  }
+
+  for (const site of evidence.sites) {
+    if (lower.includes(site.site.toLowerCase()))
+      steps.push({ tool: "get_calibration", site: site.site });
+  }
+
+  const conversion = convertStep(question);
+  if (conversion !== null) steps.push(conversion);
+
+  if (
+    /ledger|hash chain|tamper|লেজার/.test(lower) &&
+    /verif|valid|intact|check|ঠিক|যাচাই/.test(lower)
+  ) {
+    steps.push({ tool: "verify_ledger" });
+  }
+  if (/\bsources?\b|licen[cs]e|where does the data|data come|উৎস|লাইসেন্স/.test(lower)) {
+    steps.push({ tool: "list_sources" });
+  }
+  if (
+    steps.length === 0 &&
+    /coverage|bound held|haircut|share withheld|overall|কভারেজ|হেয়ারকাট/.test(lower)
+  ) {
+    steps.push({ tool: "get_overall" });
+  }
+
+  return steps.length > 0 ? { kind: "tools", steps } : { kind: "search" };
+}

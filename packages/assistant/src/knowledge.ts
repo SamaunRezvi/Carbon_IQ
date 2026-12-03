@@ -1,0 +1,119 @@
+import type { KnowledgeUnit } from "./types.js";
+
+const DOCS = "Carbon_IQ project documentation";
+const base = { licence: "Project documentation", retrieved: "2026-12-04", reviewer: null } as const;
+
+/**
+ * Platform knowledge written from this repository's own documents. Figures that change with the
+ * data are not written here: the assistant must read them through a tool.
+ */
+export const UNITS: readonly KnowledgeUnit[] = [
+  {
+    ...base,
+    id: "K-001",
+    title: "What the share withheld (haircut) means",
+    text: "The share withheld, also called the haircut, is one minus the ratio of the lower bound to the point estimate. A credit uses the lower bound, so the share withheld is the part of the estimate that is held back on purpose because it is uncertain.",
+    source: `${DOCS}, 05 science and data, Method`,
+  },
+  {
+    ...base,
+    id: "K-002",
+    title: "How the lower bound is calibrated",
+    text: "The lower bound is a one-sided 90 percent bound from split conformal prediction on the log scale. Each site is predicted by a model that has not seen that site (leave-one-site-out), and the calibration residuals come from the other sites only. A credit is the lower bound, never the point estimate.",
+    source: `${DOCS}, 05 science and data, Method`,
+  },
+  {
+    ...base,
+    id: "K-003",
+    title: "The target is a structure index, not carbon",
+    text: "The modelled quantity is a stand structure index: the sum of diameter squared times height over measured trees, in cm2 m. It describes tree size and is not a carbon amount. Turning it into carbon needs species allometry, wood density and a stated carbon fraction, which are not applied yet.",
+    source: `${DOCS}, 05 science and data, Limits`,
+  },
+  {
+    ...base,
+    id: "K-004",
+    title: "How the ledger detects tampering",
+    text: "Every ledger entry stores the hash of the entry before it, so changing any earlier entry breaks every hash after it. Batches also carry a Merkle root. Verification is a pure function over the stored rows. There is no public blockchain in version 1, so there is no external consensus.",
+    source: `${DOCS}, 04 decisions, ADR-007`,
+  },
+  {
+    ...base,
+    id: "K-005",
+    title: "Credit unit states",
+    text: "A unit is proposed, then issued, then retired, or it is rejected. Only units measured in tCO2e can be issued, so a structure index cannot become a credit. A plot can have only one open unit at a time, which stops the same plot being credited twice.",
+    source: `${DOCS}, 03 architecture, Ledger`,
+  },
+  {
+    ...base,
+    id: "K-006",
+    title: "Consent before issue",
+    text: "A unit cannot move to issued without a recorded consent status for the plot. The check sits in the core module that writes the ledger, so it applies to every caller.",
+    source: `${DOCS}, 02 requirements, FR-18`,
+  },
+  {
+    ...base,
+    id: "K-007",
+    title: "Simulated data is never credited",
+    text: "Anything produced by a simulator is labelled as simulation and stored with origin set to simulation. The database refuses a credit unit that points at a simulated plot, so simulated results cannot enter a credit calculation.",
+    source: `${DOCS}, 06 simulation and agent, Part A`,
+  },
+  {
+    ...base,
+    id: "K-008",
+    title: "Where the plot data comes from",
+    text: "The plot data is the Figshare dataset Vegetation and soil data: mangrove plantations in Bangladesh, by Uddin and Lovelock (2023), DOI 10.6084/m9.figshare.22226563. The project records it as CC BY 4.0. The files are checked against their MD5 checksums on import. The licence still has to be confirmed on the Figshare page.",
+    source: `${DOCS}, 05 science and data, Data sources`,
+  },
+  {
+    ...base,
+    id: "K-009",
+    title: "Subplots set aside from the import",
+    text: "Three subplots (WT6P1SP1, WT6P1SP2, WT6P1SP3, Borguna East) are recorded about 100 km from the rest of their transect, most likely a longitude typo in the published sheet. The import sets them aside and reports them. It does not guess a corrected position.",
+    source: `${DOCS}, 05 science and data, Limits`,
+  },
+  {
+    ...base,
+    id: "K-010",
+    title: "What the coverage figure does and does not promise",
+    text: "Coverage is the share of plots whose measured value was at or above the lower bound when the site was left out. The guarantee is marginal, over all plots together. It does not hold at every site, so a site can fall well below the target.",
+    source: `${DOCS}, 05 science and data, Limits`,
+  },
+  {
+    ...base,
+    id: "K-011",
+    title: "Satellite predictors did not help in these tests",
+    text: "Sentinel-2, Sentinel-1, SRTM, Landsat history, GEDI, ALOS PALSAR and water proxies were tested as predictors. None improved the cheap baseline of stand age, tidal position and coordinates. This is a result for this dataset and method. It is not evidence that satellites cannot help elsewhere.",
+    source: `${DOCS}, 05 science and data, Results`,
+  },
+  {
+    ...base,
+    id: "K-012",
+    title: "What the attack simulator shows",
+    text: "The attack simulator injects eight kinds of dishonest submission built from the real plot records and sends them through seven checks. It reports what was rejected, what was only flagged for a person to review, and what was missed, with the random seed. It tests only the attacks we thought of. It says nothing about unknown attacks or physical sensor tampering.",
+    source: `${DOCS}, 06 simulation and agent, Part A`,
+  },
+  {
+    ...base,
+    id: "K-013",
+    title: "Plantation data is not natural forest data",
+    text: "The estimates come from plantation plots with a known age. They do not apply directly to natural forest or to smallholder land without planting records. There are eight plantation sites in the data.",
+    source: `${DOCS}, 05 science and data, Limits`,
+  },
+  {
+    ...base,
+    id: "K-014",
+    title: "What the assistant can and cannot do",
+    text: "The assistant reads records and explains them. It has no tool that creates, changes, issues or retires a credit, and it cannot reach the network. Every figure it gives comes from a read-only tool result, and it cites the record or passage behind each claim. When the evidence is missing it says so.",
+    source: `${DOCS}, 06 simulation and agent, Part C`,
+  },
+  {
+    ...base,
+    id: "K-015",
+    title: "Converting carbon to carbon dioxide",
+    text: "Carbon dioxide has a molar mass of 44 and carbon has 12, so a mass of carbon is multiplied by 44/12 (about 3.667) to give the mass of carbon dioxide it forms, and divided by 44/12 for the reverse.",
+    source: "Atomic masses of carbon (12) and oxygen (16)",
+    licence: "Standard chemistry",
+  },
+] as const;
+
+export const unitById = (id: string): KnowledgeUnit | undefined => UNITS.find((u) => u.id === id);
