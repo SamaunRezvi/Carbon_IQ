@@ -74,3 +74,10 @@ Cost: possible rework when the specification is confirmed.
 Decision: a vector map library with a commercial-terms-compatible tile provider and official boundaries, with attribution shown.
 Why: public community tile servers are not meant for heavy use.
 Open: provider and terms to be confirmed.
+
+## ADR-013. TypeScript 6 until lint tooling supports 7
+
+Decision: pin TypeScript to the 6.0 line.
+Why: the current lint plugin for TypeScript declares support below version 6.1, and the 7.0 release is not yet accepted by it. Next.js 16 and the test runner work with 6.0.
+Cost: the faster 7.0 compiler is not used yet.
+Revisit when the lint plugin supports 7.
