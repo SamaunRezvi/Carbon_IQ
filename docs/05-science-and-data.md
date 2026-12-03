@@ -1,0 +1,80 @@
+# 05. Science and data plan
+
+Status: draft for owner approval. All figures below were produced from public data by scripts that can be rerun. Items not yet verified are marked.
+
+## Data sources used so far
+
+| Source | Content | Licence | Notes |
+|---|---|---|---|
+| Vegetation and soil data: mangrove plantations in Bangladesh (Figshare, DOI 10.6084/m9.figshare.22226563) | Trees, saplings, soil bulk density and loss on ignition for 8 plantation sites (ages 5 to 42 years) and a Sundarbans reference site | CC BY 4.0 | 202 plantation subplots with tree data, 45 reference subplots |
+| Soil nutrient status at three depths across 57 grid points, Kushtia, Bangladesh, 2024 (Mendeley Data, frkzb57y7p) | Organic matter percent, nitrogen, pH, moisture at 0-20, 20-40, 40-60 cm | CC BY 4.0 | About 8 km by 8 km area. No bulk density |
+| Sentinel-2, Sentinel-1, SRTM, Landsat Collection 2, GEDI L2A and L4A, ALOS PALSAR yearly mosaics, JRC Global Surface Water (via Earth Engine) | Satellite and terrain layers | Open, attribution required | Used for maps and for the tests below |
+
+Sources identified but not yet used: Bangladesh Forest Information System allometric equations and wood densities (free registration), Bangladesh Forest Inventory 2019 (FAO microdata, registration), BARC land resources layers, a national forest inventory methodology paper. Their counts and contents in any compendium are unverified until downloaded.
+
+## Method
+
+- Target for the tests: a stand structure index per subplot, the sum of diameter squared times height over measured trees. It is an index of stand size, not carbon.
+- Models: random forests on small feature sets. Light tuning, fixed seeds.
+- Validation: leave-one-site-out, so every prediction is for a site the model has not seen.
+- Uncertainty: one-sided split conformal bound at 90 percent. Residuals for calibration come from leave-one-site-out predictions on the other sites only.
+- Haircut: one minus the ratio of the lower bound to the point estimate, in original units.
+- Extra measured plots: whole plots at the new site are added with extra weight, and the bound is recalibrated on residuals from those plots when at least nine residuals exist, otherwise the cross-site bound is kept.
+
+## Results
+
+### Baseline with cheap covariates (age, tidal position, coordinates)
+- Leave-one-site-out R squared 0.70 on the log scale. A site-mean baseline scored negative.
+- One-sided 90 percent bound coverage 90.6 percent over 202 subplots.
+- Coverage by site ranged from 65 to 100 percent. Three sites (Mirsharai, Nijhum Dwip, Sitakunda) were between 65 and 72 percent.
+- Median haircut about 50 percent.
+
+### Satellite and related predictors (all negative)
+
+| Predictor family | Result |
+|---|---|
+| Sentinel-2 bands and indices, Sentinel-1 C-band, SRTM elevation and slope | Satellite only R squared 0.07, haircut 72 percent. With age 0.66 (below 0.70) |
+| Landsat annual dry-season NDVI history, 1985 to 2020, to estimate stand age | Age error 8.3 years against 9.1 for a mean baseline. Using the estimated age gave no benefit |
+| GEDI L2A canopy height and L4A biomass density | Footprints within 60 m for 91 of 202 subplots. Correlation with field heights 0.33 to 0.44. No gain |
+| ALOS PALSAR L-band radar | Correlation with the index up to 0.17. Slightly worse when added |
+| Water and tide proxies (inundation frequency, MNDWI percentiles, JRC occurrence and recurrence, distance to open water) | No gain, slightly worse when added |
+| Averaging three subplots into plots | Age-based model improved to R squared 0.80. Satellite still 0.06 |
+
+A check on the extraction showed values were sensible (Sentinel-2 NDVI 0.42 to 0.83 at the plots, correlation 0.93 with Landsat NDVI), so the negative results are not caused by a broken pipeline. Possible reasons are not tested: small plots against 10 m pixels, mixed mud and water pixels, age dominating stand structure in plantations, and a small number of sites.
+
+### Value of measuring extra plots at the new site
+- Larger sites (12 to 18 plots), four plots measured: coverage moved from 98.5 percent to 88.6 percent and haircut from about 52 percent to 35 percent.
+- Smaller, harder sites, three plots measured: coverage rose from about 67 percent to 85 percent, haircut did not fall (about 45 to 52 percent).
+- Model-uncertainty-guided and spread-based plot choice were not clearly better than random. This is not claimed as a benefit.
+- Only three sites were large enough for the four and five plot comparisons.
+
+### Soil organic matter and equivalent soil mass (mangrove soils)
+- Organic matter stock to 50 cm increased with plantation age (about 187, 261 and 290 Mg per ha for 5 to 15, 16 to 30 and 31 to 42 years) and stayed below the reference site.
+- Equivalent soil mass correction changed comparisons little here, because soil mass to 50 cm was similar across groups.
+- The organic matter column in the plantation file does not follow the same formula as in the reference file; recomputed on the reference basis the plantation stocks fall by about 40 percent. The sign of the conclusion holds, the magnitude does not. The protocol in the source paper must be read before use.
+- These are organic matter figures, not carbon. No conversion factor has been applied.
+
+### Kushtia agricultural soil
+- Organic matter 1.2 to 2.7 percent. Correlation of organic matter with moisture in the top layer was about -0.06, so moisture does not predict organic matter in this data.
+- No bulk density, so no stock or equivalent soil mass can be computed.
+
+## Limits
+
+- The target is a stand index, not carbon. Converting to carbon needs species allometry and wood density (Bangladesh Forest Information System, registration required) and a stated carbon fraction.
+- Plantation data (known age) is not the same as natural forest or smallholder farms without records.
+- Eight plantation sites, one reference site, one agricultural area of limited extent.
+- Coverage guarantees are marginal. They do not hold at every site.
+- Results describe this dataset and method. They are not evidence that satellites cannot help elsewhere.
+
+## Verification list before any external claim
+
+1. Read the source paper for the loss-on-ignition protocol and plot sizes.
+2. Obtain allometric equations and wood densities and compute biomass and carbon with cited parameters.
+3. Obtain Bangladesh Forest Inventory 2019 plots for a larger and independent check.
+4. Check emission factors for the emission simulator against the IPCC guidelines and Bangladesh specific sources.
+5. Read the full text of the draft national carbon market framework and the national designated authority documents.
+6. Literature check before any statement of novelty. Related work found so far: conformal prediction for soil organic carbon from remote sensing (Kakhani et al. 2024), smallholder soil carbon accounting comparisons, satellite limits on heterogeneous smallholder plots, knowledge-graph augmented greenwashing detection with abstention, and carbon accounting assistants.
+
+## Reproducibility
+
+Scripts and outputs live in a local research folder that is not part of the repository. Each figure above comes from a script with a fixed seed. When modelling code is written for the product, it will be rebuilt in the repository from the method described here, and the figures will be reproduced from it.
