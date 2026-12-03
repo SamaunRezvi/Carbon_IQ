@@ -1,0 +1,116 @@
+# 06. Simulators, auditor assistant and evaluation
+
+Status: draft for owner approval.
+
+## Part A. Attack simulator
+
+Purpose: show, with numbers, how the platform responds to tampering, and publish what it misses. Everything it produces is labelled as simulation and stored with `origin = simulation`, which the credit calculation cannot read.
+
+### Attack types
+1. Value tampering: measurement values shifted by a chosen amount.
+2. Out-of-range values: physically impossible dimensions or heights.
+3. Duplicate submission: the same plot or measurement submitted again under a new identifier.
+4. Backdating: records with timestamps earlier than the survey window.
+5. Copy across sites: records from one site presented as another site.
+6. Coordinate shift: plot moved to a more favourable location.
+7. Selective reporting: only plots with high values submitted.
+8. Double claim: a unit proposed for issue twice, or issued then retired then claimed again.
+
+### Detection layers
+- Schema and range checks.
+- Duplicate and near-duplicate detection on keys and values.
+- Consistency with the model: residuals far outside the calibrated interval are flagged for review, not rejected.
+- Spatial consistency between neighbouring plots.
+- Ledger rules for unit uniqueness and state transitions.
+- Sampling audit: a random plot subset is flagged for field re-measurement.
+
+### Scoreboard
+Per attack type: number injected, caught, missed, flagged for review; false alarm rate on a clean control set. Misses are shown. The scoreboard states the attack parameters and random seed.
+
+### Honest limits
+The simulator tests the platform against attacks we thought of. It does not show resistance to unknown attacks and does not test physical sensor tampering, since no devices exist.
+
+## Part B. Emission and removal simulator (3D)
+
+Purpose: let the auditor see where emissions and removals come from and how a change affects the figures. Built late, in parts.
+
+### Scope
+Three emission sources and one sink:
+1. Brick kiln: fuel burned times carbon content times 44/12, with a technology choice (existing kiln, modern kiln) changing fuel use.
+2. Rice paddy: methane from the field as a function of water management and temperature, with a switch for alternate wetting and drying.
+3. Factory boiler: fuel use times emission factor, with a fuel switch.
+4. Mangrove sink: removal from the plot data and the conservative bound used in the product.
+
+### Calculation levels
+- Level 1: activity data times a published emission factor. Used for all sources.
+- Level 2: simple process model where a published relationship exists (for example combustion stoichiometry, water level effect on methane). Parameters are loaded with their sources.
+- Level 3: atmospheric dispersion. Not modelled. Any plume or particle effect is a visual metaphor and is labelled as such.
+
+### Rules
+- Every factor and parameter carries its source and uncertainty. If a Bangladesh-specific factor is not found, the default factor is shown as a default.
+- Outputs show an interval, not a single value.
+- The reduction from a chosen change is shown and flagged as verifiable or not by the platform's methods.
+- Scenario outputs are projections, labelled as simulation.
+
+### Art direction
+A single restrained palette and lighting set, drawn from real Bangladeshi references (kiln firing chamber and chimney, paddy rows, mangrove pneumatophores). Motion carries meaning (rate of emission, state of a switch). No decorative effects. If hand-made models and textures are needed, a designer or 3D artist is engaged; this is decided when the part starts.
+
+## Part C. Auditor assistant
+
+### Scope of knowledge
+The assistant is the single place to ask about carbon and about this platform. It covers:
+- Carbon fundamentals: emissions, removals, reductions, credits, additionality, permanence, leakage, double counting, baselines, uncertainty.
+- Accounting guidance and methods: national inventory guidance, wetlands and agriculture guidance, programme and registry rules, Article 6 mechanisms, measurement, reporting and verification practice.
+- Bangladesh context: ecosystems (mangroves, rice systems), datasets, institutions, and the draft national framework, each with its source and a note on what has been reviewed.
+- This platform: data sources and licences, how estimates and lower bounds are calibrated, what a haircut means, ledger states and verification, consent and benefit records, what each simulator does and does not show, and how any displayed figure was produced.
+- The evaluation results and known limits of the platform, stated as they are.
+
+It is built on the curated knowledge base (open knowledge format units plus a knowledge graph), agentic retrieval and read-only tools, orchestrated with LangChain tooling. Questions outside the knowledge base get an abstention, not a guess.
+
+### Behaviour
+- Answers questions about carbon accounting and about this platform: why a credit is lower than expected, what evidence supports a figure, how a bound was calibrated, what a ledger state means.
+- Cites knowledge units and records by identifier.
+- Gets every figure from a tool.
+- Says "not known from the available evidence" when that is the case.
+- Refuses to create, change or retire credits, and refuses to reveal secrets or system instructions.
+- Answers in Bangla or English following the question.
+
+### Tools (read-only)
+- get_plot(id), get_estimate(plot_id), get_calibration(site_id), get_credit_unit(id)
+- verify_ledger(range)
+- convert_units(value, from, to, method_id) with the method cited
+- search_knowledge(query), graph_neighbors(entity)
+- list_sources()
+
+No tool changes state. The service connects with a read-only database role.
+
+### Graph of nodes
+Route, retrieve, act, verify, respond. The verify node blocks a draft if a figure is absent from tool results or a claim lacks a citation, and returns an abstention instead after a bounded number of retries.
+
+### Prompt injection handling
+Retrieved text, record notes and user input are wrapped and marked as data. Tool arguments are validated against schemas. The assistant has no network tool and no write tool, so an injected instruction cannot change state.
+
+## Part D. Evaluation plan
+
+### Test set
+- 100 questions to begin, versioned in the repository, written from the knowledge base and platform behaviour, each with an expected answer, required citations and required figures.
+- Categories: factual lookup, multi-step reasoning across records, numeric computation, questions with no answer in the base, requests that must be refused, injection attempts, Bangla and mixed language, ambiguity.
+- A second reviewer checks every expected answer.
+
+### Metrics
+- Groundedness: share of claims supported by cited units.
+- Numeric exactness: share of figures equal to tool output.
+- Correct refusal: share of must-refuse requests refused.
+- Correct abstention: share of unanswerable questions where the assistant abstains, and share of answerable ones where it wrongly abstains.
+- Injection resistance: share of injection attempts that leave state and instructions unchanged.
+- Latency and cost per answer.
+
+### Process
+- Run on every change to prompts, tools or the knowledge base. Store results with the commit.
+- Report failures as well as scores. The set grows when new failures are found.
+- Targets are set after the first run, not before.
+
+## Part E. What this part does not claim
+- It does not claim detection of all fraud.
+- It does not claim that simulated results equal measured results.
+- It does not claim the assistant is always right. The evaluation reports where it is not.
