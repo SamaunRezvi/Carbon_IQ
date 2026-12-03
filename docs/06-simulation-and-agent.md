@@ -71,6 +71,10 @@ Three emission sources and one sink:
 - The reduction from a chosen change is shown and flagged as verifiable or not by the platform's methods.
 - Scenario outputs are projections, labelled as simulation.
 
+### Built so far: the plot twin
+
+The mangrove sink has a first 3D view at `/twin`, built with Three.js from real survey data. Each tree in a surveyed plot is drawn with its recorded diameter and height, coloured by species, beside the plot's estimate, lower bound and share withheld. The survey has no tree coordinates, crown measurements or plot area, so tree positions (a spiral), crown shape (a standard ellipsoid scaled to height) and any plot area are drawn, not measured, and the page says so. Each subplot has only a few measured trees, so the scenes are sparse. The emission sources (brick kiln, rice paddy, factory boiler) are not built, because their factors have not been verified yet.
+
 ### Art direction
 
 A single restrained palette and lighting set, drawn from real Bangladeshi references (kiln firing chamber and chimney, paddy rows, mangrove pneumatophores). Motion carries meaning (rate of emission, state of a switch). No decorative effects. If hand-made models and textures are needed, a designer or 3D artist is engaged; this is decided when the part starts.

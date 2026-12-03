@@ -11,6 +11,7 @@ const NAV = [
   { href: "/map", label: "Map" },
   { href: "/estimates", label: "Estimates" },
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/twin", label: "Plot twin" },
   { href: "/ledger", label: "Ledger" },
   { href: "/simulator", label: "Simulator" },
   { href: "/assistant", label: "Assistant" },
@@ -50,6 +51,11 @@ const ROOMS = [
     href: "/dashboard",
     title: "Dashboard",
     text: "Charts of reliability, calibration and the evidence base. Every chart has its data table and export.",
+  },
+  {
+    href: "/twin",
+    title: "Plot twin",
+    text: "A surveyed plot rebuilt in 3D from the diameter and height of each measured tree, next to its estimate and credit.",
   },
   {
     href: "/ledger",
