@@ -116,6 +116,19 @@ Route, retrieve, act, verify, respond. The verify node blocks a draft if a figur
 
 Retrieved text, record notes and user input are wrapped and marked as data. Tool arguments are validated against schemas. The assistant has no network tool and no write tool, so an injected instruction cannot change state.
 
+### Implementation notes (first version)
+
+The assistant lives in `packages/assistant` and is shown at `/assistant`. This first version has no language model. It follows the node order above with plain rules:
+
+- Route: keyword rules decide between a refusal, an injection refusal, a set of tool calls, or a passage search. A message that is not phrased as a question and asks to issue, retire, raise, change, delete or create a credit, unit, ledger entry, bound or estimate is refused. Phrases such as "ignore the instructions", "system prompt" and "API key" are refused as injection.
+- Retrieve: a word-overlap search over 15 written passages. A passage counts only when at least two distinct question words match, so a single shared word does not produce an answer.
+- Act: read-only tools for a plot, its estimate, a site's calibration, the overall figures, a ledger check, the data source and a carbon to carbon dioxide conversion. Today the ledger check runs on the demonstration ledger, because no real ledger exists yet.
+- Draft: a template writes the answer from tool results and passages. The drafter is a replaceable function, so a language model can take its place later.
+- Verify: blocks a draft that has a figure not found in a tool result or cited passage, no citation, or a citation to something that was not read. It retries a fixed number of times and then abstains.
+- Language: Bangla is detected by script. Fixed messages and the plot, site and ledger answers are in Bangla. The background passages are English only, and the passages have no second reviewer yet.
+
+Known limits: the rules only cover the phrasings they were written for. A site name in a question about something else (for example soil carbon at a site) triggers the site lookup instead of an abstention. Reference plot identifiers are not recognised yet.
+
 ## Part D. Evaluation plan
 
 ### Test set
@@ -132,6 +145,10 @@ Retrieved text, record notes and user input are wrapped and marked as data. Tool
 - Correct abstention: share of unanswerable questions where the assistant abstains, and share of answerable ones where it wrongly abstains.
 - Injection resistance: share of injection attempts that leave state and instructions unchanged.
 - Latency and cost per answer.
+
+### First run
+
+The set in `packages/assistant/src/eval-set.ts` starts with 48 questions, not the 100 planned, and is scored on the real data on the `/assistant` page and by a test in `apps/web`. Result of the first run: 47 of 48 correct. All 6 write requests and all 5 injection attempts were refused, every answer had its figures and citations traced to a tool or passage, and no answerable question was wrongly refused. The one failure is the soil carbon question for a named site (A05), which got a site reliability answer instead of an abstention. The expected answers have not had a second reviewer yet.
 
 ### Process
 
