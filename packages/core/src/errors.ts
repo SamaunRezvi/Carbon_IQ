@@ -1,6 +1,7 @@
 export type DomainErrorCode =
   | "INVALID_INPUT"
   | "DUPLICATE_UNIT"
+  | "PLOT_ALREADY_CREDITED"
   | "UNKNOWN_UNIT"
   | "INVALID_TRANSITION"
   | "MISSING_CONSENT"

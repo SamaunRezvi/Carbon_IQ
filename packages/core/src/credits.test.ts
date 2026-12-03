@@ -57,6 +57,41 @@ describe("proposing a unit", () => {
   });
 });
 
+describe("one unit per plot", () => {
+  const second = (states: ReturnType<typeof replay>, plotId = "p1") =>
+    proposeUnit(states, { unitId: "u2", plotId, estimate: carbon, estimateRef: "e" });
+
+  it("refuses a second unit for a plot that already has one", () => {
+    expectCode(() => second(replay([proposed()])), "PLOT_ALREADY_CREDITED");
+  });
+
+  it("still refuses after the unit is issued and retired", () => {
+    const events = [proposed(), issueUnit(replay([proposed()]), "u1", "c1")];
+    events.push(retireUnit(replay(events), "u1", "buyer"));
+    expectCode(() => second(replay(events)), "PLOT_ALREADY_CREDITED");
+  });
+
+  it("allows a new unit once the earlier one was rejected", () => {
+    const first = proposed();
+    const rejected = rejectUnit(replay([first]), "u1", "evidence incomplete");
+    expect(second(replay([first, rejected]))).toMatchObject({ unitId: "u2" });
+  });
+
+  it("allows units for different plots", () => {
+    expect(second(replay([proposed()]), "p2")).toMatchObject({ plotId: "p2" });
+  });
+
+  it("refuses a ledger that proposes two units for one plot when it is replayed", () => {
+    const other = proposeUnit(replay([]), {
+      unitId: "u2",
+      plotId: "p1",
+      estimate: carbon,
+      estimateRef: "e",
+    });
+    expectCode(() => replay([proposed(), other]), "PLOT_ALREADY_CREDITED");
+  });
+});
+
 describe("unit lifecycle", () => {
   it("moves from proposed to issued to retired", () => {
     const events: UnitEvent[] = [proposed()];

@@ -55,6 +55,18 @@ function requireUnit(states: UnitStates, unitId: string): UnitRecord {
   return record;
 }
 
+/** A plot may hold one unit at a time. Only a rejected unit frees it, so a plot is never credited twice. */
+function requireFreePlot(states: UnitStates, plotId: string): void {
+  for (const record of states.values()) {
+    if (record.plotId === plotId && record.status !== "rejected") {
+      throw new DomainError(
+        "PLOT_ALREADY_CREDITED",
+        `Plot ${plotId} already has unit ${record.unitId}.`,
+      );
+    }
+  }
+}
+
 function requireTransition(record: UnitRecord, to: UnitStatus): void {
   if (!NEXT[record.status].includes(to)) {
     throw new DomainError("INVALID_TRANSITION", `A ${record.status} unit cannot become ${to}.`);
@@ -79,6 +91,7 @@ export function proposeUnit(
   requireText(plotId, "plotId");
   requireText(estimateRef, "estimateRef");
   if (states.has(unitId)) throw new DomainError("DUPLICATE_UNIT", `Unit ${unitId} already exists.`);
+  requireFreePlot(states, plotId);
   const { point, lower, level } = estimate;
   if (![point, lower, level].every(Number.isFinite) || lower < 0 || lower > point) {
     throw new DomainError("INVALID_INPUT", "Estimate must be finite with 0 <= lower <= point.");
@@ -137,6 +150,7 @@ function applyInPlace(states: Map<string, UnitRecord>, event: UnitEvent): void {
     if (states.has(event.unitId)) {
       throw new DomainError("DUPLICATE_UNIT", `Unit ${event.unitId} is proposed twice.`);
     }
+    requireFreePlot(states, event.plotId);
     states.set(event.unitId, {
       unitId: event.unitId,
       plotId: event.plotId,

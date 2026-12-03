@@ -36,6 +36,11 @@ describe("runScoreboard", () => {
     expect(rates[rates.length - 1] ?? 0).toBeGreaterThanOrEqual(rates[0] ?? 1);
   });
 
+  it("catches a second unit for a plot that already has one", () => {
+    const variant = board.ledger.find((v) => v.variant.startsWith("Propose a second unit"));
+    expect(variant?.caught).toBe(variant?.injected);
+  });
+
   it("records each double-claim variant", () => {
     const names = board.ledger.map((v) => v.variant);
     expect(names).toContain("Propose the same unit twice");
