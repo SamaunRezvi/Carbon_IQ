@@ -13,6 +13,8 @@ export interface Built {
   readonly roots: Matrix4[];
   /** Plank buttresses at the stem base. */
   readonly buttresses: Matrix4[];
+  /** Where the stem is at breast height (1.3 m), the height the diameter is measured at. */
+  readonly breast: { readonly at: Vector3; readonly radius: number } | null;
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -336,5 +338,19 @@ export function buildTree(
   parts.forEach((p) => {
     p.dispose();
   });
-  return { wood, leaves, roots, buttresses };
+  let breast: Built["breast"] = null;
+  const tb = (1.3 + 0.3) / (height + 0.3);
+  if (tb < 1) {
+    const f = tb * steps;
+    const i0 = Math.floor(f);
+    const i1 = Math.min(i0 + 1, steps);
+    const k = f - i0;
+    const p0 = stemPoints[i0] ?? new Vector3();
+    const p1 = stemPoints[i1] ?? p0;
+    breast = {
+      at: p0.clone().lerp(p1, k),
+      radius: (stemRadii[i0] ?? radius) * (1 - k) + (stemRadii[i1] ?? radius) * k,
+    };
+  }
+  return { wood, leaves, roots, buttresses, breast };
 }

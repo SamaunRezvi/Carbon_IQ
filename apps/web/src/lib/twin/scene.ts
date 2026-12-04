@@ -195,7 +195,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     });
   });
 
-  // Context trees fill the spiral beyond the rope, except along the line of sight to the plot.
+  // Context trees fill the spiral beyond the rope, leaving a strip clear around the plot and a
+  // wider gap along the line of sight, so the plot can be seen from the overview.
   let slot = options.trees.length + 5;
   const facing = (x: number, z: number): number => {
     const a = Math.atan2(z, x) - viewAngle;
@@ -203,7 +204,10 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   };
   options.context.forEach((tree, i) => {
     let [x, z] = spiral(slot, layout);
-    while (Math.hypot(x, z) < distance + 6 && facing(x, z) < 0.45) {
+    while (
+      Math.hypot(x, z) < ring + 4 ||
+      (Math.hypot(x, z) < distance + 10 && facing(x, z) < 0.62)
+    ) {
       slot += 1;
       [x, z] = spiral(slot, layout);
     }
@@ -405,6 +409,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   scene.add(groups.focus, groups.context, groups.sapling);
   const markLevel = Math.max(water + 0.9, 0.6);
 
+  const marks: { at: THREE.Vector3; radius: number }[] = [];
   for (const p of placed) {
     const form = formOf(p.tree.species);
     const built = buildTree(form, p.tree.height, p.tree.dbh, p.seed, p.detail, groundAt, p.at);
@@ -474,6 +479,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     }
 
     groups[p.group].add(holder);
+    if (p.group === "focus" && built.breast !== null) {
+      marks.push({ at: built.breast.at.clone().add(p.at), radius: built.breast.radius });
+    }
     for (const part of [wood, foliage]) {
       pickable.set(part, p.label);
       highlight.set(part, woodMaterial);
@@ -574,34 +582,60 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   scene.add(litter, holes);
   disposables.push(litterTex, flat, litterMaterial, holeGeometry, holeMaterial);
 
-  // Drawn boundary around this plot's trees, on stakes, and a 2 m ranging pole for scale.
-  const rope: THREE.Vector3[] = [];
-  for (let i = 0; i <= 96; i += 1) {
-    const a = (i / 96) * Math.PI * 2;
+  // Field marks, drawn: each measured tree carries a paint band at 1.3 m, where its diameter is
+  // taken, and the plot is fenced with orange flagging tape on stakes, as survey crews do.
+  const bandGeometry = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true);
+  const bandMaterial = new THREE.MeshStandardMaterial({ color: "#e9c440", roughness: 0.55 });
+  const bands = new THREE.InstancedMesh(bandGeometry, bandMaterial, Math.max(marks.length, 1));
+  bands.count = marks.length;
+  marks.forEach((m, i) => {
+    bands.setMatrixAt(
+      i,
+      new THREE.Matrix4().compose(
+        m.at,
+        new THREE.Quaternion(),
+        new THREE.Vector3(m.radius * 1.04 + 0.004, 0.07, m.radius * 1.04 + 0.004),
+      ),
+    );
+  });
+  bands.receiveShadow = true;
+  scene.add(bands);
+
+  const stakes = 12;
+  const tapeHeight = 1.0;
+  const tape: THREE.Vector3[] = [];
+  const perSpan = 10;
+  for (let i = 0; i < stakes * perSpan; i += 1) {
+    const a = (i / (stakes * perSpan)) * Math.PI * 2;
     const x = Math.cos(a) * ring;
     const z = Math.sin(a) * ring;
-    rope.push(new THREE.Vector3(x, Math.max(groundAt(x, z), water) + 0.35, z));
+    // The tape sags a little between stakes.
+    const sag = Math.sin(((i % perSpan) / perSpan) * Math.PI) * 0.14;
+    tape.push(new THREE.Vector3(x, Math.max(groundAt(x, z), water) + tapeHeight - sag, z));
   }
   const ropeGeometry = new THREE.TubeGeometry(
-    new THREE.CatmullRomCurve3(rope, true),
-    192,
-    0.01,
+    new THREE.CatmullRomCurve3(tape, true),
+    stakes * perSpan * 2,
+    0.014,
     4,
     true,
   );
-  const ropeMaterial = new THREE.MeshStandardMaterial({ color: "#d9cfa6", roughness: 0.85 });
-  scene.add(new THREE.Mesh(ropeGeometry, ropeMaterial));
-  const stakeGeometry = new THREE.CylinderGeometry(0.025, 0.02, 0.6, 6);
+  const ropeMaterial = new THREE.MeshStandardMaterial({ color: "#ee6a22", roughness: 0.6 });
+  const ropeMesh = new THREE.Mesh(ropeGeometry, ropeMaterial);
+  ropeMesh.castShadow = true;
+  scene.add(ropeMesh);
+  const stakeGeometry = new THREE.CylinderGeometry(0.025, 0.02, tapeHeight + 0.35, 6);
   const stakeMaterial = new THREE.MeshStandardMaterial({ color: "#8f7049", roughness: 0.9 });
-  for (let i = 0; i < 8; i += 1) {
-    const a = (i / 8) * Math.PI * 2;
+  for (let i = 0; i < stakes; i += 1) {
+    const a = (i / stakes) * Math.PI * 2;
     const stake = new THREE.Mesh(stakeGeometry, stakeMaterial);
     const x = Math.cos(a) * ring;
     const z = Math.sin(a) * ring;
-    stake.position.set(x, groundAt(x, z) + 0.2, z);
+    stake.position.set(x, groundAt(x, z) + (tapeHeight + 0.35) / 2 - 0.15, z);
     stake.castShadow = true;
     scene.add(stake);
   }
+  disposables.push(bandGeometry, bandMaterial);
   const poleTex = pole();
   const poleGeometry = new THREE.CylinderGeometry(0.02, 0.02, 2, 10);
   const poleMaterial = new THREE.MeshStandardMaterial({ map: poleTex, roughness: 0.6 });
@@ -634,12 +668,16 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   controls.listenToKeyEvents(renderer.domElement);
   const view = (name: View): void => {
     if (name === "overview") {
+      // A drone's view: high and to one side, looking down across the plot at about 30 degrees.
+      const reach = Math.max(ring * 2.25, tallest * 1.5);
+      const pitch = THREE.MathUtils.degToRad(30);
+      const lookY = tallest * 0.24;
       camera.position.set(
-        Math.cos(viewAngle) * distance,
-        Math.max(4, tallest * 0.55),
-        Math.sin(viewAngle) * distance,
+        Math.cos(viewAngle) * reach * Math.cos(pitch),
+        lookY + reach * Math.sin(pitch),
+        Math.sin(viewAngle) * reach * Math.cos(pitch),
       );
-      controls.target.set(0, tallest * 0.32, 0);
+      controls.target.set(0, lookY, 0);
       camera.fov = 50;
     } else {
       const edge = ring + 0.6;
