@@ -151,7 +151,8 @@ export default async function TwinPage({ searchParams }: Props) {
         stain on the lower stems, and the water, which is set by tidal position as an illustration
         because the survey did not record the tide. The trees outside the rope were measured in
         other plots of the same site and are placed here only for context. The red and white pole is
-        2 m with bands every 0.5 m.
+        2 m with bands every 0.5 m. The sky, mud, bark and leaves are photographs (the leaves are of
+        another tree, used for their shape), so they show what such things look like, not this plot.
       </p>
 
       <details>
@@ -187,7 +188,8 @@ export default async function TwinPage({ searchParams }: Props) {
         </table>
       </details>
       <p className="muted">
-        Source: {plots.source.title}, {plots.source.attribution} {plots.source.licence}.
+        Source: {plots.source.title}, {plots.source.attribution} {plots.source.licence}. Sky and
+        textures: Poly Haven, CC0 (<a href="/twin/CREDITS.txt">list of files</a>).
       </p>
     </main>
   );

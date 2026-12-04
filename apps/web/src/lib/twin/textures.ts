@@ -5,7 +5,8 @@ import {
   SRGBColorSpace,
   type Texture,
 } from "three";
-import { fbm, noise2 } from "./noise";
+import { LEAF_BOXES } from "./assets";
+import { fbm } from "./noise";
 import { between, rng } from "./random";
 
 /** Blends four shifted copies so the pattern repeats without a visible seam. */
@@ -36,44 +37,6 @@ function finish(c: HTMLCanvasElement, colour: boolean): Texture {
   return t;
 }
 
-/** Grey estuarine mud with wetter, darker patches and fine grit. Also returns a bump map. */
-export function mud(): { map: Texture; bump: Texture } {
-  const size = 512;
-  const [c, ctx] = canvas(size, size);
-  const [b, bctx] = canvas(size, size);
-  const img = ctx.createImageData(size, size);
-  const bump = bctx.createImageData(size, size);
-  const r = rng(7);
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      // Tileable by sampling noise on a torus-like wrap.
-      const u = x / size;
-      const v = y / size;
-      const n = tile(
-        (a, c2) => fbm(a * 8, c2 * 8, 5, 3) * 0.6 + fbm(a * 32, c2 * 32, 3, 9) * 0.4,
-        u,
-        v,
-      );
-      const wet = tile((a, c2) => fbm(a * 3, c2 * 3, 3, 21), u, v);
-      const grit = r() * 0.08;
-      const shade = 0.55 + (n - 0.5) * 0.5 - (wet > 0.55 ? (wet - 0.55) * 0.9 : 0) + grit;
-      const i = (y * size + x) * 4;
-      img.data[i] = Math.round(112 * shade);
-      img.data[i + 1] = Math.round(100 * shade);
-      img.data[i + 2] = Math.round(78 * shade);
-      img.data[i + 3] = 255;
-      const h = Math.round(255 * (n * 0.8 + grit));
-      bump.data[i] = h;
-      bump.data[i + 1] = h;
-      bump.data[i + 2] = h;
-      bump.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  bctx.putImageData(bump, 0, 0);
-  return { map: finish(c, true), bump: finish(b, false) };
-}
-
 /** Turns a grey height image into a tangent-space normal map. */
 function normalFrom(height: ImageData, strength: number): HTMLCanvasElement {
   const { width: w, height: h, data } = height;
@@ -97,95 +60,100 @@ function normalFrom(height: ImageData, strength: number): HTMLCanvasElement {
   return c;
 }
 
-/** Bark with long vertical fissures, in grey so each species can tint it, with its normal map. */
-export function bark(): { map: Texture; normal: Texture } {
-  const w = 256;
-  const h = 512;
-  const [c, ctx] = canvas(w, h);
-  const img = ctx.createImageData(w, h);
-  for (let y = 0; y < h; y += 1) {
-    for (let x = 0; x < w; x += 1) {
-      const u = x / w;
-      const fissure = Math.abs(
-        Math.sin(u * Math.PI * 14 + tile((a, c2) => fbm(a * 6, c2 * 2, 3, 5), u, y / h) * 5),
-      );
-      const grain = tile((a, c2) => fbm(a * 20, c2 * 60, 3, 11), u, y / h);
-      const lichen = tile((a, c2) => fbm(a * 5, c2 * 9, 3, 31), u, y / h);
-      const v =
-        0.55 + grain * 0.35 - (fissure < 0.18 ? 0.35 : 0) + noise2(x * 0.7, y * 0.7, 2) * 0.06;
-      const g = Math.min(1, Math.max(0, v));
-      const i = (y * w + x) * 4;
-      // Pale lichen patches are common on mangrove stems.
-      const pale = lichen > 0.62 ? (lichen - 0.62) * 1.6 : 0;
-      img.data[i] = Math.round(Math.min(1, g + pale * 0.3) * 255);
-      img.data[i + 1] = Math.round(Math.min(1, g + pale * 0.32) * 255);
-      img.data[i + 2] = Math.round(Math.min(1, g + pale * 0.22) * 255);
-      img.data[i + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-  return { map: finish(c, true), normal: finish(normalFrom(img, 3), false) };
-}
-
-function drawLeaf(
+/** Draws one photographed leaf with its stalk at the origin, pointing along angle a. */
+function placeLeaf(
   ctx: CanvasRenderingContext2D,
+  sheet: HTMLImageElement,
+  box: readonly [number, number, number, number],
+  a: number,
   length: number,
-  width: number,
-  light: number,
-  yellow: number,
+  narrow: number,
 ): void {
-  const grad = ctx.createLinearGradient(-length / 2, 0, length / 2, 0);
-  const r = Math.round(light * (0.78 + yellow * 0.4));
-  const g = Math.round(light);
-  const b = Math.round(light * (0.62 - yellow * 0.3));
-  grad.addColorStop(0, `rgb(${String(r - 25)}, ${String(g - 25)}, ${String(b - 20)})`);
-  grad.addColorStop(1, `rgb(${String(r + 10)}, ${String(g + 10)}, ${String(b)})`);
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.moveTo(-length / 2, 0);
-  ctx.quadraticCurveTo(0, -width, length / 2, 0);
-  ctx.quadraticCurveTo(0, width, -length / 2, 0);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(40, 50, 25, 0.45)";
-  ctx.lineWidth = 0.8;
-  ctx.beginPath();
-  ctx.moveTo(-length / 2, 0);
-  ctx.lineTo(length / 2, 0);
-  ctx.stroke();
+  const [bx, by, bw, bh] = box;
+  const width = (length * bw * narrow) / bh;
+  ctx.save();
+  ctx.rotate(a + Math.PI / 2);
+  ctx.drawImage(sheet, bx, by, bw, bh, -width / 2, -length, width, length);
+  ctx.restore();
 }
 
 /**
- * A spray of leaves on transparent ground, tinted per species and per card. Narrow leaves suit
- * Sonneratia apetala, broad ones the rest.
+ * A spray of real leaves on transparent ground: a few shoots from one stem with the leaves
+ * crowded towards the shoot tips, as on most mangroves. Narrow suits Sonneratia apetala.
  */
-export function leaves(shape: "narrow" | "broad"): Texture {
-  const size = 256;
+export function leafSpray(sheet: HTMLImageElement, shape: "narrow" | "broad"): Texture {
+  const size = 512;
   const [c, ctx] = canvas(size, size);
+  ctx.imageSmoothingQuality = "high";
   const r = rng(shape === "narrow" ? 11 : 12);
-  // Twigs first, so leaves sit on them.
-  ctx.strokeStyle = "rgba(70, 60, 45, 0.9)";
-  ctx.lineWidth = 2;
-  for (let i = 0; i < 5; i += 1) {
-    ctx.beginPath();
-    ctx.moveTo(size / 2, size * 0.95);
-    ctx.quadraticCurveTo(
-      between(r, 40, 216),
-      between(r, 90, 160),
-      between(r, 20, 236),
-      between(r, 20, 90),
-    );
-    ctx.stroke();
-  }
-  for (let i = 0; i < 150; i += 1) {
-    const angle = between(r, 0, Math.PI * 2);
-    const dist = Math.pow(r(), 0.55) * size * 0.44;
-    const length = shape === "narrow" ? between(r, 22, 36) : between(r, 18, 30);
-    const width = shape === "narrow" ? length * 0.16 : length * 0.32;
-    ctx.save();
-    ctx.translate(size / 2 + Math.cos(angle) * dist, size / 2 + Math.sin(angle) * dist);
-    ctx.rotate(between(r, 0, Math.PI * 2));
-    drawLeaf(ctx, length, width, between(r, 130, 230), r() < 0.06 ? between(r, 0.4, 1) : 0);
-    ctx.restore();
+  const narrow = shape === "narrow" ? 0.42 : 0.85;
+  const pick = (): readonly [number, number, number, number] =>
+    LEAF_BOXES[Math.floor(r() * LEAF_BOXES.length)] ?? [0, 0, 1, 1];
+  const shoots = 9;
+  for (let s = 0; s < shoots; s += 1) {
+    const base = { x: size / 2 + between(r, -20, 20), y: size * 0.98 };
+    // Shoot tips spread over the upper part of the card, kept off its edges.
+    const toward = -Math.PI / 2 + ((s + 0.5) / shoots - 0.5) * 2.6 + between(r, -0.12, 0.12);
+    const spread = between(r, 140, 185);
+    const tipX = size / 2 + Math.cos(toward) * spread;
+    const tipY = size * 0.46 + Math.sin(toward) * spread;
+    const bow = between(r, -40, 40);
+    const dx = tipX - base.x;
+    const dy = tipY - base.y;
+    const len = Math.hypot(dx, dy);
+    const point = (t: number): { x: number; y: number; a: number } => {
+      const curve = Math.sin(Math.PI * t) * bow;
+      const slope = Math.cos(Math.PI * t) * Math.PI * bow;
+      return {
+        x: base.x + dx * t + (-dy / len) * curve,
+        y: base.y + dy * t + (dx / len) * curve,
+        a: Math.atan2(dy + (dx / len) * slope, dx + (-dy / len) * slope),
+      };
+    };
+    ctx.strokeStyle = "rgba(88, 74, 52, 0.95)";
+    ctx.lineCap = "round";
+    for (let i = 0; i < 12; i += 1) {
+      const p0 = point(i / 12);
+      const p1 = point((i + 1) / 12);
+      ctx.lineWidth = 4.5 - i * 0.3;
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.stroke();
+    }
+    // Pairs along the outer part of the shoot, then a rosette at the tip.
+    const pairs = 6;
+    for (let i = 0; i < pairs; i += 1) {
+      const p = point(0.45 + (i / pairs) * 0.5);
+      const length = between(r, 56, 74) * (0.85 + i * 0.05);
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        placeLeaf(
+          ctx,
+          sheet,
+          pick(),
+          p.a + side * between(r, 0.6, 1.1),
+          length,
+          narrow * between(r, 0.75, 1.05),
+        );
+        ctx.restore();
+      }
+    }
+    const tip = point(1);
+    for (let k = 0; k < 8; k += 1) {
+      ctx.save();
+      ctx.translate(tip.x, tip.y);
+      placeLeaf(
+        ctx,
+        sheet,
+        pick(),
+        tip.a + between(r, -1.3, 1.3),
+        between(r, 60, 78),
+        narrow * between(r, 0.7, 1.05),
+      );
+      ctx.restore();
+    }
   }
   const t = finish(c, true);
   t.wrapS = ClampToEdgeWrapping;
@@ -193,12 +161,15 @@ export function leaves(shape: "narrow" | "broad"): Texture {
   return t;
 }
 
-/** One fallen leaf, for the litter on the mud. */
-export function fallenLeaf(): Texture {
-  const [c, ctx] = canvas(64, 64);
-  ctx.translate(32, 32);
-  ctx.rotate(0.6);
-  drawLeaf(ctx, 52, 14, 170, 0.9);
+/** One fallen leaf, yellowed and browned, for the litter on the mud. */
+export function fallenLeaf(sheet: HTMLImageElement): Texture {
+  const [c, ctx] = canvas(128, 128);
+  ctx.translate(64 - 30, 64 + 30);
+  placeLeaf(ctx, sheet, LEAF_BOXES[1] ?? [0, 0, 1, 1], -Math.PI / 4, 118, 0.9);
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "rgba(122, 84, 38, 0.6)";
+  ctx.fillRect(0, 0, 128, 128);
   const t = finish(c, true);
   t.wrapS = ClampToEdgeWrapping;
   t.wrapT = ClampToEdgeWrapping;

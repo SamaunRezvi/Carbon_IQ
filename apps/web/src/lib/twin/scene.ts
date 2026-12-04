@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { Sky } from "three/examples/jsm/objects/Sky.js";
 import { Water } from "three/examples/jsm/objects/Water.js";
+import { type Assets, SKY_SUN } from "./assets";
 import { fbm } from "./noise";
 import { between, hashString, rng } from "./random";
 import { formOf } from "./species";
-import { bark, fallenLeaf, leaves, mud, pole, waterNormals } from "./textures";
+import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
 import { buildTree } from "./tree";
 
 export interface TwinTree {
@@ -27,6 +27,7 @@ export interface TwinOptions {
   readonly reducedMotion: boolean;
   /** Lighter settings for phones and small laptops. */
   readonly light: boolean;
+  readonly assets: Assets;
 }
 
 export interface Twin {
@@ -80,7 +81,7 @@ function stainWood(geometry: THREE.BufferGeometry, mark: number): void {
     const y = pos.getY(i);
     const mudLine = THREE.MathUtils.smoothstep(y, 0.05, 0.35);
     const silt = THREE.MathUtils.smoothstep(y, mark - 0.2, mark + 0.25);
-    const shade = 0.42 + mudLine * 0.33 + silt * 0.25;
+    const shade = 0.62 + mudLine * 0.23 + silt * 0.2;
     colours[i * 3] = shade * (1.02 - (1 - silt) * 0.05);
     colours[i * 3 + 1] = shade;
     colours[i * 3 + 2] = shade * (0.95 - (1 - mudLine) * 0.1);
@@ -104,53 +105,37 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.light ? 1.25 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.6;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.2;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   host.appendChild(renderer.domElement);
   renderer.domElement.setAttribute("tabindex", "0");
+  const { assets } = options;
+  const sharp = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 
+  // A photographed sky (partly cloudy, sun high) lights the scene and fills the background.
+  // Its horizon colour sets the haze, so distant mud fades into the sky without a seam.
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog("#c4ccc6", 60, 280);
-
-  // A humid morning sky with broken cloud, as is common on the coast outside the monsoon.
-  const sun = new THREE.Vector3().setFromSphericalCoords(
-    1,
-    THREE.MathUtils.degToRad(52),
-    THREE.MathUtils.degToRad(140),
-  );
-  const skySettings: Record<string, unknown> = {
-    turbidity: 9,
-    rayleigh: 2,
-    mieCoefficient: 0.007,
-    mieDirectionalG: 0.82,
-    cloudCoverage: 0.45,
-    cloudDensity: 0.55,
-    cloudElevation: 0.55,
-    sunPosition: sun,
-  };
-  const makeSky = (): Sky => {
-    const s = new Sky();
-    s.scale.setScalar(1000);
-    for (const [name, value] of Object.entries(skySettings)) {
-      const u = s.material.uniforms[name];
-      if (u !== undefined) u.value = value;
-    }
-    return s;
-  };
-  const sky = makeSky();
-  scene.add(sky);
-  const skyCopy = makeSky();
-  const skyScene = new THREE.Scene();
-  skyScene.add(skyCopy);
+  scene.background = assets.sky;
+  scene.backgroundIntensity = 0.85;
+  scene.fog = new THREE.Fog("#9a9fac", 70, 330);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(skyScene).texture;
+  const environment = pmrem.fromEquirectangular(assets.sky).texture;
   scene.environment = environment;
-  scene.environmentIntensity = 0.4;
+  scene.environmentIntensity = 1;
 
-  scene.add(new THREE.HemisphereLight("#e3e6d8", "#3b3124", 0.3));
-  const light = new THREE.DirectionalLight("#ffe6c4", 2.6);
+  // The sun where it is in the photo, so shadows agree with the sky.
+  const azimuth = (SKY_SUN.u - 0.5) * Math.PI * 2;
+  const elevation = (0.5 - SKY_SUN.v) * Math.PI;
+  const sun = new THREE.Vector3(
+    Math.cos(elevation) * Math.cos(azimuth),
+    Math.sin(elevation),
+    Math.cos(elevation) * Math.sin(azimuth),
+  );
+
+  scene.add(new THREE.HemisphereLight("#dfe6ee", "#5d6440", 0.5));
+  const light = new THREE.DirectionalLight("#fff0dc", 2.9);
   light.position.copy(sun).multiplyScalar(90);
   light.castShadow = true;
   const shadowSize = options.light ? 1024 : 2048;
@@ -185,7 +170,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const ring = SPACING * Math.sqrt(options.trees.length + 0.6) + 2.2;
   const tallest = Math.max(...options.trees.map((t) => t.height), 6);
   const distance = Math.max(ring * 2.4, tallest * 1.3);
-  const viewAngle = Math.PI * 1.25;
+  // The sun over the viewer's shoulder and to one side: crowns lit, stems and roots modelled.
+  const viewAngle = azimuth - 0.75;
 
   const sr = rng(hashString(`${options.plotId}-saplings`));
   options.saplings.forEach((tree, i) => {
@@ -231,15 +217,19 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     });
   });
 
-  // Mud, darker where it stays wet, greener with algae at the waterline, and shaded under crowns.
-  const mudTex = mud();
-  mudTex.map.repeat.set(40, 40);
-  mudTex.bump.repeat.set(40, 40);
+  // Photographed mud, darker and glossy where it stays wet, greener with algae at the waterline,
+  // shaded under crowns, with broad patches so the tiled photo does not read as a pattern.
+  const tiles = 260 / 2.2;
+  for (const t of [assets.mud.map, assets.mud.normal, assets.mud.rough]) {
+    t.repeat.set(tiles, tiles);
+    t.anisotropy = sharp;
+  }
   const segments = options.light ? 180 : 260;
   const groundGeometry = new THREE.PlaneGeometry(260, 260, segments, segments);
   groundGeometry.rotateX(-Math.PI / 2);
   const gpos = groundGeometry.getAttribute("position");
   const colours = new Float32Array(gpos.count * 3);
+  const wetness = new Float32Array(gpos.count);
   const crowns = placed
     .filter((p) => p.group !== "sapling")
     .map((p) => ({
@@ -252,40 +242,63 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const z = gpos.getZ(i);
     const y = groundAt(x, z);
     gpos.setY(i, y);
-    const wet = THREE.MathUtils.clamp(1 - (y - water) / 0.4, 0, 1);
-    const algae = Math.exp(-Math.pow((y - water - 0.06) / 0.06, 2)) * 0.6;
+    const wet = THREE.MathUtils.clamp(1 - (y - water) / 0.35, 0, 1);
+    const puddle = THREE.MathUtils.smoothstep(fbm(x * 0.09 + 3, z * 0.09 + 7, 3, 13), 0.6, 0.72);
+    wetness[i] = Math.max(wet, puddle * 0.8);
+    const algae = Math.exp(-Math.pow((y - water - 0.06) / 0.07, 2)) * 0.5;
+    const patch = fbm(x * 0.05 + 40, z * 0.05 + 40, 3, 17) - 0.5;
     let shade = 0;
     for (const c of crowns) {
       const d2 = (c.x - x) ** 2 + (c.z - z) ** 2;
-      if (d2 < c.r * c.r * 4) shade += Math.exp(-d2 / (c.r * c.r)) * 0.18;
+      if (d2 < c.r * c.r * 4) shade += Math.exp(-d2 / (c.r * c.r)) * 0.16;
     }
-    const base = (0.95 - wet * 0.3) * (1 - Math.min(shade, 0.45));
-    colours[i * 3] = base * (1 - algae * 0.25);
-    colours[i * 3 + 1] = base * (0.93 + algae * 0.12);
-    colours[i * 3 + 2] = base * (0.8 - algae * 0.15);
+    const base = (1.08 + patch * 0.35 - (wetness[i] ?? 0) * 0.28) * (1 - Math.min(shade, 0.4));
+    colours[i * 3] = base * (0.98 - algae * 0.25 + patch * 0.05);
+    colours[i * 3 + 1] = base * (0.97 + algae * 0.1);
+    colours[i * 3 + 2] = base * (0.95 - algae * 0.2);
   }
   groundGeometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
+  groundGeometry.setAttribute("wet", new THREE.BufferAttribute(wetness, 1));
   groundGeometry.computeVertexNormals();
   const groundMaterial = new THREE.MeshStandardMaterial({
-    map: mudTex.map,
-    bumpMap: mudTex.bump,
-    bumpScale: 1.4,
-    roughness: 0.78,
+    map: assets.mud.map,
+    normalMap: assets.mud.normal,
+    normalScale: new THREE.Vector2(1.1, 1.1),
+    roughnessMap: assets.mud.rough,
+    roughness: 1,
     vertexColors: true,
+    envMapIntensity: 0.8,
   });
+  // Wet mud is smooth enough to mirror the sky; its relief also softens under the film of water.
+  groundMaterial.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      `attribute float wet;\nvarying float vWet;\n${shader.vertexShader}`.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvWet = wet;",
+      );
+    shader.fragmentShader = `varying float vWet;\n${shader.fragmentShader}`
+      .replace(
+        "#include <roughnessmap_fragment>",
+        "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, vWet);",
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        "#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, vWet * 0.6));",
+      );
+  };
   const ground = new THREE.Mesh(groundGeometry, groundMaterial);
   ground.receiveShadow = true;
   scene.add(ground);
 
   // Silty estuary water with reflections of the trees and sky.
   const ripples = waterNormals();
-  const waterMesh = new Water(new THREE.PlaneGeometry(400, 400), {
+  const waterMesh = new Water(new THREE.PlaneGeometry(1600, 1600), {
     textureWidth: options.light ? 256 : 512,
     textureHeight: options.light ? 256 : 512,
     waterNormals: ripples,
     sunDirection: sun.clone().normalize(),
     sunColor: "#fff1d8",
-    waterColor: "#2b281b",
+    waterColor: "#3a3626",
     distortionScale: 0.9,
     fog: true,
     alpha: 0.95,
@@ -296,8 +309,11 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   if (waterSize !== undefined) waterSize.value = 6;
   scene.add(waterMesh);
 
-  const barkTex = bark();
-  const leafTex = { narrow: leaves("narrow"), broad: leaves("broad") };
+  for (const t of [assets.bark.map, assets.bark.normal]) t.anisotropy = sharp;
+  const leafTex = {
+    narrow: leafSpray(assets.leaves, "narrow"),
+    broad: leafSpray(assets.leaves, "broad"),
+  };
   const rootGeometry = new THREE.ConeGeometry(1, 1, 6, 1, true);
   rootGeometry.translate(0, 0.5, 0);
   const rootMaterial = new THREE.MeshStandardMaterial({ color: "#5a4c3c", roughness: 0.95 });
@@ -319,13 +335,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const disposables: { dispose(): void }[] = [
     groundGeometry,
     groundMaterial,
-    mudTex.map,
-    mudTex.bump,
     ripples,
     waterMesh.geometry,
     waterMesh.material,
-    barkTex.map,
-    barkTex.normal,
     leafTex.narrow,
     leafTex.broad,
     rootGeometry,
@@ -349,11 +361,15 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   ): THREE.MeshStandardMaterial {
     const m = new THREE.MeshStandardMaterial({
       map: leafTex[shape],
-      color: colour,
-      alphaTest: 0.45,
+      // The leaves are photographed, so the species colour only nudges them.
+      color: new THREE.Color(colour).lerp(new THREE.Color("#ffffff"), 0.35),
+      alphaTest: 0.5,
       side: THREE.DoubleSide,
-      roughness: 0.88,
-      envMapIntensity: 0.18,
+      roughness: 0.72,
+      envMapIntensity: 0.12,
+      // Sunlight passing through leaves keeps shaded foliage green rather than sky blue.
+      emissive: new THREE.Color(colour).multiplyScalar(0.22),
+      emissiveMap: leafTex[shape],
     });
     const sway = options.reducedMotion ? "0.0" : "1.0";
     m.onBeforeCompile = (shader) => {
@@ -396,12 +412,13 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     holder.position.copy(p.at);
 
     const woodMaterial = new THREE.MeshStandardMaterial({
-      map: barkTex.map,
-      normalMap: barkTex.normal,
-      normalScale: new THREE.Vector2(0.9, 0.9),
-      color: form.bark,
+      map: assets.bark.map,
+      normalMap: assets.bark.normal,
+      normalScale: new THREE.Vector2(1.2, 1.2),
+      // The bark is photographed; the species colour only shifts it a little.
+      color: new THREE.Color(form.bark).lerp(new THREE.Color("#ffffff"), 0.7).multiplyScalar(1.35),
       roughness: 1,
-      envMapIntensity: 0.25,
+      envMapIntensity: 0.6,
       vertexColors: true,
     });
     const wood = new THREE.Mesh(built.wood, woodMaterial);
@@ -463,7 +480,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   }
 
   // Litter and crab burrows on the exposed mud inside and around the plot.
-  const litterTex = fallenLeaf();
+  const litterTex = fallenLeaf(assets.leaves);
   const flat = new THREE.PlaneGeometry(1, 1);
   flat.rotateX(-Math.PI / 2);
   const litterMaterial = new THREE.MeshStandardMaterial({
@@ -665,10 +682,6 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       renderer.domElement.removeEventListener("pointermove", onMove);
       controls.dispose();
       for (const d of disposables) d.dispose();
-      for (const s of [sky, skyCopy]) {
-        s.geometry.dispose();
-        s.material.dispose();
-      }
       scene.traverse((o) => {
         if (o instanceof THREE.InstancedMesh) o.dispose();
       });

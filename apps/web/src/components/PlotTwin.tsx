@@ -26,9 +26,12 @@ export function PlotTwin({ plotId, trees, saplings, context, position }: Props) 
     const life = { cancelled: false };
     setStatus("loading");
 
-    // Three.js loads only on this page, after the rest of it is visible.
-    import("../lib/twin/scene")
-      .then(({ createTwin }) => {
+    const light =
+      window.matchMedia("(pointer: coarse)").matches || navigator.hardwareConcurrency <= 4;
+    // Three.js and the photographed textures load only on this page, after the rest of it.
+    Promise.all([import("../lib/twin/scene"), import("../lib/twin/assets")])
+      .then(async ([{ createTwin }, { loadAssets }]) => {
+        const assets = await loadAssets(light);
         if (life.cancelled) return;
         twin.current = createTwin(element, {
           plotId,
@@ -40,8 +43,8 @@ export function PlotTwin({ plotId, trees, saplings, context, position }: Props) 
             setHover(text ?? IDLE);
           },
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-          light:
-            window.matchMedia("(pointer: coarse)").matches || navigator.hardwareConcurrency <= 4,
+          light,
+          assets,
         });
         setStatus("ready");
       })

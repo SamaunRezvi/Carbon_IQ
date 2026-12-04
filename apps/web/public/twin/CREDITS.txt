@@ -1,0 +1,32 @@
+Textures and sky used by the plot twin (/twin)
+
+All images come from Poly Haven (https://polyhaven.com) and are released under CC0 1.0
+(public domain). Attribution is not required; it is given here so each file can be traced.
+Each source file was checked against the md5 published by the Poly Haven API, then resized
+or re-encoded to WebP for the web. Nothing else was changed.
+
+sky.webp, sky-small.webp
+  Kloofendal 48d Partly Cloudy (Pure Sky), Greg Zaal and Jarod Guest
+  https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+  Source: tonemapped JPG, md5 3f2b19fa9c14943b34e5d4f480ba13ba
+  Resized to 4096 x 2048 and 2048 x 1024.
+
+mud.webp, mud-normal.webp, mud-rough.webp
+  Brown Mud 02, Rob Tuytel
+  https://polyhaven.com/a/brown_mud_02
+  Sources (1k JPG): diff c3842f023e11a08c8cf521c947ce08c8,
+  nor_gl 880720109b4fe95652137b2243e41ca4, rough a9d397c45a366da1c62d78ca72340ab0
+
+bark.webp, bark-normal.webp
+  Bark Brown 02, Rob Tuytel
+  https://polyhaven.com/a/bark_brown_02
+  Sources (1k JPG): diff 6669cca520594bdca19f94084984ab72,
+  nor_gl 1cad3fe0349a44df2d4d1c2859c79920
+
+leaves.webp
+  Leaf sheet of Island Tree 01, Rob Tuytel and Rico Cilliers
+  https://polyhaven.com/a/island_tree_01
+  Sources (1k JPG): leaves_diff 1356cbb5a5dd1318f9f2a01eddbf03e1,
+  leaves_alpha da7ea0a883265115f2c0f5fbc6101f8d
+  Colour and cut-out joined into one file. These are photographed leaves of another tree, not
+  of a mangrove species; they stand in for mangrove leaves of similar shape.
