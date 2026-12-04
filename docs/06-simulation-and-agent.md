@@ -73,7 +73,9 @@ Three emission sources and one sink:
 
 ### Built so far: the plot twin
 
-The mangrove sink has a first 3D view at `/twin`, built with Three.js from real survey data. Each tree in a surveyed plot is drawn with its recorded diameter and height, coloured by species, beside the plot's estimate, lower bound and share withheld. The survey has no tree coordinates, crown measurements or plot area, so tree positions (a spiral), crown shape (a standard ellipsoid scaled to height) and any plot area are drawn, not measured, and the page says so. Each subplot has only a few measured trees, so the scenes are sparse. The emission sources (brick kiln, rice paddy, factory boiler) are not built, because their factors have not been verified yet.
+The mangrove sink has a 3D view at `/twin`, built with Three.js from real survey data. Each tree in a surveyed plot is drawn with its recorded stem diameter and height, next to the plot's estimate, lower bound and share withheld. Around the plot, the measured trees of the same site's other plots are drawn for context and can be hidden.
+
+The survey has no tree coordinates, branch or crown measurements, root counts, ground levels or tide records. So these are drawn, not measured, and the page says so: tree positions (a spiral), branches, crowns and leaves (a typical growth form per genus, from a seed so the same plot always looks the same), breathing roots (cone roots for Sonneratia, pencil roots for Avicennia, pegs, knees or none for the others), buttresses for Heritiera and Xylocarpus, the mud surface and the water level (set by tidal position as an illustration). The scene uses no downloaded models or images: bark, mud and leaf textures are generated in the browser. The emission sources (brick kiln, rice paddy, factory boiler) are not built, because their factors have not been verified yet.
 
 ### Art direction
 
