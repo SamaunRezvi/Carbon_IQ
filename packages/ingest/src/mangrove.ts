@@ -104,6 +104,17 @@ export function collectTrees(rows: readonly Row[], keep: ReadonlySet<string>): M
   return byPlot;
 }
 
+/** Measured saplings of the listed subplots. The sapling sheets name columns `id` and `ht`. */
+export function collectSaplings(
+  rows: readonly Row[],
+  keep: ReadonlySet<string>,
+): Map<string, Tree[]> {
+  return collectTrees(
+    rows.map((row) => ({ ...row, plot_id: row.id, height: row.ht })),
+    keep,
+  );
+}
+
 export interface Exclusion {
   readonly externalId: string;
   readonly reason: string;

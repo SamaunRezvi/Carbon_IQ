@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { readSheet } from "read-excel-file/node";
 import {
   aggregateSubplots,
+  collectSaplings,
   collectTrees,
   excludeMisplaced,
   rowsToObjects,
@@ -11,7 +12,7 @@ import {
   type Subplot,
   type Tree,
 } from "./mangrove.js";
-import { MANGROVE_FILES } from "./sources.js";
+import { MANGROVE_FILES, SAPLING_FILES } from "./sources.js";
 
 export interface MangroveRead {
   readonly subplots: Subplot[];
@@ -19,8 +20,21 @@ export interface MangroveRead {
   readonly excluded: Exclusion[];
   /** Measured trees of the kept subplots, by subplot id. */
   readonly trees: Map<string, Tree[]>;
+  /** Measured saplings of the kept subplots, by subplot id. */
+  readonly saplings: Map<string, Tree[]>;
   /** Date the newest file was saved locally, used as the retrieval date. */
   readonly retrievedAt: string;
+}
+
+async function verified(folder: string, name: string, md5: string): Promise<string> {
+  const path = join(folder, name);
+  const actual = createHash("md5")
+    .update(await readFile(path))
+    .digest("hex");
+  if (actual !== md5) {
+    throw new Error(`${name} does not match the published checksum (${actual})`);
+  }
+  return path;
 }
 
 /** Read the tree files from `folder`, refusing any file that differs from the published one. */
@@ -29,24 +43,26 @@ export async function readMangrove(folder: string): Promise<MangroveRead> {
   const sheets: Record<string, unknown>[] = [];
   let newest = 0;
   for (const file of MANGROVE_FILES) {
-    const path = join(folder, file.name);
-    const md5 = createHash("md5")
-      .update(await readFile(path))
-      .digest("hex");
-    if (md5 !== file.md5) {
-      throw new Error(`${file.name} does not match the published checksum (${md5})`);
-    }
+    const path = await verified(folder, file.name, file.md5);
     newest = Math.max(newest, (await stat(path)).mtimeMs);
     const rows = rowsToObjects(await readSheet(path));
     sheets.push(...rows);
     all.push(...aggregateSubplots(rows, file.stand));
   }
   const { kept, excluded } = excludeMisplaced(all);
-  const trees = collectTrees(sheets, new Set(kept.map((p) => p.externalId)));
+  const keep = new Set(kept.map((p) => p.externalId));
+  const trees = collectTrees(sheets, keep);
+  const saplingRows: Record<string, unknown>[] = [];
+  for (const file of SAPLING_FILES) {
+    const path = await verified(folder, file.name, file.md5);
+    saplingRows.push(...rowsToObjects(await readSheet(path)));
+  }
+  const saplings = collectSaplings(saplingRows, keep);
   return {
     subplots: kept,
     excluded,
     trees,
+    saplings,
     retrievedAt: new Date(newest).toISOString().slice(0, 10),
   };
 }

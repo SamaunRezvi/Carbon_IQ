@@ -6,7 +6,7 @@ export const MANGROVE_SOURCE = {
   url: "https://doi.org/10.6084/m9.figshare.22226563",
   version: "figshare v1",
   description:
-    "Tree surveys of eight plantation sites (stand ages 10 to 42 years) and a Sundarbans reference site. Tree files only.",
+    "Tree surveys of eight plantation sites (stand ages 10 to 42 years) and a Sundarbans reference site. Tree and sapling files.",
 } as const;
 
 export const MANGROVE_FILES = [
@@ -20,6 +20,12 @@ export const MANGROVE_FILES = [
     stand: "reference",
     md5: "c1c2f649eea5706feaf5623498dfa3ed",
   },
+] as const;
+
+/** Saplings are surveyed separately from trees. They are drawn in the plot twin, not modelled. */
+export const SAPLING_FILES = [
+  { name: "plantations_saplings_raw_data.xlsx", md5: "977cc0f035f52337b7fee7cb70c87c45" },
+  { name: "reference_sites_saplings_raw_data.xlsx", md5: "dc270dfffb0f9fc24f0fc01a477ddcef" },
 ] as const;
 
 export const STRUCTURE_INDEX = {

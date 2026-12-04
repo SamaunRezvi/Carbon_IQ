@@ -12,7 +12,7 @@ if (folder === undefined || output === undefined) {
   process.exit(1);
 }
 
-const { subplots, excluded, trees, retrievedAt } = await readMangrove(folder);
+const { subplots, excluded, trees, saplings, retrievedAt } = await readMangrove(folder);
 for (const e of excluded) console.warn(`Excluded ${e.externalId}: ${e.reason}`);
 await mkdir(dirname(output), { recursive: true });
 await writeFile(
@@ -35,7 +35,7 @@ if (treesOutput !== undefined) {
   await mkdir(dirname(treesOutput), { recursive: true });
   await writeFile(
     treesOutput,
-    `${JSON.stringify(toTreeFile(trees))}
+    `${JSON.stringify(toTreeFile(trees, saplings))}
 `,
   );
   console.log(`Wrote the trees of ${String(trees.size)} plots to ${treesOutput}`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collectTrees } from "./mangrove.js";
+import { collectSaplings, collectTrees } from "./mangrove.js";
 import { toTreeFile } from "./trees.js";
 
 // Invented rows used only to test the shape. They are not survey data.
@@ -33,5 +33,17 @@ describe("toTreeFile", () => {
       [0, 10, 5],
       [1, 20, 8],
     ]);
+  });
+});
+
+describe("saplings", () => {
+  it("reads the sapling sheet columns and shares the species list with trees", () => {
+    const saplings = collectSaplings(
+      [{ id: "A", species_name: "Sp three", dbh: 1.2, ht: 2.1 }],
+      new Set(["A"]),
+    );
+    const file = toTreeFile(collectTrees(rows, new Set(["A"])), saplings);
+    expect(file.species).toEqual(["Sp one", "Sp three", "Sp two"]);
+    expect(file.saplings.A).toEqual([[1, 1.2, 2.1]]);
   });
 });
