@@ -1,6 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Form, RootKind } from "./species";
+import { fbm } from "./noise";
 import { between, rng } from "./random";
 
 export interface Built {
@@ -32,11 +33,16 @@ const ROOTS: Record<RootKind, RootSpec> = {
   none: { n: 0, reach: 0, h: [0, 0], w: [0, 0] },
 };
 
-/** A tube whose radius changes along a path, with bark texture coordinates. */
+/**
+ * A tube whose radius changes along a path, with bark texture coordinates. `rough` adds shallow
+ * ridges and hollows so a stem is not a perfect cylinder.
+ */
 function taperedTube(
   points: readonly Vector3[],
   radii: readonly number[],
   sides: number,
+  rough = 0,
+  seed = 0,
 ): BufferGeometry {
   const positions: number[] = [];
   const normals: number[] = [];
@@ -62,7 +68,16 @@ function taperedTube(
         .clone()
         .multiplyScalar(Math.cos(a))
         .add(binormal.clone().multiplyScalar(Math.sin(a)));
-      positions.push(p.x + dir.x * r, p.y + dir.y * r, p.z + dir.z * r);
+      // Sampled on a circle, so the ridges meet up around the stem without a seam.
+      const ridge =
+        rough === 0
+          ? 1
+          : 1 +
+            rough *
+              (fbm(Math.cos(a) * 1.4 + 5, Math.sin(a) * 1.4 + along * 0.5, 3, seed) - 0.5) *
+              2;
+      const rr = r * ridge;
+      positions.push(p.x + dir.x * rr, p.y + dir.y * rr, p.z + dir.z * rr);
       normals.push(dir.x, dir.y, dir.z);
       uvs.push(s / sides, along / Math.max(r * 6, 0.4));
     }
@@ -72,7 +87,8 @@ function taperedTube(
     for (let s = 0; s < sides; s += 1) {
       const a = i * row + s;
       const b = a + row;
-      index.push(a, b, a + 1, b, b + 1, a + 1);
+      // Counter-clockwise seen from outside, so the outer surface is the front face.
+      index.push(a, a + 1, b, b, a + 1, b + 1);
     }
   }
   const g = new BufferGeometry();
@@ -133,7 +149,7 @@ export function buildTree(
   origin: Vector3,
 ): Built {
   const r = rng(seed);
-  const sides = detail === "full" ? 10 : 6;
+  const sides = detail === "full" ? 14 : 7;
   const radius = dbhCm / 200;
   const parts: BufferGeometry[] = [];
   const leaves: Matrix4[] = [];
@@ -153,7 +169,9 @@ export function buildTree(
     const flare = y < 1.3 ? 1 + (1.3 - Math.max(y, 0)) * (0.35 + form.buttress * 0.4) : 1;
     stemRadii.push(Math.max(radius * (1 - 0.82 * t) * flare, 0.012));
   }
-  parts.push(taperedTube(stemPoints, stemRadii, sides));
+  parts.push(
+    taperedTube(stemPoints, stemRadii, sides, detail === "full" ? 0.07 : 0.04, seed % 997),
+  );
   const stemAt = (t: number): Vector3 => {
     const i = Math.min(Math.round(t * steps), steps);
     return (stemPoints[i] ?? new Vector3()).clone();
@@ -161,10 +179,71 @@ export function buildTree(
   const stemRadius = (t: number): number =>
     stemRadii[Math.min(Math.round(t * steps), steps)] ?? radius;
 
-  // Main branches spiral up the crown.
-  const count = Math.round(
-    between(r, form.branches[0], form.branches[1]) * (detail === "full" ? 1 : 0.7),
-  );
+  const full = detail === "full";
+  const tube = (points: readonly Vector3[], r0: number, r1: number, n: number): void => {
+    parts.push(
+      taperedTube(
+        points,
+        points.map((_, i) =>
+          Math.max(r0 + ((r1 - r0) * i) / Math.max(points.length - 1, 1), 0.004),
+        ),
+        n,
+      ),
+    );
+  };
+  const cardSize = (): number =>
+    form.leafSize * between(r, 1.0, 1.5) * Math.min(1.1, 0.55 + height / 25);
+  const cluster = (at: Vector3, cards: number): void => {
+    const offset = new Vector3(
+      between(r, -0.45, 0.45),
+      between(r, -0.25, 0.35) - form.droop * 0.35,
+      between(r, -0.45, 0.45),
+    ).multiplyScalar(form.leafSize);
+    const pos = at.clone().add(offset);
+    const size = cardSize();
+    for (let k = 0; k < cards; k += 1) leaves.push(leafCard(pos, size * (1 - k * 0.1), r));
+  };
+  const along = (points: readonly Vector3[], u: number): Vector3 =>
+    (
+      points[Math.min(Math.round(u * (points.length - 1)), points.length - 1)] ?? new Vector3()
+    ).clone();
+  const heading = (points: readonly Vector3[], u: number): Vector3 => {
+    const i = Math.min(Math.round(u * (points.length - 1)), points.length - 2);
+    return (points[i + 1] ?? new Vector3(0, 1, 0))
+      .clone()
+      .sub(points[i] ?? new Vector3())
+      .normalize();
+  };
+
+  /** Leafy shoots along the outer part of a limb and a tuft at its tip. */
+  const shoots = (points: readonly Vector3[], length: number, r0: number): void => {
+    const twigs = full ? Math.round(between(r, 2, 3)) : 1;
+    const cards = full ? 3 : 2;
+    for (let k = 0; k < twigs; k += 1) {
+      const u = between(r, 0.45, 0.95);
+      const side = heading(points, u).applyAxisAngle(
+        UP,
+        (k % 2 === 0 ? 1 : -1) * between(r, 0.5, 1.1),
+      );
+      side.y += between(r, 0.05, 0.4);
+      side.normalize();
+      const twigPoints = limb(
+        along(points, u),
+        side,
+        length * between(r, 0.3, 0.45),
+        form.droop,
+        3,
+        r,
+      );
+      if (full) tube(twigPoints, Math.max(r0 * 0.35, 0.005), 0.003, 4);
+      const clusters = Math.round(between(r, 3, 5) * form.leafDensity * (full ? 1 : 0.6));
+      for (let c = 0; c < clusters; c += 1) cluster(along(twigPoints, between(r, 0.3, 1)), cards);
+    }
+    for (let c = 0; c < (full ? 3 : 2); c += 1) cluster(along(points, 1), cards);
+  };
+
+  // Main branches spiral up the crown; each forks into side branches that carry the shoots.
+  const count = Math.round(between(r, form.branches[0], form.branches[1]) * (full ? 1 : 0.7));
   const crownHalf = (form.crownWidth * height) / 2;
   for (let b = 0; b < count; b += 1) {
     const t = form.crownStart + ((1 - form.crownStart) * 0.9 * (b + between(r, 0, 0.6))) / count;
@@ -178,53 +257,34 @@ export function buildTree(
     );
     const length =
       (crownHalf * (1.15 - upper * 0.55) * between(r, 0.8, 1.15)) / Math.max(Math.sin(tilt), 0.4);
+    // Starts inside the stem so the joint has no gap.
     const start = stemAt(t);
-    const branchPoints = limb(start, dir, length, form.droop * 0.35, detail === "full" ? 7 : 4, r);
-    const r0 = Math.max(stemRadius(t) * 0.55, 0.012);
-    parts.push(
-      taperedTube(
-        branchPoints,
-        branchPoints.map((_, i) => Math.max(r0 * (1 - (0.8 * i) / branchPoints.length), 0.006)),
-        Math.max(sides - 4, 4),
-      ),
-    );
+    const branchPoints = limb(start, dir, length, form.droop * 0.35, full ? 8 : 4, r);
+    const r0 = Math.max(stemRadius(t) * 0.6, 0.012);
+    tube(branchPoints, r0, r0 * 0.22, Math.max(sides - 4, 5));
+    shoots(branchPoints, length, r0 * 0.3);
 
-    // Twigs along the outer half of each branch carry the leaves.
-    const twigs = detail === "full" ? Math.round(between(r, 2, 4)) : 2;
-    for (let k = 0; k < twigs; k += 1) {
-      const at = branchPoints[Math.floor(branchPoints.length * between(r, 0.4, 0.9))] ?? start;
-      const side = dir.clone().applyAxisAngle(UP, between(r, -0.9, 0.9));
-      side.y += between(r, 0.1, 0.5);
-      side.normalize();
-      const twigLength = length * between(r, 0.35, 0.55);
-      const twigPoints = limb(at, side, twigLength, form.droop, 3, r);
-      if (detail === "full") {
-        parts.push(
-          taperedTube(
-            twigPoints,
-            twigPoints.map((_, i) => Math.max(r0 * 0.4 * (1 - i / twigPoints.length), 0.004)),
-            4,
-          ),
-        );
-      }
-      const clusters = Math.round(between(r, 5, 8) * form.leafDensity);
-      for (let c = 0; c < clusters; c += 1) {
-        const p =
-          twigPoints[Math.min(1 + Math.floor(r() * twigPoints.length), twigPoints.length - 1)] ??
-          at;
-        const offset = new Vector3(
-          between(r, -0.5, 0.5),
-          between(r, -0.3, 0.4) - form.droop * 0.4,
-          between(r, -0.5, 0.5),
-        ).multiplyScalar(form.leafSize);
-        const size = form.leafSize * between(r, 1.1, 1.7) * Math.min(1.1, 0.55 + height / 25);
-        const pos = p.clone().add(offset);
-        leaves.push(
-          leafCard(pos, size, r),
-          leafCard(pos, size * 0.9, r),
-          leafCard(pos, size * 0.8, r),
-        );
-      }
+    const forks = full ? Math.round(between(r, 2, 3)) : 1;
+    for (let f = 0; f < forks; f += 1) {
+      const u = between(r, 0.3, 0.75);
+      const sideDir = heading(branchPoints, u).applyAxisAngle(
+        UP,
+        (f % 2 === 0 ? 1 : -1) * between(r, 0.45, 0.95),
+      );
+      sideDir.y += between(r, -0.05, 0.35);
+      sideDir.normalize();
+      const forkLength = length * between(r, 0.35, 0.55) * (1 - u * 0.4);
+      const forkPoints = limb(
+        along(branchPoints, u),
+        sideDir,
+        forkLength,
+        form.droop * 0.6,
+        full ? 5 : 3,
+        r,
+      );
+      const fr = Math.max(r0 * (1 - u * 0.75) * 0.65, 0.006);
+      tube(forkPoints, fr, fr * 0.25, Math.max(sides - 6, 4));
+      shoots(forkPoints, forkLength, fr * 0.4);
     }
   }
   // A leader at the top so the crown is not flat.
