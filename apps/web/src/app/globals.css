@@ -635,7 +635,7 @@ tr.bad {
 
 .twin {
   position: relative;
-  height: 28rem;
+  height: clamp(26rem, 62vh, 40rem);
   border: 1px solid var(--line);
   background: #f3f5f3;
 }
@@ -675,4 +675,14 @@ tr.bad {
   .twin-layout {
     grid-template-columns: 1fr;
   }
+}
+
+.twin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
 }

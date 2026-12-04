@@ -23,14 +23,3 @@ export function treesOf(plotId: string): Tree[] {
     height,
   }));
 }
-
-// Colour-blind-safe palette, handed out per plot in the order its species are listed.
-export const PALETTE = [
-  "#009e73",
-  "#e69f00",
-  "#56b4e9",
-  "#cc79a7",
-  "#d55e00",
-  "#0072b2",
-  "#f0e442",
-];
