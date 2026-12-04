@@ -7,3 +7,5 @@ assets
 package-lock.json
 apps/web/src/data
 apps/web/public/vendor
+# Third-party model files, kept as delivered
+apps/web/public/twin/models/

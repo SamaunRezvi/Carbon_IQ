@@ -1,12 +1,22 @@
 import {
+  type BufferGeometry,
   ClampToEdgeWrapping,
   EquirectangularReflectionMapping,
   NoColorSpace,
   RepeatWrapping,
   SRGBColorSpace,
+  Mesh,
+  MeshStandardMaterial,
   type Texture,
   TextureLoader,
 } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+
+/** One scanned model variant: its mesh in its own coordinates and its material. */
+export interface Piece {
+  readonly geometry: BufferGeometry;
+  readonly material: MeshStandardMaterial;
+}
 
 /**
  * Photographed textures and sky from Poly Haven (CC0), compressed for the web. The source files
@@ -18,6 +28,12 @@ export interface Assets {
   readonly bark: { readonly map: Texture; readonly normal: Texture };
   /** Eight photographed leaves on a transparent sheet. */
   readonly leaves: HTMLImageElement;
+  /** Scanned plants and fallen wood for the ground layer, each in several variants. */
+  readonly plants: {
+    readonly fern: readonly Piece[];
+    readonly grass: readonly Piece[];
+    readonly deadwood: readonly Piece[];
+  };
 }
 
 /** Where the sun sits in the sky photo, as u and v of the image (v from the top). */
@@ -61,10 +77,34 @@ async function texture(loader: TextureLoader, name: string, colour: boolean): Pr
   return t;
 }
 
+/** The scanned branches are pale and dry; on tidal mud they are dark and wet. */
+function deadwoodLook(material: MeshStandardMaterial): MeshStandardMaterial {
+  material.color.setRGB(0.55, 0.5, 0.45);
+  material.alphaTest = 0;
+  return material;
+}
+
+async function model(loader: GLTFLoader, name: string): Promise<Piece[]> {
+  const gltf = await loader.loadAsync(`${BASE}models/${name}.gltf`);
+  const pieces: Piece[] = [];
+  gltf.scene.traverse((o) => {
+    if (o instanceof Mesh && o.material instanceof MeshStandardMaterial) {
+      const material = o.material;
+      // Cut-out rather than blending: no sorting problems among hundreds of copies.
+      material.transparent = false;
+      material.alphaTest = 0.5;
+      material.depthWrite = true;
+      pieces.push({ geometry: o.geometry as BufferGeometry, material });
+    }
+  });
+  return pieces;
+}
+
 /** Loads once per page and is shared by every plot shown, so changing plot costs nothing. */
 export function loadAssets(small: boolean): Promise<Assets> {
   if (pending !== null) return pending;
   const loader = new TextureLoader();
+  const gltf = new GLTFLoader();
   pending = Promise.all([
     texture(loader, small ? "sky-small.webp" : "sky.webp", true),
     texture(loader, "mud.webp", true),
@@ -73,7 +113,10 @@ export function loadAssets(small: boolean): Promise<Assets> {
     texture(loader, "bark.webp", true),
     texture(loader, "bark-normal.webp", false),
     image("leaves.webp"),
-  ]).then(([sky, mudMap, mudNormal, mudRough, barkMap, barkNormal, leaves]) => {
+    model(gltf, "fern_02"),
+    model(gltf, "grass_medium_02"),
+    model(gltf, "dry_branches_medium_01"),
+  ]).then(([sky, mudMap, mudNormal, mudRough, barkMap, barkNormal, leaves, fern, grass, wood]) => {
     sky.mapping = EquirectangularReflectionMapping;
     sky.wrapS = ClampToEdgeWrapping;
     sky.wrapT = ClampToEdgeWrapping;
@@ -83,6 +126,11 @@ export function loadAssets(small: boolean): Promise<Assets> {
       mud: { map: mudMap, normal: mudNormal, rough: mudRough },
       bark: { map: barkMap, normal: barkNormal },
       leaves,
+      plants: {
+        fern,
+        grass,
+        deadwood: wood.map((p) => ({ ...p, material: deadwoodLook(p.material) })),
+      },
     };
   });
   pending.catch(() => {

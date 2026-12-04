@@ -151,8 +151,11 @@ export default async function TwinPage({ searchParams }: Props) {
         stain on the lower stems, and the water, which is set by tidal position as an illustration
         because the survey did not record the tide. The trees outside the rope were measured in
         other plots of the same site and are placed here only for context. The red and white pole is
-        2 m with bands every 0.5 m. The sky, mud, bark and leaves are photographs (the leaves are of
-        another tree, used for their shape), so they show what such things look like, not this plot.
+        2 m with bands every 0.5 m. Beyond them, a band of forest is drawn to show the stand going
+        on, with heights taken from this site's measured trees. The ferns, the grass on the creek
+        banks and the fallen branches are drawn too, from scanned models. The sky, mud, bark and
+        leaves are photographs (the leaves are of another tree, used for their shape), so they show
+        what such things look like, not this plot.
       </p>
 
       <details>

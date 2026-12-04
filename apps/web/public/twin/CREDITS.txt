@@ -30,3 +30,29 @@ leaves.webp
   leaves_alpha da7ea0a883265115f2c0f5fbc6101f8d
   Colour and cut-out joined into one file. These are photographed leaves of another tree, not
   of a mangrove species; they stand in for mangrove leaves of similar shape.
+
+models/fern_02.*
+  Fern 02, Poly Haven scanned model
+  https://polyhaven.com/a/fern_02
+  Sources (1k glTF): gltf cf276874d37bfb73c299504a6b355b77, bin c061e9255f7d36ae9ce0e92ef3e100b2,
+  diff 82c18a6cfd5ae91c37c0e078f591181c, alpha (1k JPG) f2f725efc89ed87132c8706ca3ad223e,
+  nor_gl 43aed63dff79554f6064627515afd9d7, arm 1bbb2b22951f450720d28e17d93a2987
+  Stands in for the leather fern (Acrostichum aureum) of mangrove edges; it is not that species.
+
+models/grass_medium_02.*
+  Grass Medium 02, Poly Haven scanned model
+  https://polyhaven.com/a/grass_medium_02
+  Sources (1k glTF): gltf dd8f166a6399238553bc3b2931677b68, bin 145041ae03fe02783a0adbd1cdcb4988,
+  diff 4bb5230e09358d60dd767331685b2d36, alpha (1k JPG) 12c2de4a6c317080a151b2933a5fca5e,
+  nor_gl 90b4c27b0c0ff058bd37b88bb70784c1, arm 2b7a7e6f8b71fd2da62cf172d4784bbb
+
+models/dry_branches_medium_01.*
+  Dry Branches Medium 01, Poly Haven scanned model
+  https://polyhaven.com/a/dry_branches_medium_01
+  Sources (1k glTF): gltf bd6d60dff97c59a80d770f94f23b566b, bin 10de852c8bf38e3f3ca5fb1d6c8de9d0,
+  diff 2b01d9d1613c88496250f64828566f7c, nor_gl d374fbbd8c4829310104cce0de7cd826,
+  arm a0c5fface8ffdf81a806fcd5cf05788f
+
+For the models, the meshes are unchanged; textures were resized to 512 px (1024 px for the fern
+colour) and re-encoded to WebP, with the alpha mask joined into the colour image. The glTF files
+point at the WebP files instead of the original JPG files.

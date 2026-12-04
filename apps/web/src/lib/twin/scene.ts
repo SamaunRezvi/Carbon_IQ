@@ -5,6 +5,7 @@ import { type Assets, SKY_SUN } from "./assets";
 import { fbm } from "./noise";
 import { between, hashString, rng } from "./random";
 import { formOf } from "./species";
+import { forestBand, groundLayer } from "./surroundings";
 import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
 import { buildTree } from "./tree";
 
@@ -119,7 +120,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const scene = new THREE.Scene();
   scene.background = assets.sky;
   scene.backgroundIntensity = 0.85;
-  scene.fog = new THREE.Fog("#9a9fac", 70, 330);
+  scene.fog = new THREE.Fog("#9a9fac", 45, 260);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromEquirectangular(assets.sky).texture;
   scene.environment = environment;
@@ -416,7 +417,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       normalMap: assets.bark.normal,
       normalScale: new THREE.Vector2(1.2, 1.2),
       // The bark is photographed; the species colour only shifts it a little.
-      color: new THREE.Color(form.bark).lerp(new THREE.Color("#ffffff"), 0.7).multiplyScalar(1.35),
+      color: new THREE.Color(form.bark).lerp(new THREE.Color("#ffffff"), 0.55).multiplyScalar(1.1),
       roughness: 1,
       envMapIntensity: 0.6,
       vertexColors: true,
@@ -478,6 +479,36 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       highlight.set(part, woodMaterial);
     }
   }
+
+  // The stand beyond the context trees, and the ground layer: ferns, bank grass, fallen wood.
+  const contextReach = Math.max(
+    distance + 8,
+    ...placed.filter((p) => p.group === "context").map((p) => Math.hypot(p.at.x, p.at.z) + 3),
+  );
+  const band = forestBand({
+    heights: [...options.context, ...options.trees].map((t) => t.height),
+    inner: contextReach,
+    outer: 165,
+    count: options.light ? 380 : 900,
+    seed: hashString(`${options.plotId}-band`),
+    water,
+    groundAt,
+    leafTexture: leafTex.broad,
+    bark: assets.bark,
+  });
+  scene.add(band.group);
+  const floor = groundLayer({
+    ...assets.plants,
+    seed: hashString(`${options.plotId}-ground`),
+    water,
+    ring,
+    reach: contextReach,
+    light: options.light,
+    stems: placed.map((p) => new THREE.Vector2(p.at.x, p.at.z)),
+    groundAt,
+  });
+  scene.add(floor.group);
+  disposables.push(...band.disposables, ...floor.disposables);
 
   // Litter and crab burrows on the exposed mud inside and around the plot.
   const litterTex = fallenLeaf(assets.leaves);
