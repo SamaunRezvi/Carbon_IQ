@@ -13,6 +13,8 @@ dependencies = [
   "fastapi>=0.115",
   "pydantic>=2.8",
   "uvicorn>=0.30",
+  # fastapi 0.165 calls get_logger with the pre-1.46 signature; lift once fastapi catches up.
+  "opentelemetry-api<1.46",
 ]
 
 [project.optional-dependencies]
