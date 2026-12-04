@@ -1,0 +1,100 @@
+# 09. Plot twin: seven viewing modes
+
+Status: requirement note from the owner. Not built yet. To be built after the roles, credit life cycle and site structure are agreed.
+
+## Purpose
+
+An auditor should be able to sit at a computer, enter a surveyed mangrove plot in Bangladesh, inspect its trees, see how they were measured, and understand how the carbon assessment of that plot was made.
+
+The twin built so far (`/twin`, see `06-simulation-and-agent.md`) has two viewpoints, a drone view and a standing view. This note replaces that with seven modes that share one plot, one selection and one camera.
+
+## Rules for every mode
+
+- Every figure and object is labelled as measured, estimated, simulated or drawn. Nothing drawn is allowed to look measured.
+- Changing mode keeps the plot, the selected tree and the camera position where that makes sense.
+- Each mode carries a one-line caption of what it shows and what it does not show.
+- Keyboard use, readable contrast and a lighter setting for weak devices, as elsewhere on the site.
+
+## The modes
+
+### 1. Drone exploration
+
+The whole plot seen from above. Rotate, zoom and pan to see how far the trees spread and where the plot ends.
+
+- Exists in a first form: the overview view, plot boundary tape and clear strip around the plot.
+- Still to do: pan, a clearer boundary, and a cut-away ground block under the plot (this links to mode 5).
+- Reference image 1: an isometric terrain block with layers cut away at the edge.
+
+### 2. Field walk
+
+First-person walking inside the forest, so the auditor feels they have come to the plot for the survey.
+
+- Exists in a first form: a fixed standing view at the plot edge.
+- Needed: movement by keyboard or touch, eye height about 1.6 m, ground following, trees as obstacles, limited to the plot and a margin, the ranging pole and the paint bands visible.
+- Reference image 2: a photograph of a person walking between mangrove roots.
+
+### 3. Scientific inspection
+
+Clicking a tree shows its species, stem diameter, height, survey record and measurement source. A measurement ruler stands beside the tree.
+
+- Exists in part: a hover line with species, diameter and height, and a paint band at 1.3 m.
+- Needed first: the data holds only species, diameter and height per tree. A record identifier and source (dataset, file, row) must be carried through the import so the panel can show where each value came from.
+- Ruler: a vertical scale up the stem to the measured height, and a tape at 1.3 m that reads the diameter.
+- To check: how this survey measured height is not stated in what we hold. The panel must not describe a method that has not been confirmed from the dataset description.
+- Reference image 3: the diagram of diameter at breast height and height by angle.
+
+### 4. Carbon analysis
+
+A scientific colour overlay by estimated biomass where a valid model exists, with the plot estimate and lower bound side by side.
+
+- Exists: the plot estimate, lower bound and share withheld.
+- Limit: the dataset gives diameter and height. Biomass per tree needs a published allometric equation for each species or for mixed mangroves, with its parameters and uncertainty. None is loaded, and requirement FR-11 allows a conversion to carbon only with a cited method.
+- Until a method is chosen and checked against its source, the overlay colours each tree by its share of the stand structure index (diameter squared times height) and says so: an index, not carbon.
+- Once a method is loaded, colour by biomass and show the method, parameters and interval.
+- The colour scale must be colour-blind safe.
+- Reference image 4: a dashboard of height and diameter histograms and totals beside a colour-coded 3D stand.
+
+### 5. Underground ecosystem
+
+Above-ground biomass, below-ground biomass and soil carbon shown as layers.
+
+- Real part: the source dataset has soil bulk density and loss on ignition for the plantation sites. Which soil measurements exist per plot has to be checked before they are shown for a plot.
+- Drawn part: roots, below-ground biomass and any layer without a measurement. These are conceptual and labelled illustrative.
+- Reference image 5: a cross-section with crowns, water line, roots and cracked ground.
+
+### 6. Temporal simulation
+
+A time slider that shows how the stand may change, using a validated growth model. Historical measurement and future simulation stay separate.
+
+- What we hold: stand ages from 10 to 42 years across sites, and a model of the structure index from age and tidal position. We hold no tree-level growth model and no repeat measurement of the same plot.
+- So the honest first version is a plot-level projection from that cross-site age model, with its interval, plus an illustrative redraw of the stand at the chosen age, all labelled as simulation.
+- Nothing is called validated until a published, validated mangrove growth model is loaded or repeat measurements exist.
+- On the slider, the survey date is the only measured point. Everything after it is simulation and looks different.
+- Reference image 6: four stages (after planting, 3, 10 and 30 years) with a height scale.
+
+### 7. Evidence verification
+
+Decoration is switched off. Only measured objects, data labels, model inputs and source records are shown. This is the most important mode for the auditor.
+
+- Sky, ferns, the forest band, fallen wood and photographic textures are hidden.
+- Tree positions inside the plot are not in the survey, so stems are shown at drawn positions and flagged as such, with the table of records beside the scene.
+- Each object links to its record. The view can be printed or exported with its record identifiers as part of the audit report (FR-27).
+- Reference image 7: a height-coloured point cloud with no decoration.
+
+## Proposed order
+
+1. Modes 3 and 7, because they carry the audit value.
+2. Modes 1 and 2, which refine what exists.
+3. Mode 4 with the structure index overlay, then biomass once a method is verified.
+4. Mode 5.
+5. Mode 6, last and with the limits above.
+
+This order is a proposal for the owner to confirm.
+
+## Open points
+
+- Choice and source check of the allometric method for mode 4.
+- Record and source identifiers per tree in the import (mode 3).
+- Soil data available per plot (mode 5).
+- Source for a growth model, or a plan for repeat measurement (mode 6).
+- The seven reference images were supplied by the owner. Their licences are not known, so they are not stored in the repository. Local copies are in `assets/reference-images/`.
