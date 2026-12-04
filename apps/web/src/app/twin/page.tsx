@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PlotTwin } from "../../components/PlotTwin";
 import { report } from "../../lib/estimates";
 import { plots } from "../../lib/plots";
-import { treesOf } from "../../lib/trees";
+import { saplingsOf, treesOf } from "../../lib/trees";
 import { formOf } from "../../lib/twin/species";
 
 export const metadata: Metadata = { title: "Plot twin | Carbon_IQ" };
@@ -23,13 +23,14 @@ export default async function TwinPage({ searchParams }: Props) {
   if (chosen === undefined) return <main>No plots with measured trees.</main>;
 
   const trees = treesOf(chosen.id);
+  const saplings = saplingsOf(chosen.id);
   // Measured trees of the site's other plots, nearest ids first, capped to keep the view fast.
   const context = all
     .filter((p) => p.site === chosen.site && p.id !== chosen.id)
     .flatMap((p) => treesOf(p.id))
     .slice(0, CONTEXT_LIMIT);
   const estimate = report.plots.find((p) => p.id === chosen.id);
-  const species = [...new Set(trees.map((t) => t.species))].sort();
+  const species = [...new Set([...trees, ...saplings].map((t) => t.species))].sort();
   const colours = Object.fromEntries(species.map((s) => [s, formOf(s).leaf]));
   const sites = [...new Set(all.map((p) => p.site))].sort();
   const keptShare =
@@ -69,7 +70,13 @@ export default async function TwinPage({ searchParams }: Props) {
       </form>
 
       <div className="twin-layout">
-        <PlotTwin plotId={chosen.id} trees={trees} context={context} position={chosen.position} />
+        <PlotTwin
+          plotId={chosen.id}
+          trees={trees}
+          saplings={saplings}
+          context={context}
+          position={chosen.position}
+        />
 
         <aside>
           <h2>{chosen.id}</h2>
@@ -88,6 +95,8 @@ export default async function TwinPage({ searchParams }: Props) {
             <dd>{chosen.surveyedAt ?? "not recorded"}</dd>
             <dt>Trees measured</dt>
             <dd>{trees.length}</dd>
+            <dt>Saplings measured</dt>
+            <dd>{saplings.length}</dd>
             <dt>Structure index</dt>
             <dd>{whole(chosen.structureIndex)} cm2 m</dd>
           </dl>
@@ -126,7 +135,8 @@ export default async function TwinPage({ searchParams }: Props) {
             {species.map((s) => (
               <li key={s}>
                 <span className="dot" style={{ background: colours[s] }} />
-                {s} ({trees.filter((t) => t.species === s).length})
+                {s} ({trees.filter((t) => t.species === s).length} trees,{" "}
+                {saplings.filter((t) => t.species === s).length} saplings)
               </li>
             ))}
           </ul>
@@ -134,21 +144,24 @@ export default async function TwinPage({ searchParams }: Props) {
       </div>
 
       <p className="note">
-        Measured, from the survey: the species, stem diameter at breast height and height of every
-        tree, and where the plot is on the map. Drawn, not measured: where each tree stands inside
-        the plot, the branches, crowns and leaves (a typical form for the species), the breathing
-        roots around the stems, the mud surface and the water, which is set by tidal position as an
-        illustration because the survey did not record the tide. The trees outside the rope were
-        measured in other plots of the same site and are placed here only for context. The red and
-        white pole is 2 m with bands every 0.5 m.
+        Measured, from the survey: the species, stem diameter and height of every tree and every
+        sapling, and where the plot is on the map. Drawn, not measured: where each tree stands
+        inside the plot, the branches, crowns and leaves (a typical form for the species), the
+        breathing roots around the stems, the mud surface with its leaf litter and crab burrows, the
+        stain on the lower stems, and the water, which is set by tidal position as an illustration
+        because the survey did not record the tide. The trees outside the rope were measured in
+        other plots of the same site and are placed here only for context. The red and white pole is
+        2 m with bands every 0.5 m.
       </p>
 
       <details>
-        <summary>View data ({trees.length} trees)</summary>
+        <summary>
+          View data ({trees.length} trees, {saplings.length} saplings)
+        </summary>
         <table>
           <thead>
             <tr>
-              <th scope="col">Tree</th>
+              <th scope="col">Plant</th>
               <th scope="col">Species</th>
               <th scope="col" className="num">
                 Diameter (cm)
@@ -159,9 +172,12 @@ export default async function TwinPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody>
-            {trees.map((t, i) => (
-              <tr key={`${String(i)}-${t.species}`}>
-                <td>{i + 1}</td>
+            {[
+              ...trees.map((t, i) => ({ ...t, name: `Tree ${String(i + 1)}` })),
+              ...saplings.map((t, i) => ({ ...t, name: `Sapling ${String(i + 1)}` })),
+            ].map((t) => (
+              <tr key={t.name}>
+                <td>{t.name}</td>
                 <td>{t.species}</td>
                 <td className="num">{t.dbh}</td>
                 <td className="num">{t.height}</td>

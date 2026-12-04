@@ -19,6 +19,7 @@ export interface Form {
   readonly leafSize: number;
   readonly leafDensity: number;
   readonly leaf: string;
+  readonly leafShape: "narrow" | "broad";
   readonly bark: string;
   readonly roots: RootKind;
   readonly buttress: number;
@@ -34,7 +35,8 @@ const FORMS = {
     droop: 0.55,
     leafSize: 1.1,
     leafDensity: 1,
-    leaf: "#8aa37a",
+    leaf: "#86a564",
+    leafShape: "narrow",
     bark: "#7a6a58",
     roots: "cone",
     buttress: 0,
@@ -48,7 +50,8 @@ const FORMS = {
     droop: 0.25,
     leafSize: 1.2,
     leafDensity: 1.1,
-    leaf: "#7f9a6c",
+    leaf: "#7d9a5a",
+    leafShape: "broad",
     bark: "#857a66",
     roots: "pencil",
     buttress: 0,
@@ -62,7 +65,8 @@ const FORMS = {
     droop: 0.15,
     leafSize: 1.0,
     leafDensity: 1.2,
-    leaf: "#4f7445",
+    leaf: "#4c7638",
+    leafShape: "broad",
     bark: "#5d5248",
     roots: "peg",
     buttress: 0.9,
@@ -76,7 +80,8 @@ const FORMS = {
     droop: 0.2,
     leafSize: 0.9,
     leafDensity: 1.3,
-    leaf: "#5f8a4c",
+    leaf: "#5a8a3e",
+    leafShape: "broad",
     bark: "#6c6258",
     roots: "none",
     buttress: 0.2,
@@ -90,7 +95,8 @@ const FORMS = {
     droop: 0.1,
     leafSize: 0.9,
     leafDensity: 1.2,
-    leaf: "#46713f",
+    leaf: "#447232",
+    leafShape: "broad",
     bark: "#5a4c42",
     roots: "knee",
     buttress: 0.4,
@@ -104,7 +110,8 @@ const FORMS = {
     droop: 0.15,
     leafSize: 1.0,
     leafDensity: 1.1,
-    leaf: "#55804a",
+    leaf: "#53813d",
+    leafShape: "broad",
     bark: "#8b7a66",
     roots: "peg",
     buttress: 1,
@@ -118,7 +125,8 @@ const FORMS = {
     droop: 0.2,
     leafSize: 1.0,
     leafDensity: 1.1,
-    leaf: "#5a8049",
+    leaf: "#5a833c",
+    leafShape: "broad",
     bark: "#6e645a",
     roots: "none",
     buttress: 0.2,

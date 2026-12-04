@@ -1,18 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Twin, TwinTree } from "../lib/twin/scene";
+import type { Twin, TwinTree, View } from "../lib/twin/scene";
 
 interface Props {
   readonly plotId: string;
   readonly trees: readonly TwinTree[];
+  readonly saplings: readonly TwinTree[];
   readonly context: readonly TwinTree[];
   readonly position: string | null;
 }
 
 const IDLE = "Point at a tree to read its measurements.";
 
-export function PlotTwin({ plotId, trees, context, position }: Props) {
+export function PlotTwin({ plotId, trees, saplings, context, position }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const twin = useRef<Twin | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
@@ -32,12 +33,15 @@ export function PlotTwin({ plotId, trees, context, position }: Props) {
         twin.current = createTwin(element, {
           plotId,
           trees,
+          saplings,
           context,
           position,
           onHover: (text) => {
             setHover(text ?? IDLE);
           },
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          light:
+            window.matchMedia("(pointer: coarse)").matches || navigator.hardwareConcurrency <= 4,
         });
         setStatus("ready");
       })
@@ -50,7 +54,7 @@ export function PlotTwin({ plotId, trees, context, position }: Props) {
       twin.current?.dispose();
       twin.current = null;
     };
-  }, [plotId, trees, context, position]);
+  }, [plotId, trees, saplings, context, position]);
 
   useEffect(() => {
     twin.current?.setContext(showContext);
@@ -72,6 +76,25 @@ export function PlotTwin({ plotId, trees, context, position }: Props) {
         )}
       </div>
       <p className="twin-bar">
+        <span className="twin-views">
+          {(
+            [
+              ["overview", "Overview"],
+              ["inside", "Stand at the plot"],
+            ] as const satisfies readonly (readonly [View, string])[]
+          ).map(([name, label]) => (
+            <button
+              key={name}
+              type="button"
+              disabled={status !== "ready"}
+              onClick={() => {
+                twin.current?.view(name);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </span>
         <span aria-live="polite">{hover}</span>
         {context.length > 0 && (
           <label>

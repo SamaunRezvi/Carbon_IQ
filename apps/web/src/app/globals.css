@@ -686,3 +686,22 @@ tr.bad {
   color: var(--muted);
   font-size: 0.9375rem;
 }
+
+.twin-views {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.twin-views button {
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--accent);
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.twin-views button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
