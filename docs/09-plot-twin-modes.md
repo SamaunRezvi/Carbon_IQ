@@ -15,6 +15,26 @@ The twin built so far (`/twin`, see `06-simulation-and-agent.md`) has two viewpo
 - Each mode carries a one-line caption of what it shows and what it does not show.
 - Keyboard use, readable contrast and a lighter setting for weak devices, as elsewhere on the site.
 
+## Target look (owner's concept mockups)
+
+The owner supplied three concept mockups of the look wanted: a light desktop layout, a dark desktop layout and a mobile layout. Local copies are in `assets/reference-images/` (`target-look-*.png`). They are not stored in the repository because their origin and licence are not known. They are concept images, not output of the current code.
+
+What they show:
+
+- A photographic mangrove scene: dense canopy, clear water with reflections, mud with breathing roots, a dashed plot boundary with corner stakes and marker dots, a ring around the selected tree and a tag with its species, diameter and height.
+- A left navigation with the platform areas, a plot picker with the survey date, and an English and Bangla switch.
+- Layer toggles (plot boundary, tree labels, canopy model, estimated biomass), a tool rail (select, orbit, pan, zoom), view buttons (orbit, ground, top, or aerial, field walk, structure in 3D, cross-section, layers, timeline), a scale bar and a compass.
+- A side panel with the plot facts, the lower bound and the conservative share, and cards for field records, species inventory, methodology, and source and provenance.
+- In the dark version, a tree details card with a leaf photograph, species and local name, diameter, height, structure value, a measured status, the source, and buttons to view the record and to locate the tree in the plot.
+- A mobile version with the scene on top, the plot evidence below and a bottom tab bar.
+
+What to keep from them:
+
+- The honest labels in the mockups ("Illustrative scene", "Conceptual visualization, not spatial survey data").
+- The plot totals shown (116,936, 57,100, 48.8 percent kept and 51.2 percent withheld) match the site. The tree values in the callouts differ between mockups and are not from the survey, so real values must come from the data.
+
+The gap to close: the mockups are still images. A live scene in the browser has to be built from real-time models, light and effects. Getting close needs photographic-quality tree and root models, better water and lighting, and possibly scans or photogrammetry from a real Bangladeshi plot. How far to go, and with what assets, is not decided and is to be discussed.
+
 ## The modes
 
 ### 1. Drone exploration
