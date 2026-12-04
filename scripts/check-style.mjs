@@ -36,14 +36,17 @@ const rules = [
 
 // This file is skipped because its rule patterns would match themselves.
 const skip =
-  /(^|\/)(package-lock\.json|check-style\.mjs|.*\.(png|jpe?g|gif|ico|woff2?|pdf|mp4|pptx))$/i;
+  /(^|\/)(package-lock\.json|check-style\.mjs|.*\.(png|jpe?g|gif|webp|avif|ico|woff2?|pdf|mp4|pptx))$/i;
 const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
   .split("\0")
   .filter((file) => file !== "" && !skip.test(file));
 
 let problems = 0;
 for (const file of files) {
-  const lines = readFileSync(file, "utf8").split(/\r?\n/);
+  const text = readFileSync(file, "utf8");
+  // A binary file read as text gives random matches.
+  if (text.includes("\0")) continue;
+  const lines = text.split(/\r?\n/);
   lines.forEach((line, i) => {
     for (const rule of rules) {
       if (rule.test(line)) {
