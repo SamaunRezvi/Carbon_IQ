@@ -4,7 +4,14 @@ import { BasisBadge, Split } from "@/components/site/bits";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { PlotTwin } from "@/components/PlotTwin";
 import { percent, report, whole } from "@/lib/estimates";
 import { plots } from "@/lib/plots";
@@ -50,7 +57,7 @@ export default async function PreviewTwin({ searchParams }: Props) {
         className="mb-6 flex items-center gap-1 text-sm text-muted-foreground"
         aria-label="Breadcrumb"
       >
-        <Link href="/preview" className="hover:text-primary">
+        <Link href="/" className="hover:text-primary">
           Home
         </Link>
         <ChevronRight className="h-4 w-4" />
@@ -186,11 +193,60 @@ export default async function PreviewTwin({ searchParams }: Props) {
               <BasisBadge basis="Drawn" /> Tree positions, crowns, leaves, ground and water are
               drawn, not part of the survey.
             </p>
-            <Button variant="outline" asChild>
-              <Link href={`/twin?plot=${chosen.id}`}>Full notes on the current twin</Link>
-            </Button>
           </Card>
         </div>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card className="gap-3 p-6">
+          <h2 className="text-lg font-semibold">What is measured and what is drawn</h2>
+          <p className="text-sm text-muted-foreground">
+            <b className="text-foreground">Measured, from the survey:</b> the species, stem diameter
+            and height of every tree and sapling, and where the plot is on the map.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            <b className="text-foreground">Drawn, not measured:</b> where each tree stands inside
+            the plot, the branches, crowns and leaves (a typical form for the species), the
+            breathing roots, the mud surface, the stain on lower stems, and the water, which is set
+            by tidal position because the survey did not record the tide. The ferns, creek-bank
+            grass and fallen branches come from scanned models. The sky, mud, bark and leaves are
+            photographs, so they show what such things look like, not this plot.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Trees outside the rope were measured in other plots of the same site and are placed only
+            for context. The yellow band at 1.3 m on each stem and the orange tape on stakes are
+            drawn survey marks. The red and white pole is 2 m. Sky and textures: Poly Haven, CC0.
+          </p>
+        </Card>
+
+        <Card className="gap-3 p-6">
+          <h2 className="text-lg font-semibold">
+            Tree records ({trees.length} trees, {saplings.length} saplings)
+          </h2>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Plant</TableHead>
+                <TableHead>Species</TableHead>
+                <TableHead className="text-right">Diameter (cm)</TableHead>
+                <TableHead className="text-right">Height (m)</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {[
+                ...trees.map((t, i) => ({ ...t, name: `Tree ${String(i + 1)}` })),
+                ...saplings.map((t, i) => ({ ...t, name: `Sapling ${String(i + 1)}` })),
+              ].map((t) => (
+                <TableRow key={t.name}>
+                  <TableCell>{t.name}</TableCell>
+                  <TableCell>{t.species}</TableCell>
+                  <TableCell className="text-right">{t.dbh}</TableCell>
+                  <TableCell className="text-right">{t.height}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
       </div>
     </div>
   );

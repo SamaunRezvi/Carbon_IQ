@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   BadgeCheck,
@@ -20,11 +21,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { report, whole } from "@/lib/estimates";
+import { SITE_PHOTO } from "@/lib/places";
 import { plots } from "@/lib/plots";
 import { treesOf } from "@/lib/trees";
 
 const MODULES = [
-  { href: "/preview/twin", label: "Plot twin", icon: Trees },
+  { href: "/twin", label: "Plot twin", icon: Trees },
   { href: "/map", label: "Map", icon: MapIcon },
   { href: "/estimates", label: "Estimates", icon: Calculator },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -80,7 +82,7 @@ export default function PreviewHome() {
 
   const featured: { id: string; site: string; point: number; lower: number }[] = [];
   for (const p of report.plots) {
-    if (featured.length === 6) break;
+    if (!(p.site in SITE_PHOTO)) continue;
     if (featured.some((f) => f.site === p.site)) continue;
     if (treesOf(p.id).length === 0) continue;
     featured.push(p);
@@ -101,7 +103,7 @@ export default function PreviewHome() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" variant="secondary" asChild>
-                <Link href="/preview/twin">Explore Plots</Link>
+                <Link href="/twin">Explore Plots</Link>
               </Button>
               <Button
                 size="lg"
@@ -109,7 +111,7 @@ export default function PreviewHome() {
                 className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
                 asChild
               >
-                <Link href="/preview/dashboard/landowner">Become a Project Holder</Link>
+                <Link href="/dashboard/landowner">Become a Project Holder</Link>
               </Button>
             </div>
           </div>
@@ -129,33 +131,57 @@ export default function PreviewHome() {
           </Button>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((p) => {
             const m = measured.get(p.id);
+            const photo = SITE_PHOTO[p.site];
+            if (photo === undefined) return null;
             return (
-              <Card key={p.id} className="gap-4 p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-accent-foreground/70">
-                      {p.site}
-                    </p>
-                    <h3 className="mt-1 font-mono text-lg font-semibold">{p.id}</h3>
+              <Card key={p.id} className="gap-0 p-0">
+                <div className="relative aspect-[16/10] w-full bg-muted">
+                  <Image
+                    src={photo.src}
+                    alt={`Mangrove forest at ${photo.place}, Bangladesh`}
+                    fill
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover"
+                  />
+                  <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[10px] text-white">
+                    Photo of the area, not this plot
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-accent-foreground/70">
+                        {p.site}
+                      </p>
+                      <h3 className="mt-1 font-mono text-lg font-semibold">{p.id}</h3>
+                    </div>
+                    <BasisBadge basis="Estimated" />
                   </div>
-                  <BasisBadge basis="Estimated" />
+                  <div className="flex flex-wrap gap-2">
+                    {m?.position != null && <Badge variant="secondary">{m.position}</Badge>}
+                    {m?.ageYears != null && (
+                      <Badge variant="secondary">{m.ageYears} years old</Badge>
+                    )}
+                    <Badge variant="secondary">{treesOf(p.id).length} trees measured</Badge>
+                  </div>
+                  <Split
+                    estimate={p.point}
+                    lower={p.lower}
+                    label={`Plot ${p.id}: creditable part against withheld part`}
+                  />
+                  <p className="text-[11px] text-muted-foreground">
+                    Photo: {photo.place}, {photo.author},{" "}
+                    <a href={photo.page} className="underline" target="_blank" rel="noreferrer">
+                      {photo.licence}
+                    </a>
+                  </p>
+                  <Button variant="outline" asChild className="mt-auto">
+                    <Link href={`/twin?plot=${p.id}`}>View Plot</Link>
+                  </Button>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {m?.position != null && <Badge variant="secondary">{m.position}</Badge>}
-                  {m?.ageYears != null && <Badge variant="secondary">{m.ageYears} years old</Badge>}
-                  <Badge variant="secondary">{treesOf(p.id).length} trees measured</Badge>
-                </div>
-                <Split
-                  estimate={p.point}
-                  lower={p.lower}
-                  label={`Plot ${p.id}: creditable part against withheld part`}
-                />
-                <Button variant="outline" asChild>
-                  <Link href={`/preview/twin?plot=${p.id}`}>View Plot</Link>
-                </Button>
               </Card>
             );
           })}
@@ -183,52 +209,82 @@ export default function PreviewHome() {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 className="mb-3 text-center text-3xl font-bold tracking-tight">
-          Where the Platform Stands Today
-        </h2>
-        <p className="mb-10 text-center text-muted-foreground">
-          Real counts. Nothing beyond the estimate exists yet, so nothing is filled in.
-        </p>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatsCard label="Plots surveyed" value={whole(surveyed)} icon={ClipboardList} />
-          <StatsCard
-            label="Plots with a bound"
-            value={whole(report.overall.plots)}
-            icon={Calculator}
-          />
-          <StatsCard label="Reviews signed" value="0" icon={BadgeCheck} />
-          <StatsCard label="Units issued" value="0" icon={Stamp} />
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-xl ring-1 ring-foreground/10">
+            <Image
+              src="/site/plot-3d.webp"
+              alt="A surveyed plot rebuilt in 3D, standing between the trees"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+            <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[10px] text-white">
+              Rebuilt from measurements. Positions and leaves are drawn.
+            </span>
+          </div>
+          <div className="space-y-4">
+            <h2 className="text-3xl font-bold tracking-tight">Walk Into a Surveyed Plot</h2>
+            <p className="text-muted-foreground">
+              Every tree in the plot is drawn with the diameter and height the surveyor recorded.
+              Point at a tree to read its numbers, then see what the plot is worth as a credit and
+              how much is held back.
+            </p>
+            <Button size="lg" asChild>
+              <Link href="/twin">Open the Plot Twin</Link>
+            </Button>
+          </div>
         </div>
       </section>
 
       <section className="bg-secondary/40 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">
-            Explore the Platform
+          <h2 className="mb-3 text-center text-3xl font-bold tracking-tight">
+            Where the Platform Stands Today
           </h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {MODULES.map((m) => (
-              <Link key={m.label} href={m.href}>
-                <Card className="flex flex-col items-center gap-3 p-6 text-center transition-colors hover:border-primary">
-                  <m.icon className="h-8 w-8 text-primary" />
-                  <span className="text-sm font-medium">{m.label}</span>
-                </Card>
-              </Link>
-            ))}
+          <p className="mb-10 text-center text-muted-foreground">
+            Real counts. Nothing beyond the estimate exists yet, so nothing is filled in.
+          </p>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <StatsCard label="Plots surveyed" value={whole(surveyed)} icon={ClipboardList} />
+            <StatsCard
+              label="Plots with a bound"
+              value={whole(report.overall.plots)}
+              icon={Calculator}
+            />
+            <StatsCard label="Reviews signed" value="0" icon={BadgeCheck} />
+            <StatsCard label="Units issued" value="0" icon={Stamp} />
           </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">Why Carbon_IQ</h2>
-        <div className="grid gap-6 sm:grid-cols-3">
-          {TRUST.map((point) => (
-            <Card key={point.title} className="flex flex-col items-center gap-3 p-8 text-center">
-              <point.icon className="h-9 w-9 text-accent-foreground" />
-              <h3 className="font-semibold">{point.title}</h3>
-              <p className="text-sm text-muted-foreground">{point.desc}</p>
-            </Card>
+        <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">
+          Explore the Platform
+        </h2>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {MODULES.map((m) => (
+            <Link key={m.label} href={m.href}>
+              <Card className="flex flex-col items-center gap-3 p-6 text-center transition-colors hover:border-primary">
+                <m.icon className="h-8 w-8 text-primary" />
+                <span className="text-sm font-medium">{m.label}</span>
+              </Card>
+            </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="bg-secondary/40 py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">Why Carbon_IQ</h2>
+          <div className="grid gap-6 sm:grid-cols-3">
+            {TRUST.map((point) => (
+              <Card key={point.title} className="flex flex-col items-center gap-3 p-8 text-center">
+                <point.icon className="h-9 w-9 text-accent-foreground" />
+                <h3 className="font-semibold">{point.title}</h3>
+                <p className="text-sm text-muted-foreground">{point.desc}</p>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
     </div>

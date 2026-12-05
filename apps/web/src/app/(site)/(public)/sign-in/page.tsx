@@ -51,7 +51,7 @@ export default async function SignInPreview({ searchParams }: Props) {
       <p className="text-center text-sm text-muted-foreground">
         {signUp ? "Already registered? " : "New here? "}
         <Link
-          href={signUp ? "/preview/sign-in" : "/preview/sign-in?mode=up"}
+          href={signUp ? "/sign-in" : "/sign-in?mode=up"}
           className="font-medium text-primary hover:underline"
         >
           {signUp ? "Sign in" : "Create an account"}

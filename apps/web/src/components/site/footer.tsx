@@ -3,18 +3,18 @@ import { Mail, MapPin } from "lucide-react";
 import { Logo } from "./logo";
 
 const QUICK = [
-  { href: "/preview", label: "Home" },
-  { href: "/preview/twin", label: "Plot twin" },
+  { href: "/", label: "Home" },
+  { href: "/twin", label: "Plot twin" },
   { href: "/map", label: "Map" },
   { href: "/assistant", label: "Assistant" },
 ] as const;
 
 const WORKSPACES = [
-  { href: "/preview/dashboard/landowner", label: "Landowner" },
-  { href: "/preview/dashboard/auditor", label: "Auditor" },
-  { href: "/preview/dashboard/registry", label: "Registry officer" },
-  { href: "/preview/dashboard/regulator", label: "Regulator" },
-  { href: "/preview/dashboard/buyer", label: "Buyer" },
+  { href: "/dashboard/landowner", label: "Landowner" },
+  { href: "/dashboard/auditor", label: "Auditor" },
+  { href: "/dashboard/registry", label: "Registry officer" },
+  { href: "/dashboard/regulator", label: "Regulator" },
+  { href: "/dashboard/buyer", label: "Buyer" },
 ] as const;
 
 const LINK = "text-sm text-sidebar-foreground/70 hover:text-sidebar-primary";
@@ -74,7 +74,8 @@ export function Footer() {
 
       <div className="border-t border-sidebar-border px-4 py-5 text-center text-xs text-sidebar-foreground/60 sm:px-6 lg:px-8">
         Survey data: Mohammad Main Uddin and Catherine Lovelock, Figshare 2023, CC BY 4.0. Sky and
-        textures: Poly Haven, CC0. Design preview, no login yet.
+        textures: Poly Haven, CC0. Place photos: Wikimedia Commons, credited on each photo. Design
+        preview, no login yet.
       </div>
     </footer>
   );

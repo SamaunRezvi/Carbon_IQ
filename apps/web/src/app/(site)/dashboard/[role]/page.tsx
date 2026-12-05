@@ -95,7 +95,7 @@ function Largest() {
           <p className="text-sm">
             <Link
               className="font-mono font-medium text-primary hover:underline"
-              href={`/preview/twin?plot=${p.id}`}
+              href={`/twin?plot=${p.id}`}
             >
               {p.id}
             </Link>{" "}

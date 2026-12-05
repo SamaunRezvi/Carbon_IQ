@@ -9,11 +9,11 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { Logo } from "./logo";
 
 const NAV_LINKS = [
-  { href: "/preview", label: "Home" },
-  { href: "/preview/twin", label: "Plot twin" },
+  { href: "/", label: "Home" },
+  { href: "/twin", label: "Plot twin" },
   { href: "/map", label: "Map" },
   { href: "/assistant", label: "Assistant" },
-  { href: "/preview/dashboard/auditor", label: "Workspaces" },
+  { href: "/dashboard/auditor", label: "Workspaces" },
 ] as const;
 
 export function Navbar() {
@@ -42,10 +42,10 @@ export function Navbar() {
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="hidden items-center gap-3 md:flex">
             <Button variant="ghost" asChild>
-              <Link href="/preview/sign-in">Sign in</Link>
+              <Link href="/sign-in">Sign in</Link>
             </Button>
             <Button asChild>
-              <Link href="/preview/sign-in?mode=up">Sign up</Link>
+              <Link href="/sign-in?mode=up">Sign up</Link>
             </Button>
           </div>
 
@@ -79,10 +79,10 @@ export function Navbar() {
                 </nav>
                 <div className="flex flex-col gap-3 border-t pt-6">
                   <Button variant="outline" asChild>
-                    <Link href="/preview/sign-in">Sign in</Link>
+                    <Link href="/sign-in">Sign in</Link>
                   </Button>
                   <Button asChild>
-                    <Link href="/preview/sign-in?mode=up">Sign up</Link>
+                    <Link href="/sign-in?mode=up">Sign up</Link>
                   </Button>
                 </div>
               </div>

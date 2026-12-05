@@ -25,11 +25,11 @@ export interface RoleConfig {
 }
 
 const overview = (role: RoleKey): NavItem => ({
-  href: `/preview/dashboard/${role}`,
+  href: `/dashboard/${role}`,
   label: "Overview",
   icon: LayoutDashboard,
 });
-const twin: NavItem = { href: "/preview/twin", label: "Plot twin", icon: Trees };
+const twin: NavItem = { href: "/twin", label: "Plot twin", icon: Trees };
 const map: NavItem = { href: "/map", label: "Map", icon: MapIcon };
 const estimates: NavItem = { href: "/estimates", label: "Estimates", icon: Calculator };
 const assistant: NavItem = { href: "/assistant", label: "Assistant", icon: Bot };

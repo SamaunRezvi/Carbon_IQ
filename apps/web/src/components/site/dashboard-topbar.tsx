@@ -69,7 +69,7 @@ export function DashboardTopbar({ role }: { readonly role: RoleKey }) {
             <DropdownMenuSeparator />
             {ROLE_KEYS.map((key) => (
               <DropdownMenuItem key={key} asChild className="min-h-10 cursor-pointer">
-                <Link href={`/preview/dashboard/${key}`}>{ROLES[key].label}</Link>
+                <Link href={`/dashboard/${key}`}>{ROLES[key].label}</Link>
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
