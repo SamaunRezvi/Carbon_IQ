@@ -3,12 +3,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Bird,
+  ChevronsDown,
+  ChevronsUp,
   Crosshair,
   Footprints,
   Maximize,
   Minimize,
   Mountain,
   Palette,
+  PersonStanding,
   Plane,
   Play,
   Square,
@@ -71,9 +79,43 @@ interface Props {
 
 const VIEWS: readonly { view: View; label: string; icon: LucideIcon; caption: string }[] = [
   { view: "aerial", label: "Aerial", icon: Plane, caption: "Drone height, whole plot" },
-  { view: "ground", label: "Ground", icon: Footprints, caption: "Eye height at the rope" },
+  { view: "ground", label: "Ground", icon: PersonStanding, caption: "Eye height at the rope" },
   { view: "top", label: "Top", icon: ScanLine, caption: "Straight down, north up" },
+  { view: "walk", label: "Walk", icon: Footprints, caption: "WASD or arrows, drag to look" },
+  { view: "fly", label: "Fly", icon: Bird, caption: "Anywhere; E up, Q down" },
 ];
+
+// On-screen pad for touch screens, laid out as a cross in a three-column grid.
+const PAD = [
+  {
+    label: "Move forward",
+    icon: ArrowUp,
+    press: { forward: 1 },
+    release: { forward: 0 },
+    cell: "col-start-2",
+  },
+  {
+    label: "Move left",
+    icon: ArrowLeft,
+    press: { right: -1 },
+    release: { right: 0 },
+    cell: "col-start-1",
+  },
+  {
+    label: "Move back",
+    icon: ArrowDown,
+    press: { forward: -1 },
+    release: { forward: 0 },
+    cell: "col-start-2",
+  },
+  {
+    label: "Move right",
+    icon: ArrowRight,
+    press: { right: 1 },
+    release: { right: 0 },
+    cell: "col-start-3",
+  },
+] as const;
 
 const LAYERS: readonly { layer: Layer; label: string; icon: LucideIcon; start: boolean }[] = [
   { layer: "boundary", label: "Plot boundary", icon: Fence, start: true },
@@ -522,6 +564,58 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
               >
                 <Play className="h-4 w-4 fill-current" /> Play the plot story
               </button>
+            )}
+
+            {(view === "walk" || view === "fly") && !playing && (
+              <>
+                <p className="pointer-events-none absolute bottom-14 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-center text-xs whitespace-nowrap text-white backdrop-blur [@media(pointer:coarse)]:hidden">
+                  {view === "walk"
+                    ? "W A S D or arrow keys to walk, drag to look, Shift to run"
+                    : "W A S D to fly, E or Space up, Q down, drag to look, Shift for speed"}
+                </p>
+                <div className="absolute bottom-16 left-3 hidden grid-cols-3 gap-1 [@media(pointer:coarse)]:grid">
+                  {PAD.map(({ label, icon: Icon, press, release, cell }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-label={label}
+                      className={cn(
+                        "grid h-11 w-11 touch-none place-items-center rounded-full bg-black/45 text-white backdrop-blur active:bg-black/70",
+                        cell,
+                      )}
+                      onPointerDown={() => twin.current?.drive(press)}
+                      onPointerUp={() => twin.current?.drive(release)}
+                      onPointerLeave={() => twin.current?.drive(release)}
+                      onPointerCancel={() => twin.current?.drive(release)}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </button>
+                  ))}
+                </div>
+                {view === "fly" && (
+                  <div className="absolute right-3 bottom-20 hidden flex-col gap-1 [@media(pointer:coarse)]:flex">
+                    {(
+                      [
+                        ["Fly up", ChevronsUp, 1],
+                        ["Fly down", ChevronsDown, -1],
+                      ] as const
+                    ).map(([label, Icon, dir]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        aria-label={label}
+                        className="grid h-11 w-11 touch-none place-items-center rounded-full bg-black/45 text-white backdrop-blur active:bg-black/70"
+                        onPointerDown={() => twin.current?.drive({ up: dir })}
+                        onPointerUp={() => twin.current?.drive({ up: 0 })}
+                        onPointerLeave={() => twin.current?.drive({ up: 0 })}
+                        onPointerCancel={() => twin.current?.drive({ up: 0 })}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
 
             {/* Film bars and captions while the story plays. */}

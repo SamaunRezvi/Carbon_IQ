@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Water } from "three/examples/jsm/objects/Water.js";
 import { type Assets, SKY_SUN } from "./assets";
+import { createExplorer, type Drive } from "./explorer";
 import { addClouds, addTranslucency, createLife, createPost, type Weather } from "./atmosphere";
 import { fbm } from "./noise";
 import { between, hashString, rng } from "./random";
@@ -16,7 +17,7 @@ export interface TwinTree {
   readonly height: number;
 }
 
-export type View = "aerial" | "ground" | "top";
+export type View = "aerial" | "ground" | "top" | "walk" | "fly";
 
 /** Parts of the scene that can be switched on and off. */
 export type Layer = "boundary" | "labels" | "context" | "structure" | "surroundings";
@@ -73,6 +74,8 @@ export interface Twin {
   /** Hand the camera to the story (true) or back to the viewer (false). */
   setCinema(on: boolean): void;
   setLayer(layer: Layer, on: boolean): void;
+  /** Movement from the on-screen pad in walk and fly views. */
+  drive(input: Partial<Drive>): void;
   view(name: View): void;
   /** Select a plant of this plot and bring the camera to it. */
   locate(kind: "tree" | "sapling", index: number): void;
@@ -901,6 +904,15 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   // Viewpoints: a drone above and to one side, a person at the rope, and straight down.
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1200);
   const post = createPost(renderer, scene, camera, options.light);
+  const explorer = createExplorer({
+    camera,
+    canvas: renderer.domElement,
+    groundAt,
+    water: () => waterMesh.position.y,
+    obstacles: placed.map((p) => ({ x: p.at.x, z: p.at.z, r: p.tree.dbh / 200 + 0.35 })),
+    limit: 115,
+    reducedMotion: options.reducedMotion,
+  });
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.minDistance = 1;
@@ -948,7 +960,27 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   });
 
   const seaward = new THREE.Vector3(Math.cos(terrain.seaward), 0, Math.sin(terrain.seaward));
+  const ahead = new THREE.Vector3();
   const placeView = (name: View, animate: boolean): void => {
+    if (name === "walk" || name === "fly") {
+      flight = null;
+      controls.enabled = false;
+      const p = camera.position;
+      // Walking starts at the rope if the camera is high above or far from the plot.
+      if (name === "walk" && (p.y - groundAt(p.x, p.z) > 4 || Math.hypot(p.x, p.z) > ring * 4)) {
+        const edge = ring + 1.2;
+        p.set(Math.cos(viewAngle) * edge, 0, Math.sin(viewAngle) * edge);
+        camera.lookAt(0, 1.6, 0);
+      }
+      camera.updateMatrixWorld();
+      explorer.enter(name);
+      return;
+    }
+    if (explorer.active() !== null) {
+      explorer.leave();
+      controls.target.copy(camera.position).add(explorer.forward(ahead).multiplyScalar(10));
+      controls.enabled = true;
+    }
     let to: THREE.Vector3;
     let target: THREE.Vector3;
     if (name === "aerial") {
@@ -1121,7 +1153,12 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       flight.aim.getPoint(k, controls.target);
       if (k >= 1) flight = null;
     }
-    controls.update();
+    if (explorer.active() === null) {
+      controls.update();
+    } else {
+      explorer.update(delta);
+      controls.target.copy(camera.position).add(explorer.forward(ahead).multiplyScalar(10));
+    }
     post.render(now);
     report();
     frame = requestAnimationFrame(loop);
@@ -1242,11 +1279,16 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
         );
       }
     },
+    drive(input) {
+      explorer.setPad(input);
+    },
     setCinema(on) {
+      if (on && explorer.active() !== null) explorer.leave();
       controls.enabled = !on;
       if (!on) flight = null;
     },
     zoom(factor) {
+      if (explorer.active() !== null) return;
       const offset = new THREE.Vector3().subVectors(camera.position, controls.target);
       const length = THREE.MathUtils.clamp(
         offset.length() * factor,
@@ -1265,6 +1307,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       controls.dispose();
       for (const d of disposables) d.dispose();
       life.dispose();
+      explorer.dispose();
       post.dispose();
       scene.traverse((o) => {
         if (o instanceof THREE.InstancedMesh) o.dispose();
