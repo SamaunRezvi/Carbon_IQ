@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Box, ChevronRight, LayoutDashboard, Map, ScrollText } from "lucide-react";
+import { Bot, Box, ChevronRight, Map, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TwinWorkspace } from "@/components/twin/TwinWorkspace";
 import { report } from "@/lib/estimates";
@@ -9,10 +9,10 @@ import { saplingsOf, treesOf } from "@/lib/trees";
 const CONTEXT_LIMIT = 90;
 
 const TABS = [
-  { href: "/dashboard/auditor", label: "Workspace", icon: LayoutDashboard },
   { href: "/map", label: "Map", icon: Map },
   { href: "/twin", label: "Plot twin", icon: Box },
   { href: "/estimates", label: "Estimates", icon: ScrollText },
+  { href: "/assistant", label: "Assistant", icon: Bot },
 ] as const;
 
 interface Props {

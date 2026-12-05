@@ -9,12 +9,11 @@ const QUICK = [
   { href: "/assistant", label: "Assistant" },
 ] as const;
 
-const WORKSPACES = [
-  { href: "/dashboard/landowner", label: "Landowner" },
-  { href: "/dashboard/auditor", label: "Auditor" },
-  { href: "/dashboard/registry", label: "Registry officer" },
-  { href: "/dashboard/regulator", label: "Regulator" },
-  { href: "/dashboard/buyer", label: "Buyer" },
+const RECORDS = [
+  { href: "/estimates", label: "Estimates" },
+  { href: "/ledger", label: "Ledger" },
+  { href: "/simulator", label: "Simulator" },
+  { href: "/analytics", label: "Analytics" },
 ] as const;
 
 const LINK = "text-sm text-sidebar-foreground/70 hover:text-sidebar-primary";
@@ -45,9 +44,9 @@ export function Footer() {
         </div>
 
         <div>
-          <h3 className={HEAD}>Workspaces</h3>
+          <h3 className={HEAD}>Data and method</h3>
           <ul className="space-y-2">
-            {WORKSPACES.map((l) => (
+            {RECORDS.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={LINK}>
                   {l.label}

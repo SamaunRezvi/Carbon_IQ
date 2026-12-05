@@ -13,7 +13,6 @@ const NAV_LINKS = [
   { href: "/twin", label: "Plot twin" },
   { href: "/map", label: "Map" },
   { href: "/assistant", label: "Assistant" },
-  { href: "/dashboard/auditor", label: "Workspaces" },
 ] as const;
 
 export function Navbar() {
