@@ -26,6 +26,8 @@ interface StoryInput {
   readonly trees: readonly TwinTree[];
   readonly saplings: readonly TwinTree[];
   readonly estimate: { readonly point: number; readonly lower: number } | null;
+  /** A plot the visitor entered themselves rather than one a field team surveyed. */
+  readonly userMade?: boolean;
 }
 
 const SITE_BN: Readonly<Record<string, string>> = {
@@ -108,29 +110,59 @@ export function storyOf(p: StoryInput): Chapter[] {
   const ageBn =
     p.ageYears === null ? " বনের বয়স লেখা নেই।" : ` তখন বনের বয়স ছিল ${countBn(p.ageYears)} বছর।`;
 
-  const chapters: Chapter[] = [
-    {
-      shot: { kind: "establish" },
-      seconds: 8,
-      en: same(
-        p.site,
-        `A planted mangrove stand in ${zone} of the tidal flat, ${age} when a field team surveyed it ${when}.`,
-      ),
-      bn: same(siteBn, `জোয়ার-ভাটার চরের ${zoneBn} একটি রোপিত ম্যানগ্রোভ বন। ${whenBn}${ageBn}`),
-    },
-    {
-      shot: { kind: "approach" },
-      seconds: 7,
-      en: same(
-        "The survey plot",
-        `The team marked out this subplot and measured every plant inside it: ${trees} trees and ${saplings} saplings, each with its species, stem diameter and height.`,
-      ),
-      bn: same(
-        "জরিপের প্লট",
-        `দলটি এই ছোট প্লটটি চিহ্নিত করে ভেতরের প্রতিটি গাছ মেপেছে: ${countBn(p.trees.length)}টি গাছ আর ${countBn(p.saplings.length)}টি চারা, প্রতিটির প্রজাতি, কাণ্ডের ব্যাস আর উচ্চতাসহ।`,
-      ),
-    },
-  ];
+  const user = p.userMade === true;
+  const ageText = p.ageYears === null ? "" : `, ${String(p.ageYears)} years old`;
+  const ageTextBn = p.ageYears === null ? "" : `, বয়স ${countBn(p.ageYears)} বছর`;
+  const chapters: Chapter[] = user
+    ? [
+        {
+          shot: { kind: "establish" },
+          seconds: 8,
+          en: same(
+            `Your plot at ${p.site}`,
+            `A mangrove stand you described in ${zone} of the tidal flat${ageText}. The trees are your numbers; the place around them is drawn.`,
+          ),
+          bn: same(
+            `আপনার প্লট, ${siteBn}`,
+            `জোয়ার-ভাটার চরের ${zoneBn} আপনার বর্ণনা করা একটি ম্যানগ্রোভ বন${ageTextBn}। গাছগুলো আপনার দেওয়া মাপে, চারপাশটা আঁকা।`,
+          ),
+        },
+        {
+          shot: { kind: "approach" },
+          seconds: 7,
+          en: same(
+            "What you entered",
+            `You entered ${trees} trees and ${saplings} saplings, each with its species, stem diameter and height.`,
+          ),
+          bn: same(
+            "আপনি যা দিয়েছেন",
+            `আপনি ${countBn(p.trees.length)}টি গাছ আর ${countBn(p.saplings.length)}টি চারা দিয়েছেন, প্রতিটির প্রজাতি, কাণ্ডের ব্যাস আর উচ্চতাসহ।`,
+          ),
+        },
+      ]
+    : [
+        {
+          shot: { kind: "establish" },
+          seconds: 8,
+          en: same(
+            p.site,
+            `A planted mangrove stand in ${zone} of the tidal flat, ${age} when a field team surveyed it ${when}.`,
+          ),
+          bn: same(siteBn, `জোয়ার-ভাটার চরের ${zoneBn} একটি রোপিত ম্যানগ্রোভ বন। ${whenBn}${ageBn}`),
+        },
+        {
+          shot: { kind: "approach" },
+          seconds: 7,
+          en: same(
+            "The survey plot",
+            `The team marked out this subplot and measured every plant inside it: ${trees} trees and ${saplings} saplings, each with its species, stem diameter and height.`,
+          ),
+          bn: same(
+            "জরিপের প্লট",
+            `দলটি এই ছোট প্লটটি চিহ্নিত করে ভেতরের প্রতিটি গাছ মেপেছে: ${countBn(p.trees.length)}টি গাছ আর ${countBn(p.saplings.length)}টি চারা, প্রতিটির প্রজাতি, কাণ্ডের ব্যাস আর উচ্চতাসহ।`,
+          ),
+        },
+      ];
 
   if (big !== undefined) {
     const n = biggest + 1;
@@ -181,13 +213,17 @@ export function storyOf(p: StoryInput): Chapter[] {
       "From trees to an estimate",
       e === null
         ? `Diameter squared times height, added over the plot, gives a structure index of ${index}. No stand age or tidal position is on record, so no estimate was made.`
-        : `Diameter squared times height, added over the plot, gives a structure index of ${index}. A model fitted on other sites estimates ${whole(e.point)} for this stand.`,
+        : user
+          ? `Diameter squared times height, added over your trees, gives a structure index of ${index}. Surveyed stands like this one point to about ${whole(e.point)} for a stand of this age and place.`
+          : `Diameter squared times height, added over the plot, gives a structure index of ${index}. A model fitted on other sites estimates ${whole(e.point)} for this stand.`,
     ),
     bn: same(
       "গাছ থেকে হিসাব",
       e === null
         ? `ব্যাসের বর্গকে উচ্চতা দিয়ে গুণ করে পুরো প্লটে যোগ করলে কাঠামো সূচক হয় ${indexBn}। বনের বয়স বা জোয়ারের অবস্থান লেখা নেই, তাই কোনো হিসাব করা হয়নি।`
-        : `ব্যাসের বর্গকে উচ্চতা দিয়ে গুণ করে পুরো প্লটে যোগ করলে কাঠামো সূচক হয় ${indexBn}। অন্য এলাকার তথ্যে তৈরি একটি মডেল এই বনের জন্য ${wholeBn(e.point)} হিসাব করেছে।`,
+        : user
+          ? `ব্যাসের বর্গকে উচ্চতা দিয়ে গুণ করে আপনার গাছগুলোতে যোগ করলে কাঠামো সূচক হয় ${indexBn}। এমন বয়স আর জায়গার জরিপ করা বনগুলো দেখে এই বনের জন্য আনুমানিক ${wholeBn(e.point)} পাওয়া যায়।`
+          : `ব্যাসের বর্গকে উচ্চতা দিয়ে গুণ করে পুরো প্লটে যোগ করলে কাঠামো সূচক হয় ${indexBn}। অন্য এলাকার তথ্যে তৈরি একটি মডেল এই বনের জন্য ${wholeBn(e.point)} হিসাব করেছে।`,
     ),
   });
 
@@ -197,7 +233,9 @@ export function storyOf(p: StoryInput): Chapter[] {
       seconds: 10,
       en: same(
         "What could be credited",
-        "Without an estimate, nothing from this plot can back a credit yet.",
+        user
+          ? "No surveyed stand at this site has an estimate, so there is no indicative figure for it."
+          : "Without an estimate, nothing from this plot can back a credit yet.",
       ),
       bn: same("কতটুকু ক্রেডিট হতে পারে", "হিসাব না থাকায় এই প্লট থেকে এখনো কোনো ক্রেডিট দেওয়া যায় না।"),
     });
@@ -205,20 +243,28 @@ export function storyOf(p: StoryInput): Chapter[] {
   }
 
   const share = (e.lower / e.point) * 100;
-  const en = `Only the lower bound, ${whole(e.lower)} (${share.toFixed(1)}% of the estimate), could back a credit. The other ${whole(e.point - e.lower)} is withheld until more evidence comes in.`;
-  const bn = `শুধু নিম্নসীমা, ${wholeBn(e.lower)} (হিসাবের ${numBn(Number(share.toFixed(1)))}%), ক্রেডিটের ভিত্তি হতে পারে। বাকি ${wholeBn(e.point - e.lower)} আরও প্রমাণ না আসা পর্যন্ত আটকে রাখা হয়েছে।`;
+  const en = user
+    ? `The indicative lower bound is ${whole(e.lower)}, ${share.toFixed(1)}% of the figure above. It is a guide, not a credit: a credit needs a field team to survey the plot first.`
+    : `Only the lower bound, ${whole(e.lower)} (${share.toFixed(1)}% of the estimate), could back a credit. The other ${whole(e.point - e.lower)} is withheld until more evidence comes in.`;
+  const bn = user
+    ? `আনুমানিক নিম্নসীমা ${wholeBn(e.lower)}, ওপরের হিসাবের ${numBn(Number(share.toFixed(1)))}%। এটি শুধু একটি ধারণা, ক্রেডিট নয়: ক্রেডিটের জন্য আগে মাঠ দলকে প্লটটি জরিপ করতে হবে।`
+    : `শুধু নিম্নসীমা, ${wholeBn(e.lower)} (হিসাবের ${numBn(Number(share.toFixed(1)))}%), ক্রেডিটের ভিত্তি হতে পারে। বাকি ${wholeBn(e.point - e.lower)} আরও প্রমাণ না আসা পর্যন্ত আটকে রাখা হয়েছে।`;
   chapters.push({
     shot: { kind: "orbit" },
     seconds: 10,
     en: {
-      title: "What could be credited",
+      title: user ? "An indicative figure" : "What could be credited",
       text: en,
-      say: `${en} In short: ${trees} trees and ${saplings} saplings, a structure index of ${index}, and a lower bound of ${whole(e.lower)} that could back a credit.`,
+      say: user
+        ? `${en} In short: ${trees} trees and ${saplings} saplings, a structure index of ${index}, and an indicative lower bound of ${whole(e.lower)}.`
+        : `${en} In short: ${trees} trees and ${saplings} saplings, a structure index of ${index}, and a lower bound of ${whole(e.lower)} that could back a credit.`,
     },
     bn: {
-      title: "কতটুকু ক্রেডিট হতে পারে",
+      title: user ? "একটি আনুমানিক হিসাব" : "কতটুকু ক্রেডিট হতে পারে",
       text: bn,
-      say: `${bn} সংক্ষেপে: ${countBn(p.trees.length)}টি গাছ, ${countBn(p.saplings.length)}টি চারা, কাঠামো সূচক ${indexBn}, আর ক্রেডিটের ভিত্তি হতে পারে এমন নিম্নসীমা ${wholeBn(e.lower)}।`,
+      say: user
+        ? `${bn} সংক্ষেপে: ${countBn(p.trees.length)}টি গাছ, ${countBn(p.saplings.length)}টি চারা, কাঠামো সূচক ${indexBn}, আর আনুমানিক নিম্নসীমা ${wholeBn(e.lower)}।`
+        : `${bn} সংক্ষেপে: ${countBn(p.trees.length)}টি গাছ, ${countBn(p.saplings.length)}টি চারা, কাঠামো সূচক ${indexBn}, আর ক্রেডিটের ভিত্তি হতে পারে এমন নিম্নসীমা ${wholeBn(e.lower)}।`,
     },
   });
   return chapters;

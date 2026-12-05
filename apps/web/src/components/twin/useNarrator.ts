@@ -21,7 +21,10 @@ function pick(voices: readonly SpeechSynthesisVoice[], lang: Tongue): SpeechSynt
   return [...own].sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
-/** Spoken narration through the browser's own speech voices; nothing is sent anywhere. */
+/**
+ * Spoken narration through the browser's own voices. Some browsers voice text through their
+ * own online service, so only plot figures are read aloud, never anything personal.
+ */
 export function useNarrator(): Narrator {
   const [list, setList] = useState<readonly SpeechSynthesisVoice[]>([]);
   // Held so the browser does not drop the utterance, and its end event, mid-sentence.

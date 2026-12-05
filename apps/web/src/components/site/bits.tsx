@@ -1,17 +1,19 @@
 import type { LucideIcon } from "lucide-react";
-import { BadgeCheck, CircleDashed, Sigma, Spline } from "lucide-react";
+import { BadgeCheck, CircleDashed, Gauge, PencilLine, Sigma, Spline } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
 const whole = (v: number): string => Math.round(v).toLocaleString("en");
 
-export type Basis = "Measured" | "Estimated" | "Simulated" | "Drawn";
+export type Basis = "Measured" | "Estimated" | "Simulated" | "Drawn" | "Entered" | "Indicative";
 
 const BASIS: Record<Basis, { icon: LucideIcon; cls: string }> = {
   Measured: { icon: BadgeCheck, cls: "border-emerald-200 bg-emerald-100 text-emerald-700" },
   Estimated: { icon: Sigma, cls: "border-amber-200 bg-amber-100 text-amber-800" },
   Simulated: { icon: Spline, cls: "border-violet-200 bg-violet-100 text-violet-700" },
   Drawn: { icon: CircleDashed, cls: "border-dashed border-slate-300 bg-slate-50 text-slate-600" },
+  Entered: { icon: PencilLine, cls: "border-sky-200 bg-sky-50 text-sky-800" },
+  Indicative: { icon: Gauge, cls: "border-dashed border-amber-300 bg-amber-50 text-amber-800" },
 };
 
 /** Says how a figure was obtained. The word carries the meaning, colour and icon only help. */
@@ -30,10 +32,13 @@ export function Split({
   estimate,
   lower,
   label,
+  keptAs = "creditable",
 }: {
   readonly estimate: number;
   readonly lower: number;
   readonly label: string;
+  /** What the kept part is called; a plot nobody surveyed is never "creditable". */
+  readonly keptAs?: string;
 }) {
   const kept = estimate === 0 ? 0 : Math.min(1, lower / estimate);
   return (
@@ -50,7 +55,7 @@ export function Split({
       </div>
       <figcaption className="flex justify-between gap-3 text-xs text-muted-foreground">
         <span>
-          <b className="text-foreground">{whole(lower)}</b> creditable ({(kept * 100).toFixed(1)}%)
+          <b className="text-foreground">{whole(lower)}</b> {keptAs} ({(kept * 100).toFixed(1)}%)
         </span>
         <span>
           <b className="text-foreground">{whole(estimate - lower)}</b> withheld (

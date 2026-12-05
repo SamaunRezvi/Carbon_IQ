@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bot, Box, ChevronRight, Map, ScrollText } from "lucide-react";
+import { Bot, Box, ChevronRight, Map, PencilLine, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TwinWorkspace } from "@/components/twin/TwinWorkspace";
 import { report } from "@/lib/estimates";
@@ -77,6 +77,11 @@ export default async function TwinPage({ searchParams }: Props) {
             ))}
           </select>
           <Button type="submit">Show</Button>
+          <Button variant="outline" asChild>
+            <Link href="/twin/build">
+              <PencilLine /> Build your own plot
+            </Link>
+          </Button>
         </form>
       </div>
 

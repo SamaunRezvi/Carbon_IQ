@@ -63,3 +63,8 @@ export function banglaName(species: string): string | null {
   const l = localName(species);
   return l === null ? null : (IN_BANGLA[l] ?? null);
 }
+
+/** True for a survey-sheet misspelling that has a correctly spelt twin in the list. */
+export function isMisspelt(species: string): boolean {
+  return species.trim().toLowerCase() in SPELLING;
+}

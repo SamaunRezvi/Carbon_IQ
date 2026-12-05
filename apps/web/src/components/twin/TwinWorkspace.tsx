@@ -78,6 +78,8 @@ interface Props {
   readonly context: readonly TwinTree[];
   readonly estimate: Estimate | null;
   readonly source: Source;
+  /** A plot the visitor entered themselves: figures are labelled as entered and indicative. */
+  readonly userMade?: boolean;
 }
 
 const VIEWS: readonly { view: View; label: string; icon: LucideIcon; caption: string }[] = [
@@ -134,7 +136,15 @@ const structureOf = (t: TwinTree): number => t.dbh * t.dbh * t.height;
 const shortName = (p: Picked): string =>
   p.kind === "context" ? "Other plot" : `${p.kind === "tree" ? "T" : "S"}${String(p.index + 1)}`;
 
-export function TwinWorkspace({ plot, trees, saplings, context, estimate, source }: Props) {
+export function TwinWorkspace({
+  plot,
+  trees,
+  saplings,
+  context,
+  estimate,
+  source,
+  userMade = false,
+}: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const twin = useRef<Twin | null>(null);
@@ -251,8 +261,9 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
         trees,
         saplings,
         estimate,
+        userMade,
       }),
-    [plot, trees, saplings, estimate],
+    [plot, trees, saplings, estimate, userMade],
   );
   const [chapter, setChapter] = useState<number | null>(null);
   const playing = chapter !== null;
@@ -806,8 +817,8 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
                 </div>
                 <p className="pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[11px] text-white/60">
                   {lang === "bn"
-                    ? "মাপা: প্রজাতি, ব্যাস, উচ্চতা। আঁকা: অবস্থান, পাতার ছাউনি, পানি ও প্রাণী।"
-                    : "Measured: species, diameter, height. Drawn: positions, crowns, water and wildlife."}
+                    ? `${userMade ? "আপনার দেওয়া" : "মাপা"}: প্রজাতি, ব্যাস, উচ্চতা। আঁকা: অবস্থান, পাতার ছাউনি, পানি ও প্রাণী।`
+                    : `${userMade ? "Entered by you" : "Measured"}: species, diameter, height. Drawn: positions, crowns, water and wildlife.`}
                 </p>
               </>
             )}
@@ -819,7 +830,11 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
                 ? "Click a tree to read its record. Drag to turn, scroll to zoom."
                 : `${hover.name}: ${hover.tree.species}, ${String(hover.tree.dbh)} cm, ${String(hover.tree.height)} m`}
             </span>
-            <span>Conceptual visualization. Measurements are real, positions are drawn.</span>
+            <span>
+              {userMade
+                ? "Conceptual visualization. Sizes are your entries, positions are drawn."
+                : "Conceptual visualization. Measurements are real, positions are drawn."}
+            </span>
           </p>
         </section>
 
@@ -841,6 +856,7 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
               share={structureOf(selected.tree) / largest}
               plotId={plot.id}
               source={source}
+              userMade={userMade}
               onClose={() => twin.current?.clearSelection()}
               onLocate={
                 selected.kind === "context"
@@ -862,30 +878,39 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
               <Fact k="Tidal position" v={plot.position ?? "Not recorded"} />
               <Fact k="Trees" v={String(trees.length)} />
               <Fact k="Saplings" v={String(saplings.length)} />
-              <Fact k="Surveyed" v={plot.surveyedAt ?? "Not recorded"} />
+              {userMade ? (
+                <Fact k="Made by" v="You, on this device" />
+              ) : (
+                <Fact k="Surveyed" v={plot.surveyedAt ?? "Not recorded"} />
+              )}
               <Fact k="Structure index" v={whole(plot.structureIndex)} />
             </dl>
             {estimate === null ? (
               <p className="text-sm text-muted-foreground">
-                No stand age or tidal position was recorded for this plot, so it has no estimate and
-                no lower bound.
+                {userMade
+                  ? "No surveyed stand at this site has an estimate, so there is no indicative figure."
+                  : "No stand age or tidal position was recorded for this plot, so it has no estimate and no lower bound."}
               </p>
             ) : (
               <div className="space-y-3 border-t pt-4">
                 <div className="flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs text-muted-foreground">Lower bound</p>
+                    <p className="text-xs text-muted-foreground">
+                      {userMade ? "Indicative lower bound" : "Lower bound"}
+                    </p>
                     <p className="text-2xl font-bold">{whole(estimate.lower)}</p>
                   </div>
-                  <BasisBadge basis="Estimated" />
+                  <BasisBadge basis={userMade ? "Indicative" : "Estimated"} />
                 </div>
                 <Split
                   estimate={estimate.point}
                   lower={estimate.lower}
                   label="Conservative share"
+                  keptAs={userMade ? "lower bound" : "creditable"}
                 />
                 <p className="text-xs text-muted-foreground">
                   Structure index units, not tonnes of carbon. Estimate {whole(estimate.point)}.
+                  {userMade && " Indicative only, not creditable: a credit needs a field survey."}
                 </p>
               </div>
             )}
@@ -894,7 +919,11 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
                 <a href="#records">Plot records</a>
               </Button>
               <Button variant="outline" asChild>
-                <a href={`/map?plot=${plot.id}`}>Show on map</a>
+                {userMade ? (
+                  <a href="#builder">Edit the plot</a>
+                ) : (
+                  <a href={`/map?plot=${plot.id}`}>Show on map</a>
+                )}
               </Button>
             </div>
           </Card>
@@ -903,16 +932,27 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         <Card className="gap-3 p-5">
-          <h2 className="font-semibold">Field records</h2>
-          <ul className="space-y-1.5 text-sm text-muted-foreground">
-            <li>
-              <b className="text-foreground">{trees.length}</b> trees and{" "}
-              <b className="text-foreground">{saplings.length}</b> saplings measured
-            </li>
-            <li>Survey date: {plot.surveyedAt ?? "not recorded"}</li>
-            <li>Recorded for each plant: species, stem diameter, height</li>
-            <li>Not in the survey: where each plant stands, crown size, photographs</li>
-          </ul>
+          <h2 className="font-semibold">{userMade ? "Your entries" : "Field records"}</h2>
+          {userMade ? (
+            <ul className="space-y-1.5 text-sm text-muted-foreground">
+              <li>
+                <b className="text-foreground">{trees.length}</b> trees and{" "}
+                <b className="text-foreground">{saplings.length}</b> saplings entered
+              </li>
+              <li>Entered for each plant: species, stem diameter, height</li>
+              <li>Kept in this browser only; nothing is sent to the C6·71 servers</li>
+            </ul>
+          ) : (
+            <ul className="space-y-1.5 text-sm text-muted-foreground">
+              <li>
+                <b className="text-foreground">{trees.length}</b> trees and{" "}
+                <b className="text-foreground">{saplings.length}</b> saplings measured
+              </li>
+              <li>Survey date: {plot.surveyedAt ?? "not recorded"}</li>
+              <li>Recorded for each plant: species, stem diameter, height</li>
+              <li>Not in the survey: where each plant stands, crown size, photographs</li>
+            </ul>
+          )}
         </Card>
 
         <Card className="gap-3 p-5">
@@ -956,7 +996,9 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
         <Card className="gap-3 p-5">
           <h2 className="font-semibold">Source and provenance</h2>
           <p className="text-sm text-muted-foreground">
-            {source.title}, {source.attribution} {source.licence}.
+            {userMade
+              ? `Trees: entered by you. Indicative figure: read off the estimates for surveyed stands in ${source.title}, ${source.attribution} ${source.licence}.`
+              : `${source.title}, ${source.attribution} ${source.licence}.`}
           </p>
           <p className="text-sm text-muted-foreground">
             Drawn, not measured: tree positions, branches and crowns (a typical form for each
@@ -1044,6 +1086,7 @@ function TreeDetails({
   share,
   plotId,
   source,
+  userMade,
   onClose,
   onLocate,
 }: {
@@ -1051,6 +1094,7 @@ function TreeDetails({
   readonly share: number;
   readonly plotId: string;
   readonly source: Source;
+  readonly userMade: boolean;
   readonly onClose: () => void;
   readonly onLocate: (() => void) | null;
 }) {
@@ -1085,10 +1129,12 @@ function TreeDetails({
         {own && <Fact k="Of largest in plot" v={`${(share * 100).toFixed(0)}%`} />}
       </dl>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <BasisBadge basis="Measured" /> species, diameter, height
+        <BasisBadge basis={own && userMade ? "Entered" : "Measured"} /> species, diameter, height
         <BasisBadge basis="Drawn" /> position and shape
       </div>
-      <p className="text-xs text-muted-foreground">Source: {source.title}</p>
+      <p className="text-xs text-muted-foreground">
+        Source: {own && userMade ? "entered by you" : source.title}
+      </p>
       {own && (
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
