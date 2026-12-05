@@ -194,3 +194,13 @@
     font-family: var(--font-sans);
   }
 }
+
+/* Progress line of the plot story. */
+@keyframes story-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}

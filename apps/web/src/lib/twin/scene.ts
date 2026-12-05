@@ -58,7 +58,20 @@ export interface TwinOptions {
   readonly assets: Assets;
 }
 
+/** One camera move of the plot story. */
+export type Shot =
+  | { readonly kind: "establish" }
+  | { readonly kind: "approach" }
+  | { readonly kind: "tree"; readonly index: number }
+  | { readonly kind: "canopy" }
+  | { readonly kind: "rise" }
+  | { readonly kind: "orbit" };
+
 export interface Twin {
+  /** Move the camera along one shot of the story over the given seconds. */
+  shoot(shot: Shot, seconds: number): void;
+  /** Hand the camera to the story (true) or back to the viewer (false). */
+  setCinema(on: boolean): void;
   setLayer(layer: Layer, on: boolean): void;
   view(name: View): void;
   /** Select a plant of this plot and bring the camera to it. */
@@ -896,29 +909,39 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   controls.listenToKeyEvents(renderer.domElement);
 
   let now = 0;
+  // Every camera move follows smooth curves for position and aim, so nothing cuts or jerks.
   let flight: {
-    readonly from: THREE.Vector3;
-    readonly to: THREE.Vector3;
-    readonly fromTarget: THREE.Vector3;
-    readonly toTarget: THREE.Vector3;
+    readonly path: THREE.CatmullRomCurve3;
+    readonly aim: THREE.CatmullRomCurve3;
     readonly start: number;
     readonly duration: number;
+    readonly ease: boolean;
   } | null = null;
-  const fly = (to: THREE.Vector3, target: THREE.Vector3, duration = 0.9): void => {
+  const travel = (
+    points: readonly THREE.Vector3[],
+    targets: readonly THREE.Vector3[],
+    duration: number,
+    ease = true,
+  ): void => {
+    const last = points[points.length - 1];
+    const lastTarget = targets[targets.length - 1];
+    if (last === undefined || lastTarget === undefined) return;
     if (options.reducedMotion) {
-      camera.position.copy(to);
-      controls.target.copy(target);
+      camera.position.copy(last);
+      controls.target.copy(lastTarget);
       controls.update();
       return;
     }
     flight = {
-      from: camera.position.clone(),
-      to,
-      fromTarget: controls.target.clone(),
-      toTarget: target,
+      path: new THREE.CatmullRomCurve3([camera.position.clone(), ...points], false, "centripetal"),
+      aim: new THREE.CatmullRomCurve3([controls.target.clone(), ...targets], false, "centripetal"),
       start: now,
       duration,
+      ease,
     };
+  };
+  const fly = (to: THREE.Vector3, target: THREE.Vector3, duration = 0.9): void => {
+    travel([to], [target], duration);
   };
   controls.addEventListener("start", () => {
     flight = null;
@@ -1092,13 +1115,10 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     }
     weather.uSunView.value.copy(sun).transformDirection(camera.matrixWorldInverse);
     if (flight !== null) {
-      const k = THREE.MathUtils.smootherstep(
-        Math.min((now - flight.start) / flight.duration, 1),
-        0,
-        1,
-      );
-      camera.position.lerpVectors(flight.from, flight.to, k);
-      controls.target.lerpVectors(flight.fromTarget, flight.toTarget, k);
+      const raw = Math.min((now - flight.start) / flight.duration, 1);
+      const k = flight.ease ? THREE.MathUtils.smootherstep(raw, 0, 1) : raw;
+      flight.path.getPoint(k, camera.position);
+      flight.aim.getPoint(k, controls.target);
       if (k >= 1) flight = null;
     }
     controls.update();
@@ -1148,6 +1168,83 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     },
     clearSelection() {
       choose(null);
+    },
+    shoot(shot, seconds) {
+      const at = (angle: number, distance: number, height: number): THREE.Vector3 => {
+        const x = Math.cos(angle) * distance;
+        const z = Math.sin(angle) * distance;
+        return new THREE.Vector3(x, Math.max(groundAt(x, z), water) + height, z);
+      };
+      const centre = new THREE.Vector3(0, tallest * 0.3, 0);
+      if (shot.kind === "establish") {
+        // A slow crane down out of the sky towards the stand.
+        travel(
+          [
+            at(viewAngle + 1.1, ring * 6.5, ring * 3.4),
+            at(viewAngle + 0.45, ring * 3.4, ring * 1.4),
+          ],
+          [centre, centre],
+          seconds,
+        );
+      } else if (shot.kind === "approach") {
+        // Down to eye height at the survey tape.
+        const eye = new THREE.Vector3(0, 2.2, 0);
+        travel(
+          [at(viewAngle + 0.2, ring * 2.2, tallest * 0.5), at(viewAngle, ring + 1.2, 1.65)],
+          [centre, eye],
+          seconds,
+        );
+      } else if (shot.kind === "tree") {
+        const p = placed.find((x) => x.group === "focus" && x.index === shot.index);
+        if (p === undefined) return;
+        choose(p);
+        const out = Math.atan2(p.at.z, p.at.x) + 0.6;
+        const band = new THREE.Vector3(p.at.x, p.at.y + 1.3, p.at.z);
+        const look = (a: number, d: number, h: number): THREE.Vector3 =>
+          new THREE.Vector3(p.at.x + Math.cos(a) * d, p.at.y + h, p.at.z + Math.sin(a) * d);
+        // Up close at breast height, then circling a little and tilting up the stem.
+        travel(
+          [look(out, 3.4, 1.7), look(out + 0.35, 2.4, 1.4), look(out + 0.7, 2.6, 1.2)],
+          [band, band, new THREE.Vector3(p.at.x, p.at.y + p.tree.height * 0.55, p.at.z)],
+          seconds,
+        );
+      } else if (shot.kind === "canopy") {
+        // Standing inside the plot and turning to look up into the crowns.
+        const eye = at(viewAngle + 2.2, ring * 0.35, 1.6);
+        const up = (a: number): THREE.Vector3 =>
+          new THREE.Vector3(Math.cos(a) * 4, tallest * 0.85, Math.sin(a) * 4);
+        travel(
+          [eye, eye.clone().add(new THREE.Vector3(0.3, 0, 0.3))],
+          [up(viewAngle), up(viewAngle + 1.4)],
+          seconds,
+        );
+      } else if (shot.kind === "rise") {
+        choose(null);
+        // Straight up through the canopy to look down on the whole plot.
+        travel(
+          [
+            at(viewAngle + 0.3, ring * 0.4, tallest * 1.1),
+            at(viewAngle + 0.15, ring * 0.25, tallest * 2.6 + ring),
+          ],
+          [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0)],
+          seconds,
+        );
+      } else {
+        // A slow drone orbit to close.
+        const steps = [0, 0.25, 0.5, 0.75, 1].map((t) =>
+          at(viewAngle - 0.3 + t * 1.1, ring * 2.5, ring * 1.3),
+        );
+        travel(
+          steps,
+          steps.map(() => centre),
+          seconds,
+          false,
+        );
+      }
+    },
+    setCinema(on) {
+      controls.enabled = !on;
+      if (!on) flight = null;
     },
     zoom(factor) {
       const offset = new THREE.Vector3().subVectors(camera.position, controls.target);

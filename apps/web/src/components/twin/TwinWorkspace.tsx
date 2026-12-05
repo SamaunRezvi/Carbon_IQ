@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   Crosshair,
@@ -10,6 +10,8 @@ import {
   Mountain,
   Palette,
   Plane,
+  Play,
+  Square,
   RotateCcw,
   ScanLine,
   Tag,
@@ -34,6 +36,7 @@ import {
 import { localName } from "@/lib/local-names";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
+import { storyOf } from "./story";
 
 export interface PlotFacts {
   readonly id: string;
@@ -137,6 +140,7 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
     const life = { cancelled: false };
     setStatus("loading");
     setSelected(null);
+    setChapter(null);
     setView("aerial");
 
     const light =
@@ -189,6 +193,59 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
   }, []);
 
   const ready = status === "ready";
+
+  // The plot story: a sequence of camera shots with captions drawn from this plot's records.
+  const chapters = useMemo(
+    () =>
+      storyOf({
+        site: plot.site,
+        position: plot.position,
+        ageYears: plot.ageYears,
+        surveyedAt: plot.surveyedAt,
+        structureIndex: plot.structureIndex,
+        trees,
+        saplings,
+        estimate,
+      }),
+    [plot, trees, saplings, estimate],
+  );
+  const [chapter, setChapter] = useState<number | null>(null);
+  const playing = chapter !== null;
+  const labelsOn = layers.labels;
+  const endStory = useCallback(() => {
+    setChapter(null);
+    twin.current?.setCinema(false);
+    twin.current?.setLayer("labels", labelsOn);
+  }, [labelsOn]);
+  const startStory = (): void => {
+    twin.current?.setCinema(true);
+    twin.current?.setLayer("labels", false);
+    setChapter(0);
+  };
+  useEffect(() => {
+    if (chapter === null) return;
+    const c = chapters[chapter];
+    if (c === undefined) return;
+    twin.current?.shoot(c.shot, c.seconds);
+    const id = window.setTimeout(() => {
+      if (chapter + 1 < chapters.length) setChapter(chapter + 1);
+      else endStory();
+    }, c.seconds * 1000);
+    return () => {
+      window.clearTimeout(id);
+    };
+  }, [chapter, chapters, endStory]);
+  useEffect(() => {
+    if (!playing) return;
+    const key = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") endStory();
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      window.removeEventListener("keydown", key);
+    };
+  }, [playing, endStory]);
+  const current = chapter === null ? undefined : chapters[chapter];
   const go = (v: View): void => {
     setView(v);
     twin.current?.view(v);
@@ -337,51 +394,53 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
               </p>
             )}
 
-            <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2">
-              <Badge className="bg-primary/90 text-primary-foreground backdrop-blur">
-                3D digital twin
-              </Badge>
-              <Badge
-                variant="outline"
-                className="border-white/40 bg-black/45 text-white backdrop-blur"
-              >
-                Illustrative scene
-              </Badge>
-            </div>
-
-            <div className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-lg border bg-background/95 shadow-sm backdrop-blur">
-              {(
-                [
-                  ["Zoom in", ZoomIn, () => twin.current?.zoom(0.7)],
-                  ["Zoom out", ZoomOut, () => twin.current?.zoom(1.4)],
-                  [
-                    "Reset view",
-                    RotateCcw,
-                    () => {
-                      go(view);
-                    },
-                  ],
-                  [
-                    full ? "Leave full screen" : "Full screen",
-                    full ? Minimize : Maximize,
-                    toggleFull,
-                  ],
-                ] as const
-              ).map(([label, Icon, action]) => (
-                <button
-                  key={label}
-                  type="button"
-                  title={label}
-                  aria-label={label}
-                  disabled={!ready}
-                  onClick={() => {
-                    action();
-                  }}
-                  className="grid h-9 w-9 place-items-center border-b last:border-b-0 hover:bg-muted disabled:opacity-50"
+            <div className={cn("contents", playing && "hidden")}>
+              <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2">
+                <Badge className="bg-primary/90 text-primary-foreground backdrop-blur">
+                  3D digital twin
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="border-white/40 bg-black/45 text-white backdrop-blur"
                 >
-                  <Icon className="h-4 w-4" />
-                </button>
-              ))}
+                  Illustrative scene
+                </Badge>
+              </div>
+
+              <div className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-lg border bg-background/95 shadow-sm backdrop-blur">
+                {(
+                  [
+                    ["Zoom in", ZoomIn, () => twin.current?.zoom(0.7)],
+                    ["Zoom out", ZoomOut, () => twin.current?.zoom(1.4)],
+                    [
+                      "Reset view",
+                      RotateCcw,
+                      () => {
+                        go(view);
+                      },
+                    ],
+                    [
+                      full ? "Leave full screen" : "Full screen",
+                      full ? Minimize : Maximize,
+                      toggleFull,
+                    ],
+                  ] as const
+                ).map(([label, Icon, action]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    title={label}
+                    aria-label={label}
+                    disabled={!ready}
+                    onClick={() => {
+                      action();
+                    }}
+                    className="grid h-9 w-9 place-items-center border-b last:border-b-0 hover:bg-muted disabled:opacity-50"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* Tag over the selected plant, moved by the scene each frame. */}
@@ -409,49 +468,126 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
               )}
             </div>
 
-            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-lg border bg-background/95 text-sm shadow-sm backdrop-blur">
-              {VIEWS.map(({ view: v, label }) => (
-                <button
-                  key={v}
-                  type="button"
-                  disabled={!ready}
-                  aria-pressed={view === v}
-                  onClick={() => {
-                    go(v);
-                  }}
-                  className={cn(
-                    "px-3 py-1.5 disabled:opacity-50",
-                    view === v ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <div className={cn("contents", playing && "hidden")}>
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-lg border bg-background/95 text-sm shadow-sm backdrop-blur">
+                {VIEWS.map(({ view: v, label }) => (
+                  <button
+                    key={v}
+                    type="button"
+                    disabled={!ready}
+                    aria-pressed={view === v}
+                    onClick={() => {
+                      go(v);
+                    }}
+                    className={cn(
+                      "px-3 py-1.5 disabled:opacity-50",
+                      view === v ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
 
-            <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-md bg-black/45 px-2 py-1 text-white backdrop-blur sm:block">
-              <div
-                ref={scaleBar}
-                className="h-1.5 border-x-2 border-b-2 border-white"
-                style={{ width: 80 }}
-              />
-              <span ref={scaleText} className="text-xs">
-                10 m
-              </span>
-            </div>
-
-            <div
-              className="pointer-events-none absolute right-3 bottom-3 grid h-12 w-12 place-items-center rounded-full border bg-background/95 shadow-sm backdrop-blur"
-              title="North of the drawn scene. The seaward side is drawn to the south."
-            >
-              <div ref={needle} className="relative h-9 w-9">
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] leading-none font-bold text-red-600">
-                  N
+              <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-md bg-black/45 px-2 py-1 text-white backdrop-blur sm:block">
+                <div
+                  ref={scaleBar}
+                  className="h-1.5 border-x-2 border-b-2 border-white"
+                  style={{ width: 80 }}
+                />
+                <span ref={scaleText} className="text-xs">
+                  10 m
                 </span>
-                <span className="absolute top-3 left-1/2 h-3 w-1 -translate-x-1/2 rounded-full bg-red-600" />
-                <span className="absolute top-6 left-1/2 h-3 w-1 -translate-x-1/2 rounded-full bg-muted-foreground/50" />
+              </div>
+
+              <div
+                className="pointer-events-none absolute right-3 bottom-3 grid h-12 w-12 place-items-center rounded-full border bg-background/95 shadow-sm backdrop-blur"
+                title="North of the drawn scene. The seaward side is drawn to the south."
+              >
+                <div ref={needle} className="relative h-9 w-9">
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] leading-none font-bold text-red-600">
+                    N
+                  </span>
+                  <span className="absolute top-3 left-1/2 h-3 w-1 -translate-x-1/2 rounded-full bg-red-600" />
+                  <span className="absolute top-6 left-1/2 h-3 w-1 -translate-x-1/2 rounded-full bg-muted-foreground/50" />
+                </div>
               </div>
             </div>
+
+            {ready && !playing && (
+              <button
+                type="button"
+                onClick={startStory}
+                className="absolute top-14 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/55 px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur transition hover:bg-black/70 sm:top-3"
+              >
+                <Play className="h-4 w-4 fill-current" /> Play the plot story
+              </button>
+            )}
+
+            {/* Film bars and captions while the story plays. */}
+            <div
+              aria-hidden={!playing}
+              className={cn(
+                "pointer-events-none absolute inset-x-0 top-0 h-[9%] bg-black transition-transform duration-1000",
+                playing ? "translate-y-0" : "-translate-y-full",
+              )}
+            />
+            <div
+              className={cn(
+                "pointer-events-none absolute inset-x-0 bottom-0 h-[9%] bg-black transition-transform duration-1000",
+                playing ? "translate-y-0" : "translate-y-full",
+              )}
+            />
+            {playing && current !== undefined && (
+              <>
+                <div className="absolute top-[2.5%] right-3 left-3 flex items-center justify-between gap-3">
+                  <div className="flex flex-1 gap-1">
+                    {chapters.map((c, i) => (
+                      <span
+                        key={c.title}
+                        className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/25"
+                      >
+                        <span
+                          className={cn(
+                            "block h-full bg-white",
+                            i < chapter ? "w-full" : i > chapter ? "w-0" : "",
+                          )}
+                          style={
+                            i === chapter
+                              ? {
+                                  animation: `story-fill ${String(c.seconds)}s linear forwards`,
+                                }
+                              : undefined
+                          }
+                        />
+                      </span>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={endStory}
+                    className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs text-white hover:bg-white/25"
+                  >
+                    <Square className="h-3 w-3 fill-current" /> Stop
+                  </button>
+                </div>
+                <div
+                  key={chapter}
+                  aria-live="polite"
+                  className="pointer-events-none absolute inset-x-0 bottom-[11%] flex justify-center px-4"
+                >
+                  <div className="animate-in fade-in slide-in-from-bottom-3 max-w-2xl rounded-xl bg-black/50 px-5 py-3 text-center text-white backdrop-blur-sm duration-1000">
+                    <p className="text-xs font-semibold tracking-[0.2em] text-[#c8f04a] uppercase">
+                      {current.title}
+                    </p>
+                    <p className="mt-1 text-base leading-snug sm:text-lg">{current.text}</p>
+                  </div>
+                </div>
+                <p className="pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[11px] text-white/60">
+                  Measured: species, diameter, height. Drawn: positions, crowns, water and wildlife.
+                </p>
+              </>
+            )}
           </div>
 
           <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -601,8 +737,8 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
           </p>
           <p className="text-sm text-muted-foreground">
             Drawn, not measured: tree positions, branches and crowns (a typical form for each
-            species), roots, mud, water level (set by tidal position) and the creek. Sky and
-            textures: Poly Haven, CC0.
+            species), roots, mud, water level (set by tidal position), the creek, wind, cloud
+            shadows, birds and falling leaves. Sky and textures: Poly Haven, CC0.
           </p>
           <Button variant="outline" size="sm" asChild className="self-start">
             <a href={source.url} target="_blank" rel="noreferrer">
