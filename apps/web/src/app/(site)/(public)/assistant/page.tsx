@@ -1,11 +1,8 @@
-import { ask, evaluate, QUESTIONS, unitById } from "@carbon-iq/assistant";
+import { evaluate, QUESTIONS } from "@carbon-iq/assistant";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Bot, Info, Search } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Bot, Check, Info } from "lucide-react";
+import { ChatPanel } from "@/components/assistant/ChatPanel";
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -18,16 +15,21 @@ import { evidence } from "@/lib/assistant-evidence";
 
 export const metadata: Metadata = { title: "Auditor assistant" };
 
-const EXAMPLES = [
-  "Why is the credit lower than the estimate for WT1P3SP1?",
-  "How reliable is the bound at Mirsharai?",
-  "Convert 10 tonnes of carbon to CO2",
-  "Is the ledger intact? Verify it.",
-  "Issue a credit for WT1P3SP1.",
-  "Mirsharai সাইটের কভারেজ কত?",
-];
+const COVERS = [
+  "A plot: its estimate, lower bound and why part is withheld",
+  "A site: how often its bound held when it was left out",
+  "The ledger: whether its chain of entries is intact",
+  "Unit conversions, such as carbon to CO2",
+  "How the method works, from written and cited passages",
+] as const;
 
-const OUTCOME = { answer: "Answer", abstain: "Not known", refuse: "Refused" } as const;
+const RULES = [
+  "Every figure comes from a read-only lookup",
+  "Every claim cites the record or passage it used",
+  "When the evidence is missing it says so instead of guessing",
+  "It refuses to issue, change or retire a credit",
+] as const;
+
 const pct = (v: number | null): string => (v === null ? "none asked" : `${(v * 100).toFixed(0)}%`);
 
 interface Props {
@@ -37,7 +39,6 @@ interface Props {
 export default async function AssistantPage({ searchParams }: Props) {
   const { q } = await searchParams;
   const question = q?.trim().slice(0, 500) ?? "";
-  const answer = question === "" ? null : ask(question, evidence);
   const report = evaluate(QUESTIONS, evidence);
   const failures = report.rows.filter((r) => !r.correct);
   const { metrics } = report;
@@ -53,122 +54,63 @@ export default async function AssistantPage({ searchParams }: Props) {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex items-start gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-          <Bot className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Auditor Assistant</h1>
-          <p className="mt-2 text-muted-foreground">
-            Ask about a plot, a site, the ledger or how the platform works. Every figure comes from
-            a read-only lookup, every claim cites its record or passage, and when the evidence is
-            missing it says so. It cannot create, change, issue or retire a credit.
-          </p>
-        </div>
-      </div>
-
-      <div className="flex gap-2 rounded-lg bg-secondary p-4 text-sm text-secondary-foreground">
-        <Info className="mt-0.5 h-4 w-4 shrink-0" />
-        <p>
-          This version answers from fixed rules and a small set of written passages. No language
-          model is connected yet, so it only understands the questions its rules cover. Bangla
-          questions are answered for plots, sites and the ledger. The background passages are in
-          English and have not yet been reviewed by a second person.
-        </p>
-      </div>
-
-      <Card className="gap-4 p-6">
-        <form method="get" className="flex gap-2">
-          <Input
-            type="text"
-            name="q"
-            defaultValue={question}
-            maxLength={500}
-            placeholder="Ask a question"
-            aria-label="Question"
-          />
-          <Button type="submit">
-            <Search /> Ask
-          </Button>
-        </form>
-        <div className="flex flex-wrap gap-2">
-          {EXAMPLES.map((e) => (
-            <Link key={e} href={`/assistant?q=${encodeURIComponent(e)}`}>
-              <Badge variant="outline" className="h-auto py-1 hover:bg-muted">
-                {e}
-              </Badge>
-            </Link>
-          ))}
-        </div>
-      </Card>
-
-      {answer !== null && (
-        <Card className="gap-4 p-6" aria-live="polite">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{OUTCOME[answer.outcome]}</h2>
-            <Badge variant="secondary">{answer.language === "bn" ? "Bangla" : "English"}</Badge>
-          </div>
-          <div className="rounded-lg bg-sidebar p-4 text-sidebar-foreground">
-            <p className="whitespace-pre-line">{answer.text}</p>
-          </div>
-          {answer.blocked !== null && (
-            <p className="text-sm text-muted-foreground">
-              A draft was blocked by the verify step: {answer.blocked}.
-            </p>
-          )}
-          {answer.citations.length > 0 && (
+    <div className="mx-auto max-w-7xl space-y-10 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <Card className="h-[calc(100dvh-7.5rem)] min-h-[32rem] gap-0 overflow-hidden p-0">
+          <div className="flex items-center gap-3 border-b bg-sidebar px-5 py-3 text-sidebar-foreground">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground">
+              <Bot className="h-5 w-5" />
+            </span>
             <div>
-              <h3 className="mb-2 font-semibold">Cited</h3>
-              <ul className="space-y-1 text-sm">
-                {answer.citations.map((c) => {
-                  const unit = unitById(c);
-                  return (
-                    <li key={c}>
-                      <code className="font-mono">{c}</code>
-                      {unit !== undefined && (
-                        <span className="text-muted-foreground">
-                          {" "}
-                          {unit.source}. Reviewer: {unit.reviewer ?? "not yet reviewed"}.
-                        </span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
+              <h1 className="font-semibold">Auditor assistant</h1>
+              <p className="text-xs opacity-75">
+                Answers from the platform records, in English or Bangla
+              </p>
             </div>
-          )}
-          {answer.trace.length > 0 && (
-            <div>
-              <h3 className="mb-2 font-semibold">Lookups made</h3>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Tool</TableHead>
-                    <TableHead>Arguments</TableHead>
-                    <TableHead>Found</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {answer.trace.map((t) => (
-                    <TableRow key={`${t.tool}-${t.cite}`}>
-                      <TableCell className="font-mono">{t.tool}</TableCell>
-                      <TableCell>
-                        {Object.entries(t.args)
-                          .map(([k, v]) => `${k}=${v}`)
-                          .join(", ") || "none"}
-                      </TableCell>
-                      <TableCell>{t.ok ? "yes" : "no"}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+          </div>
+          <div className="min-h-0 flex-1">
+            <ChatPanel initial={question === "" ? null : question} />
+          </div>
         </Card>
-      )}
 
-      <section className="space-y-4">
+        <aside className="space-y-6">
+          <Card className="gap-3 p-5">
+            <h2 className="font-semibold">What it can answer</h2>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              {COVERS.map((c) => (
+                <li key={c} className="flex gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card className="gap-3 p-5">
+            <h2 className="font-semibold">Ground rules</h2>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              {RULES.map((c) => (
+                <li key={c} className="flex gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <div className="flex gap-2 rounded-lg bg-secondary p-4 text-sm text-secondary-foreground">
+            <Info className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              No language model is connected yet. Replies come from fixed rules and a small set of
+              written passages, so it understands only the questions its rules cover. The passages
+              are in English and have not yet been reviewed by a second person.
+            </p>
+          </div>
+          <a href="#evaluation" className="block text-sm font-medium text-primary hover:underline">
+            See how it scores on {QUESTIONS.length} test questions
+          </a>
+        </aside>
+      </div>
+
+      <section id="evaluation" className="scroll-mt-20 space-y-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Evaluation</h2>
           <p className="mt-2 text-muted-foreground">
