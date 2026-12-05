@@ -169,7 +169,16 @@ export function createExplorer(o: Options): Explorer {
       wish.multiplyScalar(speed);
       // Ease into and out of motion rather than starting and stopping dead.
       velocity.lerp(wish, Math.min(1, delta * 7));
+      const fromX = cam.position.x;
+      const fromZ = cam.position.z;
       cam.position.addScaledVector(velocity, delta);
+      // On foot the visitor stops at the water's edge rather than walking out over the sea.
+      if (mode === "walk" && o.groundAt(cam.position.x, cam.position.z) < o.water() - 0.35) {
+        cam.position.x = fromX;
+        cam.position.z = fromZ;
+        velocity.x = 0;
+        velocity.z = 0;
+      }
 
       // Stay within the drawn area.
       const flat = Math.hypot(cam.position.x, cam.position.z);

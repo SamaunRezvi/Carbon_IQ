@@ -129,11 +129,24 @@ function limb(
   return points;
 }
 
+const FACE = new Vector3(0, 0, 1);
+
+/**
+ * A leaf spray mostly faces the sky and leans out from the stem, as real foliage turns to the
+ * light; a random tilt and roll keep the crown from looking combed. Seen from above that shows
+ * the leaf surfaces, from below their paler undersides.
+ */
 function leafCard(at: Vector3, size: number, r: () => number): Matrix4 {
-  const q = new Quaternion().setFromAxisAngle(
-    new Vector3(between(r, -1, 1), between(r, -1, 1), between(r, -1, 1)).normalize(),
-    between(r, 0, Math.PI * 2),
-  );
+  const out = new Vector3(at.x, 0, at.z);
+  if (out.lengthSq() < 1e-6) out.set(between(r, -1, 1), 0, between(r, -1, 1));
+  out.normalize();
+  const facing = new Vector3(0, 1, 0)
+    .addScaledVector(out, between(r, 0.35, 0.9))
+    .add(new Vector3(between(r, -0.45, 0.45), between(r, -0.2, 0.2), between(r, -0.45, 0.45)))
+    .normalize();
+  const q = new Quaternion()
+    .setFromUnitVectors(FACE, facing)
+    .multiply(new Quaternion().setFromAxisAngle(FACE, between(r, 0, Math.PI * 2)));
   return new Matrix4().compose(at, q, new Vector3(size, size, size));
 }
 

@@ -46,6 +46,7 @@ import {
 import { localName } from "@/lib/local-names";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
+import { settingOf } from "./setting";
 import { storyOf, type Tongue } from "./story";
 import { useNarrator } from "./useNarrator";
 
@@ -290,12 +291,14 @@ export function TwinWorkspace({
     [chapters, voiced, lang],
   );
   const endStory = useCallback(() => {
-    setChapter(null);
+    // Hushed first: its callback may try to move on, and the null below must win.
     narrator.hush();
+    setChapter(null);
     twin.current?.setCinema(false);
     twin.current?.setLayer("labels", labelsOn);
   }, [labelsOn, narrator]);
   const startStory = (): void => {
+    if (speaking.current) narrator.unlock();
     twin.current?.setCinema(true);
     twin.current?.setLayer("labels", false);
     setVoiced(speaking.current);
@@ -303,6 +306,7 @@ export function TwinWorkspace({
   };
   const toggleVoice = (): void => {
     if (voiceOn) narrator.hush();
+    else narrator.unlock();
     setVoiceOn(!voiceOn);
   };
   useEffect(() => {
@@ -836,6 +840,7 @@ export function TwinWorkspace({
                 : "Conceptual visualization. Measurements are real, positions are drawn."}
             </span>
           </p>
+          <p className="mt-1 text-xs text-muted-foreground">{settingOf(plot.position)}</p>
         </section>
 
         {/* Selected tree and plot evidence */}
@@ -1002,8 +1007,9 @@ export function TwinWorkspace({
           </p>
           <p className="text-sm text-muted-foreground">
             Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves (a
-            typical form for each species), roots, mud, water level (set by tidal position), the
-            creek, wind, cloud shadows, birds and falling leaves. Sky and textures: Poly Haven, CC0.
+            typical form for each species), roots, mud, and the shore, creek or embankment around
+            the plot (set by its tidal position), wind, cloud shadows, birds and falling leaves. Sky
+            and textures: Poly Haven, CC0.
           </p>
           <Button variant="outline" size="sm" asChild className="self-start">
             <a href={source.url} target="_blank" rel="noreferrer">

@@ -91,49 +91,94 @@ interface Terrain {
   readonly at: (x: number, z: number) => number;
   /** Direction of the sea from the plot centre, as an angle in the ground plane. */
   readonly seaward: number;
+  /** Where mangroves can stand: on mud above the water, not on the embankment or the fields. */
+  readonly grows: (x: number, z: number) => boolean;
+  /** How far a point is into grass cover (embankment and fields), 0 to 1, for the ground colour. */
+  readonly grass: (x: number, z: number) => number;
 }
 
+const smooth = (a: number, b: number, v: number): number => THREE.MathUtils.smoothstep(v, a, b);
+
 /**
- * Gentle mud surface with a tidal creek on the seaward side. The survey has no terrain, so this
- * is drawn: the creek is nearer and the mud flatter where the plot is recorded as seaside, and
- * further with firmer, more uneven ground where it is landward.
+ * The ground around the plot, drawn from the recorded tidal position; the survey has no terrain.
+ * Heights are metres above the water line. Seaside: the plot is the forest edge, with bare mud
+ * and then open water a few metres beyond it. Middle: inside the forest, a tidal creek behind
+ * the plot and the sea far off. Landward: higher, drier ground with the embankment behind the
+ * plot and fields beyond it. The defining feature lies beyond the plot as seen from the drone.
  */
 function makeTerrain(site: string, position: string | null, ring: number, facing: number): Terrain {
   const r = rng(hashString(`${site}-terrain`));
-  // The creek lies beyond the plot as seen from the drone view, turned a little per site.
-  const seaward = facing + Math.PI + between(r, -0.6, 0.6);
+  const kind = position === "Seaside" || position === "Landward" ? position : "Middle";
+  const turn = between(r, -0.35, 0.35);
+  // Seaside and middle look out to sea past the plot; landward looks inland at the embankment.
+  const seaward = (kind === "Landward" ? facing : facing + Math.PI) + turn;
   const sx = Math.cos(seaward);
   const sz = Math.sin(seaward);
-  const gap =
-    position === "Seaside" ? 7 : position === "Middle" ? 17 : position === "Landward" ? 34 : 22;
-  const creekAt = ring + gap;
-  const bend = between(r, 4, 9);
-  const wave = between(r, 0.04, 0.08);
   const phase = between(r, 0, Math.PI * 2);
-  const width = between(r, 5, 8);
-  const relief = position === "Seaside" ? 0.65 : position === "Landward" ? 1.15 : 0.9;
+  const wave = between(r, 0.035, 0.06);
   const ox = between(r, 0, 60);
   const oz = between(r, 0, 60);
+
+  const plot = kind === "Seaside" ? 0.24 : kind === "Middle" ? 0.45 : 0.8;
+  const relief = kind === "Seaside" ? 0.1 : kind === "Middle" ? 0.18 : 0.24;
+  // Distance from the plot centre to the shore of open water, along the seaward direction.
+  const shore = kind === "Seaside" ? ring + 7 : kind === "Middle" ? ring + 95 : ring + 230;
+  const edge = kind === "Seaside" ? ring + 2.5 : Infinity;
+  const creek =
+    kind === "Seaside" ? null : { at: ring + (kind === "Middle" ? 14 : 38), width: 3.2 };
+  const bank = kind === "Landward" ? ring + 16 : null;
+  const bend = kind === "Seaside" ? 2.5 : 6;
+
+  const frame = (x: number, z: number): { along: number; across: number } => {
+    const along = x * sx + z * sz;
+    const across = z * sx - x * sz;
+    return { along: along - Math.sin(across * wave + phase) * bend, across };
+  };
+  // The embankment: foot, slope, a flat crest and the field level behind it, in metres inland.
+  const embankment = (inland: number): number => {
+    if (bank === null) return 0;
+    const up = smooth(bank, bank + 4, inland) * 2.3;
+    const down = smooth(bank + 10, bank + 14, inland) * 1.6;
+    return up - down;
+  };
+
+  const at = (x: number, z: number): number => {
+    const { along } = frame(x, z);
+    const rolling = (fbm(x * 0.035 + ox, z * 0.035 + oz, 4, 1) - 0.5) * relief;
+    const ripple = (fbm(x * 0.25, z * 0.25, 2, 4) - 0.5) * 0.08;
+    // Mud slopes gently towards the sea, then drops away under the water at the shore.
+    let y = plot + rolling + ripple - Math.max(0, along) * 0.002;
+    const sea = smooth(shore - 6, shore + 18, along);
+    y = y * (1 - sea) + (-1.8 - Math.max(0, along - shore) * 0.004) * sea;
+    if (creek !== null) y -= (plot + 1.4) * Math.exp(-(((along - creek.at) / creek.width) ** 2));
+    // The bank and fields sit inland; their low noise keeps the crest and fields even.
+    if (bank !== null) {
+      const inland = -along;
+      const level = embankment(inland);
+      const cover = smooth(bank, bank + 3, inland);
+      y = y * (1 - cover) + (plot + level + ripple * 0.5) * cover;
+    }
+    return y;
+  };
   return {
     seaward,
-    at(x, z) {
-      const along = x * sx + z * sz;
-      const across = z * sx - x * sz;
-      const rolling = (fbm(x * 0.035 + ox, z * 0.035 + oz, 4, 1) - 0.5) * relief;
-      const ripple = (fbm(x * 0.25, z * 0.25, 2, 4) - 0.5) * 0.12;
-      const line = creekAt + Math.sin(across * wave + phase) * bend;
-      const creek = -1.4 * Math.exp(-Math.pow((along - line) / width, 2));
-      const down = -Math.max(0, along - (creekAt - 22)) * 0.012;
-      return rolling + ripple + creek + down;
+    at,
+    grows(x, z) {
+      const { along } = frame(x, z);
+      if (along > edge) return false;
+      if (bank !== null && -along > bank - 1.5) return false;
+      return at(x, z) > 0.08;
+    },
+    grass(x, z) {
+      if (bank === null) return 0;
+      return smooth(bank - 0.5, bank + 2, -frame(x, z).along);
     },
   };
 }
 
-/** Water height by tidal position. The survey does not record the tide: these are illustrative. */
-function waterLevel(position: string | null): number {
-  if (position === "Seaside") return 0.02;
-  if (position === "Middle") return -0.18;
-  return -0.35;
+/** The scene uses one water line; tidal position sets the ground around it instead. */
+function waterLevel(): number {
+  return 0;
 }
 
 /** Viridis, a colour-blind safe sequential scale, from low to high. */
@@ -243,7 +288,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const scene = new THREE.Scene();
   scene.background = assets.sky;
   scene.backgroundIntensity = 0.85;
-  scene.fog = new THREE.Fog("#9a9fac", 45, 260);
+  // Light coastal haze: distant forest softens without washing out the plot.
+  scene.fog = new THREE.Fog("#a3a9b4", 80, 420);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromEquirectangular(assets.sky).texture;
   scene.environment = environment;
@@ -274,7 +320,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   light.shadow.radius = 3;
   scene.add(light);
 
-  const water = waterLevel(options.position);
+  const water = waterLevel();
   const layout = rng(hashString(options.plotId));
   const ring = SPACING * Math.sqrt(options.trees.length + 0.6) + 2.2;
   const tallest = Math.max(...options.trees.map((t) => t.height), 6);
@@ -328,12 +374,14 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const a = Math.atan2(z, x) - viewAngle;
     return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
   };
+  const open = (x: number, z: number): boolean =>
+    Math.hypot(x, z) < ring + 4 ||
+    (Math.hypot(x, z) < distance + 10 && facing(x, z) < 0.62) ||
+    !terrain.grows(x, z);
   options.context.forEach((tree, i) => {
     let [x, z] = spiral(slot, layout);
-    while (
-      Math.hypot(x, z) < ring + 4 ||
-      (Math.hypot(x, z) < distance + 10 && facing(x, z) < 0.62)
-    ) {
+    // Bounded so a plot hemmed in by water still finishes; the spiral soon reaches dry mud.
+    for (let tries = 0; open(x, z) && tries < 4000; tries += 1) {
       slot += 1;
       [x, z] = spiral(slot, layout);
     }
@@ -385,9 +433,10 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       if (d2 < c.r * c.r * 4) shade += Math.exp(-d2 / (c.r * c.r)) * 0.16;
     }
     const base = (1.08 + patch * 0.35 - (wetness[i] ?? 0) * 0.28) * (1 - Math.min(shade, 0.4));
-    colours[i * 3] = base * (0.98 - algae * 0.25 + patch * 0.05);
-    colours[i * 3 + 1] = base * (0.97 + algae * 0.1);
-    colours[i * 3 + 2] = base * (0.95 - algae * 0.2);
+    const green = terrain.grass(x, z);
+    colours[i * 3] = base * (0.98 - algae * 0.25 + patch * 0.05) * (1 - green * 0.3);
+    colours[i * 3 + 1] = base * (0.97 + algae * 0.1) * (1 + green * 0.18);
+    colours[i * 3 + 2] = base * (0.95 - algae * 0.2) * (1 - green * 0.45);
   }
   groundGeometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
   groundGeometry.setAttribute("wet", new THREE.BufferAttribute(wetness, 1));
@@ -422,6 +471,40 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const ground = new THREE.Mesh(groundGeometry, groundMaterial);
   ground.receiveShadow = true;
   scene.add(ground);
+
+  // Coarser ground beyond the detailed square, so land runs on to the haze instead of ending
+  // at an edge. Under the detailed square it is sunk out of sight.
+  const farSize = 1400;
+  const farGeometry = new THREE.PlaneGeometry(farSize, farSize, 140, 140);
+  farGeometry.rotateX(-Math.PI / 2);
+  {
+    const fp = farGeometry.getAttribute("position");
+    const fuv = farGeometry.getAttribute("uv");
+    const fc = new Float32Array(fp.count * 3);
+    const fw = new Float32Array(fp.count);
+    for (let i = 0; i < fp.count; i += 1) {
+      const x = fp.getX(i);
+      const z = fp.getZ(i);
+      const inside = Math.abs(x) < 125 && Math.abs(z) < 125;
+      const y = groundAt(x, z);
+      fp.setY(i, inside ? y - 0.6 : y);
+      const green = terrain.grass(x, z);
+      const wet = THREE.MathUtils.clamp(1 - (y - water) / 0.35, 0, 1);
+      fw[i] = wet;
+      const base = 1.02 - wet * 0.25;
+      fc[i * 3] = base * (1 - green * 0.3);
+      fc[i * 3 + 1] = base * (1 + green * 0.18);
+      fc[i * 3 + 2] = base * 0.95 * (1 - green * 0.45);
+      // Same tile size as the detailed ground, so the mud photo does not jump in scale.
+      fuv.setXY(i, fuv.getX(i) * (farSize / 260), fuv.getY(i) * (farSize / 260));
+    }
+    farGeometry.setAttribute("color", new THREE.BufferAttribute(fc, 3));
+    farGeometry.setAttribute("wet", new THREE.BufferAttribute(fw, 1));
+    farGeometry.computeVertexNormals();
+  }
+  const farGround = new THREE.Mesh(farGeometry, groundMaterial);
+  farGround.receiveShadow = true;
+  scene.add(farGround);
 
   // Silty estuary water with reflections of the trees and sky.
   const ripples = waterNormals();
@@ -481,6 +564,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const time = weather.uTime;
   const disposables: { dispose(): void }[] = [
     groundGeometry,
+    farGeometry,
     groundMaterial,
     ripples,
     waterMesh.geometry,
@@ -506,6 +590,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     shape: "narrow" | "broad",
     centre: THREE.Vector3,
     gloss: number,
+    underside: number,
   ): THREE.MeshStandardMaterial {
     const m = new THREE.MeshStandardMaterial({
       map: leafTex[shape],
@@ -524,6 +609,17 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     m.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = time;
       shader.uniforms.uCrown = { value: centre };
+      shader.uniforms.uUnder = { value: underside };
+      // The underside of a leaf is paler and greyer than the top, which shows from below.
+      shader.fragmentShader = `uniform float uUnder;
+${shader.fragmentShader}`.replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        if (!gl_FrontFacing) {
+          float grey = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(grey) * vec3(1.08, 1.14, 1.02), uUnder);
+        }`,
+      );
       shader.vertexShader = `uniform float uTime;\nuniform vec3 uCrown;\n${shader.vertexShader}`
         .replace(
           "#include <beginnormal_vertex>",
@@ -605,7 +701,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     built.leaves.forEach((m) => {
       reach = Math.max(reach, new THREE.Vector3().setFromMatrixPosition(m).distanceTo(centre));
     });
-    const leaves = leafMaterial(form.leaf, form.leafShape, centre, form.gloss);
+    const leaves = leafMaterial(form.leaf, form.leafShape, centre, form.gloss, form.underside);
     // A few leaves have turned before falling. The tint is divided by the material colour so
     // the turned leaves show their own colour rather than a muddy green.
     const turned = new THREE.Color(form.turning.colour);
@@ -681,11 +777,12 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const band = forestBand({
     heights: [...options.context, ...options.trees].map((t) => t.height),
     inner: contextReach,
-    outer: 165,
-    count: options.light ? 380 : 900,
+    outer: 230,
+    count: options.light ? 520 : 1400,
     seed: hashString(`${options.plotId}-band`),
     water,
     groundAt,
+    grows: terrain.grows,
     leafTexture: leafTex.broad,
     bark: assets.bark,
   });
@@ -701,6 +798,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     light: options.light,
     stems: placed.map((p) => new THREE.Vector2(p.at.x, p.at.z)),
     groundAt,
+    grassy: terrain.grass,
   });
   surroundings.add(floor.group);
   disposables.push(...band.disposables, ...floor.disposables);
@@ -848,6 +946,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   );
 
   // Number tags over the plants of this plot, matching the names in the records table.
+  const TAG = 0.045;
   const labels = new THREE.Group();
   scene.add(labels);
   for (const plant of plants) {
@@ -860,8 +959,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const sprite = new THREE.Sprite(material);
     sprite.position.set(p.at.x, p.at.y + p.tree.height + 0.5, p.at.z);
     sprite.center.set(0.5, 0);
-    const size = 0.045;
-    sprite.scale.set(size * 2, size, 1);
+    sprite.scale.set(TAG * 2, TAG, 1);
     sprite.material.sizeAttenuation = false;
     sprite.renderOrder = 10;
     labels.add(sprite);
@@ -1020,8 +1118,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       // High and to one side, looking down across the plot at about 30 degrees.
       // A tall narrow screen needs the drone further back to keep the whole plot in frame.
       const narrow = camera.aspect < 1 ? Math.pow(1 / camera.aspect, 0.8) : 1;
-      const reach = Math.max(ring * 2.25, tallest * 1.5) * narrow;
-      const pitch = THREE.MathUtils.degToRad(30);
+      // Far enough back that the setting beyond the plot (sea, creek or embankment) is in view.
+      const reach = Math.max(ring * 2.7, tallest * 1.75) * narrow;
+      const pitch = THREE.MathUtils.degToRad(33);
       const lookY = tallest * 0.24;
       to = new THREE.Vector3(
         Math.cos(viewAngle) * reach * Math.cos(pitch),
@@ -1164,6 +1263,27 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     light: options.light,
   });
   surroundings.add(life.group);
+  // Tags keep one size on screen, so from far away they pile up. The nearest wins and any tag
+  // that would cover it is hidden until the camera comes closer.
+  const projected = new THREE.Vector3();
+  const declutter = (): void => {
+    if (!labels.visible) return;
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const h = (TAG / t) * 1.1;
+    const w = ((TAG * 2) / t / camera.aspect) * 1.05;
+    const shown: { x: number; y: number }[] = [];
+    const order = labels.children
+      .map((s) => ({ s, d: s.position.distanceToSquared(camera.position) }))
+      .sort((a, b) => a.d - b.d);
+    for (const { s } of order) {
+      projected.copy(s.position).project(camera);
+      const clash = shown.some(
+        (p) => Math.abs(p.x - projected.x) < w && Math.abs(p.y - projected.y) < h,
+      );
+      s.visible = projected.z < 1 && !clash;
+      if (s.visible) shown.push({ x: projected.x, y: projected.y });
+    }
+  };
   const timer = new THREE.Timer();
   const waterTime = waterMesh.material.uniforms.time;
   let frame = 0;
@@ -1192,6 +1312,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       explorer.update(delta);
       controls.target.copy(camera.position).add(explorer.forward(ahead).multiplyScalar(10));
     }
+    declutter();
     post.render(now);
     report();
     frame = requestAnimationFrame(loop);

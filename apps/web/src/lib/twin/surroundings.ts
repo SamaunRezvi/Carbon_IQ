@@ -25,6 +25,8 @@ export interface BandOptions {
   readonly seed: number;
   readonly water: number;
   readonly groundAt: (x: number, z: number) => number;
+  /** Where a mangrove can stand; the band leaves out open water, the embankment and fields. */
+  readonly grows: (x: number, z: number) => boolean;
   readonly leafTexture: THREE.Texture;
   readonly bark: { readonly map: THREE.Texture; readonly normal: THREE.Texture };
 }
@@ -79,14 +81,7 @@ function scatter(
 export function forestBand(o: BandOptions): Built {
   const r = rng(o.seed);
   const group = new THREE.Group();
-  const spots = scatter(
-    o.count,
-    o.inner,
-    o.outer,
-    4.2,
-    r,
-    (x, z) => o.groundAt(x, z) > o.water + 0.05,
-  );
+  const spots = scatter(o.count, o.inner, o.outer, 4.2, r, o.grows);
   const heights = o.heights.length > 0 ? o.heights : [8];
   const cardsPer = 16;
 
@@ -189,6 +184,8 @@ export interface GroundOptions {
   /** Stems to keep clear of, in plan. */
   readonly stems: readonly THREE.Vector2[];
   readonly groundAt: (x: number, z: number) => number;
+  /** Grass cover of the embankment and fields, 0 to 1. */
+  readonly grassy: (x: number, z: number) => number;
 }
 
 /**
@@ -268,7 +265,8 @@ export function groundLayer(o: GroundOptions): Built {
     o.grass,
     scatter(Math.round(520 * lightFactor), 2, o.reach * 1.8, 0.45, r, (x, z) => {
       const y = o.groundAt(x, z);
-      return y > o.water - 0.03 && y < o.water + 0.32 && clearOfStems(x, z, 0.5);
+      const bankside = y > o.water - 0.03 && y < o.water + 0.32;
+      return (bankside || o.grassy(x, z) > 0.5) && clearOfStems(x, z, 0.5);
     }),
     [1.4, 2.6],
     0.2,

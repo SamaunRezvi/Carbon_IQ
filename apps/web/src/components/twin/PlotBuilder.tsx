@@ -18,6 +18,7 @@ import {
 } from "@/lib/my-plot";
 import type { TwinTree } from "@/lib/twin/scene";
 import { cn } from "@/lib/utils";
+import { settingOf } from "./setting";
 import { TwinWorkspace, type Source } from "./TwinWorkspace";
 
 export interface Starter {
@@ -181,6 +182,13 @@ export function PlotBuilder({
     [ageProblem, draft.site, draft.position, age, stands, quantile],
   );
   const ready = ageProblem === null && firstProblem === -1 && treeCount > 0;
+  // The twin shows the plot as it was when last built; say so when the form has moved on.
+  const stale =
+    built !== null &&
+    (built.site !== draft.site ||
+      built.position !== draft.position ||
+      built.ageYears !== age ||
+      JSON.stringify(built.plants) !== JSON.stringify(plants));
   const starter = starters[`${draft.site}|${draft.position}`];
 
   const set = (patch: Partial<Draft>): void => {
@@ -315,6 +323,7 @@ export function PlotBuilder({
                 />
               </label>
             </div>
+            <p className="text-xs text-muted-foreground">{settingOf(draft.position)}</p>
             {ageProblem !== null && <p className="text-sm text-destructive">{ageProblem}</p>}
           </div>
 
@@ -561,6 +570,11 @@ export function PlotBuilder({
             <Button size="lg" disabled={!ready} onClick={build}>
               <Box /> {built === null ? "Build the 3D twin" : "Rebuild the 3D twin"}
             </Button>
+            {ready && stale && (
+              <p className="-mt-3 text-xs text-amber-700">
+                You changed the plot. Rebuild to see the changes in 3D.
+              </p>
+            )}
             {!ready && (
               <p className="-mt-3 text-xs text-muted-foreground">
                 {treeCount === 0

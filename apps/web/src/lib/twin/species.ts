@@ -25,6 +25,8 @@ export interface Form {
   readonly buttress: number;
   /** How glossy the upper leaf surface is, 0 matte to 1 waxy. */
   readonly gloss: number;
+  /** How much paler and greyer the leaf underside is, 0 to 1. */
+  readonly underside: number;
   /** Share of leaves already turning before they fall, and the colour they turn. */
   readonly turning: { readonly share: number; readonly colour: string };
 }
@@ -44,6 +46,7 @@ const FORMS = {
     bark: "#7a6a58",
     roots: "cone",
     buttress: 0,
+    underside: 0.2,
     gloss: 0.3,
     turning: { share: 0.04, colour: "#c9b24a" },
   },
@@ -61,6 +64,7 @@ const FORMS = {
     bark: "#857a66",
     roots: "pencil",
     buttress: 0,
+    underside: 0.55,
     gloss: 0.45,
     turning: { share: 0.03, colour: "#c4b04c" },
   },
@@ -78,6 +82,7 @@ const FORMS = {
     bark: "#5d5248",
     roots: "peg",
     buttress: 0.9,
+    underside: 0.35,
     gloss: 0.5,
     turning: { share: 0.05, colour: "#c98a3a" },
   },
@@ -95,6 +100,7 @@ const FORMS = {
     bark: "#6c6258",
     roots: "none",
     buttress: 0.2,
+    underside: 0.15,
     gloss: 0.4,
     turning: { share: 0.045, colour: "#b5482e" },
   },
@@ -112,6 +118,7 @@ const FORMS = {
     bark: "#5a4c42",
     roots: "knee",
     buttress: 0.4,
+    underside: 0.2,
     gloss: 0.6,
     turning: { share: 0.06, colour: "#d1b23a" },
   },
@@ -129,6 +136,7 @@ const FORMS = {
     bark: "#8b7a66",
     roots: "peg",
     buttress: 1,
+    underside: 0.2,
     gloss: 0.5,
     turning: { share: 0.05, colour: "#b8762f" },
   },
@@ -146,6 +154,7 @@ const FORMS = {
     bark: "#6e645a",
     roots: "none",
     buttress: 0.2,
+    underside: 0.2,
     gloss: 0.4,
     turning: { share: 0.04, colour: "#c4a647" },
   },
