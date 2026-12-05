@@ -1,6 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { Calculator, MapPin, Percent, ShieldCheck, Stamp } from "lucide-react";
+import { StatsCard } from "@/components/site/bits";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useMemo, useState } from "react";
 import {
   boxBySite,
@@ -45,20 +56,20 @@ export function Dashboard() {
   const flow = useMemo(() => waterfall(visible), [visible]);
 
   return (
-    <main className="wide dashboard">
-      <p>
-        <Link href="/">Carbon_IQ</Link> / Dashboard
-      </p>
-      <h1>Dashboard</h1>
-      <p className="lede">
-        An overview of the surveyed plots, the estimates and the ledger. Every figure is computed
-        from the stored records shown under each chart.
-      </p>
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
+        <p className="mt-2 max-w-3xl text-muted-foreground">
+          An overview of the surveyed plots, the estimates and the ledger. Every figure is computed
+          from the stored records shown under each chart.
+        </p>
+      </div>
 
-      <div className="filters">
-        <label>
-          Site{" "}
+      <div className="flex flex-wrap items-center gap-3">
+        <label className="flex items-center gap-2 text-sm">
+          Site
           <select
+            className="h-8 rounded-lg border bg-background px-2 text-sm"
             value={site ?? ""}
             onChange={(event) => {
               setSite(event.target.value === "" ? null : event.target.value);
@@ -72,35 +83,32 @@ export function Dashboard() {
             ))}
           </select>
         </label>
-        <span className="muted">The filter applies to every chart on this page.</span>
+        <span className="text-sm text-muted-foreground">
+          The filter applies to every chart on this page.
+        </span>
       </div>
 
-      <h2>Headline figures</h2>
-      <dl className="tiles">
-        <div>
-          <dt>Plots modelled</dt>
-          <dd>{figures.plots}</dd>
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold">Headline Figures</h2>
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+          <StatsCard label="Plots modelled" value={String(figures.plots)} icon={Calculator} />
+          <StatsCard label="Sites" value={String(figures.sites)} icon={MapPin} />
+          <StatsCard
+            label={`Bound held (target ${percent(report.level)})`}
+            value={percent(figures.coverage)}
+            icon={ShieldCheck}
+          />
+          <StatsCard
+            label="Median share withheld"
+            value={percent(figures.medianHaircut)}
+            icon={Percent}
+          />
+          <StatsCard label="Credit units issued" value="0" icon={Stamp} />
         </div>
-        <div>
-          <dt>Sites</dt>
-          <dd>{figures.sites}</dd>
-        </div>
-        <div>
-          <dt>Bound held (target {percent(report.level)})</dt>
-          <dd>{percent(figures.coverage)}</dd>
-        </div>
-        <div>
-          <dt>Median share withheld</dt>
-          <dd>{percent(figures.medianHaircut)}</dd>
-        </div>
-        <div>
-          <dt>Credit units issued</dt>
-          <dd>0</dd>
-        </div>
-      </dl>
+      </section>
 
-      <h2>Reliability</h2>
-      <div className="panels">
+      <h2 className="text-xl font-semibold">Reliability</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
         <Chart
           title="Reliability by site"
           description="Share of plots at or above the bound, against the target (red: below it), and the share withheld."
@@ -119,10 +127,10 @@ export function Dashboard() {
         />
       </div>
 
-      <div className="panels">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Chart
           title="From estimate to creditable amount"
-          description="The bound withholds part of the estimate. Only the green bar could back a credit. Totals are over the plots shown."
+          description="The bound withholds part of the estimate. Only the dark bar could back a credit. Totals are over the plots shown."
           source={MODEL_SOURCE}
           option={flow.option}
           table={flow.table}
@@ -139,8 +147,8 @@ export function Dashboard() {
         />
       </div>
 
-      <h2>Calibration</h2>
-      <div className="panels">
+      <h2 className="text-xl font-semibold">Calibration</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
         <Chart
           title="Predicted against measured"
           description="Each point is one plot, predicted by a model that never saw its site. The dashed line is a perfect match."
@@ -159,12 +167,12 @@ export function Dashboard() {
         />
       </div>
 
-      <h2>Field data</h2>
-      <p className="note">
+      <h2 className="text-xl font-semibold">Field data</h2>
+      <p className="text-sm text-muted-foreground">
         The structure index describes tree size (sum of diameter squared times height). It is not a
         carbon amount.
       </p>
-      <div className="panels">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Chart
           title="Structure index by stand age"
           description="One point per plot, split by tidal position."
@@ -191,8 +199,8 @@ export function Dashboard() {
         />
       </div>
 
-      <h2>Evidence base</h2>
-      <div className="panels">
+      <h2 className="text-xl font-semibold">Evidence base</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
         <Chart
           title="Plots by site and position"
           description="Each block is a group of surveyed plots, with the plot count. Land is landward, Mid is middle, Sea is seaside. Larger blocks mean more evidence."
@@ -212,63 +220,65 @@ export function Dashboard() {
         />
       </div>
 
-      <h2>Ledger and consent</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Credit unit state</th>
-            <th scope="col" className="num">
-              Units
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {["Proposed", "Issued", "Retired", "Rejected"].map((state) => (
-            <tr key={state}>
-              <th scope="row">{state}</th>
-              <td className="num">0</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="note">
+      <h2 className="text-xl font-semibold">Ledger and Consent</h2>
+      <Card className="p-6">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Credit unit state</TableHead>
+              <TableHead className="text-right">Units</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {["Proposed", "Issued", "Retired", "Rejected"].map((state) => (
+              <TableRow key={state}>
+                <TableCell className="font-medium">{state}</TableCell>
+                <TableCell className="text-right">0</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+      <p className="text-sm text-muted-foreground">
         No ledger entries and no consent records exist yet, so there is nothing to chart here. See{" "}
-        <Link href="/ledger">the ledger page</Link> for the rules and a simulation.
+        <Link href="/ledger" className="text-primary underline">
+          the ledger page
+        </Link>{" "}
+        for the rules and a simulation.
       </p>
 
-      <h2>Data sources</h2>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Records</th>
-            <th scope="col" className="num">
-              Subplots
-            </th>
-            <th scope="col" className="num">
-              Missing age
-            </th>
-            <th scope="col" className="num">
-              Missing position
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {quality.map((q) => (
-            <tr key={q.label}>
-              <th scope="row">{q.label}</th>
-              <td className="num">{q.subplots}</td>
-              <td className="num">{q.missingAge}</td>
-              <td className="num">{q.missingPosition}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="note">
+      <h2 className="text-xl font-semibold">Data Sources</h2>
+      <Card className="p-6">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Records</TableHead>
+              <TableHead className="text-right">Subplots</TableHead>
+              <TableHead className="text-right">Missing age</TableHead>
+              <TableHead className="text-right">Missing position</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {quality.map((q) => (
+              <TableRow key={q.label}>
+                <TableCell className="font-medium">{q.label}</TableCell>
+                <TableCell className="text-right">{q.subplots}</TableCell>
+                <TableCell className="text-right">{q.missingAge}</TableCell>
+                <TableCell className="text-right">{q.missingPosition}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+      <p className="text-sm text-muted-foreground">
         {plots.source.title}. {plots.source.attribution} Licence {plots.source.licence}. Retrieved{" "}
-        {plots.source.retrievedAt}. <a href={plots.source.url}>Dataset page</a>.{" "}
-        {plots.source.excluded} subplots were set aside because their recorded position disagrees
+        {plots.source.retrievedAt}.{" "}
+        <a href={plots.source.url} className="text-primary underline">
+          Dataset page
+        </a>
+        . {plots.source.excluded} subplots were set aside because their recorded position disagrees
         with the rest of their transect. Plots without an age (the reference site) are not modelled.
       </p>
-    </main>
+    </div>
   );
 }

@@ -27,7 +27,7 @@ export function SimulatorCharts({ board }: { readonly board: Scoreboard }) {
   }, [board]);
 
   return (
-    <div className="panels">
+    <div className="grid gap-6 lg:grid-cols-2">
       <Chart
         title="Detection by attack type"
         description="Share of attacks caught, and caught or flagged. A small shape means attacks get through."

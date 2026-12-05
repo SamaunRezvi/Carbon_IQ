@@ -14,7 +14,7 @@ import type { PlotCollection, PlotProperties } from "../lib/plots";
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const LAYER = "plots";
 const WORKER_URL = "/vendor/maplibre/maplibre-gl-worker.mjs";
-export const STAND_COLOUR = { plantation: "#1f5c46", reference: "#b4530a" } as const;
+export const STAND_COLOUR = { plantation: "#0a3d5c", reference: "#d9770a" } as const;
 
 function boundsOf(collection: PlotCollection): LngLatBoundsLike {
   const lons = collection.features.map((f) => f.geometry.coordinates[0]);

@@ -1,1 +1,1099 @@
-{"level":0.9,"target":"Stand structure index in cm2 m. It describes tree size and is not a carbon amount.","model":"Random forest on stand age, tidal position, latitude and longitude.","overall":{"plots":199,"sites":8,"coverage":0.8945,"medianHaircut":0.4821},"sites":[{"site":"Borguna East","plots":33,"coverage":1.0,"medianHaircut":0.5117,"quantile":0.7168},{"site":"Borguna West","plots":36,"coverage":0.8333,"medianHaircut":0.4591,"quantile":0.6146},{"site":"Gorakghata","plots":12,"coverage":1.0,"medianHaircut":0.4821,"quantile":0.6579},{"site":"Hatiya","plots":54,"coverage":0.9815,"medianHaircut":0.4985,"quantile":0.6902},{"site":"Mirsharai","plots":17,"coverage":0.6471,"medianHaircut":0.4362,"quantile":0.573},{"site":"Moheshkhali","plots":12,"coverage":1.0,"medianHaircut":0.482,"quantile":0.6578},{"site":"Nijhum Dwip","plots":17,"coverage":0.8235,"medianHaircut":0.4656,"quantile":0.6267},{"site":"Sitakunda","plots":18,"coverage":0.7222,"medianHaircut":0.4629,"quantile":0.6216}],"plots":[{"id":"WT5P1SP1","site":"Borguna East","point":116936.4,"lower":57099.9,"haircut":0.5117},{"id":"WT5P1SP2","site":"Borguna East","point":116936.4,"lower":57099.9,"haircut":0.5117},{"id":"WT5P1SP3","site":"Borguna East","point":116936.4,"lower":57099.9,"haircut":0.5117},{"id":"WT5P2SP1","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT5P2SP2","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT5P2SP3","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT5P3SP1","site":"Borguna East","point":53445.7,"lower":26097.2,"haircut":0.5117},{"id":"WT5P3SP2","site":"Borguna East","point":53445.7,"lower":26097.2,"haircut":0.5117},{"id":"WT5P3SP3","site":"Borguna East","point":53445.7,"lower":26097.2,"haircut":0.5117},{"id":"WT6P2SP1","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT6P2SP2","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT6P2SP3","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT6P3SP1","site":"Borguna East","point":53445.7,"lower":26097.2,"haircut":0.5117},{"id":"WT6P3SP2","site":"Borguna East","point":53445.7,"lower":26097.2,"haircut":0.5117},{"id":"WT6P3SP3","site":"Borguna East","point":53445.7,"lower":26097.2,"haircut":0.5117},{"id":"WT7P1SP1","site":"Borguna East","point":121108.7,"lower":59137.2,"haircut":0.5117},{"id":"WT7P1SP2","site":"Borguna East","point":121108.7,"lower":59137.2,"haircut":0.5117},{"id":"WT7P1SP3","site":"Borguna East","point":121108.7,"lower":59137.2,"haircut":0.5117},{"id":"WT7P2SP1","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT7P2SP2","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT7P2SP3","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT7P3SP1","site":"Borguna East","point":58007.0,"lower":28324.5,"haircut":0.5117},{"id":"WT7P3SP2","site":"Borguna East","point":58007.0,"lower":28324.5,"haircut":0.5117},{"id":"WT7P3SP3","site":"Borguna East","point":58007.0,"lower":28324.5,"haircut":0.5117},{"id":"WT8P1SP1","site":"Borguna East","point":121108.7,"lower":59137.2,"haircut":0.5117},{"id":"WT8P1SP2","site":"Borguna East","point":121108.7,"lower":59137.2,"haircut":0.5117},{"id":"WT8P1SP3","site":"Borguna East","point":121108.7,"lower":59137.2,"haircut":0.5117},{"id":"WT8P2SP1","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT8P2SP2","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT8P2SP3","site":"Borguna East","point":96735.7,"lower":47235.8,"haircut":0.5117},{"id":"WT8P3SP1","site":"Borguna East","point":58007.0,"lower":28324.5,"haircut":0.5117},{"id":"WT8P3SP2","site":"Borguna East","point":58007.0,"lower":28324.5,"haircut":0.5117},{"id":"WT8P3SP3","site":"Borguna East","point":58007.0,"lower":28324.5,"haircut":0.5117},{"id":"WT1P1SP1","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT1P1SP2","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT1P1SP3","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT1P2SP1","site":"Borguna West","point":141064.1,"lower":76295.2,"haircut":0.4591},{"id":"WT1P2SP2","site":"Borguna West","point":141064.1,"lower":76295.2,"haircut":0.4591},{"id":"WT1P2SP3","site":"Borguna West","point":141064.1,"lower":76295.2,"haircut":0.4591},{"id":"WT1P3SP1","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT1P3SP2","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT1P3SP3","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT2P1SP1","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT2P1SP2","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT2P1SP3","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT2P2SP1","site":"Borguna West","point":141064.1,"lower":76295.2,"haircut":0.4591},{"id":"WT2P2SP2","site":"Borguna West","point":141064.1,"lower":76295.2,"haircut":0.4591},{"id":"WT2P2SP3","site":"Borguna West","point":141064.1,"lower":76295.2,"haircut":0.4591},{"id":"WT2P3SP1","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT2P3SP2","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT2P3SP3","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT32SP3","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT3P1SP1","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT3P1SP2","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT3P1SP3","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT3P2SP1","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT3P2SP2","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT3P3SP1","site":"Borguna West","point":78535.8,"lower":42476.2,"haircut":0.4591},{"id":"WT3P3SP2","site":"Borguna West","point":78535.8,"lower":42476.2,"haircut":0.4591},{"id":"WT3P3SP3","site":"Borguna West","point":78535.8,"lower":42476.2,"haircut":0.4591},{"id":"WT42SP3","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT4P1SP1","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT4P1SP2","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT4P1SP3","site":"Borguna West","point":159018.5,"lower":86006.0,"haircut":0.4591},{"id":"WT4P2SP1","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT4P2SP2","site":"Borguna West","point":138301.1,"lower":74800.8,"haircut":0.4591},{"id":"WT4P3SP1","site":"Borguna West","point":62976.0,"lower":34060.6,"haircut":0.4591},{"id":"WT4P3SP2","site":"Borguna West","point":63369.4,"lower":34273.4,"haircut":0.4591},{"id":"WT4P3SP3","site":"Borguna West","point":62976.0,"lower":34060.6,"haircut":0.4591},{"id":"ET5P1SP1","site":"Gorakghata","point":46424.1,"lower":24045.1,"haircut":0.4821},{"id":"ET5P1SP2","site":"Gorakghata","point":46424.1,"lower":24045.1,"haircut":0.4821},{"id":"ET5P1SP3","site":"Gorakghata","point":46424.1,"lower":24045.1,"haircut":0.4821},{"id":"ET5P2SP1","site":"Gorakghata","point":45487.4,"lower":23559.9,"haircut":0.4821},{"id":"ET5P2SP2","site":"Gorakghata","point":45487.4,"lower":23559.9,"haircut":0.4821},{"id":"ET5P2SP3","site":"Gorakghata","point":45487.4,"lower":23559.9,"haircut":0.4821},{"id":"ET6P1SP1","site":"Gorakghata","point":46424.1,"lower":24045.1,"haircut":0.4821},{"id":"ET6P1SP2","site":"Gorakghata","point":46424.1,"lower":24045.1,"haircut":0.4821},{"id":"ET6P1SP3","site":"Gorakghata","point":46424.1,"lower":24045.1,"haircut":0.4821},{"id":"ET6P2SP1","site":"Gorakghata","point":8540.5,"lower":4423.1,"haircut":0.4821},{"id":"ET6P2SP2","site":"Gorakghata","point":8540.5,"lower":4423.1,"haircut":0.4821},{"id":"ET6P2SP3","site":"Gorakghata","point":8540.5,"lower":4423.1,"haircut":0.4821},{"id":"CT1P1SP1","site":"Hatiya","point":81572.5,"lower":40906.0,"haircut":0.4985},{"id":"CT1P1SP2","site":"Hatiya","point":81572.5,"lower":40906.0,"haircut":0.4985},{"id":"CT1P1SP3","site":"Hatiya","point":81572.5,"lower":40906.0,"haircut":0.4985},{"id":"CT1P2SP1","site":"Hatiya","point":74002.4,"lower":37109.8,"haircut":0.4985},{"id":"CT1P2SP2","site":"Hatiya","point":74002.4,"lower":37109.8,"haircut":0.4985},{"id":"CT1P2SP3","site":"Hatiya","point":74002.4,"lower":37109.8,"haircut":0.4985},{"id":"CT1P3SP1","site":"Hatiya","point":58818.1,"lower":29495.3,"haircut":0.4985},{"id":"CT1P3SP2","site":"Hatiya","point":58818.1,"lower":29495.3,"haircut":0.4985},{"id":"CT1P3SP3","site":"Hatiya","point":58818.1,"lower":29495.3,"haircut":0.4985},{"id":"CT2P1SP1","site":"Hatiya","point":87011.0,"lower":43633.3,"haircut":0.4985},{"id":"CT2P1SP2","site":"Hatiya","point":87011.0,"lower":43633.3,"haircut":0.4985},{"id":"CT2P1SP3","site":"Hatiya","point":87011.0,"lower":43633.3,"haircut":0.4985},{"id":"CT2P2SP1","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT2P2SP2","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT2P2SP3","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT2P3SP1","site":"Hatiya","point":7477.8,"lower":3749.4,"haircut":0.4986},{"id":"CT2P3SP2","site":"Hatiya","point":7477.8,"lower":3749.4,"haircut":0.4986},{"id":"CT2P3SP3","site":"Hatiya","point":7477.8,"lower":3749.4,"haircut":0.4986},{"id":"CT3P1SP1","site":"Hatiya","point":88671.8,"lower":44466.2,"haircut":0.4985},{"id":"CT3P1SP2","site":"Hatiya","point":88671.8,"lower":44466.2,"haircut":0.4985},{"id":"CT3P1SP3","site":"Hatiya","point":88671.8,"lower":44466.2,"haircut":0.4985},{"id":"CT3P2SP1","site":"Hatiya","point":59022.1,"lower":29597.6,"haircut":0.4985},{"id":"CT3P2SP2","site":"Hatiya","point":59022.1,"lower":29597.6,"haircut":0.4985},{"id":"CT3P2SP3","site":"Hatiya","point":59022.1,"lower":29597.6,"haircut":0.4985},{"id":"CT3P3SP1","site":"Hatiya","point":43023.3,"lower":21574.6,"haircut":0.4985},{"id":"CT3P3SP2","site":"Hatiya","point":43023.3,"lower":21574.6,"haircut":0.4985},{"id":"CT3P3SP3","site":"Hatiya","point":43023.3,"lower":21574.6,"haircut":0.4985},{"id":"CT4P1SP1","site":"Hatiya","point":88671.8,"lower":44466.2,"haircut":0.4985},{"id":"CT4P1SP2","site":"Hatiya","point":88671.8,"lower":44466.2,"haircut":0.4985},{"id":"CT4P1SP3","site":"Hatiya","point":88671.8,"lower":44466.2,"haircut":0.4985},{"id":"CT4P2SP1","site":"Hatiya","point":42962.5,"lower":21544.1,"haircut":0.4985},{"id":"CT4P2SP2","site":"Hatiya","point":42962.5,"lower":21544.1,"haircut":0.4985},{"id":"CT4P2SP3","site":"Hatiya","point":42962.5,"lower":21544.1,"haircut":0.4985},{"id":"CT4P3SP1","site":"Hatiya","point":5743.8,"lower":2879.9,"haircut":0.4986},{"id":"CT4P3SP2","site":"Hatiya","point":5743.8,"lower":2879.9,"haircut":0.4986},{"id":"CT4P3SP3","site":"Hatiya","point":5743.8,"lower":2879.9,"haircut":0.4986},{"id":"CT5P1SP1","site":"Hatiya","point":57707.3,"lower":28938.2,"haircut":0.4985},{"id":"CT5P1SP2","site":"Hatiya","point":57707.3,"lower":28938.2,"haircut":0.4985},{"id":"CT5P1SP3","site":"Hatiya","point":57707.3,"lower":28938.2,"haircut":0.4985},{"id":"CT5P2SP1","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT5P2SP2","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT5P2SP3","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT5P3SP1","site":"Hatiya","point":5941.4,"lower":2979.0,"haircut":0.4986},{"id":"CT5P3SP2","site":"Hatiya","point":5941.4,"lower":2979.0,"haircut":0.4986},{"id":"CT5P3SP3","site":"Hatiya","point":5941.4,"lower":2979.0,"haircut":0.4986},{"id":"CT6P1SP1","site":"Hatiya","point":57707.3,"lower":28938.2,"haircut":0.4985},{"id":"CT6P1SP2","site":"Hatiya","point":57707.3,"lower":28938.2,"haircut":0.4985},{"id":"CT6P1SP3","site":"Hatiya","point":57707.3,"lower":28938.2,"haircut":0.4985},{"id":"CT6P2SP1","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT6P2SP2","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT6P2SP3","site":"Hatiya","point":57580.7,"lower":28874.7,"haircut":0.4985},{"id":"CT6P3SP1","site":"Hatiya","point":6112.0,"lower":3064.5,"haircut":0.4986},{"id":"CT6P3SP2","site":"Hatiya","point":6112.0,"lower":3064.5,"haircut":0.4986},{"id":"CT6P3SP3","site":"Hatiya","point":6112.0,"lower":3064.5,"haircut":0.4986},{"id":"ET1P1SP1","site":"Mirsharai","point":123026.2,"lower":69362.8,"haircut":0.4362},{"id":"ET1P1SP3","site":"Mirsharai","point":123026.2,"lower":69362.8,"haircut":0.4362},{"id":"ET1P2SP1","site":"Mirsharai","point":101547.3,"lower":57252.8,"haircut":0.4362},{"id":"ET1P2SP2","site":"Mirsharai","point":101547.3,"lower":57252.8,"haircut":0.4362},{"id":"ET1P2SP3","site":"Mirsharai","point":101547.3,"lower":57252.8,"haircut":0.4362},{"id":"ET1P3SP1","site":"Mirsharai","point":55455.2,"lower":31265.7,"haircut":0.4362},{"id":"ET1P3SP2","site":"Mirsharai","point":55455.2,"lower":31265.7,"haircut":0.4362},{"id":"ET1P3SP3","site":"Mirsharai","point":55455.2,"lower":31265.7,"haircut":0.4362},{"id":"ET2P1SP1","site":"Mirsharai","point":123026.2,"lower":69362.8,"haircut":0.4362},{"id":"ET2P1SP2","site":"Mirsharai","point":123026.2,"lower":69362.8,"haircut":0.4362},{"id":"ET2P1SP3","site":"Mirsharai","point":123026.2,"lower":69362.8,"haircut":0.4362},{"id":"ET2P2SP1","site":"Mirsharai","point":55436.6,"lower":31255.2,"haircut":0.4362},{"id":"ET2P2SP2","site":"Mirsharai","point":55436.6,"lower":31255.2,"haircut":0.4362},{"id":"ET2P2SP3","site":"Mirsharai","point":55436.6,"lower":31255.2,"haircut":0.4362},{"id":"ET2P3SP1","site":"Mirsharai","point":55455.2,"lower":31265.7,"haircut":0.4362},{"id":"ET2P3SP2","site":"Mirsharai","point":55455.2,"lower":31265.7,"haircut":0.4362},{"id":"ET2P3SP3","site":"Mirsharai","point":55455.2,"lower":31265.7,"haircut":0.4362},{"id":"ET7P1SP1","site":"Moheshkhali","point":28440.0,"lower":14731.5,"haircut":0.482},{"id":"ET7P1SP2","site":"Moheshkhali","point":28440.0,"lower":14731.5,"haircut":0.482},{"id":"ET7P1SP3","site":"Moheshkhali","point":28440.0,"lower":14731.5,"haircut":0.482},{"id":"ET7P2SP1","site":"Moheshkhali","point":6252.8,"lower":3238.5,"haircut":0.4821},{"id":"ET7P2SP2","site":"Moheshkhali","point":6252.8,"lower":3238.5,"haircut":0.4821},{"id":"ET7P2SP3","site":"Moheshkhali","point":6252.8,"lower":3238.5,"haircut":0.4821},{"id":"ET8P1SP1","site":"Moheshkhali","point":28440.0,"lower":14731.5,"haircut":0.482},{"id":"ET8P1SP2","site":"Moheshkhali","point":28440.0,"lower":14731.5,"haircut":0.482},{"id":"ET8P1SP3","site":"Moheshkhali","point":28440.0,"lower":14731.5,"haircut":0.482},{"id":"ET8P2SP1","site":"Moheshkhali","point":6252.8,"lower":3238.5,"haircut":0.4821},{"id":"ET8P2SP2","site":"Moheshkhali","point":6252.8,"lower":3238.5,"haircut":0.4821},{"id":"ET8P2SP3","site":"Moheshkhali","point":6252.8,"lower":3238.5,"haircut":0.4821},{"id":"CT7P1SP1","site":"Nijhum Dwip","point":127032.4,"lower":67880.7,"haircut":0.4656},{"id":"CT7P1SP2","site":"Nijhum Dwip","point":127032.4,"lower":67880.7,"haircut":0.4656},{"id":"CT7P1SP3","site":"Nijhum Dwip","point":127032.4,"lower":67880.7,"haircut":0.4656},{"id":"CT7P2SP1","site":"Nijhum Dwip","point":111027.1,"lower":59328.1,"haircut":0.4656},{"id":"CT7P2SP2","site":"Nijhum Dwip","point":111027.1,"lower":59328.1,"haircut":0.4656},{"id":"CT7P2SP3","site":"Nijhum Dwip","point":111027.1,"lower":59328.1,"haircut":0.4656},{"id":"CT7P3SP1","site":"Nijhum Dwip","point":47893.6,"lower":25592.0,"haircut":0.4656},{"id":"CT7P3SP2","site":"Nijhum Dwip","point":47893.6,"lower":25592.0,"haircut":0.4656},{"id":"CT7P3SP3","site":"Nijhum Dwip","point":47893.6,"lower":25592.0,"haircut":0.4656},{"id":"CT8P1SP1","site":"Nijhum Dwip","point":127032.4,"lower":67880.7,"haircut":0.4656},{"id":"CT8P1SP2","site":"Nijhum Dwip","point":127032.4,"lower":67880.7,"haircut":0.4656},{"id":"CT8P1SP3","site":"Nijhum Dwip","point":127032.4,"lower":67880.7,"haircut":0.4656},{"id":"CT8P2SP1","site":"Nijhum Dwip","point":111027.1,"lower":59328.1,"haircut":0.4656},{"id":"CT8P2SP2","site":"Nijhum Dwip","point":111027.1,"lower":59328.1,"haircut":0.4656},{"id":"CT8P2SP3","site":"Nijhum Dwip","point":111027.1,"lower":59328.1,"haircut":0.4656},{"id":"CT8P3SP1","site":"Nijhum Dwip","point":47893.6,"lower":25592.0,"haircut":0.4656},{"id":"CT8P3SP2","site":"Nijhum Dwip","point":47893.6,"lower":25592.0,"haircut":0.4656},{"id":"ET3P1SP1","site":"Sitakunda","point":99074.5,"lower":53210.9,"haircut":0.4629},{"id":"ET3P1SP2","site":"Sitakunda","point":99074.5,"lower":53210.9,"haircut":0.4629},{"id":"ET3P1SP3","site":"Sitakunda","point":99074.5,"lower":53210.9,"haircut":0.4629},{"id":"ET3P2SP1","site":"Sitakunda","point":52115.4,"lower":27989.9,"haircut":0.4629},{"id":"ET3P2SP2","site":"Sitakunda","point":52115.4,"lower":27989.9,"haircut":0.4629},{"id":"ET3P2SP3","site":"Sitakunda","point":52115.4,"lower":27989.9,"haircut":0.4629},{"id":"ET3P3SP1","site":"Sitakunda","point":39490.7,"lower":21209.4,"haircut":0.4629},{"id":"ET3P3SP2","site":"Sitakunda","point":39490.7,"lower":21209.4,"haircut":0.4629},{"id":"ET3P3SP3","site":"Sitakunda","point":39490.7,"lower":21209.4,"haircut":0.4629},{"id":"ET4P1SP1","site":"Sitakunda","point":99074.5,"lower":53210.9,"haircut":0.4629},{"id":"ET4P1SP2","site":"Sitakunda","point":99074.5,"lower":53210.9,"haircut":0.4629},{"id":"ET4P1SP3","site":"Sitakunda","point":99074.5,"lower":53210.9,"haircut":0.4629},{"id":"ET4P2SP1","site":"Sitakunda","point":39162.9,"lower":21033.3,"haircut":0.4629},{"id":"ET4P2SP2","site":"Sitakunda","point":39162.9,"lower":21033.3,"haircut":0.4629},{"id":"ET4P2SP3","site":"Sitakunda","point":39162.9,"lower":21033.3,"haircut":0.4629},{"id":"ET4P3SP1","site":"Sitakunda","point":12962.4,"lower":6961.5,"haircut":0.463},{"id":"ET4P3SP2","site":"Sitakunda","point":12962.4,"lower":6961.5,"haircut":0.463},{"id":"ET4P3SP3","site":"Sitakunda","point":12962.4,"lower":6961.5,"haircut":0.463}]}
+{
+  "level": 0.9,
+  "target": "Stand structure index in cm2 m. It describes tree size and is not a carbon amount.",
+  "model": "Random forest on stand age, tidal position, latitude and longitude.",
+  "overall": { "plots": 199, "sites": 8, "coverage": 0.8945, "medianHaircut": 0.4821 },
+  "sites": [
+    {
+      "site": "Borguna East",
+      "plots": 33,
+      "coverage": 1.0,
+      "medianHaircut": 0.5117,
+      "quantile": 0.7168
+    },
+    {
+      "site": "Borguna West",
+      "plots": 36,
+      "coverage": 0.8333,
+      "medianHaircut": 0.4591,
+      "quantile": 0.6146
+    },
+    {
+      "site": "Gorakghata",
+      "plots": 12,
+      "coverage": 1.0,
+      "medianHaircut": 0.4821,
+      "quantile": 0.6579
+    },
+    {
+      "site": "Hatiya",
+      "plots": 54,
+      "coverage": 0.9815,
+      "medianHaircut": 0.4985,
+      "quantile": 0.6902
+    },
+    {
+      "site": "Mirsharai",
+      "plots": 17,
+      "coverage": 0.6471,
+      "medianHaircut": 0.4362,
+      "quantile": 0.573
+    },
+    {
+      "site": "Moheshkhali",
+      "plots": 12,
+      "coverage": 1.0,
+      "medianHaircut": 0.482,
+      "quantile": 0.6578
+    },
+    {
+      "site": "Nijhum Dwip",
+      "plots": 17,
+      "coverage": 0.8235,
+      "medianHaircut": 0.4656,
+      "quantile": 0.6267
+    },
+    {
+      "site": "Sitakunda",
+      "plots": 18,
+      "coverage": 0.7222,
+      "medianHaircut": 0.4629,
+      "quantile": 0.6216
+    }
+  ],
+  "plots": [
+    {
+      "id": "WT5P1SP1",
+      "site": "Borguna East",
+      "point": 116936.4,
+      "lower": 57099.9,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT5P1SP2",
+      "site": "Borguna East",
+      "point": 116936.4,
+      "lower": 57099.9,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT5P1SP3",
+      "site": "Borguna East",
+      "point": 116936.4,
+      "lower": 57099.9,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT5P2SP1",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT5P2SP2",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT5P2SP3",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT5P3SP1",
+      "site": "Borguna East",
+      "point": 53445.7,
+      "lower": 26097.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT5P3SP2",
+      "site": "Borguna East",
+      "point": 53445.7,
+      "lower": 26097.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT5P3SP3",
+      "site": "Borguna East",
+      "point": 53445.7,
+      "lower": 26097.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT6P2SP1",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT6P2SP2",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT6P2SP3",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT6P3SP1",
+      "site": "Borguna East",
+      "point": 53445.7,
+      "lower": 26097.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT6P3SP2",
+      "site": "Borguna East",
+      "point": 53445.7,
+      "lower": 26097.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT6P3SP3",
+      "site": "Borguna East",
+      "point": 53445.7,
+      "lower": 26097.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P1SP1",
+      "site": "Borguna East",
+      "point": 121108.7,
+      "lower": 59137.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P1SP2",
+      "site": "Borguna East",
+      "point": 121108.7,
+      "lower": 59137.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P1SP3",
+      "site": "Borguna East",
+      "point": 121108.7,
+      "lower": 59137.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P2SP1",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P2SP2",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P2SP3",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P3SP1",
+      "site": "Borguna East",
+      "point": 58007.0,
+      "lower": 28324.5,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P3SP2",
+      "site": "Borguna East",
+      "point": 58007.0,
+      "lower": 28324.5,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT7P3SP3",
+      "site": "Borguna East",
+      "point": 58007.0,
+      "lower": 28324.5,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P1SP1",
+      "site": "Borguna East",
+      "point": 121108.7,
+      "lower": 59137.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P1SP2",
+      "site": "Borguna East",
+      "point": 121108.7,
+      "lower": 59137.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P1SP3",
+      "site": "Borguna East",
+      "point": 121108.7,
+      "lower": 59137.2,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P2SP1",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P2SP2",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P2SP3",
+      "site": "Borguna East",
+      "point": 96735.7,
+      "lower": 47235.8,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P3SP1",
+      "site": "Borguna East",
+      "point": 58007.0,
+      "lower": 28324.5,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P3SP2",
+      "site": "Borguna East",
+      "point": 58007.0,
+      "lower": 28324.5,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT8P3SP3",
+      "site": "Borguna East",
+      "point": 58007.0,
+      "lower": 28324.5,
+      "haircut": 0.5117
+    },
+    {
+      "id": "WT1P1SP1",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT1P1SP2",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT1P1SP3",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT1P2SP1",
+      "site": "Borguna West",
+      "point": 141064.1,
+      "lower": 76295.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT1P2SP2",
+      "site": "Borguna West",
+      "point": 141064.1,
+      "lower": 76295.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT1P2SP3",
+      "site": "Borguna West",
+      "point": 141064.1,
+      "lower": 76295.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT1P3SP1",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT1P3SP2",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT1P3SP3",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P1SP1",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P1SP2",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P1SP3",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P2SP1",
+      "site": "Borguna West",
+      "point": 141064.1,
+      "lower": 76295.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P2SP2",
+      "site": "Borguna West",
+      "point": 141064.1,
+      "lower": 76295.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P2SP3",
+      "site": "Borguna West",
+      "point": 141064.1,
+      "lower": 76295.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P3SP1",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P3SP2",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT2P3SP3",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT32SP3",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT3P1SP1",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT3P1SP2",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT3P1SP3",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT3P2SP1",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT3P2SP2",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT3P3SP1",
+      "site": "Borguna West",
+      "point": 78535.8,
+      "lower": 42476.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT3P3SP2",
+      "site": "Borguna West",
+      "point": 78535.8,
+      "lower": 42476.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT3P3SP3",
+      "site": "Borguna West",
+      "point": 78535.8,
+      "lower": 42476.2,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT42SP3",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT4P1SP1",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT4P1SP2",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT4P1SP3",
+      "site": "Borguna West",
+      "point": 159018.5,
+      "lower": 86006.0,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT4P2SP1",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT4P2SP2",
+      "site": "Borguna West",
+      "point": 138301.1,
+      "lower": 74800.8,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT4P3SP1",
+      "site": "Borguna West",
+      "point": 62976.0,
+      "lower": 34060.6,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT4P3SP2",
+      "site": "Borguna West",
+      "point": 63369.4,
+      "lower": 34273.4,
+      "haircut": 0.4591
+    },
+    {
+      "id": "WT4P3SP3",
+      "site": "Borguna West",
+      "point": 62976.0,
+      "lower": 34060.6,
+      "haircut": 0.4591
+    },
+    {
+      "id": "ET5P1SP1",
+      "site": "Gorakghata",
+      "point": 46424.1,
+      "lower": 24045.1,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET5P1SP2",
+      "site": "Gorakghata",
+      "point": 46424.1,
+      "lower": 24045.1,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET5P1SP3",
+      "site": "Gorakghata",
+      "point": 46424.1,
+      "lower": 24045.1,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET5P2SP1",
+      "site": "Gorakghata",
+      "point": 45487.4,
+      "lower": 23559.9,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET5P2SP2",
+      "site": "Gorakghata",
+      "point": 45487.4,
+      "lower": 23559.9,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET5P2SP3",
+      "site": "Gorakghata",
+      "point": 45487.4,
+      "lower": 23559.9,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET6P1SP1",
+      "site": "Gorakghata",
+      "point": 46424.1,
+      "lower": 24045.1,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET6P1SP2",
+      "site": "Gorakghata",
+      "point": 46424.1,
+      "lower": 24045.1,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET6P1SP3",
+      "site": "Gorakghata",
+      "point": 46424.1,
+      "lower": 24045.1,
+      "haircut": 0.4821
+    },
+    { "id": "ET6P2SP1", "site": "Gorakghata", "point": 8540.5, "lower": 4423.1, "haircut": 0.4821 },
+    { "id": "ET6P2SP2", "site": "Gorakghata", "point": 8540.5, "lower": 4423.1, "haircut": 0.4821 },
+    { "id": "ET6P2SP3", "site": "Gorakghata", "point": 8540.5, "lower": 4423.1, "haircut": 0.4821 },
+    { "id": "CT1P1SP1", "site": "Hatiya", "point": 81572.5, "lower": 40906.0, "haircut": 0.4985 },
+    { "id": "CT1P1SP2", "site": "Hatiya", "point": 81572.5, "lower": 40906.0, "haircut": 0.4985 },
+    { "id": "CT1P1SP3", "site": "Hatiya", "point": 81572.5, "lower": 40906.0, "haircut": 0.4985 },
+    { "id": "CT1P2SP1", "site": "Hatiya", "point": 74002.4, "lower": 37109.8, "haircut": 0.4985 },
+    { "id": "CT1P2SP2", "site": "Hatiya", "point": 74002.4, "lower": 37109.8, "haircut": 0.4985 },
+    { "id": "CT1P2SP3", "site": "Hatiya", "point": 74002.4, "lower": 37109.8, "haircut": 0.4985 },
+    { "id": "CT1P3SP1", "site": "Hatiya", "point": 58818.1, "lower": 29495.3, "haircut": 0.4985 },
+    { "id": "CT1P3SP2", "site": "Hatiya", "point": 58818.1, "lower": 29495.3, "haircut": 0.4985 },
+    { "id": "CT1P3SP3", "site": "Hatiya", "point": 58818.1, "lower": 29495.3, "haircut": 0.4985 },
+    { "id": "CT2P1SP1", "site": "Hatiya", "point": 87011.0, "lower": 43633.3, "haircut": 0.4985 },
+    { "id": "CT2P1SP2", "site": "Hatiya", "point": 87011.0, "lower": 43633.3, "haircut": 0.4985 },
+    { "id": "CT2P1SP3", "site": "Hatiya", "point": 87011.0, "lower": 43633.3, "haircut": 0.4985 },
+    { "id": "CT2P2SP1", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT2P2SP2", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT2P2SP3", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT2P3SP1", "site": "Hatiya", "point": 7477.8, "lower": 3749.4, "haircut": 0.4986 },
+    { "id": "CT2P3SP2", "site": "Hatiya", "point": 7477.8, "lower": 3749.4, "haircut": 0.4986 },
+    { "id": "CT2P3SP3", "site": "Hatiya", "point": 7477.8, "lower": 3749.4, "haircut": 0.4986 },
+    { "id": "CT3P1SP1", "site": "Hatiya", "point": 88671.8, "lower": 44466.2, "haircut": 0.4985 },
+    { "id": "CT3P1SP2", "site": "Hatiya", "point": 88671.8, "lower": 44466.2, "haircut": 0.4985 },
+    { "id": "CT3P1SP3", "site": "Hatiya", "point": 88671.8, "lower": 44466.2, "haircut": 0.4985 },
+    { "id": "CT3P2SP1", "site": "Hatiya", "point": 59022.1, "lower": 29597.6, "haircut": 0.4985 },
+    { "id": "CT3P2SP2", "site": "Hatiya", "point": 59022.1, "lower": 29597.6, "haircut": 0.4985 },
+    { "id": "CT3P2SP3", "site": "Hatiya", "point": 59022.1, "lower": 29597.6, "haircut": 0.4985 },
+    { "id": "CT3P3SP1", "site": "Hatiya", "point": 43023.3, "lower": 21574.6, "haircut": 0.4985 },
+    { "id": "CT3P3SP2", "site": "Hatiya", "point": 43023.3, "lower": 21574.6, "haircut": 0.4985 },
+    { "id": "CT3P3SP3", "site": "Hatiya", "point": 43023.3, "lower": 21574.6, "haircut": 0.4985 },
+    { "id": "CT4P1SP1", "site": "Hatiya", "point": 88671.8, "lower": 44466.2, "haircut": 0.4985 },
+    { "id": "CT4P1SP2", "site": "Hatiya", "point": 88671.8, "lower": 44466.2, "haircut": 0.4985 },
+    { "id": "CT4P1SP3", "site": "Hatiya", "point": 88671.8, "lower": 44466.2, "haircut": 0.4985 },
+    { "id": "CT4P2SP1", "site": "Hatiya", "point": 42962.5, "lower": 21544.1, "haircut": 0.4985 },
+    { "id": "CT4P2SP2", "site": "Hatiya", "point": 42962.5, "lower": 21544.1, "haircut": 0.4985 },
+    { "id": "CT4P2SP3", "site": "Hatiya", "point": 42962.5, "lower": 21544.1, "haircut": 0.4985 },
+    { "id": "CT4P3SP1", "site": "Hatiya", "point": 5743.8, "lower": 2879.9, "haircut": 0.4986 },
+    { "id": "CT4P3SP2", "site": "Hatiya", "point": 5743.8, "lower": 2879.9, "haircut": 0.4986 },
+    { "id": "CT4P3SP3", "site": "Hatiya", "point": 5743.8, "lower": 2879.9, "haircut": 0.4986 },
+    { "id": "CT5P1SP1", "site": "Hatiya", "point": 57707.3, "lower": 28938.2, "haircut": 0.4985 },
+    { "id": "CT5P1SP2", "site": "Hatiya", "point": 57707.3, "lower": 28938.2, "haircut": 0.4985 },
+    { "id": "CT5P1SP3", "site": "Hatiya", "point": 57707.3, "lower": 28938.2, "haircut": 0.4985 },
+    { "id": "CT5P2SP1", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT5P2SP2", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT5P2SP3", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT5P3SP1", "site": "Hatiya", "point": 5941.4, "lower": 2979.0, "haircut": 0.4986 },
+    { "id": "CT5P3SP2", "site": "Hatiya", "point": 5941.4, "lower": 2979.0, "haircut": 0.4986 },
+    { "id": "CT5P3SP3", "site": "Hatiya", "point": 5941.4, "lower": 2979.0, "haircut": 0.4986 },
+    { "id": "CT6P1SP1", "site": "Hatiya", "point": 57707.3, "lower": 28938.2, "haircut": 0.4985 },
+    { "id": "CT6P1SP2", "site": "Hatiya", "point": 57707.3, "lower": 28938.2, "haircut": 0.4985 },
+    { "id": "CT6P1SP3", "site": "Hatiya", "point": 57707.3, "lower": 28938.2, "haircut": 0.4985 },
+    { "id": "CT6P2SP1", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT6P2SP2", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT6P2SP3", "site": "Hatiya", "point": 57580.7, "lower": 28874.7, "haircut": 0.4985 },
+    { "id": "CT6P3SP1", "site": "Hatiya", "point": 6112.0, "lower": 3064.5, "haircut": 0.4986 },
+    { "id": "CT6P3SP2", "site": "Hatiya", "point": 6112.0, "lower": 3064.5, "haircut": 0.4986 },
+    { "id": "CT6P3SP3", "site": "Hatiya", "point": 6112.0, "lower": 3064.5, "haircut": 0.4986 },
+    {
+      "id": "ET1P1SP1",
+      "site": "Mirsharai",
+      "point": 123026.2,
+      "lower": 69362.8,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET1P1SP3",
+      "site": "Mirsharai",
+      "point": 123026.2,
+      "lower": 69362.8,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET1P2SP1",
+      "site": "Mirsharai",
+      "point": 101547.3,
+      "lower": 57252.8,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET1P2SP2",
+      "site": "Mirsharai",
+      "point": 101547.3,
+      "lower": 57252.8,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET1P2SP3",
+      "site": "Mirsharai",
+      "point": 101547.3,
+      "lower": 57252.8,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET1P3SP1",
+      "site": "Mirsharai",
+      "point": 55455.2,
+      "lower": 31265.7,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET1P3SP2",
+      "site": "Mirsharai",
+      "point": 55455.2,
+      "lower": 31265.7,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET1P3SP3",
+      "site": "Mirsharai",
+      "point": 55455.2,
+      "lower": 31265.7,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P1SP1",
+      "site": "Mirsharai",
+      "point": 123026.2,
+      "lower": 69362.8,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P1SP2",
+      "site": "Mirsharai",
+      "point": 123026.2,
+      "lower": 69362.8,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P1SP3",
+      "site": "Mirsharai",
+      "point": 123026.2,
+      "lower": 69362.8,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P2SP1",
+      "site": "Mirsharai",
+      "point": 55436.6,
+      "lower": 31255.2,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P2SP2",
+      "site": "Mirsharai",
+      "point": 55436.6,
+      "lower": 31255.2,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P2SP3",
+      "site": "Mirsharai",
+      "point": 55436.6,
+      "lower": 31255.2,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P3SP1",
+      "site": "Mirsharai",
+      "point": 55455.2,
+      "lower": 31265.7,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P3SP2",
+      "site": "Mirsharai",
+      "point": 55455.2,
+      "lower": 31265.7,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET2P3SP3",
+      "site": "Mirsharai",
+      "point": 55455.2,
+      "lower": 31265.7,
+      "haircut": 0.4362
+    },
+    {
+      "id": "ET7P1SP1",
+      "site": "Moheshkhali",
+      "point": 28440.0,
+      "lower": 14731.5,
+      "haircut": 0.482
+    },
+    {
+      "id": "ET7P1SP2",
+      "site": "Moheshkhali",
+      "point": 28440.0,
+      "lower": 14731.5,
+      "haircut": 0.482
+    },
+    {
+      "id": "ET7P1SP3",
+      "site": "Moheshkhali",
+      "point": 28440.0,
+      "lower": 14731.5,
+      "haircut": 0.482
+    },
+    {
+      "id": "ET7P2SP1",
+      "site": "Moheshkhali",
+      "point": 6252.8,
+      "lower": 3238.5,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET7P2SP2",
+      "site": "Moheshkhali",
+      "point": 6252.8,
+      "lower": 3238.5,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET7P2SP3",
+      "site": "Moheshkhali",
+      "point": 6252.8,
+      "lower": 3238.5,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET8P1SP1",
+      "site": "Moheshkhali",
+      "point": 28440.0,
+      "lower": 14731.5,
+      "haircut": 0.482
+    },
+    {
+      "id": "ET8P1SP2",
+      "site": "Moheshkhali",
+      "point": 28440.0,
+      "lower": 14731.5,
+      "haircut": 0.482
+    },
+    {
+      "id": "ET8P1SP3",
+      "site": "Moheshkhali",
+      "point": 28440.0,
+      "lower": 14731.5,
+      "haircut": 0.482
+    },
+    {
+      "id": "ET8P2SP1",
+      "site": "Moheshkhali",
+      "point": 6252.8,
+      "lower": 3238.5,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET8P2SP2",
+      "site": "Moheshkhali",
+      "point": 6252.8,
+      "lower": 3238.5,
+      "haircut": 0.4821
+    },
+    {
+      "id": "ET8P2SP3",
+      "site": "Moheshkhali",
+      "point": 6252.8,
+      "lower": 3238.5,
+      "haircut": 0.4821
+    },
+    {
+      "id": "CT7P1SP1",
+      "site": "Nijhum Dwip",
+      "point": 127032.4,
+      "lower": 67880.7,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT7P1SP2",
+      "site": "Nijhum Dwip",
+      "point": 127032.4,
+      "lower": 67880.7,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT7P1SP3",
+      "site": "Nijhum Dwip",
+      "point": 127032.4,
+      "lower": 67880.7,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT7P2SP1",
+      "site": "Nijhum Dwip",
+      "point": 111027.1,
+      "lower": 59328.1,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT7P2SP2",
+      "site": "Nijhum Dwip",
+      "point": 111027.1,
+      "lower": 59328.1,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT7P2SP3",
+      "site": "Nijhum Dwip",
+      "point": 111027.1,
+      "lower": 59328.1,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT7P3SP1",
+      "site": "Nijhum Dwip",
+      "point": 47893.6,
+      "lower": 25592.0,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT7P3SP2",
+      "site": "Nijhum Dwip",
+      "point": 47893.6,
+      "lower": 25592.0,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT7P3SP3",
+      "site": "Nijhum Dwip",
+      "point": 47893.6,
+      "lower": 25592.0,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT8P1SP1",
+      "site": "Nijhum Dwip",
+      "point": 127032.4,
+      "lower": 67880.7,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT8P1SP2",
+      "site": "Nijhum Dwip",
+      "point": 127032.4,
+      "lower": 67880.7,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT8P1SP3",
+      "site": "Nijhum Dwip",
+      "point": 127032.4,
+      "lower": 67880.7,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT8P2SP1",
+      "site": "Nijhum Dwip",
+      "point": 111027.1,
+      "lower": 59328.1,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT8P2SP2",
+      "site": "Nijhum Dwip",
+      "point": 111027.1,
+      "lower": 59328.1,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT8P2SP3",
+      "site": "Nijhum Dwip",
+      "point": 111027.1,
+      "lower": 59328.1,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT8P3SP1",
+      "site": "Nijhum Dwip",
+      "point": 47893.6,
+      "lower": 25592.0,
+      "haircut": 0.4656
+    },
+    {
+      "id": "CT8P3SP2",
+      "site": "Nijhum Dwip",
+      "point": 47893.6,
+      "lower": 25592.0,
+      "haircut": 0.4656
+    },
+    {
+      "id": "ET3P1SP1",
+      "site": "Sitakunda",
+      "point": 99074.5,
+      "lower": 53210.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET3P1SP2",
+      "site": "Sitakunda",
+      "point": 99074.5,
+      "lower": 53210.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET3P1SP3",
+      "site": "Sitakunda",
+      "point": 99074.5,
+      "lower": 53210.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET3P2SP1",
+      "site": "Sitakunda",
+      "point": 52115.4,
+      "lower": 27989.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET3P2SP2",
+      "site": "Sitakunda",
+      "point": 52115.4,
+      "lower": 27989.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET3P2SP3",
+      "site": "Sitakunda",
+      "point": 52115.4,
+      "lower": 27989.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET3P3SP1",
+      "site": "Sitakunda",
+      "point": 39490.7,
+      "lower": 21209.4,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET3P3SP2",
+      "site": "Sitakunda",
+      "point": 39490.7,
+      "lower": 21209.4,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET3P3SP3",
+      "site": "Sitakunda",
+      "point": 39490.7,
+      "lower": 21209.4,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET4P1SP1",
+      "site": "Sitakunda",
+      "point": 99074.5,
+      "lower": 53210.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET4P1SP2",
+      "site": "Sitakunda",
+      "point": 99074.5,
+      "lower": 53210.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET4P1SP3",
+      "site": "Sitakunda",
+      "point": 99074.5,
+      "lower": 53210.9,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET4P2SP1",
+      "site": "Sitakunda",
+      "point": 39162.9,
+      "lower": 21033.3,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET4P2SP2",
+      "site": "Sitakunda",
+      "point": 39162.9,
+      "lower": 21033.3,
+      "haircut": 0.4629
+    },
+    {
+      "id": "ET4P2SP3",
+      "site": "Sitakunda",
+      "point": 39162.9,
+      "lower": 21033.3,
+      "haircut": 0.4629
+    },
+    { "id": "ET4P3SP1", "site": "Sitakunda", "point": 12962.4, "lower": 6961.5, "haircut": 0.463 },
+    { "id": "ET4P3SP2", "site": "Sitakunda", "point": 12962.4, "lower": 6961.5, "haircut": 0.463 },
+    { "id": "ET4P3SP3", "site": "Sitakunda", "point": 12962.4, "lower": 6961.5, "haircut": 0.463 }
+  ]
+}

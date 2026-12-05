@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { PlotExplorer } from "../../../components/PlotExplorer";
-import { plots } from "../../../lib/plots";
+import { PlotExplorer } from "@/components/PlotExplorer";
+import { plots } from "@/lib/plots";
 
 export const metadata: Metadata = { title: "Plots | Carbon_IQ" };
 

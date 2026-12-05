@@ -1,1 +1,3674 @@
-{"type":"FeatureCollection","source":{"title":"Vegetation and soil data: mangrove plantations in Bangladesh","attribution":"Mohammad Main Uddin and Catherine Lovelock. Figshare, 2023.","licence":"CC BY 4.0","url":"https://doi.org/10.6084/m9.figshare.22226563","version":"figshare v1","retrievedAt":"2026-12-02","excluded":3},"features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[90.030189,21.899114]},"properties":{"id":"WT5P1SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":35,"surveyedAt":"2020-02-28","trees":9,"structureIndex":162852.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.030189,21.899567]},"properties":{"id":"WT5P1SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":35,"surveyedAt":"2020-02-28","trees":6,"structureIndex":116866.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.030672,21.899114]},"properties":{"id":"WT5P1SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":35,"surveyedAt":"2020-02-28","trees":6,"structureIndex":111287.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.028561,21.898681]},"properties":{"id":"WT5P2SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":9,"structureIndex":123554.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.028561,21.899133]},"properties":{"id":"WT5P2SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":6,"structureIndex":94410.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.029044,21.898681]},"properties":{"id":"WT5P2SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":8,"structureIndex":134610.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.026694,21.898186]},"properties":{"id":"WT5P3SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":20,"surveyedAt":"2020-02-28","trees":6,"structureIndex":43680.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.026694,21.898636]},"properties":{"id":"WT5P3SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":20,"surveyedAt":"2020-02-28","trees":7,"structureIndex":55058.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.027178,21.898186]},"properties":{"id":"WT5P3SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":20,"surveyedAt":"2020-02-28","trees":7,"structureIndex":40892.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.027725,21.903817]},"properties":{"id":"WT6P2SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":10,"structureIndex":129006.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.027725,21.904269]},"properties":{"id":"WT6P2SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":9,"structureIndex":148089.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.028214,21.903817]},"properties":{"id":"WT6P2SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":10,"structureIndex":141284.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.026308,21.903711]},"properties":{"id":"WT6P3SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":20,"surveyedAt":"2020-02-28","trees":8,"structureIndex":64788.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.026308,21.904164]},"properties":{"id":"WT6P3SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":20,"surveyedAt":"2020-02-28","trees":10,"structureIndex":63055.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.026794,21.903711]},"properties":{"id":"WT6P3SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":20,"surveyedAt":"2020-02-28","trees":8,"structureIndex":59544.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.108758,21.907311]},"properties":{"id":"WT7P1SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-28","trees":6,"structureIndex":139526.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.108758,21.907758]},"properties":{"id":"WT7P1SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-28","trees":6,"structureIndex":135359}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.109244,21.907311]},"properties":{"id":"WT7P1SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-28","trees":8,"structureIndex":196187.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.110528,21.907308]},"properties":{"id":"WT7P2SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":8,"structureIndex":122727.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.110522,21.907767]},"properties":{"id":"WT7P2SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":8,"structureIndex":140661.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.111011,21.907308]},"properties":{"id":"WT7P2SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":8,"structureIndex":121632}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.112625,21.907281]},"properties":{"id":"WT7P3SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-28","trees":7,"structureIndex":64681.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.112628,21.907736]},"properties":{"id":"WT7P3SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-28","trees":9,"structureIndex":73039.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.113106,21.907281]},"properties":{"id":"WT7P3SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-28","trees":7,"structureIndex":59638.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.1076,21.9137]},"properties":{"id":"WT8P1SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-28","trees":8,"structureIndex":173066.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.1076,21.914158]},"properties":{"id":"WT8P1SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-28","trees":7,"structureIndex":172972.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.108083,21.9137]},"properties":{"id":"WT8P1SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-28","trees":8,"structureIndex":159728.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.109425,21.913542]},"properties":{"id":"WT8P2SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":9,"structureIndex":138872.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.109425,21.914003]},"properties":{"id":"WT8P2SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":8,"structureIndex":124339.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.109911,21.913542]},"properties":{"id":"WT8P2SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-28","trees":9,"structureIndex":137570.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.111544,21.913503]},"properties":{"id":"WT8P3SP1","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-28","trees":10,"structureIndex":89401.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.111544,21.913958]},"properties":{"id":"WT8P3SP2","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-28","trees":10,"structureIndex":90746.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.112036,21.913503]},"properties":{"id":"WT8P3SP3","stand":"plantation","site":"Borguna East","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-28","trees":9,"structureIndex":75016.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.960711,21.973442]},"properties":{"id":"WT1P1SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":10,"structureIndex":310022.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.960711,21.973889]},"properties":{"id":"WT1P1SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":7,"structureIndex":189634.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.961206,21.973442]},"properties":{"id":"WT1P1SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":7,"structureIndex":146332.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.960981,21.962989]},"properties":{"id":"WT1P2SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-27","trees":10,"structureIndex":159114.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.960981,21.963442]},"properties":{"id":"WT1P2SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-27","trees":9,"structureIndex":120177.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.961464,21.962989]},"properties":{"id":"WT1P2SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-27","trees":8,"structureIndex":144084}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.961206,21.952928]},"properties":{"id":"WT1P3SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":30,"surveyedAt":"2020-02-27","trees":6,"structureIndex":71431.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.9612,21.953381]},"properties":{"id":"WT1P3SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":30,"surveyedAt":"2020-02-27","trees":7,"structureIndex":72341.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.9612,21.952928]},"properties":{"id":"WT1P3SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":30,"surveyedAt":"2020-02-27","trees":7,"structureIndex":69182.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966172,21.974017]},"properties":{"id":"WT2P1SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":9,"structureIndex":230256.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966172,21.974467]},"properties":{"id":"WT2P1SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":8,"structureIndex":161148.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966656,21.974017]},"properties":{"id":"WT2P1SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":8,"structureIndex":164035.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966164,21.966122]},"properties":{"id":"WT2P2SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-27","trees":11,"structureIndex":171569.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966164,21.966575]},"properties":{"id":"WT2P2SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-27","trees":10,"structureIndex":120324.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966653,21.966122]},"properties":{"id":"WT2P2SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-27","trees":9,"structureIndex":114432.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966194,21.956625]},"properties":{"id":"WT2P3SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":30,"surveyedAt":"2020-02-27","trees":5,"structureIndex":71697.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966194,21.957081]},"properties":{"id":"WT2P3SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":30,"surveyedAt":"2020-02-27","trees":6,"structureIndex":84583.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.966678,21.956625]},"properties":{"id":"WT2P3SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":30,"surveyedAt":"2020-02-27","trees":5,"structureIndex":74008}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.978975,21.978522]},"properties":{"id":"WT32SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-27","trees":8,"structureIndex":125078.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.974719,21.978914]},"properties":{"id":"WT3P1SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":6,"structureIndex":207057.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.974719,21.979367]},"properties":{"id":"WT3P1SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":7,"structureIndex":172296.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.975208,21.978914]},"properties":{"id":"WT3P1SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-27","trees":8,"structureIndex":194296.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.978489,21.978522]},"properties":{"id":"WT3P2SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-27","trees":9,"structureIndex":160091}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.978489,21.978978]},"properties":{"id":"WT3P2SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-27","trees":9,"structureIndex":141015.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.982597,21.97805]},"properties":{"id":"WT3P3SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-27","trees":6,"structureIndex":54859.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.982597,21.978503]},"properties":{"id":"WT3P3SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-27","trees":5,"structureIndex":48301.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.983086,21.97805]},"properties":{"id":"WT3P3SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-27","trees":6,"structureIndex":56707.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.945697,21.981169]},"properties":{"id":"WT42SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-27","trees":10,"structureIndex":172933.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.952861,21.98095]},"properties":{"id":"WT4P1SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-27","trees":9,"structureIndex":216850.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.952869,21.9814]},"properties":{"id":"WT4P1SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-27","trees":8,"structureIndex":191575.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.95335,21.98095]},"properties":{"id":"WT4P1SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-27","trees":8,"structureIndex":173311.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.945211,21.981169]},"properties":{"id":"WT4P2SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-27","trees":12,"structureIndex":227077.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.945211,21.981622]},"properties":{"id":"WT4P2SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-27","trees":10,"structureIndex":166964.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.938875,21.981353]},"properties":{"id":"WT4P3SP1","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":19,"surveyedAt":"2020-02-27","trees":6,"structureIndex":43402.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.938875,21.981803]},"properties":{"id":"WT4P3SP2","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":19,"surveyedAt":"2020-02-27","trees":5,"structureIndex":29717.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[89.939364,21.981353]},"properties":{"id":"WT4P3SP3","stand":"plantation","site":"Borguna West","region":"Patuakhali","position":"Seaside","ageYears":19,"surveyedAt":"2020-02-27","trees":6,"structureIndex":42050.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.974464,21.520428]},"properties":{"id":"ET5P1SP1","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-05","trees":11,"structureIndex":34853.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.974464,21.520886]},"properties":{"id":"ET5P1SP2","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-05","trees":12,"structureIndex":32204.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.97495,21.520428]},"properties":{"id":"ET5P1SP3","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-05","trees":13,"structureIndex":42783.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.976953,21.520267]},"properties":{"id":"ET5P2SP1","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Middle","ageYears":20,"surveyedAt":"2020-02-05","trees":10,"structureIndex":26827.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.976953,21.520722]},"properties":{"id":"ET5P2SP2","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Middle","ageYears":20,"surveyedAt":"2020-02-05","trees":13,"structureIndex":36388.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.977433,21.520267]},"properties":{"id":"ET5P2SP3","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Middle","ageYears":20,"surveyedAt":"2020-02-05","trees":11,"structureIndex":34760.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.973222,21.513575]},"properties":{"id":"ET6P1SP1","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-05","trees":11,"structureIndex":30886.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.973222,21.514036]},"properties":{"id":"ET6P1SP2","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-05","trees":9,"structureIndex":26940.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.973703,21.513575]},"properties":{"id":"ET6P1SP3","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-05","trees":13,"structureIndex":37335.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.976836,21.513411]},"properties":{"id":"ET6P2SP1","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Middle","ageYears":11,"surveyedAt":"2020-02-05","trees":6,"structureIndex":6344}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.976836,21.513867]},"properties":{"id":"ET6P2SP2","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Middle","ageYears":11,"surveyedAt":"2020-02-05","trees":8,"structureIndex":7339}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.977331,21.513411]},"properties":{"id":"ET6P2SP3","stand":"plantation","site":"Gorakghata","region":"Chittagong","position":"Middle","ageYears":11,"surveyedAt":"2020-02-05","trees":9,"structureIndex":7926.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.058114,22.093289]},"properties":{"id":"CT1P1SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":35,"surveyedAt":"2020-02-18","trees":11,"structureIndex":121318.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.058114,22.093756]},"properties":{"id":"CT1P1SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":35,"surveyedAt":"2020-02-18","trees":10,"structureIndex":113087}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.058606,22.093289]},"properties":{"id":"CT1P1SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":35,"surveyedAt":"2020-02-18","trees":8,"structureIndex":127239.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.060156,22.091139]},"properties":{"id":"CT1P2SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-18","trees":9,"structureIndex":81404.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.060156,22.091594]},"properties":{"id":"CT1P2SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-18","trees":8,"structureIndex":64997.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.060636,22.091139]},"properties":{"id":"CT1P2SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":30,"surveyedAt":"2020-02-18","trees":10,"structureIndex":81761}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.062872,22.088169]},"properties":{"id":"CT1P3SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-18","trees":11,"structureIndex":62607.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.062872,22.088622]},"properties":{"id":"CT1P3SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-18","trees":12,"structureIndex":76411.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.063364,22.088169]},"properties":{"id":"CT1P3SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":24,"surveyedAt":"2020-02-18","trees":9,"structureIndex":59532.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.073844,22.106994]},"properties":{"id":"CT2P1SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-18","trees":7,"structureIndex":162534.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.073844,22.10745]},"properties":{"id":"CT2P1SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-18","trees":16,"structureIndex":136074.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.074328,22.106994]},"properties":{"id":"CT2P1SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-18","trees":7,"structureIndex":107109.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.077631,22.102925]},"properties":{"id":"CT2P2SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-18","trees":11,"structureIndex":69828.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.077631,22.103386]},"properties":{"id":"CT2P2SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-18","trees":10,"structureIndex":63616}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.078117,22.102925]},"properties":{"id":"CT2P2SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-18","trees":1,"structureIndex":8706.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.081819,22.098061]},"properties":{"id":"CT2P3SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":10,"surveyedAt":"2020-02-18","trees":9,"structureIndex":12662.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.081819,22.098517]},"properties":{"id":"CT2P3SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":10,"surveyedAt":"2020-02-18","trees":8,"structureIndex":10100.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.0823,22.098061]},"properties":{"id":"CT2P3SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":10,"surveyedAt":"2020-02-18","trees":9,"structureIndex":12132.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.100606,22.128906]},"properties":{"id":"CT3P1SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-19","trees":9,"structureIndex":128484.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.100606,22.129364]},"properties":{"id":"CT3P1SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-19","trees":10,"structureIndex":99586.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.101103,22.128906]},"properties":{"id":"CT3P1SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-19","trees":8,"structureIndex":79524.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.103039,22.126181]},"properties":{"id":"CT3P2SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":24,"surveyedAt":"2020-02-19","trees":10,"structureIndex":59013.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.103039,22.126639]},"properties":{"id":"CT3P2SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":24,"surveyedAt":"2020-02-19","trees":10,"structureIndex":67330.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.103528,22.126181]},"properties":{"id":"CT3P2SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":24,"surveyedAt":"2020-02-19","trees":12,"structureIndex":84191.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.106297,22.122447]},"properties":{"id":"CT3P3SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":19,"surveyedAt":"2020-02-19","trees":11,"structureIndex":52490.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.106297,22.122906]},"properties":{"id":"CT3P3SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":19,"surveyedAt":"2020-02-19","trees":14,"structureIndex":65751.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.106786,22.122447]},"properties":{"id":"CT3P3SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":19,"surveyedAt":"2020-02-19","trees":10,"structureIndex":51801.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.147842,22.167708]},"properties":{"id":"CT4P1SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-19","trees":9,"structureIndex":110985}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.147842,22.168175]},"properties":{"id":"CT4P1SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-19","trees":7,"structureIndex":94008.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.148325,22.167708]},"properties":{"id":"CT4P1SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":42,"surveyedAt":"2020-02-19","trees":8,"structureIndex":121381.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.150211,22.164961]},"properties":{"id":"CT4P2SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":19,"surveyedAt":"2020-02-19","trees":11,"structureIndex":49320.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.150211,22.165431]},"properties":{"id":"CT4P2SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":19,"surveyedAt":"2020-02-19","trees":9,"structureIndex":35845.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.150697,22.164961]},"properties":{"id":"CT4P2SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":19,"surveyedAt":"2020-02-19","trees":8,"structureIndex":31358.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.153122,22.161828]},"properties":{"id":"CT4P3SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":13,"surveyedAt":"2020-02-19","trees":7,"structureIndex":12868.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.153122,22.162283]},"properties":{"id":"CT4P3SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":13,"surveyedAt":"2020-02-19","trees":7,"structureIndex":13752}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.153606,22.161828]},"properties":{"id":"CT4P3SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":13,"surveyedAt":"2020-02-19","trees":8,"structureIndex":15974.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.026183,22.11065]},"properties":{"id":"CT5P1SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":20,"surveyedAt":"2020-02-20","trees":8,"structureIndex":55987.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.026183,22.1111]},"properties":{"id":"CT5P1SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":20,"surveyedAt":"2020-02-20","trees":7,"structureIndex":43640.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.026658,22.11065]},"properties":{"id":"CT5P1SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":20,"surveyedAt":"2020-02-20","trees":9,"structureIndex":46813.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.020478,22.112064]},"properties":{"id":"CT5P2SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-20","trees":9,"structureIndex":47616.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.020478,22.112517]},"properties":{"id":"CT5P2SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-20","trees":10,"structureIndex":62509.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.020967,22.112064]},"properties":{"id":"CT5P2SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-20","trees":7,"structureIndex":39577.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.013381,22.113725]},"properties":{"id":"CT5P3SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":13,"surveyedAt":"2020-02-20","trees":11,"structureIndex":20711.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.013381,22.114181]},"properties":{"id":"CT5P3SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":13,"surveyedAt":"2020-02-20","trees":9,"structureIndex":17698.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.013872,22.113725]},"properties":{"id":"CT5P3SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":13,"surveyedAt":"2020-02-20","trees":10,"structureIndex":16638.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.037567,22.135031]},"properties":{"id":"CT6P1SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":20,"surveyedAt":"2020-02-20","trees":9,"structureIndex":53275.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.037567,22.135486]},"properties":{"id":"CT6P1SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":20,"surveyedAt":"2020-02-20","trees":10,"structureIndex":49797.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.038056,22.135031]},"properties":{"id":"CT6P1SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Landward","ageYears":20,"surveyedAt":"2020-02-20","trees":8,"structureIndex":46714.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.033486,22.136864]},"properties":{"id":"CT6P2SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-20","trees":8,"structureIndex":48153.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.033481,22.137331]},"properties":{"id":"CT6P2SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-20","trees":10,"structureIndex":53764}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.033978,22.136864]},"properties":{"id":"CT6P2SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-20","trees":8,"structureIndex":48635.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.030319,22.138306]},"properties":{"id":"CT6P3SP1","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":11,"surveyedAt":"2020-02-20","trees":8,"structureIndex":13154.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.030319,22.138767]},"properties":{"id":"CT6P3SP2","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":11,"surveyedAt":"2020-02-20","trees":8,"structureIndex":13881.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.030806,22.138306]},"properties":{"id":"CT6P3SP3","stand":"plantation","site":"Hatiya","region":"Noakhali","position":"Seaside","ageYears":11,"surveyedAt":"2020-02-20","trees":9,"structureIndex":16412.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.475486,22.753017]},"properties":{"id":"ET1P1SP1","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Landward","ageYears":39,"surveyedAt":"2020-01-30","trees":4,"structureIndex":75418.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.475978,22.753017]},"properties":{"id":"ET1P1SP3","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Landward","ageYears":39,"surveyedAt":"2020-01-30","trees":2,"structureIndex":32851.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.472053,22.751178]},"properties":{"id":"ET1P2SP1","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Middle","ageYears":30,"surveyedAt":"2020-01-30","trees":8,"structureIndex":45914.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.472053,22.751633]},"properties":{"id":"ET1P2SP2","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Middle","ageYears":30,"surveyedAt":"2020-01-30","trees":7,"structureIndex":38342.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.472542,22.751178]},"properties":{"id":"ET1P2SP3","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Middle","ageYears":30,"surveyedAt":"2020-01-30","trees":11,"structureIndex":42736.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.469375,22.749761]},"properties":{"id":"ET1P3SP1","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Seaside","ageYears":24,"surveyedAt":"2020-01-30","trees":9,"structureIndex":23711.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.469375,22.750208]},"properties":{"id":"ET1P3SP2","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Seaside","ageYears":24,"surveyedAt":"2020-01-30","trees":10,"structureIndex":25057.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.469867,22.749761]},"properties":{"id":"ET1P3SP3","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Seaside","ageYears":24,"surveyedAt":"2020-01-30","trees":7,"structureIndex":36064.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.493025,22.734519]},"properties":{"id":"ET2P1SP1","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Landward","ageYears":39,"surveyedAt":"2020-01-30","trees":5,"structureIndex":100299.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.493025,22.734986]},"properties":{"id":"ET2P1SP2","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Landward","ageYears":39,"surveyedAt":"2020-01-30","trees":7,"structureIndex":104431.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.493519,22.734519]},"properties":{"id":"ET2P1SP3","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Landward","ageYears":39,"surveyedAt":"2020-01-30","trees":8,"structureIndex":127150.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.485361,22.730256]},"properties":{"id":"ET2P2SP1","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Middle","ageYears":26,"surveyedAt":"2020-01-30","trees":9,"structureIndex":84436.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.485361,22.730708]},"properties":{"id":"ET2P2SP2","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Middle","ageYears":26,"surveyedAt":"2020-01-30","trees":8,"structureIndex":52774}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.485853,22.730256]},"properties":{"id":"ET2P2SP3","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Middle","ageYears":26,"surveyedAt":"2020-01-30","trees":10,"structureIndex":63539.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.478497,22.72635]},"properties":{"id":"ET2P3SP1","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Seaside","ageYears":26,"surveyedAt":"2020-01-30","trees":14,"structureIndex":82740.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.478497,22.7268]},"properties":{"id":"ET2P3SP2","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Seaside","ageYears":26,"surveyedAt":"2020-01-30","trees":9,"structureIndex":54495.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.478986,22.72635]},"properties":{"id":"ET2P3SP3","stand":"plantation","site":"Mirsharai","region":"Chittagong","position":"Seaside","ageYears":26,"surveyedAt":"2020-01-30","trees":10,"structureIndex":63187.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.885564,21.621769]},"properties":{"id":"ET7P1SP1","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-06","trees":13,"structureIndex":59696.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.885564,21.622225]},"properties":{"id":"ET7P1SP2","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-06","trees":11,"structureIndex":50799}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.88605,21.621769]},"properties":{"id":"ET7P1SP3","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-06","trees":10,"structureIndex":45280.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.877661,21.622619]},"properties":{"id":"ET7P2SP1","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Middle","ageYears":10,"surveyedAt":"2020-02-06","trees":11,"structureIndex":9309}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.877661,21.623092]},"properties":{"id":"ET7P2SP2","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Middle","ageYears":10,"surveyedAt":"2020-02-06","trees":10,"structureIndex":7914.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.878156,21.622619]},"properties":{"id":"ET7P2SP3","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Middle","ageYears":10,"surveyedAt":"2020-02-06","trees":13,"structureIndex":10316}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.879569,21.580894]},"properties":{"id":"ET8P1SP1","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-06","trees":11,"structureIndex":51541.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.879569,21.581342]},"properties":{"id":"ET8P1SP2","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-06","trees":12,"structureIndex":52462.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.880067,21.580894]},"properties":{"id":"ET8P1SP3","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Landward","ageYears":20,"surveyedAt":"2020-02-06","trees":11,"structureIndex":53092.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.875425,21.5811]},"properties":{"id":"ET8P2SP1","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Middle","ageYears":10,"surveyedAt":"2020-02-06","trees":9,"structureIndex":7704.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.875425,21.581556]},"properties":{"id":"ET8P2SP2","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Middle","ageYears":10,"surveyedAt":"2020-02-06","trees":11,"structureIndex":9591.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.875908,21.5811]},"properties":{"id":"ET8P2SP3","stand":"plantation","site":"Moheshkhali","region":"Chittagong","position":"Middle","ageYears":10,"surveyedAt":"2020-02-06","trees":10,"structureIndex":8976.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.005192,22.069408]},"properties":{"id":"CT7P1SP1","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-21","trees":10,"structureIndex":143112.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.005197,22.069858]},"properties":{"id":"CT7P1SP2","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-21","trees":8,"structureIndex":74723.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.005689,22.069408]},"properties":{"id":"CT7P1SP3","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-21","trees":9,"structureIndex":82806.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.998069,22.072814]},"properties":{"id":"CT7P2SP1","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-21","trees":9,"structureIndex":85446.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.998064,22.073272]},"properties":{"id":"CT7P2SP2","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-21","trees":8,"structureIndex":82422}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.998564,22.072814]},"properties":{"id":"CT7P2SP3","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-21","trees":10,"structureIndex":83591}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.991042,22.076033]},"properties":{"id":"CT7P3SP1","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-21","trees":12,"structureIndex":71084.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.991042,22.076494]},"properties":{"id":"CT7P3SP2","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-21","trees":8,"structureIndex":48394.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.991042,22.076033]},"properties":{"id":"CT7P3SP3","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-21","trees":9,"structureIndex":48054.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.005267,22.050722]},"properties":{"id":"CT8P1SP1","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-21","trees":8,"structureIndex":72714.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.005267,22.051169]},"properties":{"id":"CT8P1SP2","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-21","trees":7,"structureIndex":56260.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.005756,22.050722]},"properties":{"id":"CT8P1SP3","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Landward","ageYears":39,"surveyedAt":"2020-02-21","trees":10,"structureIndex":94925.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.995244,22.054481]},"properties":{"id":"CT8P2SP1","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-21","trees":6,"structureIndex":60817.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.995244,22.054936]},"properties":{"id":"CT8P2SP2","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-21","trees":5,"structureIndex":54845.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.995733,22.054481]},"properties":{"id":"CT8P2SP3","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":35,"surveyedAt":"2020-02-21","trees":4,"structureIndex":40147.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.983111,22.059036]},"properties":{"id":"CT8P3SP1","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-21","trees":16,"structureIndex":92115.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.983111,22.076161]},"properties":{"id":"CT8P3SP2","stand":"plantation","site":"Nijhum Dwip","region":"Noakhali","position":"Middle","ageYears":20,"surveyedAt":"2020-02-21","trees":10,"structureIndex":65369.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.517333,22.715667]},"properties":{"id":"ET3P1SP1","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Landward","ageYears":42,"surveyedAt":"2020-01-30","trees":8,"structureIndex":173916.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.517333,22.716131]},"properties":{"id":"ET3P1SP2","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Landward","ageYears":42,"surveyedAt":"2020-01-31","trees":9,"structureIndex":142647.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.517822,22.715667]},"properties":{"id":"ET3P1SP3","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Landward","ageYears":42,"surveyedAt":"2020-01-31","trees":6,"structureIndex":87911.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.511294,22.709597]},"properties":{"id":"ET3P2SP1","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Middle","ageYears":24,"surveyedAt":"2020-01-31","trees":12,"structureIndex":55872.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.511297,22.710061]},"properties":{"id":"ET3P2SP2","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Middle","ageYears":24,"surveyedAt":"2020-01-31","trees":8,"structureIndex":41502.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.511792,22.709606]},"properties":{"id":"ET3P2SP3","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Middle","ageYears":24,"surveyedAt":"2020-01-31","trees":11,"structureIndex":63452.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.503192,22.701481]},"properties":{"id":"ET3P3SP1","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Seaside","ageYears":19,"surveyedAt":"2020-01-31","trees":10,"structureIndex":38730.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.503192,22.701933]},"properties":{"id":"ET3P3SP2","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Seaside","ageYears":19,"surveyedAt":"2020-01-31","trees":11,"structureIndex":47154.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.503683,22.701481]},"properties":{"id":"ET3P3SP3","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Seaside","ageYears":19,"surveyedAt":"2020-01-31","trees":9,"structureIndex":39401.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.552789,22.684283]},"properties":{"id":"ET4P1SP1","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Landward","ageYears":42,"surveyedAt":"2020-01-31","trees":8,"structureIndex":98952.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.552789,22.684739]},"properties":{"id":"ET4P1SP2","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Landward","ageYears":42,"surveyedAt":"2020-01-31","trees":9,"structureIndex":107550.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.553281,22.684283]},"properties":{"id":"ET4P1SP3","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Landward","ageYears":42,"surveyedAt":"2020-01-31","trees":9,"structureIndex":120426.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.549247,22.680742]},"properties":{"id":"ET4P2SP1","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Middle","ageYears":19,"surveyedAt":"2020-01-31","trees":8,"structureIndex":31447.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.549247,22.681197]},"properties":{"id":"ET4P2SP2","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Middle","ageYears":19,"surveyedAt":"2020-01-31","trees":5,"structureIndex":16000.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.549736,22.680742]},"properties":{"id":"ET4P2SP3","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Middle","ageYears":19,"surveyedAt":"2020-01-31","trees":6,"structureIndex":18787.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.545947,22.677328]},"properties":{"id":"ET4P3SP1","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Seaside","ageYears":13,"surveyedAt":"2020-01-31","trees":5,"structureIndex":4557.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.545947,22.677778]},"properties":{"id":"ET4P3SP2","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Seaside","ageYears":13,"surveyedAt":"2020-01-31","trees":5,"structureIndex":4050}},{"type":"Feature","geometry":{"type":"Point","coordinates":[91.546431,22.677328]},"properties":{"id":"ET4P3SP3","stand":"plantation","site":"Sitakunda","region":"Chittagong","position":"Seaside","ageYears":13,"surveyedAt":"2020-01-31","trees":6,"structureIndex":4853.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.032769,21.895042]},"properties":{"id":"NT1P1SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":98686}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.032769,21.8955]},"properties":{"id":"NT1P1SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":84977}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.033256,21.895042]},"properties":{"id":"NT1P1SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":7,"structureIndex":56011.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.032856,21.888814]},"properties":{"id":"NT1P2SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":10,"structureIndex":61666.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.032822,21.889269]},"properties":{"id":"NT1P2SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":10,"structureIndex":68199.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.033311,21.888814]},"properties":{"id":"NT1P2SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":45998.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.03285,21.880147]},"properties":{"id":"NT1P3SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":7,"structureIndex":23004}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.03285,21.8806]},"properties":{"id":"NT1P3SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":7,"structureIndex":24790.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.033339,21.880147]},"properties":{"id":"NT1P3SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":9,"structureIndex":25966.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036308,21.895908]},"properties":{"id":"NT2P1SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":9,"structureIndex":77630.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036308,21.896364]},"properties":{"id":"NT2P1SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":82757.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036836,21.895908]},"properties":{"id":"NT2P1SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":46608}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036283,21.888403]},"properties":{"id":"NT2P2SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":10,"structureIndex":74648.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036283,21.888856]},"properties":{"id":"NT2P2SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":9,"structureIndex":58712}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036772,21.888403]},"properties":{"id":"NT2P2SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":9,"structureIndex":114432.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036283,21.876942]},"properties":{"id":"NT2P3SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":6,"structureIndex":18468.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036283,21.877394]},"properties":{"id":"NT2P3SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":6,"structureIndex":14489.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.036767,21.876942]},"properties":{"id":"NT2P3SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":6,"structureIndex":13984}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.099536,21.893825]},"properties":{"id":"NT3P1SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":83902.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.099536,21.894281]},"properties":{"id":"NT3P1SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":7,"structureIndex":39318.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.100017,21.893825]},"properties":{"id":"NT3P1SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":41986.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.099772,21.890647]},"properties":{"id":"NT3P2SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":9,"structureIndex":14939.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.099772,21.891103]},"properties":{"id":"NT3P2SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":68746.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.100267,21.890647]},"properties":{"id":"NT3P2SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":46537.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.100075,21.885864]},"properties":{"id":"NT3P3SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":19083.9}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.100075,21.886317]},"properties":{"id":"NT3P3SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":5,"structureIndex":7276.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.100564,21.885864]},"properties":{"id":"NT3P3SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":7,"structureIndex":25383}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.093919,21.899364]},"properties":{"id":"NT4P1SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":9,"structureIndex":96171.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.093919,21.899822]},"properties":{"id":"NT4P1SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":41283.6}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.0944,21.899364]},"properties":{"id":"NT4P1SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":51714.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.094317,21.891994]},"properties":{"id":"NT4P2SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":10,"structureIndex":50932.2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.094317,21.89245]},"properties":{"id":"NT4P2SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":30222.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.094806,21.891994]},"properties":{"id":"NT4P2SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":10,"structureIndex":78478}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.09495,21.881553]},"properties":{"id":"NT4P3SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":6,"structureIndex":6258.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.09495,21.882003]},"properties":{"id":"NT4P3SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":5,"structureIndex":12962.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.095442,21.881553]},"properties":{"id":"NT4P3SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":6,"structureIndex":8199.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054308,21.889722]},"properties":{"id":"NT5P1SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":9,"structureIndex":50578.1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054308,21.890167]},"properties":{"id":"NT5P1SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":6,"structureIndex":43467.8}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054786,21.889714]},"properties":{"id":"NT5P1SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Landward","ageYears":null,"surveyedAt":null,"trees":6,"structureIndex":24821.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054333,21.875756]},"properties":{"id":"NT5P2SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":11,"structureIndex":113761.5}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054333,21.876211]},"properties":{"id":"NT5P2SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":6,"structureIndex":71986.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054825,21.875756]},"properties":{"id":"NT5P2SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Middle","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":35608.7}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054281,21.867019]},"properties":{"id":"NT5P3SP1","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":8,"structureIndex":28831.3}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054281,21.867475]},"properties":{"id":"NT5P3SP2","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":7,"structureIndex":21035.4}},{"type":"Feature","geometry":{"type":"Point","coordinates":[90.054767,21.867019]},"properties":{"id":"NT5P3SP3","stand":"reference","site":"Sundarbans Delta","region":"Patuakhali","position":"Seaside","ageYears":null,"surveyedAt":null,"trees":7,"structureIndex":11656}}]}
+{
+  "type": "FeatureCollection",
+  "source": {
+    "title": "Vegetation and soil data: mangrove plantations in Bangladesh",
+    "attribution": "Mohammad Main Uddin and Catherine Lovelock. Figshare, 2023.",
+    "licence": "CC BY 4.0",
+    "url": "https://doi.org/10.6084/m9.figshare.22226563",
+    "version": "figshare v1",
+    "retrievedAt": "2026-12-02",
+    "excluded": 3
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.030189, 21.899114] },
+      "properties": {
+        "id": "WT5P1SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-28",
+        "trees": 9,
+        "structureIndex": 162852.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.030189, 21.899567] },
+      "properties": {
+        "id": "WT5P1SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-28",
+        "trees": 6,
+        "structureIndex": 116866.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.030672, 21.899114] },
+      "properties": {
+        "id": "WT5P1SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-28",
+        "trees": 6,
+        "structureIndex": 111287.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.028561, 21.898681] },
+      "properties": {
+        "id": "WT5P2SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 9,
+        "structureIndex": 123554.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.028561, 21.899133] },
+      "properties": {
+        "id": "WT5P2SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 6,
+        "structureIndex": 94410.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.029044, 21.898681] },
+      "properties": {
+        "id": "WT5P2SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 134610.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.026694, 21.898186] },
+      "properties": {
+        "id": "WT5P3SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-28",
+        "trees": 6,
+        "structureIndex": 43680.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.026694, 21.898636] },
+      "properties": {
+        "id": "WT5P3SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-28",
+        "trees": 7,
+        "structureIndex": 55058.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.027178, 21.898186] },
+      "properties": {
+        "id": "WT5P3SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-28",
+        "trees": 7,
+        "structureIndex": 40892.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.027725, 21.903817] },
+      "properties": {
+        "id": "WT6P2SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 10,
+        "structureIndex": 129006.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.027725, 21.904269] },
+      "properties": {
+        "id": "WT6P2SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 9,
+        "structureIndex": 148089.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.028214, 21.903817] },
+      "properties": {
+        "id": "WT6P2SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 10,
+        "structureIndex": 141284.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.026308, 21.903711] },
+      "properties": {
+        "id": "WT6P3SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 64788.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.026308, 21.904164] },
+      "properties": {
+        "id": "WT6P3SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-28",
+        "trees": 10,
+        "structureIndex": 63055.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.026794, 21.903711] },
+      "properties": {
+        "id": "WT6P3SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 59544.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.108758, 21.907311] },
+      "properties": {
+        "id": "WT7P1SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-28",
+        "trees": 6,
+        "structureIndex": 139526.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.108758, 21.907758] },
+      "properties": {
+        "id": "WT7P1SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-28",
+        "trees": 6,
+        "structureIndex": 135359
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.109244, 21.907311] },
+      "properties": {
+        "id": "WT7P1SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 196187.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.110528, 21.907308] },
+      "properties": {
+        "id": "WT7P2SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 122727.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.110522, 21.907767] },
+      "properties": {
+        "id": "WT7P2SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 140661.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.111011, 21.907308] },
+      "properties": {
+        "id": "WT7P2SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 121632
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.112625, 21.907281] },
+      "properties": {
+        "id": "WT7P3SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-28",
+        "trees": 7,
+        "structureIndex": 64681.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.112628, 21.907736] },
+      "properties": {
+        "id": "WT7P3SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-28",
+        "trees": 9,
+        "structureIndex": 73039.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.113106, 21.907281] },
+      "properties": {
+        "id": "WT7P3SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-28",
+        "trees": 7,
+        "structureIndex": 59638.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.1076, 21.9137] },
+      "properties": {
+        "id": "WT8P1SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 173066.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.1076, 21.914158] },
+      "properties": {
+        "id": "WT8P1SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-28",
+        "trees": 7,
+        "structureIndex": 172972.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.108083, 21.9137] },
+      "properties": {
+        "id": "WT8P1SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 159728.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.109425, 21.913542] },
+      "properties": {
+        "id": "WT8P2SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 9,
+        "structureIndex": 138872.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.109425, 21.914003] },
+      "properties": {
+        "id": "WT8P2SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 8,
+        "structureIndex": 124339.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.109911, 21.913542] },
+      "properties": {
+        "id": "WT8P2SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-28",
+        "trees": 9,
+        "structureIndex": 137570.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.111544, 21.913503] },
+      "properties": {
+        "id": "WT8P3SP1",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-28",
+        "trees": 10,
+        "structureIndex": 89401.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.111544, 21.913958] },
+      "properties": {
+        "id": "WT8P3SP2",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-28",
+        "trees": 10,
+        "structureIndex": 90746.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.112036, 21.913503] },
+      "properties": {
+        "id": "WT8P3SP3",
+        "stand": "plantation",
+        "site": "Borguna East",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-28",
+        "trees": 9,
+        "structureIndex": 75016.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.960711, 21.973442] },
+      "properties": {
+        "id": "WT1P1SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 10,
+        "structureIndex": 310022.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.960711, 21.973889] },
+      "properties": {
+        "id": "WT1P1SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 7,
+        "structureIndex": 189634.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.961206, 21.973442] },
+      "properties": {
+        "id": "WT1P1SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 7,
+        "structureIndex": 146332.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.960981, 21.962989] },
+      "properties": {
+        "id": "WT1P2SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-27",
+        "trees": 10,
+        "structureIndex": 159114.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.960981, 21.963442] },
+      "properties": {
+        "id": "WT1P2SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-27",
+        "trees": 9,
+        "structureIndex": 120177.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.961464, 21.962989] },
+      "properties": {
+        "id": "WT1P2SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-27",
+        "trees": 8,
+        "structureIndex": 144084
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.961206, 21.952928] },
+      "properties": {
+        "id": "WT1P3SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 6,
+        "structureIndex": 71431.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.9612, 21.953381] },
+      "properties": {
+        "id": "WT1P3SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 7,
+        "structureIndex": 72341.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.9612, 21.952928] },
+      "properties": {
+        "id": "WT1P3SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 7,
+        "structureIndex": 69182.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966172, 21.974017] },
+      "properties": {
+        "id": "WT2P1SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 9,
+        "structureIndex": 230256.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966172, 21.974467] },
+      "properties": {
+        "id": "WT2P1SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 8,
+        "structureIndex": 161148.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966656, 21.974017] },
+      "properties": {
+        "id": "WT2P1SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 8,
+        "structureIndex": 164035.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966164, 21.966122] },
+      "properties": {
+        "id": "WT2P2SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-27",
+        "trees": 11,
+        "structureIndex": 171569.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966164, 21.966575] },
+      "properties": {
+        "id": "WT2P2SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-27",
+        "trees": 10,
+        "structureIndex": 120324.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966653, 21.966122] },
+      "properties": {
+        "id": "WT2P2SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-27",
+        "trees": 9,
+        "structureIndex": 114432.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966194, 21.956625] },
+      "properties": {
+        "id": "WT2P3SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 5,
+        "structureIndex": 71697.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966194, 21.957081] },
+      "properties": {
+        "id": "WT2P3SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 6,
+        "structureIndex": 84583.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.966678, 21.956625] },
+      "properties": {
+        "id": "WT2P3SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 5,
+        "structureIndex": 74008
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.978975, 21.978522] },
+      "properties": {
+        "id": "WT32SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 8,
+        "structureIndex": 125078.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.974719, 21.978914] },
+      "properties": {
+        "id": "WT3P1SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 6,
+        "structureIndex": 207057.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.974719, 21.979367] },
+      "properties": {
+        "id": "WT3P1SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 7,
+        "structureIndex": 172296.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.975208, 21.978914] },
+      "properties": {
+        "id": "WT3P1SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-27",
+        "trees": 8,
+        "structureIndex": 194296.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.978489, 21.978522] },
+      "properties": {
+        "id": "WT3P2SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 9,
+        "structureIndex": 160091
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.978489, 21.978978] },
+      "properties": {
+        "id": "WT3P2SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 9,
+        "structureIndex": 141015.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.982597, 21.97805] },
+      "properties": {
+        "id": "WT3P3SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-27",
+        "trees": 6,
+        "structureIndex": 54859.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.982597, 21.978503] },
+      "properties": {
+        "id": "WT3P3SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-27",
+        "trees": 5,
+        "structureIndex": 48301.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.983086, 21.97805] },
+      "properties": {
+        "id": "WT3P3SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-27",
+        "trees": 6,
+        "structureIndex": 56707.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.945697, 21.981169] },
+      "properties": {
+        "id": "WT42SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 10,
+        "structureIndex": 172933.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.952861, 21.98095] },
+      "properties": {
+        "id": "WT4P1SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-27",
+        "trees": 9,
+        "structureIndex": 216850.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.952869, 21.9814] },
+      "properties": {
+        "id": "WT4P1SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-27",
+        "trees": 8,
+        "structureIndex": 191575.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.95335, 21.98095] },
+      "properties": {
+        "id": "WT4P1SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-27",
+        "trees": 8,
+        "structureIndex": 173311.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.945211, 21.981169] },
+      "properties": {
+        "id": "WT4P2SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 12,
+        "structureIndex": 227077.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.945211, 21.981622] },
+      "properties": {
+        "id": "WT4P2SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-27",
+        "trees": 10,
+        "structureIndex": 166964.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.938875, 21.981353] },
+      "properties": {
+        "id": "WT4P3SP1",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-27",
+        "trees": 6,
+        "structureIndex": 43402.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.938875, 21.981803] },
+      "properties": {
+        "id": "WT4P3SP2",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-27",
+        "trees": 5,
+        "structureIndex": 29717.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [89.939364, 21.981353] },
+      "properties": {
+        "id": "WT4P3SP3",
+        "stand": "plantation",
+        "site": "Borguna West",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-27",
+        "trees": 6,
+        "structureIndex": 42050.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.974464, 21.520428] },
+      "properties": {
+        "id": "ET5P1SP1",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 11,
+        "structureIndex": 34853.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.974464, 21.520886] },
+      "properties": {
+        "id": "ET5P1SP2",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 12,
+        "structureIndex": 32204.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.97495, 21.520428] },
+      "properties": {
+        "id": "ET5P1SP3",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 13,
+        "structureIndex": 42783.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.976953, 21.520267] },
+      "properties": {
+        "id": "ET5P2SP1",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 10,
+        "structureIndex": 26827.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.976953, 21.520722] },
+      "properties": {
+        "id": "ET5P2SP2",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 13,
+        "structureIndex": 36388.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.977433, 21.520267] },
+      "properties": {
+        "id": "ET5P2SP3",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 11,
+        "structureIndex": 34760.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.973222, 21.513575] },
+      "properties": {
+        "id": "ET6P1SP1",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 11,
+        "structureIndex": 30886.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.973222, 21.514036] },
+      "properties": {
+        "id": "ET6P1SP2",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 9,
+        "structureIndex": 26940.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.973703, 21.513575] },
+      "properties": {
+        "id": "ET6P1SP3",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-05",
+        "trees": 13,
+        "structureIndex": 37335.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.976836, 21.513411] },
+      "properties": {
+        "id": "ET6P2SP1",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 11,
+        "surveyedAt": "2020-02-05",
+        "trees": 6,
+        "structureIndex": 6344
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.976836, 21.513867] },
+      "properties": {
+        "id": "ET6P2SP2",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 11,
+        "surveyedAt": "2020-02-05",
+        "trees": 8,
+        "structureIndex": 7339
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.977331, 21.513411] },
+      "properties": {
+        "id": "ET6P2SP3",
+        "stand": "plantation",
+        "site": "Gorakghata",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 11,
+        "surveyedAt": "2020-02-05",
+        "trees": 9,
+        "structureIndex": 7926.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.058114, 22.093289] },
+      "properties": {
+        "id": "CT1P1SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-18",
+        "trees": 11,
+        "structureIndex": 121318.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.058114, 22.093756] },
+      "properties": {
+        "id": "CT1P1SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-18",
+        "trees": 10,
+        "structureIndex": 113087
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.058606, 22.093289] },
+      "properties": {
+        "id": "CT1P1SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-18",
+        "trees": 8,
+        "structureIndex": 127239.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.060156, 22.091139] },
+      "properties": {
+        "id": "CT1P2SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-18",
+        "trees": 9,
+        "structureIndex": 81404.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.060156, 22.091594] },
+      "properties": {
+        "id": "CT1P2SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-18",
+        "trees": 8,
+        "structureIndex": 64997.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.060636, 22.091139] },
+      "properties": {
+        "id": "CT1P2SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-02-18",
+        "trees": 10,
+        "structureIndex": 81761
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.062872, 22.088169] },
+      "properties": {
+        "id": "CT1P3SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-18",
+        "trees": 11,
+        "structureIndex": 62607.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.062872, 22.088622] },
+      "properties": {
+        "id": "CT1P3SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-18",
+        "trees": 12,
+        "structureIndex": 76411.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.063364, 22.088169] },
+      "properties": {
+        "id": "CT1P3SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-18",
+        "trees": 9,
+        "structureIndex": 59532.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.073844, 22.106994] },
+      "properties": {
+        "id": "CT2P1SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-18",
+        "trees": 7,
+        "structureIndex": 162534.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.073844, 22.10745] },
+      "properties": {
+        "id": "CT2P1SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-18",
+        "trees": 16,
+        "structureIndex": 136074.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.074328, 22.106994] },
+      "properties": {
+        "id": "CT2P1SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-18",
+        "trees": 7,
+        "structureIndex": 107109.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.077631, 22.102925] },
+      "properties": {
+        "id": "CT2P2SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-18",
+        "trees": 11,
+        "structureIndex": 69828.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.077631, 22.103386] },
+      "properties": {
+        "id": "CT2P2SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-18",
+        "trees": 10,
+        "structureIndex": 63616
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.078117, 22.102925] },
+      "properties": {
+        "id": "CT2P2SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-18",
+        "trees": 1,
+        "structureIndex": 8706.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.081819, 22.098061] },
+      "properties": {
+        "id": "CT2P3SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-18",
+        "trees": 9,
+        "structureIndex": 12662.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.081819, 22.098517] },
+      "properties": {
+        "id": "CT2P3SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-18",
+        "trees": 8,
+        "structureIndex": 10100.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.0823, 22.098061] },
+      "properties": {
+        "id": "CT2P3SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-18",
+        "trees": 9,
+        "structureIndex": 12132.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.100606, 22.128906] },
+      "properties": {
+        "id": "CT3P1SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-19",
+        "trees": 9,
+        "structureIndex": 128484.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.100606, 22.129364] },
+      "properties": {
+        "id": "CT3P1SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-19",
+        "trees": 10,
+        "structureIndex": 99586.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.101103, 22.128906] },
+      "properties": {
+        "id": "CT3P1SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-19",
+        "trees": 8,
+        "structureIndex": 79524.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.103039, 22.126181] },
+      "properties": {
+        "id": "CT3P2SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-19",
+        "trees": 10,
+        "structureIndex": 59013.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.103039, 22.126639] },
+      "properties": {
+        "id": "CT3P2SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-19",
+        "trees": 10,
+        "structureIndex": 67330.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.103528, 22.126181] },
+      "properties": {
+        "id": "CT3P2SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 24,
+        "surveyedAt": "2020-02-19",
+        "trees": 12,
+        "structureIndex": 84191.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.106297, 22.122447] },
+      "properties": {
+        "id": "CT3P3SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-19",
+        "trees": 11,
+        "structureIndex": 52490.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.106297, 22.122906] },
+      "properties": {
+        "id": "CT3P3SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-19",
+        "trees": 14,
+        "structureIndex": 65751.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.106786, 22.122447] },
+      "properties": {
+        "id": "CT3P3SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-19",
+        "trees": 10,
+        "structureIndex": 51801.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.147842, 22.167708] },
+      "properties": {
+        "id": "CT4P1SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-19",
+        "trees": 9,
+        "structureIndex": 110985
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.147842, 22.168175] },
+      "properties": {
+        "id": "CT4P1SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-19",
+        "trees": 7,
+        "structureIndex": 94008.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.148325, 22.167708] },
+      "properties": {
+        "id": "CT4P1SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-02-19",
+        "trees": 8,
+        "structureIndex": 121381.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.150211, 22.164961] },
+      "properties": {
+        "id": "CT4P2SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-19",
+        "trees": 11,
+        "structureIndex": 49320.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.150211, 22.165431] },
+      "properties": {
+        "id": "CT4P2SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-19",
+        "trees": 9,
+        "structureIndex": 35845.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.150697, 22.164961] },
+      "properties": {
+        "id": "CT4P2SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 19,
+        "surveyedAt": "2020-02-19",
+        "trees": 8,
+        "structureIndex": 31358.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.153122, 22.161828] },
+      "properties": {
+        "id": "CT4P3SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-02-19",
+        "trees": 7,
+        "structureIndex": 12868.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.153122, 22.162283] },
+      "properties": {
+        "id": "CT4P3SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-02-19",
+        "trees": 7,
+        "structureIndex": 13752
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.153606, 22.161828] },
+      "properties": {
+        "id": "CT4P3SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-02-19",
+        "trees": 8,
+        "structureIndex": 15974.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.026183, 22.11065] },
+      "properties": {
+        "id": "CT5P1SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 8,
+        "structureIndex": 55987.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.026183, 22.1111] },
+      "properties": {
+        "id": "CT5P1SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 7,
+        "structureIndex": 43640.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.026658, 22.11065] },
+      "properties": {
+        "id": "CT5P1SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 9,
+        "structureIndex": 46813.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.020478, 22.112064] },
+      "properties": {
+        "id": "CT5P2SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 9,
+        "structureIndex": 47616.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.020478, 22.112517] },
+      "properties": {
+        "id": "CT5P2SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 10,
+        "structureIndex": 62509.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.020967, 22.112064] },
+      "properties": {
+        "id": "CT5P2SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 7,
+        "structureIndex": 39577.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.013381, 22.113725] },
+      "properties": {
+        "id": "CT5P3SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-02-20",
+        "trees": 11,
+        "structureIndex": 20711.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.013381, 22.114181] },
+      "properties": {
+        "id": "CT5P3SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-02-20",
+        "trees": 9,
+        "structureIndex": 17698.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.013872, 22.113725] },
+      "properties": {
+        "id": "CT5P3SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-02-20",
+        "trees": 10,
+        "structureIndex": 16638.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.037567, 22.135031] },
+      "properties": {
+        "id": "CT6P1SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 9,
+        "structureIndex": 53275.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.037567, 22.135486] },
+      "properties": {
+        "id": "CT6P1SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 10,
+        "structureIndex": 49797.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.038056, 22.135031] },
+      "properties": {
+        "id": "CT6P1SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 8,
+        "structureIndex": 46714.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.033486, 22.136864] },
+      "properties": {
+        "id": "CT6P2SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 8,
+        "structureIndex": 48153.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.033481, 22.137331] },
+      "properties": {
+        "id": "CT6P2SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 10,
+        "structureIndex": 53764
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.033978, 22.136864] },
+      "properties": {
+        "id": "CT6P2SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-20",
+        "trees": 8,
+        "structureIndex": 48635.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.030319, 22.138306] },
+      "properties": {
+        "id": "CT6P3SP1",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 11,
+        "surveyedAt": "2020-02-20",
+        "trees": 8,
+        "structureIndex": 13154.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.030319, 22.138767] },
+      "properties": {
+        "id": "CT6P3SP2",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 11,
+        "surveyedAt": "2020-02-20",
+        "trees": 8,
+        "structureIndex": 13881.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.030806, 22.138306] },
+      "properties": {
+        "id": "CT6P3SP3",
+        "stand": "plantation",
+        "site": "Hatiya",
+        "region": "Noakhali",
+        "position": "Seaside",
+        "ageYears": 11,
+        "surveyedAt": "2020-02-20",
+        "trees": 9,
+        "structureIndex": 16412.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.475486, 22.753017] },
+      "properties": {
+        "id": "ET1P1SP1",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-01-30",
+        "trees": 4,
+        "structureIndex": 75418.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.475978, 22.753017] },
+      "properties": {
+        "id": "ET1P1SP3",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-01-30",
+        "trees": 2,
+        "structureIndex": 32851.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.472053, 22.751178] },
+      "properties": {
+        "id": "ET1P2SP1",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-01-30",
+        "trees": 8,
+        "structureIndex": 45914.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.472053, 22.751633] },
+      "properties": {
+        "id": "ET1P2SP2",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-01-30",
+        "trees": 7,
+        "structureIndex": 38342.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.472542, 22.751178] },
+      "properties": {
+        "id": "ET1P2SP3",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 30,
+        "surveyedAt": "2020-01-30",
+        "trees": 11,
+        "structureIndex": 42736.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.469375, 22.749761] },
+      "properties": {
+        "id": "ET1P3SP1",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-01-30",
+        "trees": 9,
+        "structureIndex": 23711.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.469375, 22.750208] },
+      "properties": {
+        "id": "ET1P3SP2",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-01-30",
+        "trees": 10,
+        "structureIndex": 25057.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.469867, 22.749761] },
+      "properties": {
+        "id": "ET1P3SP3",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 24,
+        "surveyedAt": "2020-01-30",
+        "trees": 7,
+        "structureIndex": 36064.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.493025, 22.734519] },
+      "properties": {
+        "id": "ET2P1SP1",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-01-30",
+        "trees": 5,
+        "structureIndex": 100299.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.493025, 22.734986] },
+      "properties": {
+        "id": "ET2P1SP2",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-01-30",
+        "trees": 7,
+        "structureIndex": 104431.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.493519, 22.734519] },
+      "properties": {
+        "id": "ET2P1SP3",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-01-30",
+        "trees": 8,
+        "structureIndex": 127150.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.485361, 22.730256] },
+      "properties": {
+        "id": "ET2P2SP1",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 26,
+        "surveyedAt": "2020-01-30",
+        "trees": 9,
+        "structureIndex": 84436.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.485361, 22.730708] },
+      "properties": {
+        "id": "ET2P2SP2",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 26,
+        "surveyedAt": "2020-01-30",
+        "trees": 8,
+        "structureIndex": 52774
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.485853, 22.730256] },
+      "properties": {
+        "id": "ET2P2SP3",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 26,
+        "surveyedAt": "2020-01-30",
+        "trees": 10,
+        "structureIndex": 63539.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.478497, 22.72635] },
+      "properties": {
+        "id": "ET2P3SP1",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 26,
+        "surveyedAt": "2020-01-30",
+        "trees": 14,
+        "structureIndex": 82740.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.478497, 22.7268] },
+      "properties": {
+        "id": "ET2P3SP2",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 26,
+        "surveyedAt": "2020-01-30",
+        "trees": 9,
+        "structureIndex": 54495.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.478986, 22.72635] },
+      "properties": {
+        "id": "ET2P3SP3",
+        "stand": "plantation",
+        "site": "Mirsharai",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 26,
+        "surveyedAt": "2020-01-30",
+        "trees": 10,
+        "structureIndex": 63187.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.885564, 21.621769] },
+      "properties": {
+        "id": "ET7P1SP1",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-06",
+        "trees": 13,
+        "structureIndex": 59696.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.885564, 21.622225] },
+      "properties": {
+        "id": "ET7P1SP2",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-06",
+        "trees": 11,
+        "structureIndex": 50799
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.88605, 21.621769] },
+      "properties": {
+        "id": "ET7P1SP3",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-06",
+        "trees": 10,
+        "structureIndex": 45280.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.877661, 21.622619] },
+      "properties": {
+        "id": "ET7P2SP1",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-06",
+        "trees": 11,
+        "structureIndex": 9309
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.877661, 21.623092] },
+      "properties": {
+        "id": "ET7P2SP2",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-06",
+        "trees": 10,
+        "structureIndex": 7914.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.878156, 21.622619] },
+      "properties": {
+        "id": "ET7P2SP3",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-06",
+        "trees": 13,
+        "structureIndex": 10316
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.879569, 21.580894] },
+      "properties": {
+        "id": "ET8P1SP1",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-06",
+        "trees": 11,
+        "structureIndex": 51541.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.879569, 21.581342] },
+      "properties": {
+        "id": "ET8P1SP2",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-06",
+        "trees": 12,
+        "structureIndex": 52462.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.880067, 21.580894] },
+      "properties": {
+        "id": "ET8P1SP3",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-06",
+        "trees": 11,
+        "structureIndex": 53092.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.875425, 21.5811] },
+      "properties": {
+        "id": "ET8P2SP1",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-06",
+        "trees": 9,
+        "structureIndex": 7704.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.875425, 21.581556] },
+      "properties": {
+        "id": "ET8P2SP2",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-06",
+        "trees": 11,
+        "structureIndex": 9591.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.875908, 21.5811] },
+      "properties": {
+        "id": "ET8P2SP3",
+        "stand": "plantation",
+        "site": "Moheshkhali",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 10,
+        "surveyedAt": "2020-02-06",
+        "trees": 10,
+        "structureIndex": 8976.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.005192, 22.069408] },
+      "properties": {
+        "id": "CT7P1SP1",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-21",
+        "trees": 10,
+        "structureIndex": 143112.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.005197, 22.069858] },
+      "properties": {
+        "id": "CT7P1SP2",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-21",
+        "trees": 8,
+        "structureIndex": 74723.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.005689, 22.069408] },
+      "properties": {
+        "id": "CT7P1SP3",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-21",
+        "trees": 9,
+        "structureIndex": 82806.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.998069, 22.072814] },
+      "properties": {
+        "id": "CT7P2SP1",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-21",
+        "trees": 9,
+        "structureIndex": 85446.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.998064, 22.073272] },
+      "properties": {
+        "id": "CT7P2SP2",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-21",
+        "trees": 8,
+        "structureIndex": 82422
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.998564, 22.072814] },
+      "properties": {
+        "id": "CT7P2SP3",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-21",
+        "trees": 10,
+        "structureIndex": 83591
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.991042, 22.076033] },
+      "properties": {
+        "id": "CT7P3SP1",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-21",
+        "trees": 12,
+        "structureIndex": 71084.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.991042, 22.076494] },
+      "properties": {
+        "id": "CT7P3SP2",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-21",
+        "trees": 8,
+        "structureIndex": 48394.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.991042, 22.076033] },
+      "properties": {
+        "id": "CT7P3SP3",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-21",
+        "trees": 9,
+        "structureIndex": 48054.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.005267, 22.050722] },
+      "properties": {
+        "id": "CT8P1SP1",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-21",
+        "trees": 8,
+        "structureIndex": 72714.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.005267, 22.051169] },
+      "properties": {
+        "id": "CT8P1SP2",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-21",
+        "trees": 7,
+        "structureIndex": 56260.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.005756, 22.050722] },
+      "properties": {
+        "id": "CT8P1SP3",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Landward",
+        "ageYears": 39,
+        "surveyedAt": "2020-02-21",
+        "trees": 10,
+        "structureIndex": 94925.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.995244, 22.054481] },
+      "properties": {
+        "id": "CT8P2SP1",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-21",
+        "trees": 6,
+        "structureIndex": 60817.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.995244, 22.054936] },
+      "properties": {
+        "id": "CT8P2SP2",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-21",
+        "trees": 5,
+        "structureIndex": 54845.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.995733, 22.054481] },
+      "properties": {
+        "id": "CT8P2SP3",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 35,
+        "surveyedAt": "2020-02-21",
+        "trees": 4,
+        "structureIndex": 40147.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.983111, 22.059036] },
+      "properties": {
+        "id": "CT8P3SP1",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-21",
+        "trees": 16,
+        "structureIndex": 92115.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.983111, 22.076161] },
+      "properties": {
+        "id": "CT8P3SP2",
+        "stand": "plantation",
+        "site": "Nijhum Dwip",
+        "region": "Noakhali",
+        "position": "Middle",
+        "ageYears": 20,
+        "surveyedAt": "2020-02-21",
+        "trees": 10,
+        "structureIndex": 65369.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.517333, 22.715667] },
+      "properties": {
+        "id": "ET3P1SP1",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-01-30",
+        "trees": 8,
+        "structureIndex": 173916.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.517333, 22.716131] },
+      "properties": {
+        "id": "ET3P1SP2",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-01-31",
+        "trees": 9,
+        "structureIndex": 142647.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.517822, 22.715667] },
+      "properties": {
+        "id": "ET3P1SP3",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-01-31",
+        "trees": 6,
+        "structureIndex": 87911.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.511294, 22.709597] },
+      "properties": {
+        "id": "ET3P2SP1",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 24,
+        "surveyedAt": "2020-01-31",
+        "trees": 12,
+        "structureIndex": 55872.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.511297, 22.710061] },
+      "properties": {
+        "id": "ET3P2SP2",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 24,
+        "surveyedAt": "2020-01-31",
+        "trees": 8,
+        "structureIndex": 41502.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.511792, 22.709606] },
+      "properties": {
+        "id": "ET3P2SP3",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 24,
+        "surveyedAt": "2020-01-31",
+        "trees": 11,
+        "structureIndex": 63452.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.503192, 22.701481] },
+      "properties": {
+        "id": "ET3P3SP1",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-01-31",
+        "trees": 10,
+        "structureIndex": 38730.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.503192, 22.701933] },
+      "properties": {
+        "id": "ET3P3SP2",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-01-31",
+        "trees": 11,
+        "structureIndex": 47154.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.503683, 22.701481] },
+      "properties": {
+        "id": "ET3P3SP3",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 19,
+        "surveyedAt": "2020-01-31",
+        "trees": 9,
+        "structureIndex": 39401.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.552789, 22.684283] },
+      "properties": {
+        "id": "ET4P1SP1",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-01-31",
+        "trees": 8,
+        "structureIndex": 98952.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.552789, 22.684739] },
+      "properties": {
+        "id": "ET4P1SP2",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-01-31",
+        "trees": 9,
+        "structureIndex": 107550.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.553281, 22.684283] },
+      "properties": {
+        "id": "ET4P1SP3",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Landward",
+        "ageYears": 42,
+        "surveyedAt": "2020-01-31",
+        "trees": 9,
+        "structureIndex": 120426.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.549247, 22.680742] },
+      "properties": {
+        "id": "ET4P2SP1",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 19,
+        "surveyedAt": "2020-01-31",
+        "trees": 8,
+        "structureIndex": 31447.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.549247, 22.681197] },
+      "properties": {
+        "id": "ET4P2SP2",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 19,
+        "surveyedAt": "2020-01-31",
+        "trees": 5,
+        "structureIndex": 16000.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.549736, 22.680742] },
+      "properties": {
+        "id": "ET4P2SP3",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Middle",
+        "ageYears": 19,
+        "surveyedAt": "2020-01-31",
+        "trees": 6,
+        "structureIndex": 18787.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.545947, 22.677328] },
+      "properties": {
+        "id": "ET4P3SP1",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-01-31",
+        "trees": 5,
+        "structureIndex": 4557.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.545947, 22.677778] },
+      "properties": {
+        "id": "ET4P3SP2",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-01-31",
+        "trees": 5,
+        "structureIndex": 4050
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [91.546431, 22.677328] },
+      "properties": {
+        "id": "ET4P3SP3",
+        "stand": "plantation",
+        "site": "Sitakunda",
+        "region": "Chittagong",
+        "position": "Seaside",
+        "ageYears": 13,
+        "surveyedAt": "2020-01-31",
+        "trees": 6,
+        "structureIndex": 4853.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.032769, 21.895042] },
+      "properties": {
+        "id": "NT1P1SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 98686
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.032769, 21.8955] },
+      "properties": {
+        "id": "NT1P1SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 84977
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.033256, 21.895042] },
+      "properties": {
+        "id": "NT1P1SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 7,
+        "structureIndex": 56011.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.032856, 21.888814] },
+      "properties": {
+        "id": "NT1P2SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 10,
+        "structureIndex": 61666.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.032822, 21.889269] },
+      "properties": {
+        "id": "NT1P2SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 10,
+        "structureIndex": 68199.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.033311, 21.888814] },
+      "properties": {
+        "id": "NT1P2SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 45998.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.03285, 21.880147] },
+      "properties": {
+        "id": "NT1P3SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 7,
+        "structureIndex": 23004
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.03285, 21.8806] },
+      "properties": {
+        "id": "NT1P3SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 7,
+        "structureIndex": 24790.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.033339, 21.880147] },
+      "properties": {
+        "id": "NT1P3SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 9,
+        "structureIndex": 25966.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036308, 21.895908] },
+      "properties": {
+        "id": "NT2P1SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 9,
+        "structureIndex": 77630.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036308, 21.896364] },
+      "properties": {
+        "id": "NT2P1SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 82757.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036836, 21.895908] },
+      "properties": {
+        "id": "NT2P1SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 46608
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036283, 21.888403] },
+      "properties": {
+        "id": "NT2P2SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 10,
+        "structureIndex": 74648.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036283, 21.888856] },
+      "properties": {
+        "id": "NT2P2SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 9,
+        "structureIndex": 58712
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036772, 21.888403] },
+      "properties": {
+        "id": "NT2P2SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 9,
+        "structureIndex": 114432.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036283, 21.876942] },
+      "properties": {
+        "id": "NT2P3SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 6,
+        "structureIndex": 18468.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036283, 21.877394] },
+      "properties": {
+        "id": "NT2P3SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 6,
+        "structureIndex": 14489.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.036767, 21.876942] },
+      "properties": {
+        "id": "NT2P3SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 6,
+        "structureIndex": 13984
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.099536, 21.893825] },
+      "properties": {
+        "id": "NT3P1SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 83902.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.099536, 21.894281] },
+      "properties": {
+        "id": "NT3P1SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 7,
+        "structureIndex": 39318.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.100017, 21.893825] },
+      "properties": {
+        "id": "NT3P1SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 41986.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.099772, 21.890647] },
+      "properties": {
+        "id": "NT3P2SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 9,
+        "structureIndex": 14939.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.099772, 21.891103] },
+      "properties": {
+        "id": "NT3P2SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 68746.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.100267, 21.890647] },
+      "properties": {
+        "id": "NT3P2SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 46537.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.100075, 21.885864] },
+      "properties": {
+        "id": "NT3P3SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 19083.9
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.100075, 21.886317] },
+      "properties": {
+        "id": "NT3P3SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 5,
+        "structureIndex": 7276.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.100564, 21.885864] },
+      "properties": {
+        "id": "NT3P3SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 7,
+        "structureIndex": 25383
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.093919, 21.899364] },
+      "properties": {
+        "id": "NT4P1SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 9,
+        "structureIndex": 96171.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.093919, 21.899822] },
+      "properties": {
+        "id": "NT4P1SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 41283.6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.0944, 21.899364] },
+      "properties": {
+        "id": "NT4P1SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 51714.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.094317, 21.891994] },
+      "properties": {
+        "id": "NT4P2SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 10,
+        "structureIndex": 50932.2
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.094317, 21.89245] },
+      "properties": {
+        "id": "NT4P2SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 30222.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.094806, 21.891994] },
+      "properties": {
+        "id": "NT4P2SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 10,
+        "structureIndex": 78478
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.09495, 21.881553] },
+      "properties": {
+        "id": "NT4P3SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 6,
+        "structureIndex": 6258.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.09495, 21.882003] },
+      "properties": {
+        "id": "NT4P3SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 5,
+        "structureIndex": 12962.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.095442, 21.881553] },
+      "properties": {
+        "id": "NT4P3SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 6,
+        "structureIndex": 8199.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054308, 21.889722] },
+      "properties": {
+        "id": "NT5P1SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 9,
+        "structureIndex": 50578.1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054308, 21.890167] },
+      "properties": {
+        "id": "NT5P1SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 6,
+        "structureIndex": 43467.8
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054786, 21.889714] },
+      "properties": {
+        "id": "NT5P1SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Landward",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 6,
+        "structureIndex": 24821.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054333, 21.875756] },
+      "properties": {
+        "id": "NT5P2SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 11,
+        "structureIndex": 113761.5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054333, 21.876211] },
+      "properties": {
+        "id": "NT5P2SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 6,
+        "structureIndex": 71986.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054825, 21.875756] },
+      "properties": {
+        "id": "NT5P2SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Middle",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 35608.7
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054281, 21.867019] },
+      "properties": {
+        "id": "NT5P3SP1",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 8,
+        "structureIndex": 28831.3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054281, 21.867475] },
+      "properties": {
+        "id": "NT5P3SP2",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 7,
+        "structureIndex": 21035.4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [90.054767, 21.867019] },
+      "properties": {
+        "id": "NT5P3SP3",
+        "stand": "reference",
+        "site": "Sundarbans Delta",
+        "region": "Patuakhali",
+        "position": "Seaside",
+        "ageYears": null,
+        "surveyedAt": null,
+        "trees": 7,
+        "structureIndex": 11656
+      }
+    }
+  ]
+}

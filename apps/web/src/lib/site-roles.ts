@@ -61,7 +61,7 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
     nav: [
       overview("regulator"),
       estimates,
-      { href: "/dashboard", label: "Statistics", icon: LayoutDashboard },
+      { href: "/analytics", label: "Analytics", icon: LayoutDashboard },
       { href: "/simulator", label: "Simulator", icon: FlaskConical },
       map,
       assistant,

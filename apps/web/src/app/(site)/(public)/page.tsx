@@ -29,7 +29,7 @@ const MODULES = [
   { href: "/twin", label: "Plot twin", icon: Trees },
   { href: "/map", label: "Map", icon: MapIcon },
   { href: "/estimates", label: "Estimates", icon: Calculator },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/analytics", label: "Analytics", icon: LayoutDashboard },
   { href: "/ledger", label: "Ledger", icon: ScrollText },
   { href: "/simulator", label: "Simulator", icon: FlaskConical },
   { href: "/assistant", label: "Assistant", icon: Bot },

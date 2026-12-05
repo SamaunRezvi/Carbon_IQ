@@ -10,8 +10,8 @@ export interface Built {
 const CAUGHT = "#009e73";
 const FLAGGED = "#e69f00";
 const MISSED = "#d55e00";
-const MUTED = "#55645d";
-const LINE = "#d5dcd8";
+const MUTED = "#526a7a";
+const LINE = "#dce4ea";
 
 export const LAYERS: readonly { layer: Layer; label: string }[] = [
   { layer: "schema", label: "Schema and range" },
@@ -38,7 +38,7 @@ export function radar(rows: readonly AttackRow[]): Built {
         center: ["50%", "56%"],
         indicator: rows.map((r) => ({ name: r.label, max: 100 })),
         axisName: {
-          color: "#1b2a24",
+          color: "#0f1f2e",
           formatter: (name?: string) => (name ?? "").replace(" ", "\n"),
         },
         splitArea: { show: false },
@@ -98,7 +98,7 @@ export function sankey(rows: readonly AttackRow[]): Built {
           nodeWidth: 14,
           emphasis: { focus: "adjacency" },
           lineStyle: { color: "gradient", opacity: 0.45 },
-          label: { color: "#1b2a24", fontFamily: '"Times New Roman", Times, serif' },
+          label: { color: "#0f1f2e", fontFamily: '"Times New Roman", Times, serif' },
           data: [
             ...rows.map((r) => ({ name: r.label })),
             ...outcomes.map((o) => ({ name: o.name, itemStyle: { color: o.color } })),
@@ -144,7 +144,7 @@ export function layerHeat(rows: readonly AttackRow[]): Built {
         bottom: 0,
         calculable: false,
         itemHeight: 140,
-        inRange: { color: ["#f3f5f3", "#0072b2"] },
+        inRange: { color: ["#eef3f7", "#0072b2"] },
         formatter: (v: number) => `${String(Math.round(v))}%`,
       },
       series: [

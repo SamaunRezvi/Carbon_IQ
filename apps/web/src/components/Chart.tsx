@@ -1,5 +1,15 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   BarChart,
   BoxplotChart,
@@ -134,71 +144,90 @@ export function Chart({
   }, [option, state]);
 
   return (
-    <figure className="chart">
-      <figcaption>
-        <strong>{title}</strong>
-        <span className="muted">{description}</span>
-      </figcaption>
-      <div className="chart-box" style={{ height }}>
-        <div ref={host} className="chart-canvas" />
-        {state === "loading" && <p className="chart-state">Loading chart</p>}
-        {state === "failed" && <p className="chart-state">This chart could not be drawn.</p>}
-        {state === "ready" && table.rows.length === 0 && (
-          <p className="chart-state">No plots match the current filter.</p>
-        )}
-      </div>
-      <p className="muted source-line">Source: {source}</p>
-      <div className="chart-actions">
-        <button
-          type="button"
-          onClick={() => {
-            const blob = new Blob([toCsv(table)], { type: "text/csv" });
-            download(URL.createObjectURL(blob), `${filename}.csv`);
-          }}
-        >
-          Download CSV
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const url = chart.current?.getDataURL({
-              type: "png",
-              pixelRatio: 2,
-              backgroundColor: "#ffffff",
-            });
-            if (url !== undefined) download(url, `${filename}.png`);
-          }}
-        >
-          Download image
-        </button>
-      </div>
-      <details>
-        <summary>View data ({table.rows.length} rows)</summary>
-        <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                {table.columns.map((c) => (
-                  <th key={c} scope="col">
-                    {c}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {table.rows.map((row, i) => (
-                <tr key={i}>
-                  {row.map((v, j) => (
-                    <td key={j} className={typeof v === "number" ? "num" : undefined}>
-                      {v}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+    <Card className="gap-3 p-5">
+      <figure className="m-0 min-w-0 space-y-3">
+        <figcaption className="grid gap-0.5">
+          <strong className="text-base">{title}</strong>
+          <span className="text-sm text-muted-foreground">{description}</span>
+        </figcaption>
+        <div className="chart-box relative rounded-lg border bg-white" style={{ height }}>
+          <div ref={host} className="h-full w-full" />
+          {state === "loading" && (
+            <p className="absolute inset-0 grid place-items-center text-muted-foreground">
+              Loading chart
+            </p>
+          )}
+          {state === "failed" && (
+            <p className="absolute inset-0 grid place-items-center text-muted-foreground">
+              This chart could not be drawn.
+            </p>
+          )}
+          {state === "ready" && table.rows.length === 0 && (
+            <p className="absolute inset-0 grid place-items-center text-muted-foreground">
+              No plots match the current filter.
+            </p>
+          )}
         </div>
-      </details>
-    </figure>
+        <p className="text-xs text-muted-foreground">Source: {source}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              const blob = new Blob([toCsv(table)], { type: "text/csv" });
+              download(URL.createObjectURL(blob), `${filename}.csv`);
+            }}
+          >
+            Download CSV
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              const url = chart.current?.getDataURL({
+                type: "png",
+                pixelRatio: 2,
+                backgroundColor: "#ffffff",
+              });
+              if (url !== undefined) download(url, `${filename}.png`);
+            }}
+          >
+            Download image
+          </Button>
+        </div>
+        <details className="text-sm">
+          <summary className="cursor-pointer font-medium">
+            View data ({table.rows.length} rows)
+          </summary>
+          <div className="mt-2 max-h-64 overflow-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  {table.columns.map((c) => (
+                    <TableHead key={c}>{c}</TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {table.rows.map((row, i) => (
+                  <TableRow key={i}>
+                    {row.map((v, j) => (
+                      <TableCell
+                        key={j}
+                        className={typeof v === "number" ? "text-right" : undefined}
+                      >
+                        {v}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </details>
+      </figure>
+    </Card>
   );
 }
