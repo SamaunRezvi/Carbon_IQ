@@ -15,16 +15,42 @@ export interface TwinTree {
   readonly height: number;
 }
 
-export type View = "overview" | "inside";
+export type View = "aerial" | "ground" | "top";
+
+/** Parts of the scene that can be switched on and off. */
+export type Layer = "boundary" | "labels" | "context" | "structure" | "surroundings";
+
+export type PlantKind = "tree" | "sapling" | "context";
+
+export interface Picked {
+  readonly kind: PlantKind;
+  /** Position in the plot's own list of trees or saplings, from 0. */
+  readonly index: number;
+  readonly name: string;
+  readonly tree: TwinTree;
+}
+
+export interface FrameState {
+  /** Where north is on screen, clockwise from straight up, in radians. */
+  readonly north: number;
+  /** Ground distance one screen pixel covers at the point the camera looks at. */
+  readonly metresPerPixel: number;
+  /** Screen position of the selected plant's tag, or null when nothing is selected or in view. */
+  readonly tag: { readonly x: number; readonly y: number } | null;
+}
 
 export interface TwinOptions {
   readonly plotId: string;
+  /** Seeds the drawn terrain, so plots of one site share a creek pattern. */
+  readonly site: string;
   readonly trees: readonly TwinTree[];
   readonly saplings: readonly TwinTree[];
   /** Trees measured in other subplots of the same site, drawn around the plot for context. */
   readonly context: readonly TwinTree[];
   readonly position: string | null;
-  readonly onHover: (text: string | null) => void;
+  readonly onHover: (picked: Picked | null) => void;
+  readonly onSelect: (picked: Picked | null) => void;
+  readonly onFrame: (state: FrameState) => void;
   readonly reducedMotion: boolean;
   /** Lighter settings for phones and small laptops. */
   readonly light: boolean;
@@ -32,21 +58,58 @@ export interface TwinOptions {
 }
 
 export interface Twin {
-  setContext(show: boolean): void;
+  setLayer(layer: Layer, on: boolean): void;
   view(name: View): void;
+  /** Select a plant of this plot and bring the camera to it. */
+  locate(kind: "tree" | "sapling", index: number): void;
+  clearSelection(): void;
+  /** Move the camera closer (below 1) or further (above 1). */
+  zoom(factor: number): void;
   dispose(): void;
 }
 
 const SPACING = 3.2;
 
-/** Gentle mud surface with a tidal creek on the seaward side. Shared by everything that sits on it. */
-export function groundAt(x: number, z: number): number {
-  const rolling = (fbm(x * 0.035 + 10, z * 0.035 + 10, 4, 1) - 0.5) * 0.9;
-  const ripple = (fbm(x * 0.25, z * 0.25, 2, 4) - 0.5) * 0.12;
-  const creekLine = 42 + Math.sin(x * 0.06) * 7;
-  const creek = -1.4 * Math.exp(-Math.pow((z - creekLine) / 6, 2));
-  const seaward = -Math.max(0, z - 20) * 0.012;
-  return rolling + ripple + creek + seaward;
+interface Terrain {
+  readonly at: (x: number, z: number) => number;
+  /** Direction of the sea from the plot centre, as an angle in the ground plane. */
+  readonly seaward: number;
+}
+
+/**
+ * Gentle mud surface with a tidal creek on the seaward side. The survey has no terrain, so this
+ * is drawn: the creek is nearer and the mud flatter where the plot is recorded as seaside, and
+ * further with firmer, more uneven ground where it is landward.
+ */
+function makeTerrain(site: string, position: string | null, ring: number, facing: number): Terrain {
+  const r = rng(hashString(`${site}-terrain`));
+  // The creek lies beyond the plot as seen from the drone view, turned a little per site.
+  const seaward = facing + Math.PI + between(r, -0.6, 0.6);
+  const sx = Math.cos(seaward);
+  const sz = Math.sin(seaward);
+  const gap =
+    position === "Seaside" ? 7 : position === "Middle" ? 17 : position === "Landward" ? 34 : 22;
+  const creekAt = ring + gap;
+  const bend = between(r, 4, 9);
+  const wave = between(r, 0.04, 0.08);
+  const phase = between(r, 0, Math.PI * 2);
+  const width = between(r, 5, 8);
+  const relief = position === "Seaside" ? 0.65 : position === "Landward" ? 1.15 : 0.9;
+  const ox = between(r, 0, 60);
+  const oz = between(r, 0, 60);
+  return {
+    seaward,
+    at(x, z) {
+      const along = x * sx + z * sz;
+      const across = z * sx - x * sz;
+      const rolling = (fbm(x * 0.035 + ox, z * 0.035 + oz, 4, 1) - 0.5) * relief;
+      const ripple = (fbm(x * 0.25, z * 0.25, 2, 4) - 0.5) * 0.12;
+      const line = creekAt + Math.sin(across * wave + phase) * bend;
+      const creek = -1.4 * Math.exp(-Math.pow((along - line) / width, 2));
+      const down = -Math.max(0, along - (creekAt - 22)) * 0.012;
+      return rolling + ripple + creek + down;
+    },
+  };
 }
 
 /** Water height by tidal position. The survey does not record the tide: these are illustrative. */
@@ -54,6 +117,39 @@ function waterLevel(position: string | null): number {
   if (position === "Seaside") return 0.02;
   if (position === "Middle") return -0.18;
   return -0.35;
+}
+
+/** Viridis, a colour-blind safe sequential scale, from low to high. */
+const SCALE = ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"] as const;
+export function scaleColour(share: number): THREE.Color {
+  const t = THREE.MathUtils.clamp(share, 0, 1) * (SCALE.length - 1);
+  const i = Math.min(Math.floor(t), SCALE.length - 2);
+  return new THREE.Color(SCALE[i] ?? SCALE[0]).lerp(
+    new THREE.Color(SCALE[i + 1] ?? SCALE[4]),
+    t - i,
+  );
+}
+
+/** Small number tag drawn on a canvas, used for the tree labels layer. */
+function tagTexture(text: string): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 64;
+  const g = canvas.getContext("2d");
+  if (g !== null) {
+    g.fillStyle = "rgba(20, 38, 30, 0.86)";
+    g.beginPath();
+    g.roundRect(4, 8, 120, 48, 12);
+    g.fill();
+    g.fillStyle = "#ffffff";
+    g.font = "bold 30px 'Times New Roman', serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(text, 64, 33);
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 function spiral(index: number, r: () => number): [number, number] {
@@ -96,7 +192,8 @@ interface Placed {
   readonly seed: number;
   readonly detail: "full" | "low";
   readonly group: "focus" | "context" | "sapling";
-  readonly label: string;
+  readonly index: number;
+  readonly name: string;
 }
 
 export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
@@ -153,6 +250,13 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
 
   const water = waterLevel(options.position);
   const layout = rng(hashString(options.plotId));
+  const ring = SPACING * Math.sqrt(options.trees.length + 0.6) + 2.2;
+  const tallest = Math.max(...options.trees.map((t) => t.height), 6);
+  const distance = Math.max(ring * 2.4, tallest * 1.3);
+  // The sun over the viewer's shoulder and to one side: crowns lit, stems and roots modelled.
+  const viewAngle = azimuth - 0.75;
+  const terrain = makeTerrain(options.site, options.position, ring, viewAngle);
+  const groundAt = terrain.at;
   const lift = (x: number, z: number): THREE.Vector3 => new THREE.Vector3(x, groundAt(x, z), z);
 
   // Where everything stands. Positions inside the plot are drawn: the survey has none.
@@ -165,15 +269,10 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       seed: hashString(`${options.plotId}-${String(i)}`),
       detail: "full",
       group: "focus",
-      label: `Tree ${String(i + 1)} of this plot: ${tree.species}, stem diameter ${String(tree.dbh)} cm, height ${String(tree.height)} m`,
+      index: i,
+      name: `Tree ${String(i + 1)}`,
     });
   });
-  const ring = SPACING * Math.sqrt(options.trees.length + 0.6) + 2.2;
-  const tallest = Math.max(...options.trees.map((t) => t.height), 6);
-  const distance = Math.max(ring * 2.4, tallest * 1.3);
-  // The sun over the viewer's shoulder and to one side: crowns lit, stems and roots modelled.
-  const viewAngle = azimuth - 0.75;
-
   const sr = rng(hashString(`${options.plotId}-saplings`));
   options.saplings.forEach((tree, i) => {
     let x = 0;
@@ -191,7 +290,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       seed: hashString(`${options.plotId}-s${String(i)}`),
       detail: "full",
       group: "sapling",
-      label: `Sapling ${String(i + 1)} of this plot: ${tree.species}, stem diameter ${String(tree.dbh)} cm, height ${String(tree.height)} m`,
+      index: i,
+      name: `Sapling ${String(i + 1)}`,
     });
   });
 
@@ -218,7 +318,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       seed: hashString(`${options.plotId}-c${String(i)}`),
       detail: "low",
       group: "context",
-      label: `Context tree from another plot of this site: ${tree.species}, stem diameter ${String(tree.dbh)} cm, height ${String(tree.height)} m`,
+      index: i,
+      name: "Tree from another plot of this site",
     });
   });
 
@@ -399,8 +500,15 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     return m;
   }
 
-  const pickable = new Map<THREE.Object3D, string>();
-  const highlight = new Map<THREE.Object3D, THREE.MeshStandardMaterial>();
+  const pickable = new Map<THREE.Object3D, Placed>();
+  interface Plant {
+    readonly placed: Placed;
+    readonly leaves: THREE.MeshStandardMaterial;
+    readonly wood: THREE.MeshStandardMaterial;
+    readonly colour: THREE.Color;
+    readonly glow: THREE.Color;
+  }
+  const plants: Plant[] = [];
   const groups = {
     focus: new THREE.Group(),
     context: new THREE.Group(),
@@ -441,11 +549,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     built.leaves.forEach((m) => {
       reach = Math.max(reach, new THREE.Vector3().setFromMatrixPosition(m).distanceTo(centre));
     });
-    const foliage = new THREE.InstancedMesh(
-      leafGeometry,
-      leafMaterial(form.leaf, form.leafShape, centre),
-      built.leaves.length,
-    );
+    const leaves = leafMaterial(form.leaf, form.leafShape, centre);
+    const foliage = new THREE.InstancedMesh(leafGeometry, leaves, built.leaves.length);
     const tint = new THREE.Color();
     const r = rng(p.seed + 1);
     built.leaves.forEach((m, i) => {
@@ -483,9 +588,15 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       marks.push({ at: built.breast.at.clone().add(p.at), radius: built.breast.radius });
     }
     for (const part of [wood, foliage]) {
-      pickable.set(part, p.label);
-      highlight.set(part, woodMaterial);
+      pickable.set(part, p);
     }
+    plants.push({
+      placed: p,
+      leaves,
+      wood: woodMaterial,
+      colour: leaves.color.clone(),
+      glow: leaves.emissive.clone(),
+    });
   }
 
   // The stand beyond the context trees, and the ground layer: ferns, bank grass, fallen wood.
@@ -504,7 +615,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     leafTexture: leafTex.broad,
     bark: assets.bark,
   });
-  scene.add(band.group);
+  const surroundings = new THREE.Group();
+  scene.add(surroundings);
+  surroundings.add(band.group);
   const floor = groundLayer({
     ...assets.plants,
     seed: hashString(`${options.plotId}-ground`),
@@ -515,7 +628,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     stems: placed.map((p) => new THREE.Vector2(p.at.x, p.at.z)),
     groundAt,
   });
-  scene.add(floor.group);
+  surroundings.add(floor.group);
   disposables.push(...band.disposables, ...floor.disposables);
 
   // Litter and crab burrows on the exposed mud inside and around the plot.
@@ -579,7 +692,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   }
   litter.receiveShadow = true;
   holes.receiveShadow = true;
-  scene.add(litter, holes);
+  surroundings.add(litter, holes);
   disposables.push(litterTex, flat, litterMaterial, holeGeometry, holeMaterial);
 
   // Field marks, drawn: each measured tree carries a paint band at 1.3 m, where its diameter is
@@ -623,7 +736,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const ropeMaterial = new THREE.MeshStandardMaterial({ color: "#ee6a22", roughness: 0.6 });
   const ropeMesh = new THREE.Mesh(ropeGeometry, ropeMaterial);
   ropeMesh.castShadow = true;
-  scene.add(ropeMesh);
+  const boundary = new THREE.Group();
+  scene.add(boundary);
+  boundary.add(ropeMesh);
   const stakeGeometry = new THREE.CylinderGeometry(0.025, 0.02, tapeHeight + 0.35, 6);
   const stakeMaterial = new THREE.MeshStandardMaterial({ color: "#8f7049", roughness: 0.9 });
   for (let i = 0; i < stakes; i += 1) {
@@ -633,7 +748,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const z = Math.sin(a) * ring;
     stake.position.set(x, groundAt(x, z) + (tapeHeight + 0.35) / 2 - 0.15, z);
     stake.castShadow = true;
-    scene.add(stake);
+    boundary.add(stake);
   }
   disposables.push(bandGeometry, bandMaterial);
   const poleTex = pole();
@@ -647,7 +762,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   );
   rangingPole.position.copy(lift(polePoint.x, polePoint.z)).add(new THREE.Vector3(0, 0.95, 0));
   rangingPole.castShadow = true;
-  scene.add(rangingPole);
+  boundary.add(rangingPole);
   disposables.push(
     ropeGeometry,
     ropeMaterial,
@@ -658,7 +773,94 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     poleMaterial,
   );
 
-  // Two viewpoints: above the plot, and standing at the rope at eye height.
+  // Number tags over the plants of this plot, matching the names in the records table.
+  const labels = new THREE.Group();
+  scene.add(labels);
+  for (const plant of plants) {
+    const p = plant.placed;
+    // Saplings stay unlabelled: there are often more than twenty, and their tags hide the trees.
+    if (p.group !== "focus") continue;
+    const text = `T${String(p.index + 1)}`;
+    const map = tagTexture(text);
+    const material = new THREE.SpriteMaterial({ map, depthTest: false, transparent: true });
+    const sprite = new THREE.Sprite(material);
+    sprite.position.set(p.at.x, p.at.y + p.tree.height + 0.5, p.at.z);
+    sprite.center.set(0.5, 0);
+    const size = 0.045;
+    sprite.scale.set(size * 2, size, 1);
+    sprite.material.sizeAttenuation = false;
+    sprite.renderOrder = 10;
+    labels.add(sprite);
+    disposables.push(map, material);
+  }
+
+  // Colour by each plant's share of the plot's largest structure value (diameter squared times
+  // height). This is the measured index, not biomass or carbon.
+  const structureOf = (t: TwinTree): number => t.dbh * t.dbh * t.height;
+  const largest = Math.max(
+    ...plants.filter((p) => p.placed.group !== "context").map((p) => structureOf(p.placed.tree)),
+    1,
+  );
+  let structureOn = false;
+  const paint = (): void => {
+    for (const plant of plants) {
+      if (plant.placed.group === "context") continue;
+      if (structureOn) {
+        const c = scaleColour(structureOf(plant.placed.tree) / largest);
+        plant.leaves.color.copy(c).lerp(new THREE.Color("#ffffff"), 0.1);
+        plant.leaves.emissive.copy(c).multiplyScalar(0.45);
+      } else {
+        plant.leaves.color.copy(plant.colour);
+        plant.leaves.emissive.copy(plant.glow);
+      }
+    }
+  };
+
+  // The selected plant: a ring on the mud around its stem.
+  const markerGeometry = new THREE.RingGeometry(0.85, 1, 48);
+  markerGeometry.rotateX(-Math.PI / 2);
+  const markerMaterial = new THREE.MeshBasicMaterial({
+    color: "#c8f04a",
+    transparent: true,
+    opacity: 0.95,
+    depthTest: false,
+    side: THREE.DoubleSide,
+  });
+  const marker = new THREE.Mesh(markerGeometry, markerMaterial);
+  marker.renderOrder = 9;
+  marker.visible = false;
+  scene.add(marker);
+  disposables.push(markerGeometry, markerMaterial);
+  let selected: Placed | null = null;
+  let hovered: Placed | null = null;
+  // Stems glow green when selected and amber under the pointer.
+  const glow = (): void => {
+    for (const plant of plants) {
+      const p = plant.placed;
+      plant.wood.emissive.setHex(p === selected ? 0x2a3a00 : p === hovered ? 0x3a2a00 : 0x000000);
+    }
+  };
+  const toPicked = (p: Placed): Picked => ({
+    kind: p.group === "focus" ? "tree" : p.group,
+    index: p.index,
+    name: p.name,
+    tree: p.tree,
+  });
+  const choose = (p: Placed | null): void => {
+    selected = p;
+    glow();
+    if (p === null) {
+      marker.visible = false;
+    } else {
+      const radius = Math.max(0.6, p.tree.dbh / 100 + 0.45);
+      marker.scale.set(radius, 1, radius);
+      marker.position.set(p.at.x, Math.max(p.at.y, water) + 0.05, p.at.z);
+      marker.visible = true;
+    }
+    options.onSelect(p === null ? null : toPicked(p));
+  };
+
+  // Viewpoints: a drone above and to one side, a person at the rope, and straight down.
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1200);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -666,37 +868,81 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   controls.maxDistance = 180;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
   controls.listenToKeyEvents(renderer.domElement);
-  const view = (name: View): void => {
-    if (name === "overview") {
-      // A drone's view: high and to one side, looking down across the plot at about 30 degrees.
-      const reach = Math.max(ring * 2.25, tallest * 1.5);
+
+  let now = 0;
+  let flight: {
+    readonly from: THREE.Vector3;
+    readonly to: THREE.Vector3;
+    readonly fromTarget: THREE.Vector3;
+    readonly toTarget: THREE.Vector3;
+    readonly start: number;
+  } | null = null;
+  const fly = (to: THREE.Vector3, target: THREE.Vector3): void => {
+    if (options.reducedMotion) {
+      camera.position.copy(to);
+      controls.target.copy(target);
+      controls.update();
+      return;
+    }
+    flight = {
+      from: camera.position.clone(),
+      to,
+      fromTarget: controls.target.clone(),
+      toTarget: target,
+      start: now,
+    };
+  };
+  controls.addEventListener("start", () => {
+    flight = null;
+  });
+
+  const seaward = new THREE.Vector3(Math.cos(terrain.seaward), 0, Math.sin(terrain.seaward));
+  const placeView = (name: View, animate: boolean): void => {
+    let to: THREE.Vector3;
+    let target: THREE.Vector3;
+    if (name === "aerial") {
+      // High and to one side, looking down across the plot at about 30 degrees.
+      // A tall narrow screen needs the drone further back to keep the whole plot in frame.
+      const narrow = camera.aspect < 1 ? Math.pow(1 / camera.aspect, 0.8) : 1;
+      const reach = Math.max(ring * 2.25, tallest * 1.5) * narrow;
       const pitch = THREE.MathUtils.degToRad(30);
       const lookY = tallest * 0.24;
-      camera.position.set(
+      to = new THREE.Vector3(
         Math.cos(viewAngle) * reach * Math.cos(pitch),
         lookY + reach * Math.sin(pitch),
         Math.sin(viewAngle) * reach * Math.cos(pitch),
       );
-      controls.target.set(0, lookY, 0);
+      target = new THREE.Vector3(0, lookY, 0);
       camera.fov = 50;
-    } else {
+    } else if (name === "ground") {
       const edge = ring + 0.6;
       const x = Math.cos(viewAngle) * edge;
       const z = Math.sin(viewAngle) * edge;
-      camera.position.set(x, Math.max(groundAt(x, z), water) + 1.6, z);
-      controls.target.set(0, 3.2, 0);
+      to = new THREE.Vector3(x, Math.max(groundAt(x, z), water) + 1.6, z);
+      target = new THREE.Vector3(0, 3.2, 0);
       camera.fov = 62;
+    } else {
+      // Straight down with north up: the camera sits a hair to the seaward (south) side.
+      camera.fov = 50;
+      const fit = camera.aspect < 1 ? 1 / camera.aspect : 1;
+      const height = (ring * 1.45 * fit) / Math.tan(THREE.MathUtils.degToRad(25)) + tallest;
+      to = new THREE.Vector3(0, height, 0).addScaledVector(seaward, 0.01);
+      target = new THREE.Vector3(0, 0, 0);
     }
     camera.updateProjectionMatrix();
-    controls.update();
+    if (animate) {
+      fly(to, target);
+    } else {
+      camera.position.copy(to);
+      controls.target.copy(target);
+      controls.update();
+    }
   };
-  view("overview");
 
-  // Pointer: name the tree under it and light its stem.
+  // Pointer: name the plant under it on hover, select it on a click that is not a drag.
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
-  let lit: THREE.MeshStandardMaterial | null = null;
-  const onMove = (event: PointerEvent): void => {
+  const pick = (event: PointerEvent): Placed | null => {
     const box = renderer.domElement.getBoundingClientRect();
     pointer.set(
       ((event.clientX - box.left) / box.width) * 2 - 1,
@@ -706,56 +952,166 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const hit = raycaster
       .intersectObjects([...pickable.keys()], false)
       .find((h) => h.object.parent?.parent?.visible !== false);
-    const material = hit === undefined ? undefined : highlight.get(hit.object);
-    if (lit !== null && lit !== material) lit.emissive.setHex(0x000000);
-    lit = material ?? null;
-    if (lit !== null) lit.emissive.setHex(0x3a2a00);
-    options.onHover(hit === undefined ? null : (pickable.get(hit.object) ?? null));
+    return hit === undefined ? null : (pickable.get(hit.object) ?? null);
   };
-  renderer.domElement.addEventListener("pointermove", onMove);
+  const onMove = (event: PointerEvent): void => {
+    if (event.buttons !== 0) return;
+    const p = pick(event);
+    if (p === hovered) return;
+    hovered = p;
+    glow();
+    renderer.domElement.style.cursor = p === null ? "" : "pointer";
+    options.onHover(p === null ? null : toPicked(p));
+  };
+  let down: { x: number; y: number } | null = null;
+  const onDown = (event: PointerEvent): void => {
+    down = { x: event.clientX, y: event.clientY };
+  };
+  const onUp = (event: PointerEvent): void => {
+    if (down === null) return;
+    const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y);
+    down = null;
+    if (moved > 5) return;
+    choose(pick(event));
+  };
+  const onLeave = (): void => {
+    hovered = null;
+    glow();
+    options.onHover(null);
+  };
+  const canvas = renderer.domElement;
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointerleave", onLeave);
 
+  let width = 1;
+  let height = 1;
   const resize = (): void => {
-    const { width, height } = host.getBoundingClientRect();
+    const box = host.getBoundingClientRect();
+    width = Math.max(box.width, 1);
+    height = Math.max(box.height, 1);
     renderer.setSize(width, height);
-    camera.aspect = width / Math.max(height, 1);
+    camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   resize();
+  placeView("aerial", false);
+
+  // What the page needs each frame: the compass, the scale bar and the tag of the selection.
+  const north = seaward.clone().negate();
+  const forward = new THREE.Vector3();
+  const anchor = new THREE.Vector3();
+  const report = (): void => {
+    forward.subVectors(controls.target, camera.position);
+    forward.y = 0;
+    // Looking straight down, the top view keeps north up.
+    let northAngle = 0;
+    if (forward.lengthSq() > 1e-6) {
+      forward.normalize();
+      northAngle = Math.atan2(north.z * forward.x - north.x * forward.z, forward.dot(north));
+    }
+    const reach = camera.position.distanceTo(controls.target);
+    const span = 2 * reach * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    let tag: FrameState["tag"] = null;
+    if (selected !== null) {
+      anchor.set(selected.at.x, selected.at.y + selected.tree.height, selected.at.z);
+      anchor.project(camera);
+      if (anchor.z < 1 && Math.abs(anchor.x) < 1.1 && Math.abs(anchor.y) < 1.1) {
+        tag = { x: ((anchor.x + 1) / 2) * width, y: ((1 - anchor.y) / 2) * height };
+      }
+    }
+    options.onFrame({ north: northAngle, metresPerPixel: span / height, tag });
+  };
 
   const timer = new THREE.Timer();
   const waterTime = waterMesh.material.uniforms.time;
   let frame = 0;
   const loop = (): void => {
     timer.update();
-    const t = timer.getElapsed();
+    now = timer.getElapsed();
     if (!options.reducedMotion) {
-      time.value = t;
-      if (waterTime !== undefined) waterTime.value = t * 0.4;
+      time.value = now;
+      if (waterTime !== undefined) waterTime.value = now * 0.4;
+    }
+    if (flight !== null) {
+      const k = THREE.MathUtils.smoothstep(Math.min((now - flight.start) / 0.9, 1), 0, 1);
+      camera.position.lerpVectors(flight.from, flight.to, k);
+      controls.target.lerpVectors(flight.fromTarget, flight.toTarget, k);
+      if (k >= 1) flight = null;
     }
     controls.update();
     renderer.render(scene, camera);
+    report();
     frame = requestAnimationFrame(loop);
   };
   loop();
 
+  const layers: Record<Exclude<Layer, "structure">, THREE.Object3D> = {
+    boundary,
+    labels,
+    context: groups.context,
+    surroundings,
+  };
+
   return {
-    setContext(show: boolean) {
-      groups.context.visible = show;
+    setLayer(layer, on) {
+      if (layer === "structure") {
+        structureOn = on;
+        paint();
+      } else {
+        layers[layer].visible = on;
+      }
     },
-    view,
+    view(name) {
+      placeView(name, true);
+    },
+    locate(kind, index) {
+      const p = placed.find(
+        (x) => x.index === index && x.group === (kind === "tree" ? "focus" : "sapling"),
+      );
+      if (p === undefined) return;
+      choose(p);
+      const target = new THREE.Vector3(p.at.x, p.at.y + p.tree.height * 0.45, p.at.z);
+      const away = new THREE.Vector3().subVectors(camera.position, controls.target).setY(0);
+      if (away.lengthSq() < 1e-6) away.copy(seaward).negate();
+      away.normalize();
+      // From outside and above the crowns, so the stem is not hidden behind its neighbours.
+      const reach = Math.max(p.tree.height * 2.2, 7);
+      const to = target
+        .clone()
+        .addScaledVector(away, reach)
+        .add(new THREE.Vector3(0, reach * 0.75, 0));
+      fly(to, target);
+    },
+    clearSelection() {
+      choose(null);
+    },
+    zoom(factor) {
+      const offset = new THREE.Vector3().subVectors(camera.position, controls.target);
+      const length = THREE.MathUtils.clamp(
+        offset.length() * factor,
+        controls.minDistance,
+        controls.maxDistance,
+      );
+      fly(controls.target.clone().add(offset.setLength(length)), controls.target.clone());
+    },
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      renderer.domElement.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointerleave", onLeave);
       controls.dispose();
       for (const d of disposables) d.dispose();
       scene.traverse((o) => {
         if (o instanceof THREE.InstancedMesh) o.dispose();
       });
       renderer.dispose();
-      renderer.domElement.remove();
+      canvas.remove();
     },
   };
 }

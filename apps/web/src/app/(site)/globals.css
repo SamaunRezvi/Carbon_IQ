@@ -187,61 +187,6 @@
   }
 }
 
-/* The plot twin component is shared with the classic pages and uses these class names. */
-@layer components {
-  .twin {
-    position: relative;
-    height: clamp(26rem, 62vh, 40rem);
-    overflow: hidden;
-    border-radius: var(--radius-xl);
-    background: var(--muted);
-    box-shadow: 0 0 0 1px var(--border);
-  }
-  .twin canvas {
-    display: block;
-  }
-  .twin-note {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    text-align: center;
-    color: var(--muted-foreground);
-  }
-  .twin-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    margin-top: 0.75rem;
-    font-size: 0.875rem;
-    color: var(--muted-foreground);
-  }
-  .twin-views {
-    display: flex;
-    gap: 0.5rem;
-  }
-  .twin-views button {
-    height: 2rem;
-    padding: 0 0.75rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
-    background: var(--background);
-    color: var(--foreground);
-    font-size: 0.875rem;
-    cursor: pointer;
-  }
-  .twin-views button:hover:not(:disabled) {
-    background: var(--muted);
-  }
-  .twin-views button:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-}
-
 /* Map container and popup, used by the plot map component. */
 @layer components {
   .map {

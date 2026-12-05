@@ -1,0 +1,744 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import {
+  Crosshair,
+  Footprints,
+  Maximize,
+  Minimize,
+  Mountain,
+  Palette,
+  Plane,
+  RotateCcw,
+  ScanLine,
+  Tag,
+  Trees,
+  Fence,
+  X,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
+import { BasisBadge, Split } from "@/components/site/bits";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { localName } from "@/lib/local-names";
+import { cn } from "@/lib/utils";
+import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
+
+export interface PlotFacts {
+  readonly id: string;
+  readonly site: string;
+  readonly position: string | null;
+  readonly ageYears: number | null;
+  readonly surveyedAt: string | null;
+  readonly structureIndex: number;
+}
+
+export interface Estimate {
+  readonly point: number;
+  readonly lower: number;
+  readonly haircut: number;
+}
+
+export interface Source {
+  readonly title: string;
+  readonly attribution: string;
+  readonly licence: string;
+  readonly url: string;
+}
+
+interface Props {
+  readonly plot: PlotFacts;
+  readonly trees: readonly TwinTree[];
+  readonly saplings: readonly TwinTree[];
+  readonly context: readonly TwinTree[];
+  readonly estimate: Estimate | null;
+  readonly source: Source;
+}
+
+const VIEWS: readonly { view: View; label: string; icon: LucideIcon; caption: string }[] = [
+  { view: "aerial", label: "Aerial", icon: Plane, caption: "Drone height, whole plot" },
+  { view: "ground", label: "Ground", icon: Footprints, caption: "Eye height at the rope" },
+  { view: "top", label: "Top", icon: ScanLine, caption: "Straight down, north up" },
+];
+
+const LAYERS: readonly { layer: Layer; label: string; icon: LucideIcon; start: boolean }[] = [
+  { layer: "boundary", label: "Plot boundary", icon: Fence, start: true },
+  { layer: "labels", label: "Tree labels", icon: Tag, start: true },
+  { layer: "structure", label: "Structure index colour", icon: Palette, start: false },
+  { layer: "context", label: "Trees from other plots", icon: Trees, start: true },
+  { layer: "surroundings", label: "Drawn surroundings", icon: Mountain, start: true },
+];
+
+const STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100, 200];
+const whole = (v: number): string => Math.round(v).toLocaleString("en");
+const structureOf = (t: TwinTree): number => t.dbh * t.dbh * t.height;
+const shortName = (p: Picked): string =>
+  p.kind === "context" ? "Other plot" : `${p.kind === "tree" ? "T" : "S"}${String(p.index + 1)}`;
+
+export function TwinWorkspace({ plot, trees, saplings, context, estimate, source }: Props) {
+  const frame = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const twin = useRef<Twin | null>(null);
+  const tagRef = useRef<HTMLDivElement>(null);
+  const needle = useRef<HTMLDivElement>(null);
+  const scaleBar = useRef<HTMLDivElement>(null);
+  const scaleText = useRef<HTMLSpanElement>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const [view, setView] = useState<View>("aerial");
+  const [hover, setHover] = useState<Picked | null>(null);
+  const [selected, setSelected] = useState<Picked | null>(null);
+  const [full, setFull] = useState(false);
+  const [layers, setLayers] = useState<Record<Layer, boolean>>(
+    () =>
+      Object.fromEntries(LAYERS.map((l) => [l.layer, l.start])) as unknown as Record<
+        Layer,
+        boolean
+      >,
+  );
+
+  // Written straight to the DOM: this runs every frame and must not re-render the page.
+  const onFrame = useCallback((state: FrameState) => {
+    if (needle.current !== null)
+      needle.current.style.transform = `rotate(${String(state.north)}rad)`;
+    const metres =
+      [...STEPS].reverse().find((s) => s / state.metresPerPixel <= 110) ?? STEPS[0] ?? 1;
+    if (scaleBar.current !== null) {
+      scaleBar.current.style.width = `${String(Math.round(metres / state.metresPerPixel))}px`;
+    }
+    if (scaleText.current !== null) {
+      const text = `${String(metres)} m`;
+      if (scaleText.current.textContent !== text) scaleText.current.textContent = text;
+    }
+    const tag = tagRef.current;
+    if (tag !== null) {
+      if (state.tag === null) {
+        tag.style.visibility = "hidden";
+      } else {
+        tag.style.visibility = "visible";
+        tag.style.transform = `translate(${String(state.tag.x)}px, ${String(state.tag.y)}px)`;
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const element = host.current;
+    if (element === null) return;
+    const life = { cancelled: false };
+    setStatus("loading");
+    setSelected(null);
+    setView("aerial");
+
+    const light =
+      window.matchMedia("(pointer: coarse)").matches || navigator.hardwareConcurrency <= 4;
+    // Three.js and the photographed textures load only on this page, after the rest of it.
+    Promise.all([import("@/lib/twin/scene"), import("@/lib/twin/assets")])
+      .then(async ([{ createTwin }, { loadAssets }]) => {
+        const assets = await loadAssets(light);
+        if (life.cancelled) return;
+        twin.current = createTwin(element, {
+          plotId: plot.id,
+          site: plot.site,
+          trees,
+          saplings,
+          context,
+          position: plot.position,
+          onHover: setHover,
+          onSelect: setSelected,
+          onFrame,
+          reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+          light,
+          assets,
+        });
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!life.cancelled) setStatus("failed");
+      });
+
+    return () => {
+      life.cancelled = true;
+      twin.current?.dispose();
+      twin.current = null;
+    };
+  }, [plot.id, plot.site, plot.position, trees, saplings, context, onFrame]);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    for (const l of LAYERS) twin.current?.setLayer(l.layer, layers[l.layer]);
+  }, [layers, status]);
+
+  useEffect(() => {
+    const change = (): void => {
+      setFull(document.fullscreenElement === frame.current);
+    };
+    document.addEventListener("fullscreenchange", change);
+    return () => {
+      document.removeEventListener("fullscreenchange", change);
+    };
+  }, []);
+
+  const ready = status === "ready";
+  const go = (v: View): void => {
+    setView(v);
+    twin.current?.view(v);
+  };
+  const locate = (kind: "tree" | "sapling", index: number): void => {
+    twin.current?.locate(kind, index);
+    frame.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+  const toggleFull = (): void => {
+    if (document.fullscreenElement === null) void frame.current?.requestFullscreen();
+    else void document.exitFullscreen();
+  };
+
+  const own = [...trees, ...saplings];
+  const largest = Math.max(...own.map(structureOf), 1);
+  const species = new Map<string, number>();
+  for (const t of own) species.set(t.species, (species.get(t.species) ?? 0) + 1);
+  const ranked = [...species].sort((a, b) => b[1] - a[1]);
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)_21rem]">
+        {/* Views and layers */}
+        <aside className="order-2 space-y-6 lg:order-1">
+          <Card className="gap-2 p-4">
+            <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              View
+            </h2>
+            <ul className="space-y-1">
+              {VIEWS.map(({ view: v, label, icon: Icon, caption }) => (
+                <li key={v}>
+                  <button
+                    type="button"
+                    disabled={!ready}
+                    aria-pressed={view === v}
+                    onClick={() => {
+                      go(v);
+                    }}
+                    className={cn(
+                      "flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm transition-colors disabled:opacity-50",
+                      view === v
+                        ? "bg-primary text-primary-foreground"
+                        : "hover:bg-accent hover:text-accent-foreground",
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>
+                      <span className="block font-medium">{label}</span>
+                      <span
+                        className={cn(
+                          "block text-xs",
+                          view === v ? "text-primary-foreground/75" : "text-muted-foreground",
+                        )}
+                      >
+                        {caption}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card className="gap-2 p-4">
+            <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Layers
+            </h2>
+            <ul className="space-y-1">
+              {LAYERS.filter((l) => l.layer !== "context" || context.length > 0).map(
+                ({ layer, label, icon: Icon }) => (
+                  <li key={layer}>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={layers[layer]}
+                      disabled={!ready}
+                      onClick={() => {
+                        setLayers((s) => ({ ...s, [layer]: !s[layer] }));
+                      }}
+                      className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
+                    >
+                      <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span className="flex-1">{label}</span>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+                          layers[layer] ? "bg-primary" : "bg-muted-foreground/30",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all",
+                            layers[layer] ? "left-4.5" : "left-0.5",
+                          )}
+                        />
+                      </span>
+                    </button>
+                  </li>
+                ),
+              )}
+            </ul>
+            {layers.structure && (
+              <div className="space-y-1 px-1 pt-2">
+                <div
+                  className="h-2.5 rounded-full"
+                  style={{
+                    background:
+                      "linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725)",
+                  }}
+                />
+                <p className="flex justify-between text-xs text-muted-foreground">
+                  <span>Smallest</span>
+                  <span>Largest in plot</span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Crowns coloured by stem diameter squared times height. An index of tree size, not
+                  biomass or carbon.
+                </p>
+              </div>
+            )}
+          </Card>
+        </aside>
+
+        {/* The scene */}
+        <section className="order-1 lg:order-2" aria-label={`3D view of plot ${plot.id}`}>
+          <div
+            ref={frame}
+            className={cn(
+              "relative overflow-hidden rounded-xl border bg-[#9aa3a8] shadow-sm",
+              full ? "h-screen rounded-none border-0" : "h-[62vh] min-h-[420px] lg:h-[70vh]",
+            )}
+          >
+            <div
+              ref={host}
+              className="absolute inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:outline-none"
+              role="img"
+              aria-label={`Three-dimensional view of the ${String(trees.length)} measured trees of plot ${plot.id}`}
+            />
+
+            {status !== "ready" && (
+              <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-white">
+                {status === "loading"
+                  ? "Building the plot"
+                  : "The 3D view could not start in this browser. The records below hold the same data."}
+              </p>
+            )}
+
+            <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2">
+              <Badge className="bg-primary/90 text-primary-foreground backdrop-blur">
+                3D digital twin
+              </Badge>
+              <Badge
+                variant="outline"
+                className="border-white/40 bg-black/45 text-white backdrop-blur"
+              >
+                Illustrative scene
+              </Badge>
+            </div>
+
+            <div className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-lg border bg-background/95 shadow-sm backdrop-blur">
+              {(
+                [
+                  ["Zoom in", ZoomIn, () => twin.current?.zoom(0.7)],
+                  ["Zoom out", ZoomOut, () => twin.current?.zoom(1.4)],
+                  [
+                    "Reset view",
+                    RotateCcw,
+                    () => {
+                      go(view);
+                    },
+                  ],
+                  [
+                    full ? "Leave full screen" : "Full screen",
+                    full ? Minimize : Maximize,
+                    toggleFull,
+                  ],
+                ] as const
+              ).map(([label, Icon, action]) => (
+                <button
+                  key={label}
+                  type="button"
+                  title={label}
+                  aria-label={label}
+                  disabled={!ready}
+                  onClick={() => {
+                    action();
+                  }}
+                  className="grid h-9 w-9 place-items-center border-b last:border-b-0 hover:bg-muted disabled:opacity-50"
+                >
+                  <Icon className="h-4 w-4" />
+                </button>
+              ))}
+            </div>
+
+            {/* Tag over the selected plant, moved by the scene each frame. */}
+            <div
+              ref={tagRef}
+              className="pointer-events-none absolute top-0 left-0"
+              style={{ visibility: "hidden" }}
+            >
+              {selected !== null && (
+                <div className="-translate-x-1/2 -translate-y-full pb-3">
+                  <div className="rounded-lg border bg-background/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
+                    <p className="font-semibold">
+                      <span className="mr-1.5 rounded bg-primary px-1.5 py-0.5 text-primary-foreground">
+                        {shortName(selected)}
+                      </span>
+                      <i>{selected.tree.species}</i>
+                    </p>
+                    <p className="mt-1 text-muted-foreground">
+                      Diameter {selected.tree.dbh} cm, height {selected.tree.height} m
+                    </p>
+                  </div>
+                  <div className="mx-auto h-3 w-px bg-white" />
+                  <div className="mx-auto -mt-px h-2 w-2 rounded-full bg-[#c8f04a] ring-2 ring-white" />
+                </div>
+              )}
+            </div>
+
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-lg border bg-background/95 text-sm shadow-sm backdrop-blur">
+              {VIEWS.map(({ view: v, label }) => (
+                <button
+                  key={v}
+                  type="button"
+                  disabled={!ready}
+                  aria-pressed={view === v}
+                  onClick={() => {
+                    go(v);
+                  }}
+                  className={cn(
+                    "px-3 py-1.5 disabled:opacity-50",
+                    view === v ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-md bg-black/45 px-2 py-1 text-white backdrop-blur sm:block">
+              <div
+                ref={scaleBar}
+                className="h-1.5 border-x-2 border-b-2 border-white"
+                style={{ width: 80 }}
+              />
+              <span ref={scaleText} className="text-xs">
+                10 m
+              </span>
+            </div>
+
+            <div
+              className="pointer-events-none absolute right-3 bottom-3 grid h-12 w-12 place-items-center rounded-full border bg-background/95 shadow-sm backdrop-blur"
+              title="North of the drawn scene. The seaward side is drawn to the south."
+            >
+              <div ref={needle} className="relative h-9 w-9">
+                <span className="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] leading-none font-bold text-red-600">
+                  N
+                </span>
+                <span className="absolute top-3 left-1/2 h-3 w-1 -translate-x-1/2 rounded-full bg-red-600" />
+                <span className="absolute top-6 left-1/2 h-3 w-1 -translate-x-1/2 rounded-full bg-muted-foreground/50" />
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+            <span aria-live="polite">
+              {hover === null
+                ? "Click a tree to read its record. Drag to turn, scroll to zoom."
+                : `${hover.name}: ${hover.tree.species}, ${String(hover.tree.dbh)} cm, ${String(hover.tree.height)} m`}
+            </span>
+            <span>Conceptual visualization. Measurements are real, positions are drawn.</span>
+          </p>
+        </section>
+
+        {/* Selected tree and plot evidence */}
+        <aside className="order-3 space-y-6">
+          {selected === null ? (
+            <Card className="gap-2 p-5">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Crosshair className="h-4 w-4 text-primary" /> Tree details
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Click a tree in the scene, or use Locate in the records below, to see what was
+                measured for it.
+              </p>
+            </Card>
+          ) : (
+            <TreeDetails
+              picked={selected}
+              share={structureOf(selected.tree) / largest}
+              plotId={plot.id}
+              source={source}
+              onClose={() => twin.current?.clearSelection()}
+              onLocate={
+                selected.kind === "context"
+                  ? null
+                  : () => {
+                      if (selected.kind !== "context") locate(selected.kind, selected.index);
+                    }
+              }
+            />
+          )}
+
+          <Card className="gap-4 p-5">
+            <h2 className="font-semibold">Plot evidence</h2>
+            <dl className="grid grid-cols-2 gap-3 text-sm">
+              <Fact
+                k="Stand age"
+                v={plot.ageYears === null ? "Not recorded" : `${String(plot.ageYears)} years`}
+              />
+              <Fact k="Tidal position" v={plot.position ?? "Not recorded"} />
+              <Fact k="Trees" v={String(trees.length)} />
+              <Fact k="Saplings" v={String(saplings.length)} />
+              <Fact k="Surveyed" v={plot.surveyedAt ?? "Not recorded"} />
+              <Fact k="Structure index" v={whole(plot.structureIndex)} />
+            </dl>
+            {estimate === null ? (
+              <p className="text-sm text-muted-foreground">
+                No stand age or tidal position was recorded for this plot, so it has no estimate and
+                no lower bound.
+              </p>
+            ) : (
+              <div className="space-y-3 border-t pt-4">
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground">Lower bound</p>
+                    <p className="text-2xl font-bold">{whole(estimate.lower)}</p>
+                  </div>
+                  <BasisBadge basis="Estimated" />
+                </div>
+                <Split
+                  estimate={estimate.point}
+                  lower={estimate.lower}
+                  label="Conservative share"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Structure index units, not tonnes of carbon. Estimate {whole(estimate.point)}.
+                </p>
+              </div>
+            )}
+            <Button variant="outline" asChild>
+              <a href="#records">Open plot records</a>
+            </Button>
+          </Card>
+        </aside>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <Card className="gap-3 p-5">
+          <h2 className="font-semibold">Field records</h2>
+          <ul className="space-y-1.5 text-sm text-muted-foreground">
+            <li>
+              <b className="text-foreground">{trees.length}</b> trees and{" "}
+              <b className="text-foreground">{saplings.length}</b> saplings measured
+            </li>
+            <li>Survey date: {plot.surveyedAt ?? "not recorded"}</li>
+            <li>Recorded for each plant: species, stem diameter, height</li>
+            <li>Not in the survey: where each plant stands, crown size, photographs</li>
+          </ul>
+        </Card>
+
+        <Card className="gap-3 p-5">
+          <h2 className="font-semibold">Species inventory</h2>
+          <ul className="space-y-2 text-sm">
+            {ranked.map(([name, n]) => (
+              <li key={name}>
+                <p className="flex justify-between gap-2">
+                  <span>
+                    <i>{name}</i>
+                    {localName(name) !== null && (
+                      <span className="text-muted-foreground"> ({localName(name)})</span>
+                    )}
+                  </span>
+                  <span className="font-medium">{n}</span>
+                </p>
+                <div className="mt-1 h-1.5 rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-primary"
+                    style={{ width: `${String((n / Math.max(own.length, 1)) * 100)}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card className="gap-3 p-5">
+          <h2 className="font-semibold">Methodology</h2>
+          <p className="text-sm text-muted-foreground">
+            The structure index adds up diameter squared times height over the plot. It describes
+            tree size and is not a carbon amount. The estimate comes from a model of stand age,
+            tidal position and location fitted on other sites, and the lower bound is the value the
+            plot is expected to meet nine times in ten. Only the lower bound could back a credit.
+          </p>
+          <Button variant="outline" size="sm" asChild className="self-start">
+            <a href="/estimates">How the bound is checked</a>
+          </Button>
+        </Card>
+
+        <Card className="gap-3 p-5">
+          <h2 className="font-semibold">Source and provenance</h2>
+          <p className="text-sm text-muted-foreground">
+            {source.title}, {source.attribution} {source.licence}.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Drawn, not measured: tree positions, branches and crowns (a typical form for each
+            species), roots, mud, water level (set by tidal position) and the creek. Sky and
+            textures: Poly Haven, CC0.
+          </p>
+          <Button variant="outline" size="sm" asChild className="self-start">
+            <a href={source.url} target="_blank" rel="noreferrer">
+              Open the dataset
+            </a>
+          </Button>
+        </Card>
+      </div>
+
+      <Card id="records" className="scroll-mt-24 gap-3 p-5">
+        <h2 className="font-semibold">
+          Tree records ({trees.length} trees, {saplings.length} saplings)
+        </h2>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Tag</TableHead>
+              <TableHead>Species</TableHead>
+              <TableHead className="hidden sm:table-cell">Local name</TableHead>
+              <TableHead className="text-right">Diameter (cm)</TableHead>
+              <TableHead className="text-right">Height (m)</TableHead>
+              <TableHead className="text-right">
+                <span className="sr-only">Locate</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {(
+              [
+                ...trees.map((t, i) => ({ t, kind: "tree" as const, i })),
+                ...saplings.map((t, i) => ({ t, kind: "sapling" as const, i })),
+              ] as const
+            ).map(({ t, kind, i }) => {
+              const tag = `${kind === "tree" ? "T" : "S"}${String(i + 1)}`;
+              const active = selected?.kind === kind && selected.index === i;
+              return (
+                <TableRow key={tag} id={tag} className={cn(active && "bg-accent/40")}>
+                  <TableCell className="font-mono">{tag}</TableCell>
+                  <TableCell>
+                    <i>{t.species}</i>
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    {localName(t.species) ?? ""}
+                  </TableCell>
+                  <TableCell className="text-right">{t.dbh}</TableCell>
+                  <TableCell className="text-right">{t.height}</TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={!ready}
+                      onClick={() => {
+                        locate(kind, i);
+                      }}
+                    >
+                      <Crosshair /> Locate
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+      </Card>
+    </div>
+  );
+}
+
+function Fact({ k, v }: { readonly k: string; readonly v: string }) {
+  return (
+    <div>
+      <dt className="text-xs text-muted-foreground">{k}</dt>
+      <dd className="font-medium">{v}</dd>
+    </div>
+  );
+}
+
+function TreeDetails({
+  picked,
+  share,
+  plotId,
+  source,
+  onClose,
+  onLocate,
+}: {
+  readonly picked: Picked;
+  readonly share: number;
+  readonly plotId: string;
+  readonly source: Source;
+  readonly onClose: () => void;
+  readonly onLocate: (() => void) | null;
+}) {
+  const { tree } = picked;
+  const local = localName(tree.species);
+  const own = picked.kind !== "context";
+  return (
+    <Card className="gap-4 p-5">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-xs text-muted-foreground">
+            {own ? `${picked.name}, plot ${plotId}` : picked.name}
+          </p>
+          <h2 className="text-lg font-semibold">
+            <i>{tree.species}</i>
+          </h2>
+          {local !== null && <p className="text-sm text-muted-foreground">Local name: {local}</p>}
+        </div>
+        <button
+          type="button"
+          aria-label="Close tree details"
+          onClick={onClose}
+          className="rounded-md p-1 text-muted-foreground hover:bg-muted"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+      <dl className="grid grid-cols-2 gap-3 text-sm">
+        <Fact k="Stem diameter at 1.3 m" v={`${String(tree.dbh)} cm`} />
+        <Fact k="Height" v={`${String(tree.height)} m`} />
+        <Fact k="Structure value" v={whole(structureOf(tree))} />
+        {own && <Fact k="Of largest in plot" v={`${(share * 100).toFixed(0)}%`} />}
+      </dl>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <BasisBadge basis="Measured" /> species, diameter, height
+        <BasisBadge basis="Drawn" /> position and shape
+      </div>
+      <p className="text-xs text-muted-foreground">Source: {source.title}</p>
+      {own && (
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <a href={`#${picked.kind === "tree" ? "T" : "S"}${String(picked.index + 1)}`}>
+              View record
+            </a>
+          </Button>
+          {onLocate !== null && (
+            <Button size="sm" onClick={onLocate}>
+              <Crosshair /> Locate in plot
+            </Button>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}

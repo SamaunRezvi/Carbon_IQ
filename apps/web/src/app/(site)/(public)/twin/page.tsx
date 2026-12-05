@@ -1,39 +1,25 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { BasisBadge, Split } from "@/components/site/bits";
+import { Box, ChevronRight, LayoutDashboard, Map, ScrollText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { PlotTwin } from "@/components/PlotTwin";
-import { percent, report, whole } from "@/lib/estimates";
+import { TwinWorkspace } from "@/components/twin/TwinWorkspace";
+import { report } from "@/lib/estimates";
 import { plots } from "@/lib/plots";
 import { saplingsOf, treesOf } from "@/lib/trees";
 
 const CONTEXT_LIMIT = 90;
 
-const MODES = [
-  { name: "Drone", live: true },
-  { name: "Field walk", live: true },
-  { name: "Inspect", live: false },
-  { name: "Carbon", live: false },
-  { name: "Underground", live: false },
-  { name: "Time", live: false },
-  { name: "Evidence", live: false },
+const TABS = [
+  { href: "/dashboard/auditor", label: "Workspace", icon: LayoutDashboard },
+  { href: "/map", label: "Map", icon: Map },
+  { href: "/twin", label: "Plot twin", icon: Box },
+  { href: "/estimates", label: "Estimates", icon: ScrollText },
 ] as const;
 
 interface Props {
   readonly searchParams: Promise<{ plot?: string }>;
 }
 
-export default async function PreviewTwin({ searchParams }: Props) {
+export default async function TwinPage({ searchParams }: Props) {
   const { plot: asked } = await searchParams;
   const all = plots.features.map((f) => f.properties).filter((p) => treesOf(p.id).length > 0);
   const chosen = all.find((p) => p.id === asked) ?? all.find((p) => p.id === "WT5P1SP1") ?? all[0];
@@ -45,16 +31,13 @@ export default async function PreviewTwin({ searchParams }: Props) {
     .filter((p) => p.site === chosen.site && p.id !== chosen.id)
     .flatMap((p) => treesOf(p.id))
     .slice(0, CONTEXT_LIMIT);
-  const estimate = report.plots.find((p) => p.id === chosen.id);
+  const estimate = report.plots.find((p) => p.id === chosen.id) ?? null;
   const sites = [...new Set(all.map((p) => p.site))].sort();
-  const species = new Map<string, number>();
-  for (const t of [...trees, ...saplings])
-    species.set(t.species, (species.get(t.species) ?? 0) + 1);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[96rem] px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
       <nav
-        className="mb-6 flex items-center gap-1 text-sm text-muted-foreground"
+        className="mb-4 flex items-center gap-1 text-sm text-muted-foreground"
         aria-label="Breadcrumb"
       >
         <Link href="/" className="hover:text-primary">
@@ -97,166 +80,51 @@ export default async function PreviewTwin({ searchParams }: Props) {
         </form>
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2" aria-label="Viewing modes">
-        {MODES.map((m) => (
-          <Badge
-            key={m.name}
-            variant={m.live ? "default" : "outline"}
-            className="h-7 px-3 text-sm font-normal"
+      <TwinWorkspace
+        plot={{
+          id: chosen.id,
+          site: chosen.site,
+          position: chosen.position,
+          ageYears: chosen.ageYears,
+          surveyedAt: chosen.surveyedAt,
+          structureIndex: chosen.structureIndex,
+        }}
+        trees={trees}
+        saplings={saplings}
+        context={context}
+        estimate={
+          estimate === null
+            ? null
+            : { point: estimate.point, lower: estimate.lower, haircut: estimate.haircut }
+        }
+        source={{
+          title: plots.source.title,
+          attribution: plots.source.attribution,
+          licence: plots.source.licence,
+          url: plots.source.url,
+        }}
+      />
+
+      <nav
+        aria-label="Sections"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background/95 backdrop-blur lg:hidden"
+      >
+        {TABS.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={href === "/twin" ? "page" : undefined}
+            className={
+              href === "/twin"
+                ? "flex flex-col items-center gap-1 py-2 text-xs font-medium text-primary"
+                : "flex flex-col items-center gap-1 py-2 text-xs text-muted-foreground"
+            }
           >
-            {m.name}
-            {m.live ? "" : " (planned)"}
-          </Badge>
+            <Icon className="h-5 w-5" />
+            {label}
+          </Link>
         ))}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <PlotTwin
-          plotId={chosen.id}
-          trees={trees}
-          saplings={saplings}
-          context={context}
-          position={chosen.position}
-        />
-
-        <div className="space-y-6">
-          <Card className="gap-3 p-6">
-            <h2 className="text-lg font-semibold">Plot evidence</h2>
-            <Table>
-              <TableBody>
-                <Row k="Site" v={chosen.site} />
-                <Row
-                  k="Stand age"
-                  v={chosen.ageYears === null ? "not recorded" : `${String(chosen.ageYears)} years`}
-                />
-                <Row k="Tidal position" v={chosen.position ?? "not recorded"} />
-                <Row k="Surveyed" v={chosen.surveyedAt ?? "not recorded"} />
-                <Row
-                  k="Trees and saplings"
-                  v={
-                    <span className="inline-flex items-center gap-2">
-                      {trees.length} and {saplings.length} <BasisBadge basis="Measured" />
-                    </span>
-                  }
-                />
-                <Row
-                  k="Structure index"
-                  v={
-                    <span className="inline-flex items-center gap-2">
-                      {whole(chosen.structureIndex)} <BasisBadge basis="Measured" />
-                    </span>
-                  }
-                />
-              </TableBody>
-            </Table>
-          </Card>
-
-          <Card className="gap-3 p-6">
-            <h2 className="text-lg font-semibold">Estimate and credit</h2>
-            {estimate === undefined ? (
-              <p className="text-sm text-muted-foreground">
-                This plot has no stand age or tidal position, so it was not modelled.
-              </p>
-            ) : (
-              <>
-                <Split
-                  estimate={estimate.point}
-                  lower={estimate.lower}
-                  label="Creditable part against withheld part"
-                />
-                <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  <BasisBadge basis="Estimated" /> Estimate {whole(estimate.point)}, withheld{" "}
-                  {percent(estimate.haircut)}. These are structure index units, not tonnes of
-                  carbon.
-                </p>
-              </>
-            )}
-          </Card>
-
-          <Card className="gap-3 p-6">
-            <h2 className="text-lg font-semibold">Species inventory</h2>
-            <Table>
-              <TableBody>
-                {[...species].map(([name, n]) => (
-                  <Row key={name} k={name} v={String(n)} />
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
-
-          <Card className="gap-3 p-6">
-            <h2 className="text-lg font-semibold">Source and provenance</h2>
-            <p className="text-sm text-muted-foreground">
-              {plots.source.title}, {plots.source.attribution} {plots.source.licence}.
-            </p>
-            <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <BasisBadge basis="Drawn" /> Tree positions, crowns, leaves, ground and water are
-              drawn, not part of the survey.
-            </p>
-          </Card>
-        </div>
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card className="gap-3 p-6">
-          <h2 className="text-lg font-semibold">What is measured and what is drawn</h2>
-          <p className="text-sm text-muted-foreground">
-            <b className="text-foreground">Measured, from the survey:</b> the species, stem diameter
-            and height of every tree and sapling, and where the plot is on the map.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            <b className="text-foreground">Drawn, not measured:</b> where each tree stands inside
-            the plot, the branches, crowns and leaves (a typical form for the species), the
-            breathing roots, the mud surface, the stain on lower stems, and the water, which is set
-            by tidal position because the survey did not record the tide. The ferns, creek-bank
-            grass and fallen branches come from scanned models. The sky, mud, bark and leaves are
-            photographs, so they show what such things look like, not this plot.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Trees outside the rope were measured in other plots of the same site and are placed only
-            for context. The yellow band at 1.3 m on each stem and the orange tape on stakes are
-            drawn survey marks. The red and white pole is 2 m. Sky and textures: Poly Haven, CC0.
-          </p>
-        </Card>
-
-        <Card className="gap-3 p-6">
-          <h2 className="text-lg font-semibold">
-            Tree records ({trees.length} trees, {saplings.length} saplings)
-          </h2>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Plant</TableHead>
-                <TableHead>Species</TableHead>
-                <TableHead className="text-right">Diameter (cm)</TableHead>
-                <TableHead className="text-right">Height (m)</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {[
-                ...trees.map((t, i) => ({ ...t, name: `Tree ${String(i + 1)}` })),
-                ...saplings.map((t, i) => ({ ...t, name: `Sapling ${String(i + 1)}` })),
-              ].map((t) => (
-                <TableRow key={t.name}>
-                  <TableCell>{t.name}</TableCell>
-                  <TableCell>{t.species}</TableCell>
-                  <TableCell className="text-right">{t.dbh}</TableCell>
-                  <TableCell className="text-right">{t.height}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
-      </div>
+      </nav>
     </div>
-  );
-}
-
-function Row({ k, v }: { readonly k: string; readonly v: React.ReactNode }) {
-  return (
-    <TableRow>
-      <TableCell className="text-muted-foreground">{k}</TableCell>
-      <TableCell className="text-right">{v}</TableCell>
-    </TableRow>
   );
 }
