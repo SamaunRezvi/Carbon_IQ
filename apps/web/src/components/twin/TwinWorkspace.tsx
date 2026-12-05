@@ -530,9 +530,14 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
                 </p>
               </div>
             )}
-            <Button variant="outline" asChild>
-              <a href="#records">Open plot records</a>
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="outline" asChild>
+                <a href="#records">Plot records</a>
+              </Button>
+              <Button variant="outline" asChild>
+                <a href={`/map?plot=${plot.id}`}>Show on map</a>
+              </Button>
+            </div>
           </Card>
         </aside>
       </div>
