@@ -24,6 +24,8 @@ import {
   ScanLine,
   Tag,
   Trees,
+  Volume2,
+  VolumeX,
   Fence,
   X,
   ZoomIn,
@@ -44,7 +46,8 @@ import {
 import { localName } from "@/lib/local-names";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
-import { storyOf } from "./story";
+import { storyOf, type Tongue } from "./story";
+import { useNarrator } from "./useNarrator";
 
 export interface PlotFacts {
   readonly id: string;
@@ -254,29 +257,79 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
   const [chapter, setChapter] = useState<number | null>(null);
   const playing = chapter !== null;
   const labelsOn = layers.labels;
+  const narrator = useNarrator();
+  const [lang, setLang] = useState<Tongue>("en");
+  const [voiceOn, setVoiceOn] = useState(true);
+  const canSpeak = narrator.voices[lang];
+  // Read when each chapter starts, so muting mid-story does not restart the shot.
+  const speaking = useRef(false);
+  useEffect(() => {
+    speaking.current = voiceOn && canSpeak;
+  }, [voiceOn, canSpeak]);
+  // Chapters stretch to fit the spoken line; fixed for the whole run when the story starts.
+  const [voiced, setVoiced] = useState(false);
+  const timed = useMemo(
+    () =>
+      chapters.map((c) => {
+        if (!voiced) return c;
+        const words = c[lang].say.split(/\s+/).length;
+        const need = Math.ceil(words / (lang === "en" ? 2.4 : 1.9) + 1.5);
+        return { ...c, seconds: Math.max(c.seconds, need) };
+      }),
+    [chapters, voiced, lang],
+  );
   const endStory = useCallback(() => {
     setChapter(null);
+    narrator.hush();
     twin.current?.setCinema(false);
     twin.current?.setLayer("labels", labelsOn);
-  }, [labelsOn]);
+  }, [labelsOn, narrator]);
   const startStory = (): void => {
     twin.current?.setCinema(true);
     twin.current?.setLayer("labels", false);
+    setVoiced(speaking.current);
     setChapter(0);
+  };
+  const toggleVoice = (): void => {
+    if (voiceOn) narrator.hush();
+    setVoiceOn(!voiceOn);
   };
   useEffect(() => {
     if (chapter === null) return;
-    const c = chapters[chapter];
+    const c = timed[chapter];
     if (c === undefined) return;
     twin.current?.shoot(c.shot, c.seconds);
-    const id = window.setTimeout(() => {
-      if (chapter + 1 < chapters.length) setChapter(chapter + 1);
+    // The next chapter starts once the shot has run and the line has been read.
+    let live = true;
+    let timeUp = false;
+    let said = !speaking.current;
+    const next = (): void => {
+      if (!live) return;
+      live = false;
+      if (chapter + 1 < timed.length) setChapter(chapter + 1);
       else endStory();
-    }, c.seconds * 1000);
-    return () => {
-      window.clearTimeout(id);
     };
-  }, [chapter, chapters, endStory]);
+    const check = (): void => {
+      if (timeUp && said) next();
+    };
+    if (!said) {
+      narrator.speak(c[lang].say, lang, () => {
+        said = true;
+        check();
+      });
+    }
+    const id = window.setTimeout(() => {
+      timeUp = true;
+      check();
+    }, c.seconds * 1000);
+    // A voice that never reports its end must not stall the story.
+    const cap = window.setTimeout(next, (c.seconds + 12) * 1000);
+    return () => {
+      live = false;
+      window.clearTimeout(id);
+      window.clearTimeout(cap);
+    };
+  }, [chapter, timed, lang, endStory, narrator]);
   useEffect(() => {
     if (!playing) return;
     const key = (e: KeyboardEvent): void => {
@@ -287,7 +340,7 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
       window.removeEventListener("keydown", key);
     };
   }, [playing, endStory]);
-  const current = chapter === null ? undefined : chapters[chapter];
+  const current = chapter === null ? undefined : timed[chapter]?.[lang];
   const go = (v: View): void => {
     setView(v);
     twin.current?.view(v);
@@ -557,13 +610,64 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
             </div>
 
             {ready && !playing && (
-              <button
-                type="button"
-                onClick={startStory}
-                className="absolute top-14 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-black/55 px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur transition hover:bg-black/70 sm:top-3"
-              >
-                <Play className="h-4 w-4 fill-current" /> Play the plot story
-              </button>
+              <div className="absolute top-14 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 sm:top-3">
+                <div className="flex items-center gap-1 rounded-full bg-black/55 p-1 text-white shadow-lg backdrop-blur">
+                  <button
+                    type="button"
+                    onClick={startStory}
+                    className="flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium whitespace-nowrap transition hover:bg-white/15"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    {lang === "bn" ? "প্লটের গল্প চালু করুন" : "Play the plot story"}
+                  </button>
+                  <span className="h-5 w-px bg-white/25" />
+                  <div role="group" aria-label="Story language" className="flex">
+                    {(
+                      [
+                        ["en", "EN", "English"],
+                        ["bn", "বাংলা", "Bangla"],
+                      ] as const
+                    ).map(([code, label, name]) => (
+                      <button
+                        key={code}
+                        type="button"
+                        aria-pressed={lang === code}
+                        aria-label={`Tell the story in ${name}`}
+                        onClick={() => {
+                          setLang(code);
+                        }}
+                        className={cn(
+                          "rounded-full px-2.5 py-1 text-xs transition",
+                          lang === code ? "bg-white text-black" : "hover:bg-white/15",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {(narrator.voices.en || narrator.voices.bn) && (
+                    <button
+                      type="button"
+                      aria-pressed={voiceOn}
+                      aria-label={
+                        voiceOn ? "Narration on. Turn it off" : "Narration off. Turn it on"
+                      }
+                      title={voiceOn ? "Narration on" : "Narration off"}
+                      onClick={toggleVoice}
+                      className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-white/15"
+                    >
+                      {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                    </button>
+                  )}
+                </div>
+                {voiceOn && !canSpeak && (
+                  <p className="rounded-full bg-black/55 px-3 py-0.5 text-[11px] text-white/85 backdrop-blur">
+                    {lang === "bn"
+                      ? "এই ডিভাইসে বাংলা কণ্ঠ নেই, তাই শুধু লেখা দেখাবে"
+                      : "This device has no English voice, so captions only"}
+                  </p>
+                )}
+              </div>
             )}
 
             {(view === "walk" || view === "fly") && !playing && (
@@ -636,9 +740,9 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
               <>
                 <div className="absolute top-[2.5%] right-3 left-3 flex items-center justify-between gap-3">
                   <div className="flex flex-1 gap-1">
-                    {chapters.map((c, i) => (
+                    {timed.map((c, i) => (
                       <span
-                        key={c.title}
+                        key={c.en.title}
                         className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/25"
                       >
                         <span
@@ -657,12 +761,27 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
                       </span>
                     ))}
                   </div>
+                  {canSpeak && (
+                    <button
+                      type="button"
+                      aria-pressed={voiceOn}
+                      aria-label={voiceOn ? "Mute the narration" : "Turn the narration on"}
+                      onClick={toggleVoice}
+                      className="grid h-6 w-6 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"
+                    >
+                      {voiceOn ? (
+                        <Volume2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <VolumeX className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={endStory}
                     className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs text-white hover:bg-white/25"
                   >
-                    <Square className="h-3 w-3 fill-current" /> Stop
+                    <Square className="h-3 w-3 fill-current" /> {lang === "bn" ? "থামুন" : "Stop"}
                   </button>
                 </div>
                 <div
@@ -671,14 +790,24 @@ export function TwinWorkspace({ plot, trees, saplings, context, estimate, source
                   className="pointer-events-none absolute inset-x-0 bottom-[11%] flex justify-center px-4"
                 >
                   <div className="animate-in fade-in slide-in-from-bottom-3 max-w-2xl rounded-xl bg-black/50 px-5 py-3 text-center text-white backdrop-blur-sm duration-1000">
-                    <p className="text-xs font-semibold tracking-[0.2em] text-[#c8f04a] uppercase">
+                    <p
+                      lang={lang}
+                      className={cn(
+                        "text-xs font-semibold text-[#c8f04a]",
+                        lang === "en" && "tracking-[0.2em] uppercase",
+                      )}
+                    >
                       {current.title}
                     </p>
-                    <p className="mt-1 text-base leading-snug sm:text-lg">{current.text}</p>
+                    <p lang={lang} className="mt-1 text-base leading-snug sm:text-lg">
+                      {current.text}
+                    </p>
                   </div>
                 </div>
                 <p className="pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[11px] text-white/60">
-                  Measured: species, diameter, height. Drawn: positions, crowns, water and wildlife.
+                  {lang === "bn"
+                    ? "মাপা: প্রজাতি, ব্যাস, উচ্চতা। আঁকা: অবস্থান, পাতার ছাউনি, পানি ও প্রাণী।"
+                    : "Measured: species, diameter, height. Drawn: positions, crowns, water and wildlife."}
                 </p>
               </>
             )}

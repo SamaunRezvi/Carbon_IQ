@@ -37,3 +37,29 @@ export function localName(species: string): string | null {
   const key = species.trim().toLowerCase();
   return BY_GENUS_SPECIES[SPELLING[key] ?? key] ?? null;
 }
+
+// The same names in Bangla script, keyed by the English common name.
+const IN_BANGLA: Readonly<Record<string, string>> = {
+  Amur: "আমুর",
+  Baen: "বাইন",
+  Dhundul: "ধুন্দুল",
+  Gewa: "গেওয়া",
+  Golpata: "গোলপাতা",
+  Goran: "গরান",
+  Hantal: "হেঁতাল",
+  Hargoja: "হারগোজা",
+  Kankra: "কাঁকড়া",
+  Keora: "কেওড়া",
+  Khalshi: "খলসি",
+  Kirpa: "কিরপা",
+  Ora: "ওড়া",
+  Passur: "পশুর",
+  Shingra: "সিংড়া",
+  Sundri: "সুন্দরী",
+};
+
+/** The common name in Bangla script, or null when the species has no widely used name. */
+export function banglaName(species: string): string | null {
+  const l = localName(species);
+  return l === null ? null : (IN_BANGLA[l] ?? null);
+}
