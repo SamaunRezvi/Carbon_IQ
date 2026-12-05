@@ -56,7 +56,7 @@ export default async function AssistantPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-7xl space-y-10 px-4 py-6 sm:px-6 lg:px-8">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <Card className="h-[calc(100dvh-7.5rem)] min-h-[32rem] gap-0 overflow-hidden p-0">
+        <Card className="h-[calc(100dvh-7.5rem)] min-h-[32rem] sm:h-[calc(100dvh-8.5rem)] gap-0 overflow-hidden p-0">
           <div className="flex items-center gap-3 border-b bg-sidebar px-5 py-3 text-sidebar-foreground">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground">
               <Bot className="h-5 w-5" />

@@ -376,7 +376,10 @@ export function AtlasMap({ plots, estimates, twins, initial }: Props) {
   return (
     <div
       ref={frame}
-      className={cn("relative bg-muted", full ? "h-screen" : "h-[calc(100dvh-4rem)]")}
+      className={cn(
+        "relative bg-muted",
+        full ? "h-screen" : "h-[calc(100dvh-4rem)] sm:h-[calc(100dvh-5rem)]",
+      )}
     >
       <div
         ref={container}
