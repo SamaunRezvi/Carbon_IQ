@@ -1,0 +1,27 @@
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { DashboardSidebar } from "@/components/site/dashboard-sidebar";
+import { DashboardTopbar } from "@/components/site/dashboard-topbar";
+import { isRole } from "@/lib/site-roles";
+
+interface Props {
+  readonly children: ReactNode;
+  readonly params: Promise<{ role: string }>;
+}
+
+export default async function DashboardLayout({ children, params }: Props) {
+  const { role } = await params;
+  if (!isRole(role)) notFound();
+
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh min-w-0 self-start overflow-y-auto lg:block">
+        <DashboardSidebar role={role} />
+      </aside>
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <DashboardTopbar role={role} />
+        <main className="min-w-0 flex-1 bg-muted/30 p-4 sm:p-6">{children}</main>
+      </div>
+    </div>
+  );
+}
