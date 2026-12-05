@@ -10,10 +10,10 @@ export interface Built {
   readonly table: DataTable;
 }
 
-const INK = "#0f1f2e";
-const MUTED = "#526a7a";
-const LINE = "#dce4ea";
-const ACCENT = "#0b3a56";
+const INK = "#17261e";
+const MUTED = "#56695e";
+const LINE = "#dfe5dc";
+const ACCENT = "#1f5a40";
 const WARN = "#b3261e";
 
 const PALETTE_AT = (i: number): string => PALETTE[i % PALETTE.length] ?? "#0072b2";
@@ -258,7 +258,7 @@ export function heat(visible: readonly DashPlot[]): Built {
         left: "center",
         bottom: 0,
         itemHeight: 140,
-        inRange: { color: ["#e3edf4", "#0b3a56"] },
+        inRange: { color: ["#e6efe4", "#1f5a40"] },
         formatter: (v: number) => `${String(Math.round(v / 1000))}k`,
       },
       series: [
@@ -294,7 +294,7 @@ export function boxBySite(visible: readonly DashPlot[]): Built {
         {
           type: "boxplot",
           data: stats.map((s) => [s.whiskers[0], s.q1, s.median, s.q3, s.whiskers[1]]),
-          itemStyle: { color: "#d5e3ee", borderColor: ACCENT },
+          itemStyle: { color: "#d9e8d9", borderColor: ACCENT },
         },
         {
           type: "scatter",

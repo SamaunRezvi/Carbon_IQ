@@ -44,7 +44,7 @@ export function Split({
           className="flex-1"
           style={{
             background:
-              "repeating-linear-gradient(135deg, var(--accent) 0 4px, transparent 4px 8px)",
+              "repeating-linear-gradient(135deg, oklch(0.76 0.08 80) 0 4px, var(--withheld) 4px 8px)",
           }}
         />
       </div>
