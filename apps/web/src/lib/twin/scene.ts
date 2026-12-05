@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Water } from "three/examples/jsm/objects/Water.js";
 import { type Assets, SKY_SUN } from "./assets";
+import { addClouds, addTranslucency, createLife, createPost, type Weather } from "./atmosphere";
 import { fbm } from "./noise";
 import { between, hashString, rng } from "./random";
 import { formOf } from "./species";
@@ -197,8 +198,9 @@ interface Placed {
 }
 
 export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
+  // Edges are smoothed by multisampling in the post-processing target, not by the canvas.
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: false,
     powerPreference: "high-performance",
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.light ? 1.25 : 2));
@@ -207,6 +209,14 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   renderer.toneMappingExposure = 1.2;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  const weather: Weather = {
+    uTime: { value: 0 },
+    uCloud: { value: 1 },
+    uSunView: { value: new THREE.Vector3() },
+  };
+  const withClouds = (shader: THREE.WebGLProgramParametersWithUniforms): void => {
+    addClouds(shader, weather);
+  };
   host.appendChild(renderer.domElement);
   renderer.domElement.setAttribute("tabindex", "0");
   const { assets } = options;
@@ -391,6 +401,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
         "#include <normal_fragment_maps>",
         "#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, vWet * 0.6));",
       );
+    addClouds(shader, weather);
   };
   const ground = new THREE.Mesh(groundGeometry, groundMaterial);
   ground.receiveShadow = true;
@@ -423,6 +434,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const rootGeometry = new THREE.ConeGeometry(1, 1, 6, 1, true);
   rootGeometry.translate(0, 0.5, 0);
   const rootMaterial = new THREE.MeshStandardMaterial({ color: "#5a4c3c", roughness: 0.95 });
+  rootMaterial.onBeforeCompile = withClouds;
   const finGeometry = wedge();
   const leafGeometry = new THREE.PlaneGeometry(1, 1);
   const leafDepth = {
@@ -437,7 +449,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       alphaTest: 0.45,
     }),
   };
-  const time = { value: 0 };
+  const time = weather.uTime;
   const disposables: { dispose(): void }[] = [
     groundGeometry,
     groundMaterial,
@@ -488,13 +500,25 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
           vec3 objectNormal = normalize(transpose(mat3(instanceMatrix)) * mix(outward, normal, 0.25));`,
         )
         .replace(
-          "#include <begin_vertex>",
-          `#include <begin_vertex>
+          "#include <project_vertex>",
+          // Gusts roll through the stand as slow waves; the whole crown leans with them while
+          // each cluster flutters on its own. Applied after instancing so the lean is shared.
+          `vec4 mvPosition = vec4(transformed, 1.0);
+          mvPosition = instanceMatrix * mvPosition;
           vec3 base = instanceMatrix[3].xyz;
-          float wave = sin(uTime * 1.3 + base.x * 0.35 + base.z * 0.27) * 0.04 * base.y * 0.08 * ${sway};
-          transformed.x += wave;
-          transformed.z += wave * 0.6;`,
+          float gust = 0.6 + 0.4 * sin(uTime * 0.37 + base.x * 0.045 + base.z * 0.03)
+            * sin(uTime * 0.11 + base.z * 0.02 + 1.3);
+          float lean = sin(uTime * 1.2 + base.x * 0.12 + base.z * 0.09) * gust;
+          float flutter = sin(uTime * 6.5 + base.x * 3.1 + base.y * 2.3 + position.x * 9.0) * 0.03 * gust;
+          float reach = base.y * 0.014;
+          mvPosition.x += (lean * reach + flutter) * ${sway};
+          mvPosition.z += (lean * reach * 0.6 + flutter * 0.7) * ${sway};
+          mvPosition.y += flutter * 0.4 * ${sway};
+          mvPosition = modelViewMatrix * mvPosition;
+          gl_Position = projectionMatrix * mvPosition;`,
         );
+      addTranslucency(shader, weather);
+      addClouds(shader, weather);
     };
     disposables.push(m);
     return m;
@@ -535,6 +559,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       envMapIntensity: 0.6,
       vertexColors: true,
     });
+    woodMaterial.onBeforeCompile = withClouds;
     const wood = new THREE.Mesh(built.wood, woodMaterial);
     wood.castShadow = true;
     wood.receiveShadow = true;
@@ -862,6 +887,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
 
   // Viewpoints: a drone above and to one side, a person at the rope, and straight down.
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1200);
+  const post = createPost(renderer, scene, camera, options.light);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.minDistance = 1;
@@ -876,8 +902,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     readonly fromTarget: THREE.Vector3;
     readonly toTarget: THREE.Vector3;
     readonly start: number;
+    readonly duration: number;
   } | null = null;
-  const fly = (to: THREE.Vector3, target: THREE.Vector3): void => {
+  const fly = (to: THREE.Vector3, target: THREE.Vector3, duration = 0.9): void => {
     if (options.reducedMotion) {
       camera.position.copy(to);
       controls.target.copy(target);
@@ -890,6 +917,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       fromTarget: controls.target.clone(),
       toTarget: target,
       start: now,
+      duration,
     };
   };
   controls.addEventListener("start", () => {
@@ -992,6 +1020,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     width = Math.max(box.width, 1);
     height = Math.max(box.height, 1);
     renderer.setSize(width, height);
+    post.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
@@ -999,6 +1028,13 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   observer.observe(host);
   resize();
   placeView("aerial", false);
+  if (!options.reducedMotion) {
+    // Arrive from high above and glide down onto the plot.
+    const end = camera.position.clone();
+    camera.position.multiplyScalar(1.8).add(new THREE.Vector3(0, tallest * 1.5, 0));
+    controls.update();
+    fly(end, controls.target.clone(), 3.6);
+  }
 
   // What the page needs each frame: the compass, the scale bar and the tag of the selection.
   const north = seaward.clone().negate();
@@ -1026,24 +1062,47 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     options.onFrame({ north: northAngle, metresPerPixel: span / height, tag });
   };
 
+  // Drawn life over the plot, part of the drawn surroundings.
+  const life = createLife({
+    seed: hashString(`${options.plotId}-life`),
+    ring,
+    tallest,
+    crowns: placed
+      .filter((p) => p.group === "focus")
+      .map((p) => new THREE.Vector3(p.at.x, p.at.y + p.tree.height, p.at.z)),
+    groundAt,
+    water: () => waterMesh.position.y,
+    leafTexture: litterTex,
+    light: options.light,
+  });
+  surroundings.add(life.group);
   const timer = new THREE.Timer();
   const waterTime = waterMesh.material.uniforms.time;
   let frame = 0;
   const loop = (): void => {
     timer.update();
     now = timer.getElapsed();
+    const delta = Math.min(timer.getDelta(), 0.1);
     if (!options.reducedMotion) {
       time.value = now;
       if (waterTime !== undefined) waterTime.value = now * 0.4;
+      // A slow tide breathing a few centimetres against the mud.
+      waterMesh.position.y = water + Math.sin((now / 48) * Math.PI * 2) * 0.04;
+      if (surroundings.visible) life.update(now, delta);
     }
+    weather.uSunView.value.copy(sun).transformDirection(camera.matrixWorldInverse);
     if (flight !== null) {
-      const k = THREE.MathUtils.smoothstep(Math.min((now - flight.start) / 0.9, 1), 0, 1);
+      const k = THREE.MathUtils.smootherstep(
+        Math.min((now - flight.start) / flight.duration, 1),
+        0,
+        1,
+      );
       camera.position.lerpVectors(flight.from, flight.to, k);
       controls.target.lerpVectors(flight.fromTarget, flight.toTarget, k);
       if (k >= 1) flight = null;
     }
     controls.update();
-    renderer.render(scene, camera);
+    post.render(now);
     report();
     frame = requestAnimationFrame(loop);
   };
@@ -1063,6 +1122,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
         paint();
       } else {
         layers[layer].visible = on;
+        if (layer === "surroundings") weather.uCloud.value = on ? 1 : 0;
       }
     },
     view(name) {
@@ -1107,6 +1167,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       canvas.removeEventListener("pointerleave", onLeave);
       controls.dispose();
       for (const d of disposables) d.dispose();
+      life.dispose();
+      post.dispose();
       scene.traverse((o) => {
         if (o instanceof THREE.InstancedMesh) o.dispose();
       });
