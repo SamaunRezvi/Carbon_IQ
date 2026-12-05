@@ -190,9 +190,7 @@ export default function PreviewHome() {
 
       <section className="bg-secondary/40 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">
-            How Carbon_IQ Works
-          </h2>
+          <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">How C6·71 Works</h2>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((step, i) => (
               <div key={step.title} className="relative text-center">
@@ -275,7 +273,7 @@ export default function PreviewHome() {
 
       <section className="bg-secondary/40 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">Why Carbon_IQ</h2>
+          <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">Why C6·71</h2>
           <div className="grid gap-6 sm:grid-cols-3">
             {TRUST.map((point) => (
               <Card key={point.title} className="flex flex-col items-center gap-3 p-8 text-center">

@@ -4,7 +4,7 @@ import { report } from "@/lib/estimates";
 import { plots } from "@/lib/plots";
 import { treesOf } from "@/lib/trees";
 
-export const metadata: Metadata = { title: "Map of surveyed plots | Carbon_IQ" };
+export const metadata: Metadata = { title: "Map of surveyed plots | C6·71" };
 
 interface Props {
   readonly searchParams: Promise<{ plot?: string }>;

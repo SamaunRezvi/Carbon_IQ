@@ -22,7 +22,7 @@ export function DashboardSidebar({
         if ((event.target as HTMLElement).closest("a")) onNavigate?.();
       }}
     >
-      <Logo className="[&>span:last-child]:text-sidebar-foreground" />
+      <Logo tone="dark" />
       <nav className="flex flex-1 flex-col gap-1" aria-label="Workspace">
         {ROLES[role].nav.map((item) => {
           const active = pathname === item.href;
