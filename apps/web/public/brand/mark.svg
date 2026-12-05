@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c6e52"/>
+      <stop offset="1" stop-color="#05402f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.42" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#ff5a68"/>
+      <stop offset="1" stop-color="#d81f38"/>
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#063f2f"/>
+      <stop offset="1" stop-color="#02241a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#field)"/>
+  <circle cx="32" cy="27" r="16.5" fill="url(#sun)"/>
+  <path d="M0 45h64v5c0 7.7-6.3 14-14 14H14C6.3 64 0 57.7 0 50z" fill="url(#water)"/>
+  <path d="M23 48.5h18M25.5 51.5h13M28 54.5h8" stroke="#f42a41" stroke-width="1.1" stroke-linecap="round" opacity="0.45"/>
+  <path d="M7 50h9M47 50h10M10 55h7M46 56h8" stroke="#9fe3c4" stroke-width="0.8" stroke-linecap="round" opacity="0.3"/>
+  <g fill="#2f7a55">
+    <ellipse cx="32" cy="19.70" rx="16.5" ry="5.7"/>
+    <circle cx="48.55" cy="19.55" r="2.41"/>
+    <circle cx="48.37" cy="21.19" r="1.73"/>
+    <circle cx="46.81" cy="22.33" r="2.03"/>
+    <circle cx="45.24" cy="23.07" r="2.18"/>
+    <circle cx="42.50" cy="24.04" r="2.11"/>
+    <circle cx="39.09" cy="24.86" r="1.75"/>
+    <circle cx="34.19" cy="25.10" r="2.52"/>
+    <circle cx="30.98" cy="25.32" r="1.88"/>
+    <circle cx="25.87" cy="24.72" r="2.65"/>
+    <circle cx="22.31" cy="24.25" r="2.07"/>
+    <circle cx="18.47" cy="23.14" r="1.70"/>
+    <circle cx="16.68" cy="22.02" r="1.95"/>
+    <circle cx="15.81" cy="21.37" r="1.77"/>
+    <circle cx="15.51" cy="19.87" r="2.51"/>
+    <circle cx="16.10" cy="18.70" r="3.01"/>
+    <circle cx="17.68" cy="17.09" r="2.72"/>
+    <circle cx="19.64" cy="16.01" r="2.29"/>
+    <circle cx="21.69" cy="15.44" r="2.49"/>
+    <circle cx="26.66" cy="14.64" r="2.80"/>
+    <circle cx="29.57" cy="14.47" r="3.02"/>
+    <circle cx="33.86" cy="14.32" r="2.62"/>
+    <circle cx="38.41" cy="14.89" r="3.18"/>
+    <circle cx="40.65" cy="15.22" r="3.00"/>
+    <circle cx="43.98" cy="16.29" r="3.43"/>
+    <circle cx="46.83" cy="17.36" r="2.60"/>
+    <circle cx="48.36" cy="18.80" r="2.37"/>
+  </g>
+  <g fill="#071d15">
+    <ellipse cx="32" cy="20.50" rx="16.5" ry="5.7"/>
+    <circle cx="48.55" cy="20.35" r="2.41"/>
+    <circle cx="48.37" cy="21.99" r="1.73"/>
+    <circle cx="46.81" cy="23.13" r="2.03"/>
+    <circle cx="45.24" cy="23.87" r="2.18"/>
+    <circle cx="42.50" cy="24.84" r="2.11"/>
+    <circle cx="39.09" cy="25.66" r="1.75"/>
+    <circle cx="34.19" cy="25.90" r="2.52"/>
+    <circle cx="30.98" cy="26.12" r="1.88"/>
+    <circle cx="25.87" cy="25.52" r="2.65"/>
+    <circle cx="22.31" cy="25.05" r="2.07"/>
+    <circle cx="18.47" cy="23.94" r="1.70"/>
+    <circle cx="16.68" cy="22.82" r="1.95"/>
+    <circle cx="15.81" cy="22.17" r="1.77"/>
+    <circle cx="15.51" cy="20.67" r="2.51"/>
+    <circle cx="16.10" cy="19.50" r="3.01"/>
+    <circle cx="17.68" cy="17.89" r="2.72"/>
+    <circle cx="19.64" cy="16.81" r="2.29"/>
+    <circle cx="21.69" cy="16.24" r="2.49"/>
+    <circle cx="26.66" cy="15.44" r="2.80"/>
+    <circle cx="29.57" cy="15.27" r="3.02"/>
+    <circle cx="33.86" cy="15.12" r="2.62"/>
+    <circle cx="38.41" cy="15.69" r="3.18"/>
+    <circle cx="40.65" cy="16.02" r="3.00"/>
+    <circle cx="43.98" cy="17.09" r="3.43"/>
+    <circle cx="46.83" cy="18.16" r="2.60"/>
+    <circle cx="48.36" cy="19.60" r="2.37"/>
+    <path d="M30.7 25h2.6l.6 15h-3.8z"/>
+  </g>
+  <g fill="none" stroke="#071d15" stroke-linecap="round">
+    <path d="M32 27c-2.5-1.6-5.5-2.6-9-3M32 27c2.5-1.6 5.5-2.6 9-3M32 26.5V22" stroke-width="1.3"/>
+    <path d="M31.6 32c-5.2 1.8-9.6 6.6-12.6 13" stroke-width="1.5"/>
+    <path d="M31.8 33.5c-3.4 2.4-5.8 6.4-7.2 11.5" stroke-width="1.4"/>
+    <path d="M32 35.5c-1.6 2.6-2.6 5.6-3 9.5" stroke-width="1.2"/>
+    <path d="M32 35.5c1.6 2.6 2.6 5.6 3 9.5" stroke-width="1.2"/>
+    <path d="M32.2 33.5c3.4 2.4 5.8 6.4 7.2 11.5" stroke-width="1.4"/>
+    <path d="M32.4 32c5.2 1.8 9.6 6.6 12.6 13" stroke-width="1.5"/>
+    <path d="M15 45v-2M17.2 45v-1.4M46.8 45v-1.4M49 45v-2M21.5 45v-1.2M42.5 45v-1.2" stroke-width="0.9"/>
+  </g>
+</svg>
