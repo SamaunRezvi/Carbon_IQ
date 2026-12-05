@@ -37,7 +37,8 @@ const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
 const DATA_CREDIT =
   '<a href="https://doi.org/10.6084/m9.figshare.22226563">Plots: Uddin and Lovelock 2023, CC BY 4.0</a>';
 
-// Satellite imagery with place names on top, the usual hybrid view.
+// Satellite imagery with place names on top, the usual hybrid view. Imagery at the survey sites
+// stops at zoom 18 (zoom 19 returns a 'not yet available' tile), so closer views enlarge zoom 18.
 const SATELLITE_STYLE: StyleSpecification = {
   version: 8,
   glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
@@ -46,14 +47,14 @@ const SATELLITE_STYLE: StyleSpecification = {
       type: "raster",
       tiles: [`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`],
       tileSize: 256,
-      maxzoom: 19,
+      maxzoom: 18,
       attribution: "Imagery: Esri, Maxar, Earthstar Geographics, GIS User Community",
     },
     names: {
       type: "raster",
       tiles: [`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`],
       tileSize: 256,
-      maxzoom: 19,
+      maxzoom: 18,
     },
   },
   layers: [
