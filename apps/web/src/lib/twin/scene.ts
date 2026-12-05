@@ -452,7 +452,20 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const rootMaterial = new THREE.MeshStandardMaterial({ color: "#5a4c3c", roughness: 0.95 });
   rootMaterial.onBeforeCompile = withClouds;
   const finGeometry = wedge();
-  const leafGeometry = new THREE.PlaneGeometry(1, 1);
+  // A spray is not flat: it folds along the middle and its tips curl down, so light changes
+  // across each card instead of switching on and off as the card turns.
+  const leafGeometry = new THREE.PlaneGeometry(1, 1, 4, 4);
+  {
+    const p = leafGeometry.attributes.position;
+    if (p !== undefined) {
+      for (let i = 0; i < p.count; i += 1) {
+        const x = p.getX(i);
+        const y = p.getY(i);
+        p.setZ(i, (0.5 - Math.abs(x)) * 0.2 - (y + 0.5) * (y + 0.5) * 0.16);
+      }
+    }
+    leafGeometry.computeVertexNormals();
+  }
   const leafDepth = {
     narrow: new THREE.MeshDepthMaterial({
       depthPacking: THREE.RGBADepthPacking,
@@ -492,6 +505,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     colour: string,
     shape: "narrow" | "broad",
     centre: THREE.Vector3,
+    gloss: number,
   ): THREE.MeshStandardMaterial {
     const m = new THREE.MeshStandardMaterial({
       map: leafTex[shape],
@@ -499,7 +513,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       color: new THREE.Color(colour).lerp(new THREE.Color("#ffffff"), 0.35),
       alphaTest: 0.5,
       side: THREE.DoubleSide,
-      roughness: 0.72,
+      // Mangrove leaves are thick and waxy; the glossier ones catch the sun.
+      roughness: 0.78 - gloss * 0.38,
       envMapIntensity: 0.12,
       // Sunlight passing through leaves keeps shaded foliage green rather than sky blue.
       emissive: new THREE.Color(colour).multiplyScalar(0.22),
@@ -513,7 +528,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
         .replace(
           "#include <beginnormal_vertex>",
           `vec3 outward = normalize(instanceMatrix[3].xyz - uCrown + vec3(0.0, 0.4, 0.0));
-          vec3 objectNormal = normalize(transpose(mat3(instanceMatrix)) * mix(outward, normal, 0.25));`,
+          vec3 objectNormal = normalize(transpose(mat3(instanceMatrix)) * mix(outward, normal, 0.35));`,
         )
         .replace(
           "#include <project_vertex>",
@@ -590,7 +605,15 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     built.leaves.forEach((m) => {
       reach = Math.max(reach, new THREE.Vector3().setFromMatrixPosition(m).distanceTo(centre));
     });
-    const leaves = leafMaterial(form.leaf, form.leafShape, centre);
+    const leaves = leafMaterial(form.leaf, form.leafShape, centre, form.gloss);
+    // A few leaves have turned before falling. The tint is divided by the material colour so
+    // the turned leaves show their own colour rather than a muddy green.
+    const turned = new THREE.Color(form.turning.colour);
+    const turnTint = new THREE.Color(
+      Math.min(6, (turned.r * 1.7) / Math.max(leaves.color.r, 0.05)),
+      Math.min(6, (turned.g * 1.7) / Math.max(leaves.color.g, 0.05)),
+      Math.min(6, (turned.b * 1.7) / Math.max(leaves.color.b, 0.05)),
+    );
     const foliage = new THREE.InstancedMesh(leafGeometry, leaves, built.leaves.length);
     const tint = new THREE.Color();
     const r = rng(p.seed + 1);
@@ -598,7 +621,17 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       foliage.setMatrixAt(i, m);
       const outer = new THREE.Vector3().setFromMatrixPosition(m).distanceTo(centre) / reach;
       const lightness = (0.5 + 0.5 * Math.min(outer * 1.2, 1)) * between(r, 0.85, 1.1);
-      tint.setRGB(lightness * between(r, 0.95, 1.05), lightness, lightness * between(r, 0.9, 1.0));
+      if (r() < form.turning.share) {
+        tint.copy(turnTint).multiplyScalar(lightness * between(r, 0.8, 1.1));
+      } else {
+        // Young growth at the crown surface is a lighter, yellower green.
+        const fresh = Math.max(0, outer - 0.75) * between(r, 0, 0.6);
+        tint.setRGB(
+          lightness * between(r, 0.92, 1.06) * (1 + fresh * 0.5),
+          lightness * (1 + fresh * 0.3),
+          lightness * between(r, 0.86, 1.0),
+        );
+      }
       foliage.setColorAt(i, tint);
     });
     foliage.castShadow = true;

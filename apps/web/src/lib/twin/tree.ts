@@ -193,9 +193,13 @@ export function buildTree(
       ),
     );
   };
+  // A sapling a couple of metres tall carries a few small sprays, not a full crown.
+  const young = Math.min(1, 0.3 + height / 10);
   const cardSize = (): number =>
-    form.leafSize * between(r, 1.0, 1.5) * Math.min(1.1, 0.55 + height / 25);
+    form.leafSize * between(r, 1.0, 1.5) * Math.min(1.1, 0.4 + height / 16);
   const cluster = (at: Vector3, cards: number): void => {
+    // Some sprays are missing, so sky shows through the crown as it does in a real one.
+    if (full && r() < 0.14) return;
     const offset = new Vector3(
       between(r, -0.45, 0.45),
       between(r, -0.25, 0.35) - form.droop * 0.35,
@@ -238,14 +242,20 @@ export function buildTree(
         r,
       );
       if (full) tube(twigPoints, Math.max(r0 * 0.35, 0.005), 0.003, 4);
-      const clusters = Math.round(between(r, 3, 5) * form.leafDensity * (full ? 1 : 0.6));
+      const clusters = Math.max(
+        1,
+        Math.round(between(r, 3, 5) * form.leafDensity * (full ? 1 : 0.6) * young),
+      );
       for (let c = 0; c < clusters; c += 1) cluster(along(twigPoints, between(r, 0.3, 1)), cards);
     }
     for (let c = 0; c < (full ? 3 : 2); c += 1) cluster(along(points, 1), cards);
   };
 
   // Main branches spiral up the crown; each forks into side branches that carry the shoots.
-  const count = Math.round(between(r, form.branches[0], form.branches[1]) * (full ? 1 : 0.7));
+  const count = Math.max(
+    2,
+    Math.round(between(r, form.branches[0], form.branches[1]) * (full ? 1 : 0.7) * young),
+  );
   const crownHalf = (form.crownWidth * height) / 2;
   for (let b = 0; b < count; b += 1) {
     const t = form.crownStart + ((1 - form.crownStart) * 0.9 * (b + between(r, 0, 0.6))) / count;
@@ -290,7 +300,7 @@ export function buildTree(
     }
   }
   // A leader at the top so the crown is not flat.
-  for (let c = 0; c < 4 * form.leafDensity; c += 1) {
+  for (let c = 0; c < 4 * form.leafDensity * young; c += 1) {
     const top = stemAt(between(r, 0.9, 1)).add(
       new Vector3(between(r, -0.6, 0.6), between(r, -0.2, 0.6), between(r, -0.6, 0.6)),
     );

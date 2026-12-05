@@ -1001,9 +1001,9 @@ export function TwinWorkspace({
               : `${source.title}, ${source.attribution} ${source.licence}.`}
           </p>
           <p className="text-sm text-muted-foreground">
-            Drawn, not measured: tree positions, branches and crowns (a typical form for each
-            species), roots, mud, water level (set by tidal position), the creek, wind, cloud
-            shadows, birds and falling leaves. Sky and textures: Poly Haven, CC0.
+            Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves (a
+            typical form for each species), roots, mud, water level (set by tidal position), the
+            creek, wind, cloud shadows, birds and falling leaves. Sky and textures: Poly Haven, CC0.
           </p>
           <Button variant="outline" size="sm" asChild className="self-start">
             <a href={source.url} target="_blank" rel="noreferrer">
