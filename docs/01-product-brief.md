@@ -70,11 +70,11 @@ So the product does not claim satellite accuracy. It claims honest uncertainty, 
 - Assistant evaluation on a fixed question set (see `06-simulation-and-agent.md`): groundedness, numeric exactness, correct refusal, correct abstention.
 - Attack simulator scoreboard published with misses included.
 - Per-site coverage of the lower bound reported, with sites below target visible.
-- Demonstration runs end to end online from a clean start.
+- The platform runs end to end online from a clean start.
 
 ## Constraints and assumptions
 
-- Target event: a national hackathon in Bangladesh. Dates and judging rubric are not known yet and will be applied when received.
+- Target: a national, production-grade system for Bangladesh, run by a government body. The product is named C6·71 ("Evidence for Bangladesh's Carbon Future").
 - Everything runs online. A hosted language model is acceptable; the provider must be swappable.
 - TypeScript is the main language. Python is used for modelling and Earth Engine access.
 - UI font is Times New Roman, with a serif Bangla fallback, since the font has no Bangla glyphs.

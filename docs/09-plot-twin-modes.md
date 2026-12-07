@@ -1,12 +1,12 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner. Not built yet. To be built after the roles, credit life cycle and site structure are agreed.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot, a narrated plot story in English and Bangla, and a build-your-own-plot page (`/twin/build`). Still open: structure in 3D, cross-section, layers and timeline.
 
 ## Purpose
 
 An auditor should be able to sit at a computer, enter a surveyed mangrove plot in Bangladesh, inspect its trees, see how they were measured, and understand how the carbon assessment of that plot was made.
 
-The twin built so far (`/twin`, see `06-simulation-and-agent.md`) has two viewpoints, a drone view and a standing view. This note replaces that with seven modes that share one plot, one selection and one camera.
+The twin (`/twin`, see `06-simulation-and-agent.md`) started with two viewpoints, a drone view and a standing view. This note sets out seven modes that share one plot, one selection and one camera.
 
 ## Rules for every mode
 
@@ -118,3 +118,10 @@ This order is a proposal for the owner to confirm.
 - Soil data available per plot (mode 5).
 - Source for a growth model, or a plan for repeat measurement (mode 6).
 - The seven reference images were supplied by the owner. Their licences are not known, so they are not stored in the repository. Local copies are in `assets/reference-images/`.
+
+## Built so far (December 2026)
+
+- **Setting by tidal position.** A plot recorded as seaside is drawn at the forest edge, with bare mud and then open water beyond it. Middle is drawn inside the forest with a tidal creek behind. Landward is drawn on higher, drier ground with an embankment and fields behind. The survey has no terrain, so all of this is drawn and labelled as such under the scene.
+- **Walk and fly.** On foot at eye height, stopped by stems and by deep water; flying anywhere above the ground. Keys and drag on desktop, an on-screen pad on touch screens.
+- **Plot story.** Six camera shots with captions from the plot's own records, read aloud by the browser's speech voices in English or Bangla. Bangla needs a Bangla voice on the device; without one, captions only.
+- **Build your own plot.** A visitor enters site, tidal position, stand age and plants. The page shows the structure index of the entered trees and an indicative lower bound read off surveyed stands at the same site, labelled "Indicative, not creditable". Nothing is stored on a server; the entries stay in the browser.

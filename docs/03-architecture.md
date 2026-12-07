@@ -101,7 +101,7 @@ Each entry: unit identifier, plot identifier, quantity, method version, interval
 - Modelling service in a container on a managed container host.
 - Managed PostgreSQL.
 - Environments: local, staging, production, each with its own configuration.
-- A recorded walkthrough of the main flow is kept as a fallback for events with unreliable connectivity.
+- A recorded walkthrough of the main flow is kept for training and for places with unreliable connectivity.
 
 ## Reproducibility
 
