@@ -46,6 +46,7 @@ import {
 import { localName } from "@/lib/local-names";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
+import { lookOf } from "@/lib/twin/look";
 import { MAP_SOURCES, hasSiteMap, sceneDates } from "@/lib/twin/site-map";
 import { mappedSettingOf, settingOf } from "./setting";
 import { storyOf, type Tongue } from "./story";
@@ -160,6 +161,7 @@ export function TwinWorkspace({
   );
   // Set once the scene stands on the site map, so the notes below say what is actually shown.
   const [mapped, setMapped] = useState(false);
+  const siteNote = lookOf(plot.site).note;
   const twin = useRef<Twin | null>(null);
   const tagRef = useRef<HTMLDivElement>(null);
   const needle = useRef<HTMLDivElement>(null);
@@ -1043,6 +1045,7 @@ export function TwinWorkspace({
                 standing where the map shows villages and homestead groves, wind, cloud shadows,
                 birds and falling leaves. Sky and textures: Poly Haven, CC0.
               </p>
+              {siteNote !== null && <p className="text-sm text-muted-foreground">{siteNote}</p>}
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {MAP_SOURCES.map((m) => (
                   <li key={m.layer}>

@@ -4,7 +4,9 @@ import { Water } from "three/examples/jsm/objects/Water.js";
 import { type Assets, SKY_SUN } from "./assets";
 import { createExplorer, type Drive } from "./explorer";
 import { addClouds, addTranslucency, createLife, createPost, type Weather } from "./atmosphere";
+import { lookOf } from "./look";
 import { fbm } from "./noise";
+import { nipaStands } from "./nipa";
 import { between, hashString, rng } from "./random";
 import { COVER, mapGround } from "./map-terrain";
 import type { SiteMap } from "./site-map";
@@ -107,6 +109,8 @@ interface Terrain {
   readonly forest?: (x: number, z: number) => number;
   /** Land cover class under a point, when the site has a map. */
   readonly cover?: (x: number, z: number) => number;
+  /** Share of the ground that the map shows as open water, 0 to 1, when the site has a map. */
+  readonly water?: (x: number, z: number) => number;
   /** Where mangroves can stand: on mud above the water, not on the embankment or the fields. */
   readonly grows: (x: number, z: number) => boolean;
   /** How far a point is into grass cover (embankment and fields), 0 to 1, for the ground colour. */
@@ -431,10 +435,40 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const viewAngle = azimuth - 0.75;
   // Where the site has a map, the ground comes from it; otherwise it is drawn from the tidal
   // position alone.
-  const terrain: Terrain =
+  const look = lookOf(options.site);
+  const drawn: Terrain =
     options.map !== null && options.location !== null
-      ? mapGround(options.map, options.location, plotLevelOf(options.position), ring, azimuth)
+      ? mapGround(
+          options.map,
+          options.location,
+          plotLevelOf(options.position),
+          ring,
+          azimuth,
+          look.joinLand,
+        )
       : makeTerrain(options.site, options.position, ring, viewAngle);
+  // Pools the ebb leaves on the low flats, kept out of the plot, where nothing takes root. Their
+  // floor stays just above the water line and the ground shader draws the standing water, so
+  // the edges stay soft instead of following the triangles of the ground.
+  const poolAt = (x: number, z: number): number => {
+    if (look.pools <= 0) return 0;
+    const d = Math.hypot(x, z);
+    if (d < ring + 3 || d > 125) return 0;
+    const n = fbm(x * 0.17 + 71, z * 0.17 + 19, 3, 23);
+    const low = 1 - smooth(water + 0.7, water + 1.1, drawn.at(x, z));
+    return smooth(0.57, 0.67, n * look.pools) * smooth(ring + 3, ring + 9, d) * low;
+  };
+  const terrain: Terrain =
+    look.pools <= 0
+      ? drawn
+      : {
+          ...drawn,
+          at(x, z) {
+            const y = drawn.at(x, z);
+            return y - poolAt(x, z) * Math.max(0, y - water - 0.04);
+          },
+          grows: (x, z) => drawn.grows(x, z) && poolAt(x, z) < 0.05,
+        };
   const groundAt = terrain.at;
   const lift = (x: number, z: number): THREE.Vector3 => new THREE.Vector3(x, groundAt(x, z), z);
 
@@ -517,18 +551,28 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const sat: [number, number, number] = [0, 0, 0];
   // Under a stand the satellite saw tree tops, not the mud beneath, so only open ground and the
   // far canopy take its colour.
-  const satellite = (x: number, z: number, out: Float32Array, k: number, reach: number): void => {
-    if (terrain.colour === undefined || reach <= 0) return;
+  /** Blends in the satellite colour and returns the share it took. */
+  const satellite = (x: number, z: number, out: Float32Array, k: number, reach: number): number => {
+    if (terrain.colour === undefined || reach <= 0) return 0;
     const d = Math.hypot(x, z);
     const share =
       reach * (1 - (terrain.forest?.(x, z) ?? 0) * (1 - THREE.MathUtils.smoothstep(d, 232, 275)));
-    if (share <= 0.001) return;
+    if (share <= 0.001) return 0;
     terrain.colour(x, z, sat);
     for (let c = 0; c < 3; c += 1) {
       const own = out[k + c] ?? 1;
       const want = Math.min(2.6, ((sat[c] ?? 0) * 1.0) / Math.max(mud[c] ?? 0.2, 0.02));
       out[k + c] = own * (1 - share) + want * share;
     }
+    return share;
+  };
+  // Grass and algae on the flats: thin at the waterline, closed higher up, in broad patches.
+  // Where the satellite colour is shown, it already carries whatever cover was there.
+  const turfAt = (x: number, z: number, y: number): number => {
+    if (look.turf <= 0) return 0;
+    const patch = smooth(0.32, 0.6, fbm(x * 0.11 + 5, z * 0.11 + 9, 3, 31));
+    const fine = 0.8 + 0.2 * fbm(x * 0.7, z * 0.7, 2, 37);
+    return look.turf * smooth(water + 0.08, water + 0.32, y) * (0.4 + 0.6 * patch) * fine;
   };
   const segments = options.light ? 180 : 260;
   const groundGeometry = new THREE.PlaneGeometry(260, 260, segments, segments);
@@ -536,6 +580,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const gpos = groundGeometry.getAttribute("position");
   const colours = new Float32Array(gpos.count * 3);
   const wetness = new Float32Array(gpos.count);
+  const turf = new Float32Array(gpos.count);
+  const pools = new Float32Array(gpos.count);
   const crowns = placed
     .filter((p) => p.group !== "sapling")
     .map((p) => ({
@@ -564,10 +610,14 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     colours[i * 3 + 1] = base * (0.97 + algae * 0.1) * (1 + green * 0.18);
     colours[i * 3 + 2] = base * (0.95 - algae * 0.2) * (1 - green * 0.45);
     // Beyond the plot the ground takes on the colour the satellite saw there.
-    satellite(x, z, colours, i * 3, smooth(40, 125, Math.hypot(x, z)) * 0.92);
+    const seen = satellite(x, z, colours, i * 3, smooth(40, 125, Math.hypot(x, z)) * 0.92);
+    pools[i] = poolAt(x, z);
+    turf[i] = turfAt(x, z, y) * (1 - seen) * (1 - (pools[i] ?? 0));
   }
   groundGeometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
   groundGeometry.setAttribute("wet", new THREE.BufferAttribute(wetness, 1));
+  groundGeometry.setAttribute("turf", new THREE.BufferAttribute(turf, 1));
+  groundGeometry.setAttribute("pool", new THREE.BufferAttribute(pools, 1));
   groundGeometry.computeVertexNormals();
   const groundMaterial = new THREE.MeshStandardMaterial({
     map: assets.mud.map,
@@ -578,22 +628,46 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     vertexColors: true,
     envMapIntensity: 0.8,
   });
+  // Grass and algae replace the mud colour but keep the photo's light and dark, so the cover
+  // follows the relief. Sites without a cover compile without this step.
+  const turfLinear = new THREE.Color(look.turfColour);
+  const mudLum = Math.max(mud[0] * 0.3 + mud[1] * 0.59 + mud[2] * 0.11, 0.02);
+  const turfStep =
+    look.turf > 0
+      ? `#include <color_fragment>
+        float mudLight = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        vec3 grass = vec3(${turfLinear.r.toFixed(4)}, ${turfLinear.g.toFixed(4)}, ${turfLinear.b.toFixed(4)})
+          * clamp(mudLight / ${mudLum.toFixed(4)}, 0.35, 1.5);
+        diffuseColor.rgb = mix(diffuseColor.rgb, grass, vTurf);`
+      : "#include <color_fragment>";
+  // Standing water in the pools: dark silt under a still surface that mirrors the sky.
+  const silt = new THREE.Color(look.waterColour).multiplyScalar(0.8);
+  const pooled = look.pools > 0;
+  const poolColour = pooled
+    ? `${turfStep}
+        float still = smoothstep(0.3, 0.6, vPool);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${silt.r.toFixed(4)}, ${silt.g.toFixed(4)}, ${silt.b.toFixed(4)}), still);`
+    : turfStep;
+  const poolRough = pooled ? "\nroughnessFactor = mix(roughnessFactor, 0.03, still);" : "";
+  const poolFlat = pooled ? "\nnormal = normalize(mix(normal, nonPerturbedNormal, still));" : "";
   // Wet mud is smooth enough to mirror the sky; its relief also softens under the film of water.
   groundMaterial.onBeforeCompile = (shader) => {
     shader.vertexShader =
-      `attribute float wet;\nvarying float vWet;\n${shader.vertexShader}`.replace(
+      `attribute float wet;\nattribute float turf;\nattribute float pool;\nvarying float vWet;\nvarying float vTurf;\nvarying float vPool;\n${shader.vertexShader}`.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nvWet = wet;",
+        "#include <begin_vertex>\nvWet = wet;\nvTurf = turf;\nvPool = pool;",
       );
-    shader.fragmentShader = `varying float vWet;\n${shader.fragmentShader}`
-      .replace(
-        "#include <roughnessmap_fragment>",
-        "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, vWet);",
-      )
-      .replace(
-        "#include <normal_fragment_maps>",
-        "#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, vWet * 0.6));",
-      );
+    shader.fragmentShader =
+      `varying float vWet;\nvarying float vTurf;\nvarying float vPool;\n${shader.fragmentShader}`
+        .replace("#include <color_fragment>", poolColour)
+        .replace(
+          "#include <roughnessmap_fragment>",
+          `#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.12, vWet);${poolRough}`,
+        )
+        .replace(
+          "#include <normal_fragment_maps>",
+          `#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, vWet * 0.6));${poolFlat}`,
+        );
     addClouds(shader, weather);
   };
   const ground = new THREE.Mesh(groundGeometry, groundMaterial);
@@ -610,6 +684,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const fuv = farGeometry.getAttribute("uv");
     const fc = new Float32Array(fp.count * 3);
     const fw = new Float32Array(fp.count);
+    const ft = new Float32Array(fp.count);
     for (let i = 0; i < fp.count; i += 1) {
       const x = fp.getX(i);
       const z = fp.getZ(i);
@@ -628,12 +703,14 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       fc[i * 3] = base * (1 - green * 0.3);
       fc[i * 3 + 1] = base * (1 + green * 0.18);
       fc[i * 3 + 2] = base * 0.95 * (1 - green * 0.45);
-      satellite(x, z, fc, i * 3, 0.92);
+      ft[i] = turfAt(x, z, y) * (1 - satellite(x, z, fc, i * 3, 0.92));
       // Same tile size as the detailed ground, so the mud photo does not jump in scale.
       fuv.setXY(i, fuv.getX(i) * (farSize / 260), fuv.getY(i) * (farSize / 260));
     }
     farGeometry.setAttribute("color", new THREE.BufferAttribute(fc, 3));
     farGeometry.setAttribute("wet", new THREE.BufferAttribute(fw, 1));
+    farGeometry.setAttribute("turf", new THREE.BufferAttribute(ft, 1));
+    farGeometry.setAttribute("pool", new THREE.BufferAttribute(new Float32Array(fp.count), 1));
     farGeometry.computeVertexNormals();
   }
   const farGround = new THREE.Mesh(farGeometry, groundMaterial);
@@ -648,7 +725,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     waterNormals: ripples,
     sunDirection: sun.clone().normalize(),
     sunColor: "#fff1d8",
-    waterColor: "#3a3626",
+    waterColor: look.waterColour,
     distortionScale: 0.9,
     fog: true,
     alpha: 0.95,
@@ -730,7 +807,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const m = new THREE.MeshStandardMaterial({
       map: leafTex[shape],
       // The leaves are photographed, so the species colour only nudges them.
-      color: new THREE.Color(colour).lerp(new THREE.Color("#ffffff"), 0.35),
+      color: new THREE.Color(colour)
+        .lerp(new THREE.Color(look.leafTint), look.leafTintShare)
+        .lerp(new THREE.Color("#ffffff"), 0.35),
       alphaTest: 0.5,
       side: THREE.DoubleSide,
       // Mangrove leaves are thick and waxy; the glossier ones catch the sun.
@@ -922,7 +1001,8 @@ ${shader.fragmentShader}`.replace(
     inner: contextReach,
     outer: 250,
     count: options.light ? 1000 : 3000,
-    spacing: 3.3,
+    spacing: look.standSpacing,
+    crown: look.crown,
     seed: hashString(`${options.plotId}-band`),
     water,
     groundAt,
@@ -935,7 +1015,7 @@ ${shader.fragmentShader}`.replace(
     heights: standHeights.map((h) => Math.max(1.6, h * 0.32)),
     inner: ring + 6,
     outer: 140,
-    count: options.light ? 700 : 2200,
+    count: Math.round((options.light ? 700 : 2200) * look.understorey),
     spacing: 2.2,
     cards: 12,
     seed: hashString(`${options.plotId}-understorey`),
@@ -976,8 +1056,28 @@ ${shader.fragmentShader}`.replace(
     stems: placed.map((p) => new THREE.Vector2(p.at.x, p.at.z)),
     groundAt,
     grassy: terrain.grass,
+    turf: (x, z) => turfAt(x, z, groundAt(x, z)) * (1 - poolAt(x, z)),
+    tufts: look.tufts,
   });
   surroundings.add(floor.group);
+  const mappedWater = terrain.water;
+  if (look.nipa && mappedWater !== undefined) {
+    const nipa = nipaStands({
+      seed: hashString(`${options.plotId}-nipa`),
+      inner: ring + 8,
+      outer: 240,
+      light: options.light,
+      groundAt,
+      bank: (x, z) => {
+        const w = mappedWater(x, z);
+        const y = groundAt(x, z);
+        return w > 0.05 && w < 0.55 && y > water + 0.02 && y < water + 0.7;
+      },
+      onCompile: withClouds,
+    });
+    surroundings.add(nipa.group);
+    disposables.push(...nipa.disposables);
+  }
   disposables.push(...band.disposables, ...floor.disposables);
 
   // Litter and crab burrows on the exposed mud inside and around the plot.

@@ -33,6 +33,8 @@ export interface BandOptions {
   readonly spacing?: number;
   /** Leaf sprays per crown. */
   readonly cards?: number;
+  /** Tint of the crowns, sRGB. */
+  readonly crown?: string;
 }
 
 const FACE = new THREE.Vector3(0, 0, 1);
@@ -106,7 +108,7 @@ export function forestBand(o: BandOptions): Built {
   const crowns = new Float32Array(total * 3);
   const material = new THREE.MeshStandardMaterial({
     map: o.leafTexture,
-    color: "#c9d6b4",
+    color: o.crown ?? "#c9d6b4",
     alphaTest: 0.5,
     side: THREE.DoubleSide,
     roughness: 0.75,
@@ -200,6 +202,10 @@ export interface GroundOptions {
   readonly groundAt: (x: number, z: number) => number;
   /** Grass cover of the embankment and fields, 0 to 1. */
   readonly grassy: (x: number, z: number) => number;
+  /** Grass and algae cover of the flats between the trees, 0 to 1, where the site has one. */
+  readonly turf?: (x: number, z: number) => number;
+  /** Share of the default count of grass tufts. */
+  readonly tufts?: number;
 }
 
 /**
@@ -277,10 +283,11 @@ export function groundLayer(o: GroundOptions): Built {
   );
   place(
     o.grass,
-    scatter(Math.round(520 * lightFactor), 2, o.reach * 1.8, 0.45, r, (x, z) => {
+    scatter(Math.round(520 * lightFactor * (o.tufts ?? 1)), 2, o.reach * 1.8, 0.45, r, (x, z) => {
       const y = o.groundAt(x, z);
       const bankside = y > o.water - 0.03 && y < o.water + 0.32;
-      return (bankside || o.grassy(x, z) > 0.5) && clearOfStems(x, z, 0.5);
+      const flats = (o.turf?.(x, z) ?? 0) > 0.55;
+      return (bankside || flats || o.grassy(x, z) > 0.5) && clearOfStems(x, z, 0.5);
     }),
     [1.4, 2.6],
     0.2,

@@ -124,7 +124,7 @@ function thatch(seed: number): THREE.CanvasTexture {
 }
 
 /** One coconut frond: a midrib with drooping leaflets on both sides, on a clear card. */
-function frond(seed: number): THREE.CanvasTexture {
+export function frond(seed: number): THREE.CanvasTexture {
   const w = 512;
   const h = 128;
   const c = document.createElement("canvas");
@@ -217,7 +217,7 @@ function gable(): THREE.BufferGeometry {
 }
 
 /** A frond card from its base along +x, arched so the tip droops below the base. */
-function frondGeometry(): THREE.BufferGeometry {
+export function frondGeometry(): THREE.BufferGeometry {
   const g = new THREE.PlaneGeometry(1, 0.28, 8, 1);
   g.translate(0.5, 0, 0);
   g.rotateX(-Math.PI / 2);

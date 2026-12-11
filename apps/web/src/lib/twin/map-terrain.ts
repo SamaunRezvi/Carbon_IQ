@@ -120,6 +120,8 @@ export function mapGround(
   plotLevel: number,
   ring: number,
   sunAzimuth: number,
+  /** Join a plot that the map shows in open water to the nearest land by a strip of mud. */
+  joinLand = false,
 ): MapGround {
   const g = map.grid;
   const dLon = (g.east - g.west) / g.width;
@@ -226,12 +228,45 @@ export function mapGround(
       ? north + ((sunBearing + 137) * Math.PI) / 180
       : north + (best.bearing * Math.PI) / 180;
 
+  // A plot surveyed in the mangroves can sit in open water on the later map, where the shore has
+  // eroded or the position is a few metres out. Then a strip of mud joins it to the nearest land
+  // rather than leaving it a round island.
+  let land: { angle: number; distance: number } | null = null;
+  if (joinLand) {
+    for (let b = 0; b < 360; b += 4) {
+      const rad = (b * Math.PI) / 180;
+      for (let d = 10; d <= 400; d += 5) {
+        const solid = [0, 10].every((extra) => {
+          const [fi, fj] = cell(Math.sin(rad) * (d + extra), Math.cos(rad) * (d + extra));
+          return nearestClass(fi, fj) !== WATER;
+        });
+        if (solid) {
+          if (land === null || d < land.distance) land = { angle: north + rad, distance: d };
+          break;
+        }
+      }
+    }
+    if (land !== null && land.distance < ring + 20) land = null;
+  }
+  const plotShare = (x: number, z: number): number => {
+    const disc = 1 - smooth(ring + 4, ring + 30, Math.hypot(x, z));
+    if (land === null) return disc;
+    const along = x * Math.cos(land.angle) + z * Math.sin(land.angle);
+    const across = Math.abs(z * Math.cos(land.angle) - x * Math.sin(land.angle));
+    const width = ring + 4 + (fbm(along * 0.04 + 3, 7, 3, 41) - 0.5) * 16;
+    const strip =
+      (1 - smooth(width, width + 22, across)) *
+      smooth(-10, 0, along) *
+      (1 - smooth(land.distance + 15, land.distance + 40, along));
+    return Math.max(disc, strip);
+  };
+
   const at = (x: number, z: number): number => {
     const [fi, fj] = toCell(x, z);
     const rolling = (fbm(x * 0.035 + 11, z * 0.035 + 23, 4, 1) - 0.5) * 0.16;
     const ripple = (fbm(x * 0.25, z * 0.25, 2, 4) - 0.5) * 0.08;
     const mapped = bilinear(levels, fi, fj) + bilinear(hills, fi, fj);
-    const inPlot = 1 - smooth(ring + 4, ring + 30, Math.hypot(x, z));
+    const inPlot = plotShare(x, z);
     return mapped * (1 - inPlot) + plotLevel * inPlot + rolling + ripple;
   };
   return {
@@ -242,7 +277,8 @@ export function mapGround(
     grows(x, z) {
       const [fi, fj] = toCell(x, z);
       const c = nearestClass(fi, fj);
-      return (c === MANGROVE || c === TREES) && at(x, z) > 0.12;
+      const stand = c === MANGROVE || c === TREES || (land !== null && plotShare(x, z) > 0.6);
+      return stand && at(x, z) > 0.12;
     },
     grass(x, z) {
       const [fi, fj] = toCell(x, z);
