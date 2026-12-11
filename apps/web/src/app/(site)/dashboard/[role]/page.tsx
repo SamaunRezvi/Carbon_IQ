@@ -1,20 +1,18 @@
 import { ask } from "@carbon-iq/assistant";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
-import {
-  BadgeCheck,
-  Calculator,
-  ClipboardList,
-  Map as MapIcon,
-  Percent,
-  ScrollText,
-  ShieldAlert,
-  Stamp,
-} from "lucide-react";
-import { BasisBadge, EmptyState, Split, StatsCard } from "@/components/site/bits";
+import { Calculator, Map as MapIcon, Percent } from "lucide-react";
+import { BasisBadge, Split, StatsCard } from "@/components/site/bits";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { DatabaseNotice, ReadOnlyNotice, Section } from "@/components/workspace/notices";
+import {
+  AdminWork,
+  AuditorWork,
+  BuyerWork,
+  LandownerWork,
+  RegistryWork,
+  RegulatorWork,
+} from "@/components/workspace/role-views";
 import {
   Table,
   TableBody,
@@ -25,30 +23,14 @@ import {
 } from "@/components/ui/table";
 import { evidence } from "@/lib/assistant-evidence";
 import { percent, report, whole } from "@/lib/estimates";
+import { read } from "@/lib/server/db";
+import { currentActor } from "@/lib/server/identity";
 import { isRole, ROLES, type RoleKey } from "@/lib/site-roles";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   readonly params: Promise<{ role: string }>;
-}
-
-function Section({
-  title,
-  note,
-  children,
-}: {
-  readonly title: string;
-  readonly note?: string;
-  readonly children: ReactNode;
-}) {
-  return (
-    <Card className="gap-4 p-6">
-      <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {note !== undefined && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
-      </div>
-      {children}
-    </Card>
-  );
 }
 
 function SiteTable({ sort }: { readonly sort: "coverage" | "name" }) {
@@ -130,30 +112,37 @@ function Assistant({ question }: { readonly question: string }) {
   );
 }
 
-function Body({ role }: { readonly role: RoleKey }) {
+async function Body({ role }: { readonly role: RoleKey }) {
+  const outcome = await read(async (db) => ({ db, actor: await currentActor(db, role) }));
   const weak = report.sites.filter((s) => s.coverage < 0.9).length;
+  const work = (() => {
+    if (!outcome.ok) return <DatabaseNotice reason={outcome.reason} />;
+    const { db, actor } = outcome.value;
+    switch (role) {
+      case "landowner":
+        return <LandownerWork db={db} actor={actor} />;
+      case "auditor":
+        return <AuditorWork db={db} actor={actor} />;
+      case "registry":
+        return <RegistryWork db={db} actor={actor} />;
+      case "regulator":
+        return <RegulatorWork db={db} actor={actor} />;
+      case "buyer":
+        return <BuyerWork db={db} actor={actor} />;
+      case "admin":
+        return <AdminWork db={db} actor={actor} />;
+    }
+  })();
+  const readOnly = outcome.ok && outcome.value.actor === null;
 
-  if (role === "auditor") {
-    return (
-      <>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatsCard
-            label="Plots with a bound"
-            value={whole(report.overall.plots)}
-            icon={Calculator}
-          />
-          <StatsCard label="Sites to check first" value={String(weak)} icon={ShieldAlert} />
-          <StatsCard
-            label="Typical haircut"
-            value={percent(report.overall.medianHaircut)}
-            icon={Percent}
-          />
-          <StatsCard label="Reviews signed" value="0" icon={BadgeCheck} />
-        </div>
+  return (
+    <>
+      {readOnly && <ReadOnlyNotice />}
+      {role === "auditor" && (
         <div className="grid gap-6 xl:grid-cols-2">
           <Section
             title="Review queue"
-            note="Sites where the lower bound held for fewer than nine plots in ten when the site was left out of the model. Start here."
+            note={`Sites where the lower bound held for fewer than nine plots in ten when the site was left out of the model (${String(weak)} sites). Start here.`}
           >
             <SiteTable sort="coverage" />
           </Section>
@@ -164,23 +153,38 @@ function Body({ role }: { readonly role: RoleKey }) {
             <Largest />
           </Section>
         </div>
-      </>
-    );
-  }
-  if (role === "landowner") {
-    return (
-      <>
+      )}
+      {role === "regulator" && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatsCard label="Projects" value="0" icon={ClipboardList} />
-          <StatsCard label="Plots under review" value="0" icon={BadgeCheck} />
-          <StatsCard label="Units issued" value="0" icon={Stamp} />
+          <StatsCard label="Sites" value={String(report.overall.sites)} icon={MapIcon} />
+          <StatsCard
+            label="Plots with a bound"
+            value={whole(report.overall.plots)}
+            icon={Calculator}
+          />
+          <StatsCard label="Bound held" value={percent(report.overall.coverage)} icon={Percent} />
+          <StatsCard
+            label="Typical haircut"
+            value={percent(report.overall.medianHaircut)}
+            icon={Percent}
+          />
         </div>
-        <Section title="My projects">
-          <EmptyState title="No project registered">
-            Registering a plot needs a signed-in account, the plot boundary and a consent record.
-            Until accounts exist, nothing can be registered here.
-          </EmptyState>
+      )}
+      {work}
+      {role === "regulator" && (
+        <Section title="Reliability by site">
+          <SiteTable sort="name" />
         </Section>
+      )}
+      {role === "buyer" && (
+        <Section
+          title="Where units could come from"
+          note="Surveyed sites with a modelled bound. These are plots, not units, and none is for sale."
+        >
+          <SiteTable sort="name" />
+        </Section>
+      )}
+      {role === "landowner" && (
         <Section
           title="What you provide"
           note="Three things, each checked by a different person: the plot boundary, written consent from everyone with a claim to the land, and how the benefit is shared."
@@ -191,68 +195,7 @@ function Body({ role }: { readonly role: RoleKey }) {
             </Link>
           </Button>
         </Section>
-      </>
-    );
-  }
-  if (role === "registry") {
-    return (
-      <>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatsCard label="Units issued" value="0" icon={Stamp} />
-          <StatsCard label="Waiting for a signed review" value="0" icon={BadgeCheck} />
-          <StatsCard label="Retired" value="0" icon={ScrollText} />
-        </div>
-        <Section title="Ledger">
-          <EmptyState title="No units on the ledger">
-            A unit appears here only after an auditor signs the review of a plot. The sandbox ledger
-            shows how the chain behaves when an entry is tampered with.
-          </EmptyState>
-          <Button variant="outline" asChild className="w-fit">
-            <Link href="/ledger">Open the sandbox ledger</Link>
-          </Button>
-        </Section>
-        <Section
-          title="Issuing rules"
-          note="One open unit per plot. No unit without a recorded consent. The credited amount is the lower bound, never the estimate. The person who signs a review cannot issue the unit."
-        >
-          <></>
-        </Section>
-      </>
-    );
-  }
-  if (role === "regulator") {
-    return (
-      <>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatsCard label="Sites" value={String(report.overall.sites)} icon={MapIcon} />
-          <StatsCard
-            label="Plots with a bound"
-            value={whole(report.overall.plots)}
-            icon={Calculator}
-          />
-          <StatsCard label="Bound held" value={percent(report.overall.coverage)} icon={Percent} />
-          <StatsCard label="Units issued" value="0" icon={Stamp} />
-        </div>
-        <Section title="Reliability by site">
-          <SiteTable sort="name" />
-        </Section>
-      </>
-    );
-  }
-  return (
-    <>
-      <Section title="Available units">
-        <EmptyState title="Nothing to buy yet">
-          No unit has been issued, so there is nothing to book. When units exist, each one shows its
-          plot, the method, the amount withheld and its audit history before you ask to buy.
-        </EmptyState>
-      </Section>
-      <Section
-        title="Where units could come from"
-        note="Surveyed sites with a modelled bound. These are plots, not units, and none is for sale."
-      >
-        <SiteTable sort="name" />
-      </Section>
+      )}
     </>
   );
 }

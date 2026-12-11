@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { DashboardSidebar } from "@/components/site/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/site/dashboard-topbar";
+import { testRolesEnabled } from "@/lib/server/identity";
 import { isRole } from "@/lib/site-roles";
 
 interface Props {
@@ -19,7 +20,7 @@ export default async function DashboardLayout({ children, params }: Props) {
         <DashboardSidebar role={role} />
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <DashboardTopbar role={role} />
+        <DashboardTopbar role={role} mode={testRolesEnabled() ? "test" : "read-only"} />
         <main className="min-w-0 flex-1 bg-muted/30 p-4 sm:p-6">{children}</main>
       </div>
     </div>

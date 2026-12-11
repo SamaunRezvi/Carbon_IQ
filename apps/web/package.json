@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Auditor-facing web application.",
   "scripts": {
-    "predev": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core && npm run build --workspace @carbon-iq/simulator && npm run build --workspace @carbon-iq/assistant",
+    "predev": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core && npm run build --workspace @carbon-iq/db && npm run build --workspace @carbon-iq/simulator && npm run build --workspace @carbon-iq/assistant",
     "dev": "next dev",
-    "prebuild": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core && npm run build --workspace @carbon-iq/simulator && npm run build --workspace @carbon-iq/assistant",
+    "prebuild": "node scripts/copy-maplibre-worker.mjs && npm run build --workspace @carbon-iq/core && npm run build --workspace @carbon-iq/db && npm run build --workspace @carbon-iq/simulator && npm run build --workspace @carbon-iq/assistant && node scripts/deploy-database.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -16,6 +16,7 @@
   "dependencies": {
     "@carbon-iq/assistant": "*",
     "@carbon-iq/core": "*",
+    "@carbon-iq/db": "*",
     "@carbon-iq/simulator": "*",
     "@tailwindcss/postcss": "^4.3.5",
     "class-variance-authority": "^0.7.1",
@@ -24,6 +25,7 @@
     "lucide-react": "^1.87.0",
     "maplibre-gl": "6.20.0",
     "next": "16.5.0",
+    "pg": "^8.23.1",
     "radix-ui": "^1.8.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -40,6 +42,7 @@
     "@types/react-dom": "19.3.0",
     "@types/three": "0.187.0",
     "typescript": "~6.0.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@types/pg": "^8.23.1"
   }
 }

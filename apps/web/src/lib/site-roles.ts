@@ -1,5 +1,8 @@
 import {
+  Activity,
   Bot,
+  FileText,
+  History,
   Calculator,
   LayoutDashboard,
   Map as MapIcon,
@@ -9,7 +12,14 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export const ROLE_KEYS = ["landowner", "auditor", "registry", "regulator", "buyer"] as const;
+export const ROLE_KEYS = [
+  "landowner",
+  "auditor",
+  "registry",
+  "regulator",
+  "buyer",
+  "admin",
+] as const;
 export type RoleKey = (typeof ROLE_KEYS)[number];
 
 export interface NavItem {
@@ -33,6 +43,21 @@ const twin: NavItem = { href: "/twin", label: "Plot twin", icon: Trees };
 const map: NavItem = { href: "/map", label: "Map", icon: MapIcon };
 const estimates: NavItem = { href: "/estimates", label: "Estimates", icon: Calculator };
 const assistant: NavItem = { href: "/assistant", label: "Assistant", icon: Bot };
+const readings = (role: RoleKey): NavItem => ({
+  href: `/dashboard/${role}/readings`,
+  label: "Stations and readings",
+  icon: Activity,
+});
+const auditLog = (role: RoleKey): NavItem => ({
+  href: `/dashboard/${role}/audit`,
+  label: "Audit log",
+  icon: History,
+});
+const report = (role: RoleKey): NavItem => ({
+  href: `/dashboard/${role}/report`,
+  label: "Audit report",
+  icon: FileText,
+});
 
 export const ROLES: Record<RoleKey, RoleConfig> = {
   landowner: {
@@ -43,7 +68,16 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
   auditor: {
     label: "Verifier or auditor",
     question: "How reliable is the bound at Mirsharai?",
-    nav: [overview("auditor"), twin, estimates, map, assistant],
+    nav: [
+      overview("auditor"),
+      readings("auditor"),
+      auditLog("auditor"),
+      report("auditor"),
+      twin,
+      estimates,
+      map,
+      assistant,
+    ],
   },
   registry: {
     label: "Registry officer",
@@ -51,6 +85,8 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
     nav: [
       overview("registry"),
       { href: "/ledger", label: "Ledger", icon: ScrollText },
+      auditLog("registry"),
+      report("registry"),
       estimates,
       assistant,
     ],
@@ -60,6 +96,8 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
     question: "How reliable is the bound at Mirsharai?",
     nav: [
       overview("regulator"),
+      auditLog("regulator"),
+      report("regulator"),
       estimates,
       { href: "/analytics", label: "Analytics", icon: LayoutDashboard },
       { href: "/simulator", label: "Simulator", icon: FlaskConical },
@@ -71,6 +109,11 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
     label: "Buyer or stakeholder",
     question: "Convert 10 tonnes of carbon to CO2",
     nav: [overview("buyer"), map, estimates, assistant],
+  },
+  admin: {
+    label: "Administrator",
+    question: "Is the ledger intact? Verify it.",
+    nav: [overview("admin"), readings("admin"), auditLog("admin"), assistant],
   },
 };
 

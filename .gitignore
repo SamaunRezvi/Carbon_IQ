@@ -33,3 +33,6 @@ apps/web/public/vendor/
 
 # Local development database
 .local-db/
+
+# Written by next dev on each run
+apps/web/AGENTS.md

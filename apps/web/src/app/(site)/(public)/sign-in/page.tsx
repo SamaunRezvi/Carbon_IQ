@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { testRolesEnabled } from "@/lib/server/identity";
+import { ROLE_KEYS, ROLES } from "@/lib/site-roles";
 
 interface Props {
   readonly searchParams: Promise<{ mode?: string }>;
@@ -12,6 +14,7 @@ interface Props {
 export default async function SignInPreview({ searchParams }: Props) {
   const { mode } = await searchParams;
   const signUp = mode === "up";
+  const testing = testRolesEnabled();
 
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 px-4 py-16">
@@ -25,6 +28,25 @@ export default async function SignInPreview({ searchParams }: Props) {
             : "Sign in to open your workspace."}
         </p>
       </div>
+
+      {testing && (
+        <Card className="gap-4 p-6">
+          <div>
+            <h2 className="text-lg font-semibold">Open a workspace with a test identity</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Test identities are switched on in this deployment only. What they do is kept in the
+              sandbox ledger and can be cleared.
+            </p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {ROLE_KEYS.map((key) => (
+              <Button key={key} variant="outline" asChild>
+                <Link href={`/dashboard/${key}`}>{ROLES[key].label}</Link>
+              </Button>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <Card className="gap-4 p-6">
         <div className="flex gap-2 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
