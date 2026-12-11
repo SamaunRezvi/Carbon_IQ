@@ -4,12 +4,16 @@ Status: draft for owner approval. Identifiers are stable so tests and later docu
 
 ## Roles
 
-| Role             | Can do                                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Auditor          | Read everything, add field measurements, run recalibration, issue or reject credit proposals, export reports, use the assistant |
-| Project owner    | Read own plots, credits, consent and benefit-share records                                                                      |
-| Registry officer | Read verified credits and download exports                                                                                      |
-| Administrator    | Manage users and datasets, no authority to alter ledger entries                                                                 |
+| Role             | Can do                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Project owner    | Register projects, record consent and benefit shares, propose units for own plots                                         |
+| Auditor          | Read everything, add field measurements, run recalibration, verify or reject units, close alerts, export the audit report |
+| Registry officer | Issue, retire or reject verified units, seal ledger batches, export the registry file and the audit report                |
+| Regulator        | Record Article 6 authorizations and corresponding adjustments, read everything, export                                    |
+| Buyer            | Retire issued units on behalf of a named beneficiary                                                                      |
+| Administrator    | Manage accounts, stations and calibrations, clear feed and sandbox records. No authority over units or ledger entries     |
+
+No role can both verify and issue a unit. Permissions are listed in `packages/core/src/permissions.ts`.
 
 The assistant has no role with write access. It runs with the permissions of a read-only service account.
 
@@ -35,7 +39,7 @@ The assistant has no role with write access. It runs with the permissions of a r
 ### Ledger
 
 - FR-12. Credit units are written to an append-only ledger. Each entry stores a SHA-256 hash of its content and of the previous entry.
-- FR-13. Each unit has a unique identifier and a state: proposed, issued, retired, rejected.
+- FR-13. Each unit has a unique identifier and a state: proposed, validated, verified, issued, authorized, retired, rejected. See [10-credit-pathway.md](10-credit-pathway.md).
 - FR-14. A unit cannot be issued twice, and a retired unit cannot be reissued or transferred.
 - FR-15. A verification view recomputes the chain and reports the first inconsistency, if any.
 - FR-16. Entries are grouped in batches with a Merkle root so a single entry can be proven without exposing the others.
@@ -44,6 +48,17 @@ The assistant has no role with write access. It runs with the permissions of a r
 
 - FR-17. Each credit stores the recorded consent status of the project owner and the agreed benefit share.
 - FR-18. A credit cannot move to issued without a recorded consent status.
+- FR-18a. A validation report is written automatically when a unit is proposed, and its hash is stored on the ledger.
+- FR-18b. The person who verifies a unit cannot issue it.
+- FR-18c. Article 6 authorization records the letter, acquiring party, authorized use, first transfer definition and corresponding adjustment.
+
+### Field stations
+
+- FR-36. Stations send signed messages to one endpoint. Messages with a bad signature, a reused sequence, a duplicate payload, a time in the future or older than the backlog window are refused and counted by reason.
+- FR-37. Each reading is corrected by the calibration in force at its time. Readings without a valid calibration are kept and flagged.
+- FR-38. Readings that jump, stick or fall outside plausible limits are flagged and open an alert. Critical alerts on a plot's stations block validation of its units until closed.
+- FR-39. Integrity, anomaly and verification statuses are kept separately.
+- FR-40. Records that rest on feed stations or test identities can be cleared in one recorded step, without touching the main ledger or the audit log.
 
 ### Auditor assistant
 

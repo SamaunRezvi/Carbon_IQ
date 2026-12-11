@@ -83,6 +83,16 @@ Each entry: unit identifier, plot identifier, quantity, method version, interval
 - kb_edge(from_id, to_id, relation)
 - simulation_run(id, kind, parameters, results, label)
 
+Added for the workflow (migration 0003):
+
+- app_user, user_role: accounts and their roles; test identities are flagged.
+- audit_log: every change, hash-chained, with update and delete refused by the database.
+- project, project_plot, consent (party, document hash, ledger), benefit_allocation.
+- conversion_method: a cited carbon method and its parameters; required before any unit is in tCO2e.
+- credit_unit gains code, ledger, project, point, level, verifier and issuer; ledger_entry and ledger_batch gain a ledger column so main and sandbox are separate chains.
+- validation_report, field_check, recalibration, authorization_record.
+- device, device_calibration, reading_message, reading, reading_rejection, alert, feed_key, feed_item.
+
 `origin` on a measurement is one of: published_dataset, field_entry, simulation. Simulation rows are excluded from any credit calculation by a database constraint.
 
 ## Security
@@ -95,11 +105,16 @@ Each entry: unit identifier, plot identifier, quantity, method version, interval
 - Personal data of real project owners, when any exists, is minimised before it reaches the language model.
 - Dependency and secret scanning in CI.
 
+## Identity
+
+One function decides who is acting: `currentActor` in `apps/web/src/lib/server/identity.ts`. Until sign-in exists it returns a test identity when `ENABLE_TEST_ROLES` is "true" on a non-production deployment, and nobody otherwise, so production is read only. Every write checks the actor's permission on the server and is written to the audit log in the same transaction.
+
 ## Deployment
 
 - Web and application server on a managed platform.
 - Modelling service in a container on a managed container host.
-- Managed PostgreSQL.
+- Managed PostgreSQL (Neon through Vercel). On each Vercel build with a database attached, migrations run and the published survey is loaded once (`apps/web/scripts/deploy-database.mjs`).
+- A daily scheduled job (`/api/cron/feed`) keeps feed stations supplied until field stations are installed.
 - Environments: local, staging, production, each with its own configuration.
 - A recorded walkthrough of the main flow is kept for training and for places with unreliable connectivity.
 

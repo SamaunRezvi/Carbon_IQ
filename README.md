@@ -2,7 +2,33 @@
 
 An auditor-first platform for evidence-backed, conservative carbon credits in Bangladesh. Every credit can be traced from the displayed figure to its raw records, method, uncertainty interval and ledger entry.
 
-Status: planning. No application code yet.
+Status: working platform. Survey data, estimates with bounds, the plot twin, the map, the attack simulator, the assistant, the credit workflow with its ledgers, station readings and the role workspaces run on the live site. Issuing carbon units waits for a cited carbon method (see the credit pathway). Sign-in comes last.
+
+## Run it
+
+Needs Node 22 or later.
+
+```sh
+npm install
+npm run local-db -w @carbon-iq/db        # local PostgreSQL in .local-db, leave it running
+```
+
+In a second terminal, with `DATABASE_URL=postgresql://postgres@127.0.0.1:5433/postgres`:
+
+```sh
+npm run build -w @carbon-iq/core && npm run build -w @carbon-iq/db
+npm run migrate -w @carbon-iq/db
+npm run seed -w @carbon-iq/db
+ENABLE_TEST_ROLES=true npm run dev -w @carbon-iq/web
+```
+
+Checks: `npm run check:style`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Tests use an in-memory PostgreSQL and never touch a real database.
+
+Environment variables (names only; values live in Vercel or a local `.env.local` that is never committed):
+
+- `DATABASE_URL`: PostgreSQL connection.
+- `ENABLE_TEST_ROLES`: "true" to switch on test identities. Ignored on production.
+- `CRON_SECRET`: protects the scheduled feed job.
 
 ## Documents
 
@@ -14,6 +40,9 @@ Status: planning. No application code yet.
 6. [Simulators, auditor assistant and evaluation](docs/06-simulation-and-agent.md)
 7. [Roadmap, risks and resources](docs/07-roadmap-risks-resources.md)
 8. [Git and release process](docs/08-git-and-release.md)
+9. [Plot twin modes](docs/09-plot-twin-modes.md)
+10. [Credit pathway](docs/10-credit-pathway.md)
+11. [Station readings and devices](docs/11-readings-and-devices.md)
 
 ## Data sources
 
