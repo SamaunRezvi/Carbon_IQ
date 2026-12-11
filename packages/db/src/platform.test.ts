@@ -10,6 +10,7 @@ import {
   ingestReading,
   intakeSummary,
   issueUnit,
+  ledgerOverview,
   listAlerts,
   listDevices,
   listUnits,
@@ -240,6 +241,30 @@ describe("platform workflow", () => {
     const auditCheck = await verifyAudit(db);
     expect(auditCheck.valid).toBe(true);
     expect(auditCheck.entries).toBeGreaterThan(5);
+  });
+
+  it("summarises one ledger at a time for the public overview", async () => {
+    const sandbox = await ledgerOverview(db, "sandbox");
+    expect(sandbox.units.map((u) => u.state)).toEqual([
+      "proposed",
+      "validated",
+      "verified",
+      "issued",
+      "authorized",
+      "retired",
+      "rejected",
+    ]);
+    expect(sandbox.units.find((u) => u.state === "rejected")?.count).toBe(1);
+    expect(sandbox.consent.find((c) => c.status === "granted")?.count).toBe(1);
+    expect(sandbox.benefitShares.length).toBe(1);
+    expect(sandbox.check.verification.valid).toBe(true);
+    expect(sandbox.entriesByDay.reduce((n, d) => n + d.count, 0)).toBe(sandbox.check.entries);
+    expect(sandbox.lastRecalibration).not.toBeNull();
+    // Sandbox work never shows on the main ledger.
+    const main = await ledgerOverview(db, "main");
+    expect(main.units.every((u) => u.count === 0)).toBe(true);
+    expect(main.consent.every((c) => c.count === 0)).toBe(true);
+    expect(main.check.entries).toBe(0);
   });
 
   it("refuses a test identity on the main ledger", async () => {

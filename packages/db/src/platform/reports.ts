@@ -88,6 +88,122 @@ export async function platformStats(q: Queryable): Promise<PlatformStats> {
   };
 }
 
+/** Every credit state in the order a unit moves through them, rejected last. */
+export const UNIT_STATES: readonly UnitStatus[] = [
+  "proposed",
+  "validated",
+  "verified",
+  "issued",
+  "authorized",
+  "retired",
+  "rejected",
+];
+
+const CONSENT_STATES = ["pending", "granted", "withdrawn"] as const;
+
+export interface LedgerOverview {
+  readonly ledger: LedgerKind;
+  readonly units: readonly { readonly state: UnitStatus; readonly count: number }[];
+  readonly issuedQuantity: number;
+  readonly projects: number;
+  readonly entriesByDay: readonly { readonly day: string; readonly count: number }[];
+  readonly check: LedgerCheck;
+  readonly consent: readonly { readonly status: string; readonly count: number }[];
+  readonly benefitShares: readonly number[];
+  readonly fieldChecks: number;
+  readonly lastRecalibration: string | null;
+  readonly stations: {
+    readonly devices: number;
+    readonly messagesLastDay: number;
+    readonly openAlerts: number;
+    readonly openCritical: number;
+    readonly lastMessage: string | null;
+  };
+  readonly updatedAt: string;
+}
+
+/**
+ * One ledger seen from outside: what the public analytics page shows (FR-30 panels 1, 7 and 9).
+ * States with no units are listed with zero so the chart keeps the same axis as units arrive.
+ */
+export async function ledgerOverview(q: Queryable, ledger: LedgerKind): Promise<LedgerOverview> {
+  const counted = new Map<string, number>();
+  for (const r of (
+    await q.query<{ state: string; n: number }>(
+      "SELECT state::text AS state, count(*)::int AS n FROM credit_unit WHERE ledger = $1 GROUP BY state",
+      [ledger],
+    )
+  ).rows) {
+    counted.set(r.state, r.n);
+  }
+  const consentCounted = new Map<string, number>();
+  for (const r of (
+    await q.query<{ status: string; n: number }>(
+      "SELECT status::text AS status, count(*)::int AS n FROM consent WHERE ledger = $1 GROUP BY status",
+      [ledger],
+    )
+  ).rows) {
+    consentCounted.set(r.status, r.n);
+  }
+  const benefitShares = (
+    await q.query<{ s: number }>(
+      "SELECT benefit_share AS s FROM consent WHERE ledger = $1 AND status = 'granted' ORDER BY benefit_share",
+      [ledger],
+    )
+  ).rows.map((r) => r.s);
+  const entriesByDay = (
+    await q.query<{ day: string; n: number }>(
+      `SELECT to_char(date_trunc('day', at), 'YYYY-MM-DD') AS day, count(*)::int AS n
+         FROM ledger_entry WHERE ledger = $1 GROUP BY 1 ORDER BY 1`,
+      [ledger],
+    )
+  ).rows.map((r) => ({ day: r.day, count: r.n }));
+  const totals = await first<{
+    issued: number;
+    projects: number;
+    field_checks: number;
+    recal: Date | null;
+    devices: number;
+    messages: number;
+    open_alerts: number;
+    open_critical: number;
+    last_message: Date | null;
+  }>(
+    q,
+    `SELECT (SELECT coalesce(sum(quantity), 0)::float FROM credit_unit
+               WHERE ledger = $1 AND state IN ('issued', 'authorized', 'retired') AND unit = 'tCO2e') AS issued,
+            (SELECT count(*)::int FROM project WHERE ledger = $1) AS projects,
+            (SELECT count(*)::int FROM field_check WHERE ledger = $1) AS field_checks,
+            (SELECT max(created_at) FROM recalibration WHERE ledger = $1) AS recal,
+            (SELECT count(*)::int FROM device WHERE retired_at IS NULL) AS devices,
+            (SELECT count(*)::int FROM reading_message WHERE received_at > now() - interval '1 day') AS messages,
+            (SELECT count(*)::int FROM alert WHERE acknowledged_at IS NULL) AS open_alerts,
+            (SELECT count(*)::int FROM alert WHERE acknowledged_at IS NULL AND severity = 'critical') AS open_critical,
+            (SELECT max(received_at) FROM reading_message) AS last_message`,
+    [ledger],
+  );
+  return {
+    ledger,
+    units: UNIT_STATES.map((state) => ({ state, count: counted.get(state) ?? 0 })),
+    issuedQuantity: totals?.issued ?? 0,
+    projects: totals?.projects ?? 0,
+    entriesByDay,
+    check: await checkLedger(q, ledger),
+    consent: CONSENT_STATES.map((status) => ({ status, count: consentCounted.get(status) ?? 0 })),
+    benefitShares,
+    fieldChecks: totals?.field_checks ?? 0,
+    lastRecalibration: totals?.recal == null ? null : iso(totals.recal),
+    stations: {
+      devices: totals?.devices ?? 0,
+      messagesLastDay: totals?.messages ?? 0,
+      openAlerts: totals?.open_alerts ?? 0,
+      openCritical: totals?.open_critical ?? 0,
+      lastMessage: totals?.last_message == null ? null : iso(totals.last_message),
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export interface RegistryFile {
   readonly format: "c671-registry/1";
   readonly ledger: LedgerKind;
