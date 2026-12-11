@@ -220,7 +220,24 @@ export function buildTree(
     ).multiplyScalar(form.leafSize);
     const pos = at.clone().add(offset);
     const size = cardSize();
-    for (let k = 0; k < cards; k += 1) leaves.push(leafCard(pos, size * (1 - k * 0.1), r));
+    // Cards stacked on one point read as a round puff from above; strung out along the shoot
+    // and stepped down in size they read as a spray with a ragged edge.
+    const reach = new Vector3(at.x, 0, at.z).normalize();
+    if (reach.lengthSq() < 0.5) reach.set(1, 0, 0);
+    for (let k = 0; k < cards; k += 1) {
+      const step = size * (k * 0.32 + between(r, -0.12, 0.12));
+      const spot = pos
+        .clone()
+        .addScaledVector(reach, step)
+        .add(
+          new Vector3(
+            between(r, -0.18, 0.18),
+            between(r, -0.12, 0.08),
+            between(r, -0.18, 0.18),
+          ).multiplyScalar(size),
+        );
+      leaves.push(leafCard(spot, size * between(r, 0.72, 1) * (1 - k * 0.08), r));
+    }
   };
   const along = (points: readonly Vector3[], u: number): Vector3 =>
     (
