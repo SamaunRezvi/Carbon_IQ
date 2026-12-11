@@ -191,6 +191,41 @@ function makeTerrain(site: string, position: string | null, ring: number, facing
   };
 }
 
+/**
+ * How open the sky is above each leaf spray, 0 to 1: sprays under many others sit in their
+ * shade. Neighbours are found through a grid, so a full crown takes milliseconds.
+ */
+function skyOpenness(leaves: readonly THREE.Matrix4[]): Float32Array {
+  const cell = 0.7;
+  const at = leaves.map((m) => new THREE.Vector3().setFromMatrixPosition(m));
+  const grid = new Map<string, number[]>();
+  const key = (x: number, z: number): string => `${String(x)},${String(z)}`;
+  at.forEach((v, i) => {
+    const k = key(Math.floor(v.x / cell), Math.floor(v.z / cell));
+    const list = grid.get(k);
+    if (list === undefined) grid.set(k, [i]);
+    else list.push(i);
+  });
+  const out = new Float32Array(at.length);
+  at.forEach((v, i) => {
+    const cx = Math.floor(v.x / cell);
+    const cz = Math.floor(v.z / cell);
+    let cover = 0;
+    for (let dx = -1; dx <= 1; dx += 1) {
+      for (let dz = -1; dz <= 1; dz += 1) {
+        for (const j of grid.get(key(cx + dx, cz + dz)) ?? []) {
+          const o = at[j];
+          if (o === undefined || o.y <= v.y + 0.05) continue;
+          const d = Math.hypot(o.x - v.x, o.z - v.z);
+          if (d < 0.85) cover += 1 - d / 0.85;
+        }
+      }
+    }
+    out[i] = Math.exp(-cover * 0.28);
+  });
+  return out;
+}
+
 /** Mean linear colour of a loaded texture, read from a small copy of its image. */
 function meanColour(texture: THREE.Texture): [number, number, number] {
   const image = texture.image as CanvasImageSource | undefined;
@@ -487,7 +522,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     terrain.colour(x, z, sat);
     for (let c = 0; c < 3; c += 1) {
       const own = out[k + c] ?? 1;
-      const want = Math.min(2.6, ((sat[c] ?? 0) * 1.15) / Math.max(mud[c] ?? 0.2, 0.02));
+      const want = Math.min(2.6, ((sat[c] ?? 0) * 1.0) / Math.max(mud[c] ?? 0.2, 0.02));
       out[k + c] = own * (1 - share) + want * share;
     }
   };
@@ -809,10 +844,16 @@ ${shader.fragmentShader}`.replace(
     const foliage = new THREE.InstancedMesh(leafGeometry, leaves, built.leaves.length);
     const tint = new THREE.Color();
     const r = rng(p.seed + 1);
+    const sky = skyOpenness(built.leaves);
     built.leaves.forEach((m, i) => {
       foliage.setMatrixAt(i, m);
-      const outer = new THREE.Vector3().setFromMatrixPosition(m).distanceTo(centre) / reach;
-      const lightness = (0.5 + 0.5 * Math.min(outer * 1.2, 1)) * between(r, 0.85, 1.1);
+      const at = new THREE.Vector3().setFromMatrixPosition(m);
+      const outer = at.distanceTo(centre) / reach;
+      // Light reaching a spray: open sky above it and its place in the crown, in clumps of a
+      // metre or so, as a canopy reads from a drone.
+      const open = 0.6 * (sky[i] ?? 1) + 0.4 * Math.min(outer * 1.2, 1);
+      const clump = 0.82 + 0.36 * fbm(at.x * 0.8 + p.at.x, at.z * 0.8 + at.y * 0.4 + p.at.z, 2, 29);
+      const lightness = (0.3 + 0.7 * open) * clump * between(r, 0.9, 1.08);
       if (r() < form.turning.share) {
         tint.copy(turnTint).multiplyScalar(lightness * between(r, 0.8, 1.1));
       } else {
