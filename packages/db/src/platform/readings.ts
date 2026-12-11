@@ -515,6 +515,7 @@ export async function readingSeries(
 export interface AlertRow {
   readonly id: string;
   readonly deviceId: string;
+  readonly messageId: string | null;
   readonly site: string;
   readonly kind: string;
   readonly severity: string;
@@ -529,6 +530,7 @@ export async function listAlerts(q: Queryable, open: boolean, limit = 100): Prom
     await q.query<{
       id: string;
       device_id: string;
+      message_id: string | null;
       site: string;
       kind: string;
       severity: string;
@@ -537,7 +539,7 @@ export async function listAlerts(q: Queryable, open: boolean, limit = 100): Prom
       acknowledged_at: Date | null;
       note: string;
     }>(
-      `SELECT a.id::text AS id, a.device_id, s.name AS site, a.kind, a.severity, a.detail, a.raised_at, a.acknowledged_at, a.note
+      `SELECT a.id::text AS id, a.device_id, a.message_id::text AS message_id, s.name AS site, a.kind, a.severity, a.detail, a.raised_at, a.acknowledged_at, a.note
          FROM alert a JOIN device d ON d.id = a.device_id JOIN site s ON s.id = d.site_id
         WHERE ($1::boolean = false OR a.acknowledged_at IS NULL)
         ORDER BY (a.severity = 'critical') DESC, a.raised_at DESC LIMIT $2`,
@@ -547,6 +549,7 @@ export async function listAlerts(q: Queryable, open: boolean, limit = 100): Prom
   return rows.map((r) => ({
     id: r.id,
     deviceId: r.device_id,
+    messageId: r.message_id,
     site: r.site,
     kind: r.kind,
     severity: r.severity,

@@ -12,6 +12,10 @@
     "./testing": {
       "types": "./dist/testing.d.ts",
       "default": "./dist/testing.js"
+    },
+    "./migrate": {
+      "types": "./dist/migrate.d.ts",
+      "default": "./dist/migrate.js"
     }
   },
   "main": "./dist/index.js",
@@ -27,7 +31,8 @@
     "migrate": "node dist/cli.js migrate",
     "seed": "node dist/cli.js seed",
     "feed": "node dist/cli.js feed",
-    "purge:simulated": "node dist/cli.js purge-simulated"
+    "purge:simulated": "node dist/cli.js purge-simulated",
+    "local-db": "node dist/local-db.js"
   },
   "dependencies": {
     "pg": "^8.23.1",
@@ -35,6 +40,7 @@
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",
-    "@electric-sql/pglite": "^0.6.3"
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.3"
   }
 }

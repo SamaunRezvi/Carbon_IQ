@@ -66,8 +66,8 @@ export async function purgeSimulated(db: Db, actor: Actor | null): Promise<Purge
       tx,
       actor,
       role,
-      "data.purged_simulated",
-      { type: "dataset", id: "simulated" },
+      "data.feed_cleared",
+      { type: "dataset", id: "feed" },
       { ...counts },
     );
     return counts;

@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { migrate } from "@carbon-iq/db";
+import { fromPool } from "@carbon-iq/db";
+import { migrate } from "@carbon-iq/db/migrate";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadMangrove } from "./load.js";
@@ -52,7 +53,7 @@ maybe("loadMangrove", () => {
     pool = new pg.Pool({ connectionString: url.toString() });
     // The database is dropped while the pool shuts down; a late disconnect is expected.
     pool.on("error", () => undefined);
-    await migrate(pool);
+    await migrate(fromPool(pool));
   });
 
   afterAll(async () => {

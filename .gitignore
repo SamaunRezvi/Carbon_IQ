@@ -30,3 +30,6 @@ __pycache__/
 .DS_Store
 Thumbs.db
 apps/web/public/vendor/
+
+# Local development database
+.local-db/

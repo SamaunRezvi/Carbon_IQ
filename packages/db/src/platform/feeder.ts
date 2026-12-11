@@ -115,7 +115,7 @@ export function plannedValues(
 /** Prepares messages every `stepMinutes` from `from` to `to` for one station. */
 export async function planFeed(
   db: Db,
-  actor: Actor,
+  actor: Actor | null,
   input: {
     readonly deviceId: string;
     readonly from: Date;
@@ -124,7 +124,8 @@ export async function planFeed(
     readonly seed: number;
   },
 ): Promise<number> {
-  const role = authorize(actor, "device.manage");
+  // A null actor is the scheduled job keeping stations supplied.
+  const role = actor === null ? null : authorize(actor, "device.manage");
   if (!(input.stepMinutes >= 1) || !(input.to > input.from))
     throw new Error("Need a positive step and a later end.");
   return db.transaction(async (tx) => {
@@ -167,7 +168,7 @@ export async function planFeed(
       tx,
       actor,
       role,
-      "feed.planned",
+      "station.planned",
       { type: "device", id: input.deviceId },
       { messages: planned },
     );
@@ -241,4 +242,32 @@ export async function runFeeder(
     ]);
   }
   return { sent: due.length, outcomes };
+}
+
+/** Keeps every feeder station planned a day ahead. Run by the scheduled job. */
+export async function keepFeedsPlanned(db: Db, now: Date = new Date()): Promise<number> {
+  const stations = (
+    await db.query<{ device_id: string; due: Date | null }>(
+      `SELECT k.device_id, (SELECT max(due_at) FROM feed_item WHERE device_id = k.device_id) AS due
+         FROM feed_key k JOIN device d ON d.id = k.device_id WHERE d.retired_at IS NULL`,
+    )
+  ).rows;
+  const horizon = new Date(now.getTime() + 24 * HOUR);
+  let planned = 0;
+  for (const s of stations) {
+    if (s.due !== null && s.due >= horizon) continue;
+    const from =
+      s.due === null
+        ? new Date(now.getTime() - 24 * HOUR)
+        : new Date(s.due.getTime() + 15 * 60 * 1000);
+    if (from >= horizon) continue;
+    planned += await planFeed(db, null, {
+      deviceId: s.device_id,
+      from,
+      to: horizon,
+      stepMinutes: 15,
+      seed: Math.floor(from.getTime() / 1000) % 2147483647,
+    });
+  }
+  return planned;
 }

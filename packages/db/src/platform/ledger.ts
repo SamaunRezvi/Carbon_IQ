@@ -13,8 +13,17 @@ import {
   type UnitEvent,
   type UnitStates,
 } from "@carbon-iq/core";
-import type { Queryable } from "../db.js";
-import { first, iso, lock, type LedgerKind } from "./context.js";
+import type { Db, Queryable } from "../db.js";
+import {
+  audit,
+  authorize,
+  first,
+  iso,
+  lock,
+  requireLedgerAccess,
+  type Actor,
+  type LedgerKind,
+} from "./context.js";
 
 interface EntryRow {
   seq: string;
@@ -188,4 +197,32 @@ export async function proveEntry(
       members.findIndex((e) => e.index === seq),
     ),
   };
+}
+
+/** The registry closes the open entries into a batch, recorded in the audit log. */
+export async function sealLedger(
+  db: Db,
+  actor: Actor,
+  ledger: LedgerKind,
+): Promise<{ id: string; root: string; entries: number } | null> {
+  const role = authorize(actor, "unit.issue");
+  requireLedgerAccess(actor, ledger);
+  return db.transaction(async (tx) => {
+    const batch = await sealBatch(tx, ledger);
+    if (batch !== null) {
+      await audit(
+        tx,
+        actor,
+        role,
+        "ledger.sealed",
+        { type: "ledger_batch", id: batch.id },
+        {
+          ledger,
+          root: batch.root,
+          entries: batch.entries,
+        },
+      );
+    }
+    return batch;
+  });
 }
