@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Box, Copy, Plus, Sprout, Trash2, TreeDeciduous } from "lucide-react";
+import { Box, Copy, Plus, Trash2 } from "lucide-react";
+import { MangroveTreeIcon, SeedlingIcon } from "@/components/site/plant-icons";
 import { BasisBadge, Split } from "@/components/site/bits";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -352,7 +353,7 @@ export function PlotBuilder({
                     add(true);
                   }}
                 >
-                  <Sprout /> Add a sapling
+                  <SeedlingIcon className="size-4" /> Add a sapling
                 </Button>
               </div>
             </div>
@@ -414,9 +415,9 @@ export function PlotBuilder({
                           <td className="px-2 py-1.5 font-mono text-xs leading-8">
                             <span className="flex items-center gap-1">
                               {r.sapling ? (
-                                <Sprout className="h-3.5 w-3.5 text-muted-foreground" />
+                                <SeedlingIcon className="h-5 w-5 shrink-0" />
                               ) : (
-                                <TreeDeciduous className="h-3.5 w-3.5 text-muted-foreground" />
+                                <MangroveTreeIcon className="h-5 w-5 shrink-0" />
                               )}
                               {tag}
                             </span>
