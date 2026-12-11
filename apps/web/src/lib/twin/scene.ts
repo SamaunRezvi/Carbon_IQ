@@ -181,6 +181,30 @@ function waterLevel(): number {
   return 0;
 }
 
+/**
+ * Far off, the fine ripples blur to a flat mirror and the sea turns into a white strip. Real
+ * open water keeps its swell at a distance and its tilted facets reflect less of the bright
+ * horizon, so blend in a long swell and cap the grazing reflection as distance grows.
+ */
+function roughenDistantWater(material: THREE.ShaderMaterial): void {
+  material.fragmentShader = material.fragmentShader
+    .replace(
+      "vec4 noise = getNoise( worldPosition.xz * size );",
+      `float far = smoothstep( 10.0, 200.0, length( eye - worldPosition.xyz ) );
+        vec4 noise = getNoise( worldPosition.xz * size );
+        vec4 swell = getNoise( worldPosition.xz * size * 0.22 );
+        noise = mix( noise, swell * 1.6, far * 0.75 );`,
+    )
+    .replace(
+      "vec3 scatter = max( 0.0, dot( surfaceNormal, eyeDirection ) ) * waterColor;",
+      `reflectance = min( reflectance, mix( 0.7, 0.4, far ) );
+        float band = 0.85 + 0.3 * swell.y;
+        vec3 scatter = max( 0.0, dot( surfaceNormal, eyeDirection ) ) * waterColor;
+        scatter += waterColor * far * 0.9 * band;`,
+    );
+  material.needsUpdate = true;
+}
+
 /** Viridis, a colour-blind safe sequential scale, from low to high. */
 const SCALE = ["#440154", "#3b528b", "#21918c", "#5ec962", "#fde725"] as const;
 export function scaleColour(share: number): THREE.Color {
@@ -519,6 +543,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     fog: true,
     alpha: 0.95,
   });
+  roughenDistantWater(waterMesh.material);
   waterMesh.rotation.x = -Math.PI / 2;
   waterMesh.position.y = water;
   const waterSize = waterMesh.material.uniforms.size;
