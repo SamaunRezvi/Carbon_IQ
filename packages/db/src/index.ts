@@ -1,1 +1,12 @@
+export { fromPool } from "./db.js";
+export type { Db, Queryable, Rows } from "./db.js";
 export { MIGRATIONS_DIR, migrate } from "./migrate.js";
+export * from "./platform/context.js";
+export * from "./platform/users.js";
+export * from "./platform/seed.js";
+export * from "./platform/ledger.js";
+export * from "./platform/credits.js";
+export * from "./platform/fieldwork.js";
+export * from "./platform/readings.js";
+export * from "./platform/feeder.js";
+export * from "./platform/purge.js";

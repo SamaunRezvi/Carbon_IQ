@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "default": "./dist/testing.js"
     }
   },
   "main": "./dist/index.js",
@@ -20,12 +24,17 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "migrate": "node dist/cli.js"
+    "migrate": "node dist/cli.js migrate",
+    "seed": "node dist/cli.js seed",
+    "feed": "node dist/cli.js feed",
+    "purge:simulated": "node dist/cli.js purge-simulated"
   },
   "dependencies": {
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "@carbon-iq/core": "*"
   },
   "devDependencies": {
-    "@types/pg": "^8.23.1"
+    "@types/pg": "^8.23.1",
+    "@electric-sql/pglite": "^0.6.3"
   }
 }

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Pool } from "pg";
+import type { Db } from "./db.js";
 
 export const MIGRATIONS_DIR = new URL("../migrations/", import.meta.url);
 
@@ -29,50 +29,50 @@ async function loadMigrations(dir: URL): Promise<Migration[]> {
 }
 
 /** Apply every migration not yet recorded. Returns the names applied in this run. */
-export async function migrate(pool: Pool, dir: URL = MIGRATIONS_DIR): Promise<string[]> {
+export async function migrate(db: Db, dir: URL = MIGRATIONS_DIR): Promise<string[]> {
   const migrations = await loadMigrations(dir);
-  const client = await pool.connect();
-  const applied: string[] = [];
-  try {
-    await client.query("SELECT pg_advisory_lock($1)", [LOCK_KEY]);
-    await client.query(
-      `CREATE TABLE IF NOT EXISTS schema_migration (
-         name text PRIMARY KEY,
-         checksum text NOT NULL,
-         applied_at timestamptz NOT NULL DEFAULT now()
-       )`,
-    );
-    const done = new Map(
-      (
-        await client.query<{ name: string; checksum: string }>(
-          "SELECT name, checksum FROM schema_migration",
-        )
-      ).rows.map((r) => [r.name, r.checksum]),
-    );
-    for (const m of migrations) {
-      const recorded = done.get(m.name);
-      if (recorded !== undefined) {
-        if (recorded !== m.checksum)
-          throw new Error(`Migration was edited after it ran: ${m.name}`);
-        continue;
+  return db.session(async (s) => {
+    const applied: string[] = [];
+    await s.query("SELECT pg_advisory_lock($1)", [LOCK_KEY]);
+    try {
+      await s.exec(
+        `CREATE TABLE IF NOT EXISTS schema_migration (
+           name text PRIMARY KEY,
+           checksum text NOT NULL,
+           applied_at timestamptz NOT NULL DEFAULT now()
+         )`,
+      );
+      const done = new Map(
+        (
+          await s.query<{ name: string; checksum: string }>(
+            "SELECT name, checksum FROM schema_migration",
+          )
+        ).rows.map((r) => [r.name, r.checksum]),
+      );
+      for (const m of migrations) {
+        const recorded = done.get(m.name);
+        if (recorded !== undefined) {
+          if (recorded !== m.checksum)
+            throw new Error(`Migration was edited after it ran: ${m.name}`);
+          continue;
+        }
+        await s.exec("BEGIN");
+        try {
+          await s.exec(m.sql);
+          await s.query("INSERT INTO schema_migration (name, checksum) VALUES ($1, $2)", [
+            m.name,
+            m.checksum,
+          ]);
+          await s.exec("COMMIT");
+        } catch (error) {
+          await s.exec("ROLLBACK");
+          throw error;
+        }
+        applied.push(m.name);
       }
-      await client.query("BEGIN");
-      try {
-        await client.query(m.sql);
-        await client.query("INSERT INTO schema_migration (name, checksum) VALUES ($1, $2)", [
-          m.name,
-          m.checksum,
-        ]);
-        await client.query("COMMIT");
-      } catch (error) {
-        await client.query("ROLLBACK");
-        throw error;
-      }
-      applied.push(m.name);
+    } finally {
+      await s.query("SELECT pg_advisory_unlock($1)", [LOCK_KEY]).catch(() => undefined);
     }
-  } finally {
-    await client.query("SELECT pg_advisory_unlock($1)", [LOCK_KEY]).catch(() => undefined);
-    client.release();
-  }
-  return applied;
+    return applied;
+  });
 }
