@@ -1,7 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Calculator, MapPin, Percent, ShieldCheck, Stamp } from "lucide-react";
+import type { LedgerOverview } from "@carbon-iq/db";
+import {
+  BellRing,
+  Calculator,
+  CalendarClock,
+  Link2,
+  MapPin,
+  Percent,
+  RadioTower,
+  Scale,
+  ShieldCheck,
+  Stamp,
+} from "lucide-react";
 import { StatsCard } from "@/components/site/bits";
 import { Card } from "@/components/ui/card";
 import {
@@ -27,14 +39,30 @@ import {
   waterfall,
 } from "../lib/charts";
 import { dashPlots, dataQuality, headline } from "../lib/dashboard-data";
+import {
+  benefitShares,
+  consentByStatus,
+  entriesOverTime,
+  unitsByState,
+} from "../lib/ledger-charts";
 import { percent, report } from "../lib/estimates";
 import { plots } from "../lib/plots";
 import { Chart } from "./Chart";
 
 const MODEL_SOURCE = "estimates.json, from the model service run on the Figshare tree surveys";
 const FIELD_SOURCE = "plots.json, from the Figshare tree surveys (Uddin and Lovelock, 2023)";
+const ISSUED_STATES = new Set(["issued", "authorized", "retired"]);
 
-export function Dashboard() {
+/** The main ledger as read on the server, or why it could not be read. */
+export type LedgerPanel =
+  | { readonly ok: true; readonly overview: LedgerOverview }
+  | { readonly ok: false; readonly message: string };
+
+function stamp(iso: string): string {
+  return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
+}
+
+export function Dashboard({ ledger }: { readonly ledger: LedgerPanel }) {
   const [site, setSite] = useState<string | null>(null);
   const visible = useMemo(
     () => (site === null ? dashPlots : dashPlots.filter((p) => p.site === site)),
@@ -54,6 +82,11 @@ export function Dashboard() {
   const tiles = useMemo(() => composition(visible), [visible]);
   const lines = useMemo(() => profiles(visible), [visible]);
   const flow = useMemo(() => waterfall(visible), [visible]);
+  const overview = ledger.ok ? ledger.overview : null;
+  const issuedUnits =
+    overview === null
+      ? null
+      : overview.units.filter((u) => ISSUED_STATES.has(u.state)).reduce((n, u) => n + u.count, 0);
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -103,7 +136,11 @@ export function Dashboard() {
             value={percent(figures.medianHaircut)}
             icon={Percent}
           />
-          <StatsCard label="Credit units issued" value="0" icon={Stamp} />
+          <StatsCard
+            label="Credit units issued"
+            value={issuedUnits === null ? "Not available" : issuedUnits.toLocaleString("en")}
+            icon={Stamp}
+          />
         </div>
       </section>
 
@@ -221,31 +258,14 @@ export function Dashboard() {
       </div>
 
       <h2 className="text-xl font-semibold">Ledger and Consent</h2>
-      <Card className="p-6">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Credit unit state</TableHead>
-              <TableHead className="text-right">Units</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {["Proposed", "Issued", "Retired", "Rejected"].map((state) => (
-              <TableRow key={state}>
-                <TableCell className="font-medium">{state}</TableCell>
-                <TableCell className="text-right">0</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
-      <p className="text-sm text-muted-foreground">
-        No ledger entries and no consent records exist yet, so there is nothing to chart here. See{" "}
-        <Link href="/ledger" className="text-primary underline">
-          the ledger page
-        </Link>{" "}
-        for the rules and a simulation.
-      </p>
+      {overview === null ? (
+        <Card className="p-6 text-sm text-muted-foreground">
+          {ledger.ok ? null : ledger.message} The charts above come from the published survey and do
+          not need the database.
+        </Card>
+      ) : (
+        <LedgerSection overview={overview} />
+      )}
 
       <h2 className="text-xl font-semibold">Data Sources</h2>
       <Card className="p-6">
@@ -278,6 +298,141 @@ export function Dashboard() {
         </a>
         . {plots.source.excluded} subplots were set aside because their recorded position disagrees
         with the rest of their transect. Plots without an age (the reference site) are not modelled.
+      </p>
+    </div>
+  );
+}
+
+function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
+  const source = `Main ledger in the platform database, read ${stamp(overview.updatedAt)}`;
+  const units = unitsByState(overview);
+  const entries = entriesOverTime(overview);
+  const consent = consentByStatus(overview);
+  const shares = benefitShares(overview);
+  const total = overview.units.reduce((n, u) => n + u.count, 0);
+  const verification = overview.check.verification;
+  const chain = !verification.valid
+    ? `Broken at entry ${String(verification.index)}`
+    : overview.check.batchesValid
+      ? "Intact"
+      : "Batch root mismatch";
+  const granted = overview.consent.find((c) => c.status === "granted")?.count ?? 0;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatsCard
+          label="Units on the main ledger"
+          value={total.toLocaleString("en")}
+          icon={Stamp}
+        />
+        <StatsCard
+          label="Issued at the lower bound (tCO2e)"
+          value={overview.issuedQuantity.toLocaleString("en", { maximumFractionDigits: 1 })}
+          icon={Scale}
+        />
+        <StatsCard
+          label={`Chain check, ${overview.check.entries.toLocaleString("en")} entries`}
+          value={chain}
+          icon={Link2}
+        />
+        <StatsCard
+          label="Last site recalibration"
+          value={
+            overview.lastRecalibration === null
+              ? "None yet"
+              : overview.lastRecalibration.slice(0, 10)
+          }
+          icon={CalendarClock}
+        />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Chart
+          title="Credit units by state"
+          description={
+            total === 0
+              ? "No unit has been proposed on the main ledger yet. Every state is listed so the scale stays the same as units arrive."
+              : "Each unit moves left to right: proposed, validated, verified, issued, authorised, retired. Red: rejected."
+          }
+          source={source}
+          option={units.option}
+          table={units.table}
+          filename="units-by-state"
+        />
+        <Chart
+          title="Ledger entries over time"
+          description={
+            overview.entriesByDay.length === 0
+              ? "No entries are on the main ledger yet. The chart fills as units are proposed and move through review."
+              : "Bars: entries written that day. Line: running total. Each entry is hash-linked to the one before."
+          }
+          source={source}
+          option={entries.option}
+          table={entries.table}
+          filename="ledger-entries-over-time"
+          empty="No entries yet."
+        />
+        <Chart
+          title="Consent records by status"
+          description={`${String(overview.projects)} project${overview.projects === 1 ? "" : "s"} registered. A unit can only be issued against granted consent.`}
+          source={source}
+          option={consent.option}
+          table={consent.table}
+          filename="consent-by-status"
+        />
+        <Chart
+          title="Benefit share for landholders"
+          description={
+            granted === 0
+              ? "No consent has been granted yet, so there are no benefit shares to show."
+              : "Share of credit value agreed for the landholder, one count per granted consent."
+          }
+          source={source}
+          option={shares.option}
+          table={shares.table}
+          filename="benefit-shares"
+          empty="No granted consent yet."
+        />
+      </div>
+
+      <h3 className="text-lg font-semibold">Field stations</h3>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatsCard
+          label="Stations reporting"
+          value={overview.stations.devices.toLocaleString("en")}
+          icon={RadioTower}
+        />
+        <StatsCard
+          label="Messages in the last 24 hours"
+          value={overview.stations.messagesLastDay.toLocaleString("en")}
+          icon={CalendarClock}
+        />
+        <StatsCard
+          label="Open alerts (critical)"
+          value={`${String(overview.stations.openAlerts)} (${String(overview.stations.openCritical)})`}
+          icon={BellRing}
+        />
+        <StatsCard
+          label="Field checks recorded"
+          value={overview.fieldChecks.toLocaleString("en")}
+          icon={ShieldCheck}
+        />
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {source}.{" "}
+        {overview.stations.lastMessage === null
+          ? "No station message has arrived yet."
+          : `Last station message ${stamp(overview.stations.lastMessage)}.`}{" "}
+        Anyone can check the chain on their own with the{" "}
+        <a href="/api/export/registry" className="text-primary underline">
+          registry export
+        </a>
+        . The{" "}
+        <Link href="/ledger" className="text-primary underline">
+          ledger page
+        </Link>{" "}
+        explains the rules.
       </p>
     </div>
   );

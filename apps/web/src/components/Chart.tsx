@@ -82,6 +82,8 @@ interface Props {
   readonly table: DataTable;
   readonly filename: string;
   readonly height?: number;
+  /** Shown over the chart when its table has no rows. */
+  readonly empty?: string;
 }
 
 function download(href: string, name: string): void {
@@ -104,6 +106,7 @@ export function Chart({
   table,
   filename,
   height = 320,
+  empty = "No plots match the current filter.",
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const chart = useRef<EChartsType | null>(null);
@@ -164,7 +167,7 @@ export function Chart({
           )}
           {state === "ready" && table.rows.length === 0 && (
             <p className="absolute inset-0 grid place-items-center text-muted-foreground">
-              No plots match the current filter.
+              {empty}
             </p>
           )}
         </div>
