@@ -6,6 +6,8 @@ import { createExplorer, type Drive } from "./explorer";
 import { addClouds, addTranslucency, createLife, createPost, type Weather } from "./atmosphere";
 import { fbm } from "./noise";
 import { between, hashString, rng } from "./random";
+import { mapGround } from "./map-terrain";
+import type { SiteMap } from "./site-map";
 import { formOf } from "./species";
 import { forestBand, groundLayer } from "./surroundings";
 import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
@@ -50,6 +52,9 @@ export interface TwinOptions {
   /** Trees measured in other subplots of the same site, drawn around the plot for context. */
   readonly context: readonly TwinTree[];
   readonly position: string | null;
+  /** The map of the site, when there is one, and where the plot is on it as [lon, lat]. */
+  readonly map: SiteMap | null;
+  readonly location: readonly [number, number] | null;
   readonly onHover: (picked: Picked | null) => void;
   readonly onSelect: (picked: Picked | null) => void;
   readonly onFrame: (state: FrameState) => void;
@@ -91,6 +96,14 @@ interface Terrain {
   readonly at: (x: number, z: number) => number;
   /** Direction of the sea from the plot centre, as an angle in the ground plane. */
   readonly seaward: number;
+  /** Direction of north, as an angle in the ground plane. */
+  readonly north: number;
+  /** Satellite colour of the ground, linear RGB, when the site has a map. */
+  readonly colour?: (x: number, z: number, out: [number, number, number]) => void;
+  /** Canopy height seen from afar, when the site has a map. */
+  readonly canopy?: (x: number, z: number) => number;
+  /** Share of the ground under a stand of trees, 0 to 1, when the site has a map. */
+  readonly forest?: (x: number, z: number) => number;
   /** Where mangroves can stand: on mud above the water, not on the embankment or the fields. */
   readonly grows: (x: number, z: number) => boolean;
   /** How far a point is into grass cover (embankment and fields), 0 to 1, for the ground colour. */
@@ -119,7 +132,7 @@ function makeTerrain(site: string, position: string | null, ring: number, facing
   const ox = between(r, 0, 60);
   const oz = between(r, 0, 60);
 
-  const plot = kind === "Seaside" ? 0.24 : kind === "Middle" ? 0.45 : 0.8;
+  const plot = plotLevelOf(kind);
   const relief = kind === "Seaside" ? 0.1 : kind === "Middle" ? 0.18 : 0.24;
   // Distance from the plot centre to the shore of open water, along the seaward direction.
   const shore = kind === "Seaside" ? ring + 7 : kind === "Middle" ? ring + 95 : ring + 230;
@@ -162,6 +175,8 @@ function makeTerrain(site: string, position: string | null, ring: number, facing
   };
   return {
     seaward,
+    // With no map the drawn shore stands to the south.
+    north: seaward + Math.PI,
     at,
     grows(x, z) {
       const { along } = frame(x, z);
@@ -174,6 +189,30 @@ function makeTerrain(site: string, position: string | null, ring: number, facing
       return smooth(bank - 0.5, bank + 2, -frame(x, z).along);
     },
   };
+}
+
+/** Mean linear colour of a loaded texture, read from a small copy of its image. */
+function meanColour(texture: THREE.Texture): [number, number, number] {
+  const image = texture.image as CanvasImageSource | undefined;
+  const canvas = document.createElement("canvas");
+  canvas.width = 16;
+  canvas.height = 16;
+  const ctx = canvas.getContext("2d");
+  if (image === undefined || ctx === null) return [0.3, 0.27, 0.23];
+  ctx.drawImage(image, 0, 0, 16, 16);
+  const data = ctx.getImageData(0, 0, 16, 16).data;
+  const sum = [0, 0, 0];
+  for (let i = 0; i < 256; i += 1) {
+    for (let c = 0; c < 3; c += 1) {
+      sum[c] = (sum[c] ?? 0) + THREE.MathUtils.clamp((data[i * 4 + c] ?? 0) / 255, 0, 1) ** 2.2;
+    }
+  }
+  return [(sum[0] ?? 0) / 256, (sum[1] ?? 0) / 256, (sum[2] ?? 0) / 256];
+}
+
+/** Ground level inside the plot, in metres above the water line, by tidal position. */
+function plotLevelOf(position: string | null): number {
+  return position === "Seaside" ? 0.24 : position === "Landward" ? 0.8 : 0.45;
 }
 
 /** The scene uses one water line; tidal position sets the ground around it instead. */
@@ -351,7 +390,12 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const distance = Math.max(ring * 2.4, tallest * 1.3);
   // The sun over the viewer's shoulder and to one side: crowns lit, stems and roots modelled.
   const viewAngle = azimuth - 0.75;
-  const terrain = makeTerrain(options.site, options.position, ring, viewAngle);
+  // Where the site has a map, the ground comes from it; otherwise it is drawn from the tidal
+  // position alone.
+  const terrain: Terrain =
+    options.map !== null && options.location !== null
+      ? mapGround(options.map, options.location, plotLevelOf(options.position), ring, azimuth)
+      : makeTerrain(options.site, options.position, ring, viewAngle);
   const groundAt = terrain.at;
   const lift = (x: number, z: number): THREE.Vector3 => new THREE.Vector3(x, groundAt(x, z), z);
 
@@ -428,6 +472,25 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     t.repeat.set(tiles, tiles);
     t.anisotropy = sharp;
   }
+  // The mud photo multiplies the vertex colour, so the satellite colour is divided by the
+  // photo's own mean to come out as itself.
+  const mud = meanColour(assets.mud.map);
+  const sat: [number, number, number] = [0, 0, 0];
+  // Under a stand the satellite saw tree tops, not the mud beneath, so only open ground and the
+  // far canopy take its colour.
+  const satellite = (x: number, z: number, out: Float32Array, k: number, reach: number): void => {
+    if (terrain.colour === undefined || reach <= 0) return;
+    const d = Math.hypot(x, z);
+    const share =
+      reach * (1 - (terrain.forest?.(x, z) ?? 0) * (1 - THREE.MathUtils.smoothstep(d, 232, 275)));
+    if (share <= 0.001) return;
+    terrain.colour(x, z, sat);
+    for (let c = 0; c < 3; c += 1) {
+      const own = out[k + c] ?? 1;
+      const want = Math.min(2.6, ((sat[c] ?? 0) * 1.15) / Math.max(mud[c] ?? 0.2, 0.02));
+      out[k + c] = own * (1 - share) + want * share;
+    }
+  };
   const segments = options.light ? 180 : 260;
   const groundGeometry = new THREE.PlaneGeometry(260, 260, segments, segments);
   groundGeometry.rotateX(-Math.PI / 2);
@@ -461,6 +524,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     colours[i * 3] = base * (0.98 - algae * 0.25 + patch * 0.05) * (1 - green * 0.3);
     colours[i * 3 + 1] = base * (0.97 + algae * 0.1) * (1 + green * 0.18);
     colours[i * 3 + 2] = base * (0.95 - algae * 0.2) * (1 - green * 0.45);
+    // Beyond the plot the ground takes on the colour the satellite saw there.
+    satellite(x, z, colours, i * 3, smooth(40, 125, Math.hypot(x, z)) * 0.92);
   }
   groundGeometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
   groundGeometry.setAttribute("wet", new THREE.BufferAttribute(wetness, 1));
@@ -511,14 +576,20 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       const z = fp.getZ(i);
       const inside = Math.abs(x) < 125 && Math.abs(z) < 125;
       const y = groundAt(x, z);
-      fp.setY(i, inside ? y - 0.6 : y);
+      // Past the drawn stand, the forest seen from afar is its canopy surface.
+      const crown =
+        terrain.canopy === undefined
+          ? 0
+          : terrain.canopy(x, z) * smooth(232, 275, Math.hypot(x, z));
+      fp.setY(i, inside ? y - 0.6 : y + crown);
       const green = terrain.grass(x, z);
       const wet = THREE.MathUtils.clamp(1 - (y - water) / 0.35, 0, 1);
-      fw[i] = wet;
+      fw[i] = crown > 0.5 ? 0 : wet;
       const base = 1.02 - wet * 0.25;
       fc[i * 3] = base * (1 - green * 0.3);
       fc[i * 3 + 1] = base * (1 + green * 0.18);
       fc[i * 3 + 2] = base * 0.95 * (1 - green * 0.45);
+      satellite(x, z, fc, i * 3, 0.92);
       // Same tile size as the detailed ground, so the mud photo does not jump in scale.
       fuv.setXY(i, fuv.getX(i) * (farSize / 260), fuv.getY(i) * (farSize / 260));
     }
@@ -1116,6 +1187,7 @@ ${shader.fragmentShader}`.replace(
   });
 
   const seaward = new THREE.Vector3(Math.cos(terrain.seaward), 0, Math.sin(terrain.seaward));
+  const northward = new THREE.Vector3(Math.cos(terrain.north), 0, Math.sin(terrain.north));
   const ahead = new THREE.Vector3();
   const placeView = (name: View, animate: boolean): void => {
     if (name === "walk" || name === "fly") {
@@ -1162,11 +1234,11 @@ ${shader.fragmentShader}`.replace(
       target = new THREE.Vector3(0, 3.2, 0);
       camera.fov = 62;
     } else {
-      // Straight down with north up: the camera sits a hair to the seaward (south) side.
+      // Straight down with north up: the camera sits a hair to the south.
       camera.fov = 50;
       const fit = camera.aspect < 1 ? 1 / camera.aspect : 1;
       const height = (ring * 1.45 * fit) / Math.tan(THREE.MathUtils.degToRad(25)) + tallest;
-      to = new THREE.Vector3(0, height, 0).addScaledVector(seaward, 0.01);
+      to = new THREE.Vector3(0, height, 0).addScaledVector(northward, -0.01);
       target = new THREE.Vector3(0, 0, 0);
     }
     camera.updateProjectionMatrix();
@@ -1249,7 +1321,7 @@ ${shader.fragmentShader}`.replace(
   }
 
   // What the page needs each frame: the compass, the scale bar and the tag of the selection.
-  const north = seaward.clone().negate();
+  const north = northward;
   const forward = new THREE.Vector3();
   const anchor = new THREE.Vector3();
   const report = (): void => {

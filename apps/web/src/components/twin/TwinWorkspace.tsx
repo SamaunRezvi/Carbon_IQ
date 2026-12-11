@@ -46,7 +46,8 @@ import {
 import { localName } from "@/lib/local-names";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
-import { settingOf } from "./setting";
+import { MAP_SOURCES, hasSiteMap, sceneDates } from "@/lib/twin/site-map";
+import { mappedSettingOf, settingOf } from "./setting";
 import { storyOf, type Tongue } from "./story";
 import { useNarrator } from "./useNarrator";
 
@@ -54,6 +55,8 @@ export interface PlotFacts {
   readonly id: string;
   readonly site: string;
   readonly position: string | null;
+  /** Where the plot lies, as [longitude, latitude]; the twin reads its surroundings from there. */
+  readonly location: readonly [number, number] | null;
   readonly ageYears: number | null;
   readonly surveyedAt: string | null;
   readonly structureIndex: number;
@@ -148,6 +151,15 @@ export function TwinWorkspace({
 }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
+  // Stable across renders while the coordinates stay the same, so the scene is not rebuilt.
+  const lon = plot.location?.[0] ?? null;
+  const lat = plot.location?.[1] ?? null;
+  const location = useMemo(
+    (): readonly [number, number] | null => (lon === null || lat === null ? null : [lon, lat]),
+    [lon, lat],
+  );
+  // Set once the scene stands on the site map, so the notes below say what is actually shown.
+  const [mapped, setMapped] = useState(false);
   const twin = useRef<Twin | null>(null);
   const tagRef = useRef<HTMLDivElement>(null);
   const needle = useRef<HTMLDivElement>(null);
@@ -202,10 +214,21 @@ export function TwinWorkspace({
     const light =
       window.matchMedia("(pointer: coarse)").matches || navigator.hardwareConcurrency <= 4;
     // Three.js and the photographed textures load only on this page, after the rest of it.
-    Promise.all([import("@/lib/twin/scene"), import("@/lib/twin/assets")])
-      .then(async ([{ createTwin }, { loadAssets }]) => {
-        const assets = await loadAssets(light);
+    Promise.all([
+      import("@/lib/twin/scene"),
+      import("@/lib/twin/assets"),
+      import("@/lib/twin/site-map"),
+    ])
+      .then(async ([{ createTwin }, { loadAssets }, { loadSiteMap }]) => {
+        // Without its map the plot still shows, on ground drawn from its tidal position.
+        const [assets, map] = await Promise.all([
+          loadAssets(light),
+          location === null || !hasSiteMap(plot.site)
+            ? null
+            : loadSiteMap(plot.site).catch(() => null),
+        ]);
         if (life.cancelled) return;
+        setMapped(map !== null);
         twin.current = createTwin(element, {
           plotId: plot.id,
           site: plot.site,
@@ -213,6 +236,8 @@ export function TwinWorkspace({
           saplings,
           context,
           position: plot.position,
+          map,
+          location,
           onHover: setHover,
           onSelect: setSelected,
           onFrame,
@@ -231,7 +256,7 @@ export function TwinWorkspace({
       twin.current?.dispose();
       twin.current = null;
     };
-  }, [plot.id, plot.site, plot.position, trees, saplings, context, onFrame]);
+  }, [plot.id, plot.site, plot.position, location, trees, saplings, context, onFrame]);
 
   useEffect(() => {
     if (status !== "ready") return;
@@ -840,7 +865,11 @@ export function TwinWorkspace({
                 : "Conceptual visualization. Measurements are real, positions are drawn."}
             </span>
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">{settingOf(plot.position)}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {mapped
+              ? mappedSettingOf(plot.position, sceneDates(plot.site))
+              : settingOf(plot.position)}
+          </p>
         </section>
 
         {/* Selected tree and plot evidence */}
@@ -1005,12 +1034,34 @@ export function TwinWorkspace({
               ? `Trees: entered by you. Indicative figure: read off the estimates for surveyed stands in ${source.title}, ${source.attribution} ${source.licence}.`
               : `${source.title}, ${source.attribution} ${source.licence}.`}
           </p>
-          <p className="text-sm text-muted-foreground">
-            Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves (a
-            typical form for each species), roots, mud, and the shore, creek or embankment around
-            the plot (set by its tidal position), wind, cloud shadows, birds and falling leaves. Sky
-            and textures: Poly Haven, CC0.
-          </p>
+          {mapped ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves
+                (a typical form for each species), roots, the trees standing on the map&apos;s
+                mangrove and woodland, wind, cloud shadows, birds and falling leaves. Sky and
+                textures: Poly Haven, CC0.
+              </p>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                {MAP_SOURCES.map((m) => (
+                  <li key={m.layer}>
+                    {m.layer}:{" "}
+                    <a href={m.url} target="_blank" rel="noreferrer" className="underline">
+                      {m.title}
+                    </a>
+                    , {m.attribution}. {m.licence}.
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves
+              (a typical form for each species), roots, mud, and the shore, creek or embankment
+              around the plot (set by its tidal position), wind, cloud shadows, birds and falling
+              leaves. Sky and textures: Poly Haven, CC0.
+            </p>
+          )}
           <Button variant="outline" size="sm" asChild className="self-start">
             <a href={source.url} target="_blank" rel="noreferrer">
               Open the dataset

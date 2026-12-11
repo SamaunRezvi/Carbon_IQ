@@ -5,7 +5,7 @@ import { PlotBuilder, type Starter } from "@/components/twin/PlotBuilder";
 import { report } from "@/lib/estimates";
 import { isMisspelt } from "@/lib/local-names";
 import type { Stand } from "@/lib/my-plot";
-import { plots } from "@/lib/plots";
+import { locationOf, plots } from "@/lib/plots";
 import { saplingsOf, treesOf } from "@/lib/trees";
 import data from "@/data/trees.json";
 
@@ -43,6 +43,7 @@ export default function BuildPage() {
       if (mid !== undefined) {
         starters[`${site}|${position}`] = {
           id: mid.id,
+          location: locationOf(mid.id),
           ageYears: mid.ageYears,
           trees: treesOf(mid.id),
           saplings: saplingsOf(mid.id),

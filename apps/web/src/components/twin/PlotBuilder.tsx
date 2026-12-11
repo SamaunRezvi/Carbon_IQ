@@ -24,6 +24,8 @@ import { TwinWorkspace, type Source } from "./TwinWorkspace";
 
 export interface Starter {
   readonly id: string;
+  /** Where the surveyed plot lies; a plot built from it is shown at the same place. */
+  readonly location: readonly [number, number] | null;
   readonly ageYears: number | null;
   readonly trees: readonly TwinTree[];
   readonly saplings: readonly TwinTree[];
@@ -37,6 +39,24 @@ interface Props {
   readonly context: Readonly<Record<string, readonly TwinTree[]>>;
   readonly species: readonly string[];
   readonly source: Source;
+}
+
+/**
+ * Where a built plot is shown: at the surveyed plot of the same site and tidal position, or any
+ * surveyed plot of the site when none matches.
+ */
+function placeFor(
+  starters: Readonly<Record<string, Starter>>,
+  site: string,
+  position: string,
+): readonly [number, number] | null {
+  const same = starters[`${site}|${position}`]?.location;
+  if (same !== undefined && same !== null) return same;
+  for (const p of ["Middle", "Seaside", "Landward"]) {
+    const other = starters[`${site}|${p}`]?.location;
+    if (other !== undefined && other !== null) return other;
+  }
+  return null;
 }
 
 /** A row being edited: sizes stay as typed until they are read. */
@@ -245,6 +265,7 @@ export function PlotBuilder({
         id: "MY-PLOT",
         site: built.site,
         position: built.position,
+        location: placeFor(starters, built.site, built.position),
         ageYears: built.ageYears,
         surveyedAt: null,
         structureIndex: structureIndex(built.plants),
@@ -253,7 +274,7 @@ export function PlotBuilder({
       saplings: built.plants.filter((p) => p.sapling),
       estimate: f === null ? null : { point: f.point, lower: f.lower, haircut: f.haircut },
     };
-  }, [built, stands, quantiles]);
+  }, [built, stands, quantiles, starters]);
 
   return (
     <>

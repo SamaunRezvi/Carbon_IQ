@@ -3,7 +3,7 @@ import { Bot, Box, ChevronRight, Map, PencilLine, ScrollText } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { TwinWorkspace } from "@/components/twin/TwinWorkspace";
 import { report } from "@/lib/estimates";
-import { plots } from "@/lib/plots";
+import { locationOf, plots } from "@/lib/plots";
 import { saplingsOf, treesOf } from "@/lib/trees";
 
 const CONTEXT_LIMIT = 90;
@@ -90,6 +90,7 @@ export default async function TwinPage({ searchParams }: Props) {
           id: chosen.id,
           site: chosen.site,
           position: chosen.position,
+          location: locationOf(chosen.id),
           ageYears: chosen.ageYears,
           surveyedAt: chosen.surveyedAt,
           structureIndex: chosen.structureIndex,

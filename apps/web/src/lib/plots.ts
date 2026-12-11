@@ -59,3 +59,10 @@ export function summarizeSites(collection: PlotCollection): SiteSummary[] {
   }
   return [...bySite.values()].sort((a, b) => b.count - a.count || a.site.localeCompare(b.site));
 }
+
+const LOCATIONS = new Map(plots.features.map((f) => [f.properties.id, f.geometry.coordinates]));
+
+/** Surveyed position of a plot as [longitude, latitude], or null for an unknown id. */
+export function locationOf(id: string): readonly [number, number] | null {
+  return LOCATIONS.get(id) ?? null;
+}

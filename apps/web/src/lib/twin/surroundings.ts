@@ -31,6 +31,8 @@ export interface BandOptions {
   readonly bark: { readonly map: THREE.Texture; readonly normal: THREE.Texture };
 }
 
+const FACE = new THREE.Vector3(0, 0, 1);
+
 /** Spreads points over a ring with a minimum spacing, skipping water. */
 function scatter(
   count: number,
@@ -83,7 +85,7 @@ export function forestBand(o: BandOptions): Built {
   const group = new THREE.Group();
   const spots = scatter(o.count, o.inner, o.outer, 4.2, r, o.grows);
   const heights = o.heights.length > 0 ? o.heights : [8];
-  const cardsPer = 16;
+  const cardsPer = 22;
 
   const trunkGeometry = new THREE.CylinderGeometry(0.55, 1, 1, 7, 1, true);
   trunkGeometry.translate(0, 0.5, 0);
@@ -120,6 +122,8 @@ export function forestBand(o: BandOptions): Built {
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const axis = new THREE.Vector3();
+  const facing = new THREE.Vector3();
+  const roll = new THREE.Quaternion();
   let n = 0;
   spots.forEach((p, i) => {
     const h = (heights[Math.floor(r() * heights.length)] ?? 8) * between(r, 0.85, 1.15);
@@ -132,28 +136,34 @@ export function forestBand(o: BandOptions): Built {
     );
     trunks.setMatrixAt(i, m);
 
-    const crownR = Math.max(h * 0.2, 1.4);
-    const centre = new THREE.Vector3(p.x, y + h * 0.72, p.y);
+    // Plantation crowns close over the spacing between stems, as a broad, flattened dome.
+    const crownR = Math.max(h * 0.27, 1.8);
+    const centre = new THREE.Vector3(p.x, y + h * 0.74, p.y);
     const green = between(r, 0.8, 1.12);
     const warm = between(r, 0.94, 1.06);
     for (let c = 0; c < cardsPer; c += 1) {
       const a = between(r, 0, Math.PI * 2);
-      const e = between(r, -0.6, 1);
-      const d = Math.pow(r(), 0.4);
+      const e = between(r, -0.5, 1);
+      // Most sprays sit near the surface of the crown, where the light is.
+      const d = Math.pow(r(), 0.3);
+      const out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
       const at = new THREE.Vector3(
-        centre.x + Math.cos(a) * crownR * d * Math.sqrt(1 - e * e * 0.5),
-        centre.y + e * crownR * 0.7 * d,
-        centre.z + Math.sin(a) * crownR * d * Math.sqrt(1 - e * e * 0.5),
+        centre.x + out.x * crownR * d * Math.sqrt(1 - e * e * 0.6),
+        centre.y + e * crownR * 0.55 * d,
+        centre.z + out.z * crownR * d * Math.sqrt(1 - e * e * 0.6),
       );
-      const size = crownR * between(r, 0.75, 1.05);
-      m.compose(
-        at,
-        q.setFromAxisAngle(
-          axis.set(r() - 0.5, r() - 0.5, r() - 0.5).normalize(),
-          between(r, 0, 6.3),
-        ),
-        new THREE.Vector3(size, size, size),
+      const size = crownR * between(r, 0.7, 1.0);
+      // Sprays turn their faces up to the sky and lean outwards, so a crown seen from above shows
+      // leaf surfaces rather than cards edge-on.
+      facing
+        .set(0, 1, 0)
+        .addScaledVector(out, between(r, 0.3, 0.8))
+        .add(axis.set(between(r, -0.35, 0.35), 0, between(r, -0.35, 0.35)))
+        .normalize();
+      q.setFromUnitVectors(FACE, facing).multiply(
+        roll.setFromAxisAngle(FACE, between(r, 0, Math.PI * 2)),
       );
+      m.compose(at, q, new THREE.Vector3(size, size, size));
       cards.setMatrixAt(n, m);
       crowns.set([centre.x, centre.y, centre.z], n * 3);
       const light = (0.6 + 0.4 * d) * green;
