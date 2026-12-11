@@ -183,3 +183,52 @@ export function benefitShares(overview: LedgerOverview): Built {
     },
   };
 }
+
+/** Share of evaluation questions answered correctly, per question type, on a fixed 0 to 100 axis. */
+export function assistantScores(
+  categories: readonly {
+    readonly category: string;
+    readonly asked: number;
+    readonly correct: number;
+  }[],
+): Built {
+  const asked = categories.filter((c) => c.asked > 0);
+  const score = (c: { asked: number; correct: number }): number =>
+    Number(((c.correct / c.asked) * 100).toFixed(1));
+  return {
+    option: {
+      grid: { ...grid, left: 110 },
+      tooltip: { trigger: "axis" },
+      xAxis: {
+        type: "value",
+        min: 0,
+        max: 100,
+        name: "Correct (%)",
+        nameLocation: "middle",
+        nameGap: 28,
+        nameTextStyle: { color: MUTED },
+        splitLine: { lineStyle: { color: LINE } },
+      },
+      yAxis: {
+        type: "category",
+        data: asked.map((c) => c.category),
+        inverse: true,
+        axisLabel: { color: MUTED },
+      },
+      series: [
+        {
+          type: "bar",
+          barMaxWidth: 22,
+          data: asked.map((c) => ({
+            value: score(c),
+            itemStyle: { color: c.correct === c.asked ? ACCENT : "#e69f00" },
+          })),
+        },
+      ],
+    },
+    table: {
+      columns: ["Question type", "Asked", "Correct", "Correct (%)"],
+      rows: asked.map((c) => [c.category, c.asked, c.correct, score(c)]),
+    },
+  };
+}

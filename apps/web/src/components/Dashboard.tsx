@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   Stamp,
 } from "lucide-react";
-import { StatsCard } from "@/components/site/bits";
+import { BasisBadge, StatsCard } from "@/components/site/bits";
 import { Card } from "@/components/ui/card";
 import {
   Table,
@@ -40,6 +40,7 @@ import {
 } from "../lib/charts";
 import { dashPlots, dataQuality, headline } from "../lib/dashboard-data";
 import {
+  assistantScores,
   benefitShares,
   consentByStatus,
   entriesOverTime,
@@ -62,7 +63,35 @@ function stamp(iso: string): string {
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }
 
-export function Dashboard({ ledger }: { readonly ledger: LedgerPanel }) {
+/** Summaries of the attack simulator and the assistant evaluation, computed on the server. */
+export interface PlatformChecks {
+  readonly seed: number;
+  readonly attacks: {
+    readonly injected: number;
+    readonly rejected: number;
+    readonly review: number;
+    readonly missed: number;
+    readonly controlRecords: number;
+    readonly falseAlarms: number;
+  };
+  readonly assistant: {
+    readonly asked: number;
+    readonly correct: number;
+    readonly byCategory: readonly {
+      readonly category: string;
+      readonly asked: number;
+      readonly correct: number;
+    }[];
+  };
+}
+
+export function Dashboard({
+  ledger,
+  checks,
+}: {
+  readonly ledger: LedgerPanel;
+  readonly checks: PlatformChecks;
+}) {
   const [site, setSite] = useState<string | null>(null);
   const visible = useMemo(
     () => (site === null ? dashPlots : dashPlots.filter((p) => p.site === site)),
@@ -267,6 +296,8 @@ export function Dashboard({ ledger }: { readonly ledger: LedgerPanel }) {
         <LedgerSection overview={overview} />
       )}
 
+      <ChecksSection checks={checks} />
+
       <h2 className="text-xl font-semibold">Data Sources</h2>
       <Card className="p-6">
         <Table>
@@ -435,5 +466,77 @@ function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
         explains the rules.
       </p>
     </div>
+  );
+}
+
+const share = (part: number, whole: number): string =>
+  whole === 0 ? "none" : `${((part / whole) * 100).toFixed(1)}%`;
+
+function ChecksSection({ checks }: { readonly checks: PlatformChecks }) {
+  const { attacks, assistant } = checks;
+  const scores = useMemo(() => assistantScores(assistant.byCategory), [assistant.byCategory]);
+  return (
+    <>
+      <h2 className="text-xl font-semibold">Checks on the platform</h2>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card className="gap-4 self-start p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="text-base">Attack simulation</strong>
+            <BasisBadge basis="Simulated" />
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {attacks.injected.toLocaleString("en")} dishonest submissions generated from the plot
+            records (seed {checks.seed}) and sent through the same checks as real ones.
+          </p>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Outcome</TableHead>
+                <TableHead className="text-right">Submissions</TableHead>
+                <TableHead className="text-right">Share</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(
+                [
+                  ["Rejected", attacks.rejected],
+                  ["Flagged for review", attacks.review],
+                  ["Got through", attacks.missed],
+                ] as const
+              ).map(([label, n]) => (
+                <TableRow key={label}>
+                  <TableCell className="font-medium">{label}</TableCell>
+                  <TableCell className="text-right">{n.toLocaleString("en")}</TableCell>
+                  <TableCell className="text-right">{share(n, attacks.injected)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <p className="text-sm text-muted-foreground">
+            False alarms: {attacks.falseAlarms.toLocaleString("en")} of{" "}
+            {attacks.controlRecords.toLocaleString("en")} genuine records (
+            {share(attacks.falseAlarms, attacks.controlRecords)}).{" "}
+            <Link href="/simulator" className="text-primary underline">
+              Open the attack simulator
+            </Link>
+          </p>
+        </Card>
+        <Chart
+          title="Assistant answers by question type"
+          description={`${String(assistant.correct)} of ${String(assistant.asked)} evaluation questions answered correctly. Each bar is the share correct for one type.`}
+          source="Fixed evaluation set in the assistant package, run on each page load"
+          option={scores.option}
+          table={scores.table}
+          filename="assistant-evaluation"
+        />
+      </div>
+      <p className="text-sm text-muted-foreground">
+        The full question list and every miss are on the{" "}
+        <Link href="/assistant#evaluation" className="text-primary underline">
+          assistant page
+        </Link>
+        .
+      </p>
+    </>
   );
 }

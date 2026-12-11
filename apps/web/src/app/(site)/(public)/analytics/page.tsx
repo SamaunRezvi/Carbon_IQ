@@ -1,16 +1,50 @@
 import type { Metadata } from "next";
+import { evaluate, QUESTIONS } from "@carbon-iq/assistant";
 import { ledgerOverview } from "@carbon-iq/db";
-import { Dashboard, type LedgerPanel } from "@/components/Dashboard";
+import { runScoreboard } from "@carbon-iq/simulator";
+import { Dashboard, type LedgerPanel, type PlatformChecks } from "@/components/Dashboard";
+import { evidence } from "@/lib/assistant-evidence";
 import { OUTCOME_TEXT, read } from "@/lib/server/db";
+import { simRecords } from "@/lib/sim-records";
 
 export const metadata: Metadata = { title: "Analytics" };
 // The ledger panels read the database on every request, so they are never stale.
 export const dynamic = "force-dynamic";
+
+/** The seed the simulator page opens with, so both pages show the same run. */
+const SIMULATOR_SEED = 2026;
+
+function platformChecks(): PlatformChecks {
+  const board = runScoreboard(simRecords, SIMULATOR_SEED);
+  const sum = (pick: (r: (typeof board.rows)[number]) => number): number =>
+    board.rows.reduce((n, r) => n + pick(r), 0);
+  const report = evaluate(QUESTIONS, evidence);
+  return {
+    seed: SIMULATOR_SEED,
+    attacks: {
+      injected: sum((r) => r.injected),
+      rejected: sum((r) => r.rejected),
+      review: sum((r) => r.review),
+      missed: sum((r) => r.missed),
+      controlRecords: board.control.records,
+      falseAlarms: board.control.rejected + board.control.review,
+    },
+    assistant: {
+      asked: report.rows.length,
+      correct: report.rows.filter((r) => r.correct).length,
+      byCategory: report.byCategory.map((c) => ({
+        category: c.category,
+        asked: c.asked,
+        correct: c.correct,
+      })),
+    },
+  };
+}
 
 export default async function AnalyticsPage() {
   const outcome = await read((db) => ledgerOverview(db, "main"));
   const ledger: LedgerPanel = outcome.ok
     ? { ok: true, overview: outcome.value }
     : { ok: false, message: OUTCOME_TEXT[outcome.reason] };
-  return <Dashboard ledger={ledger} />;
+  return <Dashboard ledger={ledger} checks={platformChecks()} />;
 }
