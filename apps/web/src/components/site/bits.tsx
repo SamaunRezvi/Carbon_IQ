@@ -27,7 +27,7 @@ export function BasisBadge({ basis }: { readonly basis: Basis }) {
   );
 }
 
-/** The estimate against the part a credit could use. The withheld part is hatched. */
+/** The estimate against the part a credit could use, with the withheld part in a plain sand colour. */
 export function Split({
   estimate,
   lower,
@@ -45,13 +45,7 @@ export function Split({
     <figure className="space-y-2" aria-label={label}>
       <div className="flex h-3 overflow-hidden rounded-full border bg-muted">
         <span className="bg-primary" style={{ width: `${(kept * 100).toFixed(2)}%` }} />
-        <span
-          className="flex-1"
-          style={{
-            background:
-              "repeating-linear-gradient(135deg, oklch(0.76 0.08 80) 0 4px, var(--withheld) 4px 8px)",
-          }}
-        />
+        <span className="flex-1" style={{ background: "oklch(0.8 0.07 80)" }} />
       </div>
       <figcaption className="flex justify-between gap-3 text-xs text-muted-foreground">
         <span>
