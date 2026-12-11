@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { Json } from "./canonical.js";
 import {
+  authorizeUnit,
   issueUnit,
   parseUnitEvent,
   proposeUnit,
   rejectUnit,
   replay,
   retireUnit,
+  validateUnit,
+  verifyUnit,
   type Estimate,
   type UnitEvent,
 } from "./credits.js";
@@ -17,6 +20,18 @@ const index: Estimate = { point: 100, lower: 62, level: 0.9, unit: "index" };
 
 function proposed(estimate: Estimate = carbon, unitId = "u1"): UnitEvent {
   return proposeUnit(replay([]), { unitId, plotId: "p1", estimate, estimateRef: "est-1" });
+}
+
+const HASH = "a".repeat(64);
+
+/** Proposed, validated and verified by auditor "v1", ready to issue. */
+function ready(estimate: Estimate = carbon): UnitEvent[] {
+  const events: UnitEvent[] = [proposed(estimate)];
+  events.push(validateUnit(replay(events), "u1", HASH));
+  events.push(
+    verifyUnit(replay(events), { unitId: "u1", verifiedBy: "v1", fieldCheckRef: "fc-1" }),
+  );
+  return events;
 }
 
 function expectCode(action: () => unknown, code: DomainErrorCode): void {
@@ -66,7 +81,8 @@ describe("one unit per plot", () => {
   });
 
   it("still refuses after the unit is issued and retired", () => {
-    const events = [proposed(), issueUnit(replay([proposed()]), "u1", "c1")];
+    const events = ready();
+    events.push(issueUnit(replay(events), "u1", "c1", "r1"));
     events.push(retireUnit(replay(events), "u1", "buyer"));
     expectCode(() => second(replay(events)), "PLOT_ALREADY_CREDITED");
   });
@@ -93,52 +109,94 @@ describe("one unit per plot", () => {
 });
 
 describe("unit lifecycle", () => {
-  it("moves from proposed to issued to retired", () => {
-    const events: UnitEvent[] = [proposed()];
-    events.push(issueUnit(replay(events), "u1", "consent-1"));
+  it("moves from proposed through validation, verification and issue to retired", () => {
+    const events = ready();
+    events.push(issueUnit(replay(events), "u1", "consent-1", "r1"));
     events.push(retireUnit(replay(events), "u1", "buyer-1"));
     expect(replay(events).get("u1")?.status).toBe("retired");
   });
 
+  it("can authorize an issued unit for transfer before it is retired", () => {
+    const events = ready();
+    events.push(issueUnit(replay(events), "u1", "consent-1", "r1"));
+    events.push(
+      authorizeUnit(replay(events), {
+        unitId: "u1",
+        letterRef: "LoA-1",
+        correspondingAdjustment: "first transfer",
+      }),
+    );
+    expect(replay(events).get("u1")?.status).toBe("authorized");
+    events.push(retireUnit(replay(events), "u1", "buyer-1"));
+    expect(replay(events).get("u1")?.status).toBe("retired");
+  });
+
+  it("will not skip validation or verification", () => {
+    expectCode(() => issueUnit(replay([proposed()]), "u1", "c", "r1"), "INVALID_TRANSITION");
+    const validated = [proposed()];
+    validated.push(validateUnit(replay(validated), "u1", HASH));
+    expectCode(() => issueUnit(replay(validated), "u1", "c", "r1"), "INVALID_TRANSITION");
+  });
+
+  it("refuses a report hash that is not a SHA-256 digest", () => {
+    expectCode(() => validateUnit(replay([proposed()]), "u1", "abc"), "INVALID_INPUT");
+  });
+
+  it("will not let the verifier issue the same unit", () => {
+    expectCode(() => issueUnit(replay(ready()), "u1", "c", "v1"), "SAME_PERSON");
+  });
+
   it("blocks a second issue of the same unit", () => {
-    const events: UnitEvent[] = [proposed()];
-    events.push(issueUnit(replay(events), "u1", "consent-1"));
-    expectCode(() => issueUnit(replay(events), "u1", "consent-1"), "INVALID_TRANSITION");
+    const events = ready();
+    events.push(issueUnit(replay(events), "u1", "consent-1", "r1"));
+    expectCode(() => issueUnit(replay(events), "u1", "consent-1", "r1"), "INVALID_TRANSITION");
   });
 
   it("blocks reuse of a retired unit", () => {
-    const events: UnitEvent[] = [proposed()];
-    events.push(issueUnit(replay(events), "u1", "c"));
+    const events = ready();
+    events.push(issueUnit(replay(events), "u1", "c", "r1"));
     events.push(retireUnit(replay(events), "u1", "b"));
-    expectCode(() => issueUnit(replay(events), "u1", "c"), "INVALID_TRANSITION");
+    expectCode(() => issueUnit(replay(events), "u1", "c", "r1"), "INVALID_TRANSITION");
     expectCode(() => retireUnit(replay(events), "u1", "b"), "INVALID_TRANSITION");
+    expectCode(
+      () =>
+        authorizeUnit(replay(events), {
+          unitId: "u1",
+          letterRef: "l",
+          correspondingAdjustment: "c",
+        }),
+      "INVALID_TRANSITION",
+    );
   });
 
   it("will not issue without a consent record", () => {
-    expectCode(() => issueUnit(replay([proposed()]), "u1", "  "), "MISSING_CONSENT");
+    expectCode(() => issueUnit(replay(ready()), "u1", "  ", "r1"), "MISSING_CONSENT");
   });
 
   it("will not issue a unit that is an index and not carbon", () => {
-    expectCode(() => issueUnit(replay([proposed(index)]), "u1", "c"), "NOT_CARBON_UNIT");
+    expectCode(() => issueUnit(replay(ready(index)), "u1", "c", "r1"), "NOT_CARBON_UNIT");
   });
 
   it("will not retire a unit that was never issued, or touch an unknown unit", () => {
-    expectCode(() => retireUnit(replay([proposed()]), "u1", "b"), "INVALID_TRANSITION");
-    expectCode(() => issueUnit(replay([]), "nope", "c"), "UNKNOWN_UNIT");
+    expectCode(() => retireUnit(replay(ready()), "u1", "b"), "INVALID_TRANSITION");
+    expectCode(() => issueUnit(replay([]), "nope", "c", "r1"), "UNKNOWN_UNIT");
   });
 
-  it("allows rejecting a proposed unit but not an issued one", () => {
-    const events: UnitEvent[] = [proposed()];
+  it("allows rejecting a unit under review but not an issued one", () => {
+    const events = ready();
     expect(rejectUnit(replay(events), "u1", "bad data")).toMatchObject({ type: "unit.rejected" });
-    events.push(issueUnit(replay(events), "u1", "c"));
+    events.push(issueUnit(replay(events), "u1", "c", "r1"));
     expectCode(() => rejectUnit(replay(events), "u1", "late"), "INVALID_TRANSITION");
   });
 });
 
 describe("replaying ledger payloads", () => {
   it("rebuilds the same events from their stored form", () => {
-    const events: UnitEvent[] = [proposed()];
-    events.push(issueUnit(replay(events), "u1", "consent-1"));
+    const events = ready();
+    events.push(issueUnit(replay(events), "u1", "consent-1", "r1"));
+    events.push(
+      authorizeUnit(replay(events), { unitId: "u1", letterRef: "l", correspondingAdjustment: "c" }),
+    );
     const restored = events.map((event) =>
       parseUnitEvent(JSON.parse(JSON.stringify(event)) as Json),
     );
@@ -152,8 +210,19 @@ describe("replaying ledger payloads", () => {
   });
 
   it("refuses a history in which a unit is issued twice", () => {
-    const first = proposed();
-    const issued = issueUnit(replay([first]), "u1", "c");
-    expectCode(() => replay([first, issued, issued]), "INVALID_TRANSITION");
+    const events = ready();
+    const issued = issueUnit(replay(events), "u1", "c", "r1");
+    expectCode(() => replay([...events, issued, issued]), "INVALID_TRANSITION");
+  });
+
+  it("refuses a history in which the verifier issued the unit", () => {
+    const events = ready();
+    const issued: UnitEvent = {
+      type: "unit.issued",
+      unitId: "u1",
+      consentRef: "c",
+      issuedBy: "v1",
+    };
+    expectCode(() => replay([...events, issued]), "SAME_PERSON");
   });
 });

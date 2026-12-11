@@ -1,4 +1,13 @@
-import { DomainError, issueUnit, proposeUnit, replay, type Estimate } from "@carbon-iq/core";
+import {
+  DomainError,
+  issueUnit,
+  proposeUnit,
+  replay,
+  validateUnit,
+  verifyUnit,
+  type Estimate,
+  type UnitEvent,
+} from "@carbon-iq/core";
 import { report, type PlotEstimate } from "./estimates";
 
 export interface RuleCheck {
@@ -11,6 +20,22 @@ export interface RuleCheck {
 export function examplePlot(): PlotEstimate {
   const best = report.plots.reduce((a, b) => (b.lower > a.lower ? b : a));
   return best;
+}
+
+// Stand-ins for a passed validation report and a field check, so the issue rule is reached.
+const REPORT = "0".repeat(63) + "1";
+
+function reviewed(first: UnitEvent): ReturnType<typeof replay> {
+  const events = [first];
+  events.push(validateUnit(replay(events), first.unitId, REPORT));
+  events.push(
+    verifyUnit(replay(events), {
+      unitId: first.unitId,
+      verifiedBy: "check-auditor",
+      fieldCheckRef: "check",
+    }),
+  );
+  return replay(events);
 }
 
 function attempt(title: string, run: () => string): RuleCheck {
@@ -37,7 +62,7 @@ export function ruleChecks(): { plot: PlotEstimate; checks: RuleCheck[] } {
   const input = { unitId, plotId: plot.id, estimateRef: "estimates.json" };
 
   const proposed = proposeUnit(new Map(), { ...input, estimate });
-  const states = replay([proposed]);
+  const states = reviewed(proposed);
 
   return {
     plot,
@@ -47,7 +72,7 @@ export function ruleChecks(): { plot: PlotEstimate; checks: RuleCheck[] } {
         return `Quantity is the lower bound (${String(quantity)}), not the estimate (${String(plot.point)}).`;
       }),
       attempt("Issue that unit as a credit", () => {
-        issueUnit(states, unitId, "no-consent-on-record");
+        issueUnit(states, unitId, "no-consent-on-record", "check-registry");
         return "Issued.";
       }),
       attempt("Issue a simulated tCO2e unit with no consent on record (simulation)", () => {
@@ -57,7 +82,7 @@ export function ruleChecks(): { plot: PlotEstimate; checks: RuleCheck[] } {
           estimate: { point: 10, lower: 6, level: report.level, unit: "tCO2e" },
           estimateRef: "simulation",
         });
-        issueUnit(replay([simulated]), "SIM-CHECK", "");
+        issueUnit(reviewed(simulated), "SIM-CHECK", "", "check-registry");
         return "Issued.";
       }),
       attempt("Propose the same estimate at a confidence level of 0.8", () => {

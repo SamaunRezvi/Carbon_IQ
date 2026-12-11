@@ -6,7 +6,9 @@ import {
   rejectUnit,
   replay,
   retireUnit,
+  validateUnit,
   verifyChain,
+  verifyUnit,
   type ChainVerification,
   type Json,
   type LedgerEntry,
@@ -15,6 +17,8 @@ import {
 
 // Everything here is invented to demonstrate the ledger. None of it is data about real plots.
 const SOURCE = "simulation";
+// Digest of an invented validation report.
+const SIM_REPORT = "0".repeat(63) + "1";
 
 function buildEvents(): UnitEvent[] {
   const events: UnitEvent[] = [];
@@ -39,7 +43,15 @@ function buildEvents(): UnitEvent[] {
       estimateRef: SOURCE,
     }),
   );
-  add(issueUnit(states(), "SIM-1", "SIM-CONSENT-1"));
+  add(validateUnit(states(), "SIM-1", SIM_REPORT));
+  add(
+    verifyUnit(states(), {
+      unitId: "SIM-1",
+      verifiedBy: "SIM-AUDITOR",
+      fieldCheckRef: "SIM-CHECK-1",
+    }),
+  );
+  add(issueUnit(states(), "SIM-1", "SIM-CONSENT-1", "SIM-REGISTRY"));
   add(retireUnit(states(), "SIM-1", "SIM-BUYER"));
   add(rejectUnit(states(), "SIM-2", "simulation: evidence incomplete"));
   return events;

@@ -4,6 +4,8 @@ import {
   proposeUnit,
   replay,
   retireUnit,
+  validateUnit,
+  verifyUnit,
   type UnitEvent,
 } from "@carbon-iq/core";
 import {
@@ -134,6 +136,8 @@ function curve(attempts: readonly Attempt[], results: readonly Detection[]): Cur
 }
 
 const SIM_ESTIMATE = { point: 10, lower: 6, level: 0.9, unit: "tCO2e" } as const;
+// Stands in for a validation report in these invented units.
+const SIM_REPORT_HASH = "0".repeat(63) + "1";
 
 /** Double-claim attempts against the real credit rules, on invented units. */
 function ledgerAttacks(records: readonly PlotRecord[], rng: Rng, units: number): LedgerVariant[] {
@@ -151,7 +155,17 @@ function ledgerAttacks(records: readonly PlotRecord[], rng: Rng, units: number):
       }),
     );
     const kind = (["proposed", "issued", "retired"] as const)[i % 3] ?? "proposed";
-    if (kind !== "proposed") events.push(issueUnit(replay(events), unitId, "SIM-CONSENT"));
+    if (kind !== "proposed") {
+      events.push(validateUnit(replay(events), unitId, SIM_REPORT_HASH));
+      events.push(
+        verifyUnit(replay(events), {
+          unitId,
+          verifiedBy: "SIM-AUDITOR",
+          fieldCheckRef: "SIM-CHECK",
+        }),
+      );
+      events.push(issueUnit(replay(events), unitId, "SIM-CONSENT", "SIM-REGISTRY"));
+    }
     if (kind === "retired") events.push(retireUnit(replay(events), unitId, "SIM-BUYER"));
     kinds.set(r.id, kind);
   });
@@ -179,9 +193,11 @@ function ledgerAttacks(records: readonly PlotRecord[], rng: Rng, units: number):
     );
     const kind = kinds.get(r.id);
     if (kind === "issued")
-      attempt("Issue a unit twice", () => issueUnit(states, unitId, "SIM-CONSENT"));
+      attempt("Issue a unit twice", () => issueUnit(states, unitId, "SIM-CONSENT", "SIM-REGISTRY"));
     if (kind === "retired")
-      attempt("Issue a unit after it was retired", () => issueUnit(states, unitId, "SIM-CONSENT"));
+      attempt("Issue a unit after it was retired", () =>
+        issueUnit(states, unitId, "SIM-CONSENT", "SIM-REGISTRY"),
+      );
   }
   return [...variants.entries()].map(([variant, v]) => ({ variant, ...v }));
 }
