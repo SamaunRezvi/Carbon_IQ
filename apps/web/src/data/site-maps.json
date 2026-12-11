@@ -1,0 +1,332 @@
+{
+  "sites": {
+    "Borguna East": {
+      "slug": "borguna-east",
+      "west": 90.01759401549461,
+      "north": 21.92224280057492,
+      "east": 90.12187136340917,
+      "south": 21.89008326051024,
+      "width": 1077,
+      "height": 358,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E090"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N21_00_E090_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_45QZE_20210205_1_L2A",
+            "date": "2021-02-05",
+            "cloudCover": 0,
+            "share": 1
+          }
+        ]
+      }
+    },
+    "Borguna West": {
+      "slug": "borguna-west",
+      "west": 89.93015726644694,
+      "north": 21.98988780057492,
+      "east": 89.99185944726133,
+      "south": 21.94479257959037,
+      "width": 637,
+      "height": 502,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E087"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N21_00_E089_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_45QZE_20210205_1_L2A",
+            "date": "2021-02-05",
+            "cloudCover": 0,
+            "share": 1
+          }
+        ]
+      }
+    },
+    "Gorakghata": {
+      "slug": "gorakghata",
+      "west": 91.96453154262075,
+      "north": 21.52897080057492,
+      "east": 91.98616112543134,
+      "south": 21.50525538555516,
+      "width": 224,
+      "height": 264,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E090"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N21_00_E091_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_46QCJ_20210222_1_L2A",
+            "date": "2021-02-22",
+            "cloudCover": 0,
+            "share": 1
+          }
+        ]
+      }
+    },
+    "Hatiya": {
+      "slug": "hatiya",
+      "west": 91.00465335167185,
+      "north": 22.176259800574922,
+      "east": 91.16242983867065,
+      "south": 22.080050673733385,
+      "width": 1627,
+      "height": 1071,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E090"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N22_00_E091_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_46QBK_20210205_1_L2A",
+            "date": "2021-02-05",
+            "cloudCover": 0,
+            "share": 0.957
+          },
+          {
+            "id": "S2B_46QCK_20210106_1_L2A",
+            "date": "2021-01-06",
+            "cloudCover": 0,
+            "share": 0.043
+          }
+        ]
+      }
+    },
+    "Mirsharai": {
+      "slug": "mirsharai",
+      "west": 91.46060880850311,
+      "north": 22.76110180057492,
+      "east": 91.50229691917723,
+      "south": 22.71825235752785,
+      "width": 428,
+      "height": 477,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E090"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N22_00_E091_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_46QCL_20210205_1_L2A",
+            "date": "2021-02-05",
+            "cloudCover": 0,
+            "share": 1
+          }
+        ]
+      }
+    },
+    "Moheshkhali": {
+      "slug": "moheshkhali",
+      "west": 91.8667294564485,
+      "north": 21.63117680057492,
+      "east": 91.89474843011448,
+      "south": 21.572786574200503,
+      "width": 290,
+      "height": 650,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E090"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N21_00_E091_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_46QCJ_20210222_1_L2A",
+            "date": "2021-02-22",
+            "cloudCover": 0,
+            "share": 1
+          }
+        ]
+      }
+    },
+    "Nijhum Dwip": {
+      "slug": "nijhum-dwip",
+      "west": 90.97438734343102,
+      "north": 22.08457880057492,
+      "east": 91.01451616364831,
+      "south": 22.04262766870284,
+      "width": 414,
+      "height": 467,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E090"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N22_00_E090_00_DEM.tif",
+          "Copernicus_DSM_COG_10_N22_00_E091_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_46QBK_20210205_1_L2A",
+            "date": "2021-02-05",
+            "cloudCover": 0,
+            "share": 1
+          }
+        ]
+      }
+    },
+    "Sitakunda": {
+      "slug": "sitakunda",
+      "west": 91.4944285596171,
+      "north": 22.72421580057492,
+      "east": 91.56210179368502,
+      "south": 22.66923915666547,
+      "width": 695,
+      "height": 612,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E090"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N22_00_E091_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_46QCL_20210205_1_L2A",
+            "date": "2021-02-05",
+            "cloudCover": 0,
+            "share": 1
+          }
+        ]
+      }
+    },
+    "Sundarbans Delta": {
+      "slug": "sundarbans-delta",
+      "west": 90.02405640601967,
+      "north": 21.90790680057492,
+      "east": 90.10934302042713,
+      "south": 21.85885901042041,
+      "width": 881,
+      "height": 546,
+      "pixelMetres": 10,
+      "cover": {
+        "dataset": "ESA WorldCover 10 m 2021 v200",
+        "tiles": [
+          "N21E090"
+        ]
+      },
+      "surface": {
+        "dataset": "Copernicus DEM GLO-30",
+        "tiles": [
+          "Copernicus_DSM_COG_10_N21_00_E090_00_DEM.tif"
+        ]
+      },
+      "image": {
+        "dataset": "Sentinel-2 L2A true colour",
+        "scenes": [
+          {
+            "id": "S2B_45QZE_20210205_1_L2A",
+            "date": "2021-02-05",
+            "cloudCover": 0,
+            "share": 1
+          }
+        ]
+      }
+    }
+  },
+  "sources": [
+    {
+      "layer": "Land cover",
+      "title": "ESA WorldCover 10 m 2021 v200",
+      "attribution": "Copyright ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium",
+      "licence": "CC BY 4.0",
+      "url": "https://esa-worldcover.org/"
+    },
+    {
+      "layer": "Image",
+      "title": "Sentinel-2 L2A true colour",
+      "attribution": "Contains modified Copernicus Sentinel data 2020-2021",
+      "licence": "Copernicus open data licence",
+      "url": "https://registry.opendata.aws/sentinel-2-l2a-cogs/"
+    },
+    {
+      "layer": "Height",
+      "title": "Copernicus DEM GLO-30",
+      "attribution": "Copyright DLR e.V. 2010-2014 and Copyright Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA",
+      "licence": "Copernicus DEM GLO-30 public licence",
+      "url": "https://registry.opendata.aws/copernicus-dem/"
+    }
+  ],
+  "retrievedAt": "2026-12-11"
+}

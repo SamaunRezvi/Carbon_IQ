@@ -56,3 +56,14 @@ models/dry_branches_medium_01.*
 For the models, the meshes are unchanged; textures were resized to 512 px (1024 px for the fern
 colour) and re-encoded to WebP, with the alpha mask joined into the colour image. The glTF files
 point at the WebP files instead of the original JPG files.
+
+Site maps (sites/<site>/image.webp, cover.png, height.png), made by scripts/fetch-site-maps.mjs.
+Scene ids and dates for each site are in apps/web/src/data/site-maps.json.
+  Land cover: ESA WorldCover 10 m 2021 v200, CC BY 4.0
+    Copyright ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021)
+    processed by ESA WorldCover consortium. https://esa-worldcover.org/
+  Image: Sentinel-2 L2A true colour, contains modified Copernicus Sentinel data 2020-2021.
+    https://registry.opendata.aws/sentinel-2-l2a-cogs/
+  Height: Copernicus DEM GLO-30, Copyright DLR e.V. 2010-2014 and Copyright Airbus Defence and Space GmbH
+    2014-2018 provided under COPERNICUS by the European Union and ESA.
+    https://registry.opendata.aws/copernicus-dem/
