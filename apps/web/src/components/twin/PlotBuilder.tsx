@@ -18,6 +18,7 @@ import {
   type Stand,
 } from "@/lib/my-plot";
 import type { TwinTree } from "@/lib/twin/scene";
+import { hasSiteMap } from "@/lib/twin/site-map";
 import { cn } from "@/lib/utils";
 import { settingOf } from "./setting";
 import { TwinWorkspace, type Source } from "./TwinWorkspace";
@@ -107,6 +108,26 @@ const plantOf = (r: Row): Plant => ({
   sapling: r.sapling,
 });
 
+const ageProblemOf = (text: string): string | null => {
+  const age = Number(text);
+  return text.trim() === "" || !Number.isInteger(age) || age < LIMITS.age[0] || age > LIMITS.age[1]
+    ? `Stand age must be a whole number from ${String(LIMITS.age[0])} to ${String(LIMITS.age[1])} years`
+    : null;
+};
+
+/** Same plants in the same order, whatever their row keys. */
+const sameRows = (a: readonly Row[], b: readonly Row[]): boolean =>
+  a.length === b.length &&
+  a.every((r, i) => {
+    const o = b[i];
+    return (
+      r.species === o?.species &&
+      r.dbh === o.dbh &&
+      r.height === o.height &&
+      r.sapling === o.sapling
+    );
+  });
+
 function isDraft(v: unknown): v is Draft {
   if (typeof v !== "object" || v === null) return false;
   const d = v as Record<string, unknown>;
@@ -185,10 +206,7 @@ export function PlotBuilder({
   }, [draft, loaded]);
 
   const age = Number(draft.age);
-  const ageProblem =
-    draft.age.trim() === "" || !Number.isInteger(age) || age < LIMITS.age[0] || age > LIMITS.age[1]
-      ? `Stand age must be a whole number from ${String(LIMITS.age[0])} to ${String(LIMITS.age[1])} years`
-      : null;
+  const ageProblem = ageProblemOf(draft.age);
   const plants = draft.rows.map(plantOf);
   const problems = draft.rows.map((r) => plantProblem(plantOf(r)));
   const firstProblem = problems.findIndex((p) => p !== null);
@@ -236,6 +254,45 @@ export function PlotBuilder({
             ],
           },
     );
+  };
+  /**
+   * Moves the plot to another site or tidal position. Plants and age that are still those of the
+   * surveyed plot it started from follow the move to the surveyed plot of the new place, and a
+   * twin already on show is drawn again there, since the ground, the stand and the trees differ.
+   */
+  const moveTo = (site: string, position: Position): void => {
+    const from = starters[`${draft.site}|${draft.position}`];
+    const to = starters[`${site}|${position}`];
+    const untouched =
+      draft.rows.length === 0 ||
+      (from !== undefined &&
+        sameRows(draft.rows, startFrom(draft.site, draft.position)) &&
+        draft.age === String(from.ageYears ?? draft.age));
+    const next: Draft =
+      untouched && to !== undefined
+        ? {
+            ...draft,
+            site,
+            position,
+            rows: startFrom(site, position),
+            age: String(to.ageYears ?? draft.age),
+          }
+        : { ...draft, site, position };
+    setDraft(next);
+    if (built === null) return;
+    const nextPlants = next.rows.map(plantOf);
+    const ok =
+      ageProblemOf(next.age) === null &&
+      nextPlants.every((p) => plantProblem(p) === null) &&
+      nextPlants.some((p) => !p.sapling);
+    if (!ok) return;
+    setBuilt((b) => ({
+      version: (b?.version ?? 0) + 1,
+      site,
+      position,
+      ageYears: Number(next.age),
+      plants: nextPlants,
+    }));
   };
   const build = (): void => {
     if (!ready) return;
@@ -288,7 +345,7 @@ export function PlotBuilder({
                 <select
                   value={draft.site}
                   onChange={(e) => {
-                    set({ site: e.target.value });
+                    moveTo(e.target.value, draft.position);
                   }}
                   className="h-9 w-full rounded-lg border bg-background px-2"
                 >
@@ -315,7 +372,7 @@ export function PlotBuilder({
                       role="radio"
                       aria-checked={draft.position === p}
                       onClick={() => {
-                        set({ position: p });
+                        moveTo(draft.site, p);
                       }}
                       className={cn(
                         "rounded-md text-xs transition sm:text-sm",
@@ -345,7 +402,11 @@ export function PlotBuilder({
                 />
               </label>
             </div>
-            <p className="text-xs text-muted-foreground">{settingOf(draft.position)}</p>
+            <p className="text-xs text-muted-foreground">
+              {hasSiteMap(draft.site) && starter !== undefined && starter.location !== null
+                ? `${draft.position}: shown where surveyed plot ${starter.id} lies, on the maps of ${draft.site}, with the ground at the level of a ${draft.position.toLowerCase()} plot.`
+                : settingOf(draft.position)}
+            </p>
             {ageProblem !== null && <p className="text-sm text-destructive">{ageProblem}</p>}
           </div>
 
