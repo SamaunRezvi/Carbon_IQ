@@ -4,6 +4,9 @@ import { Water } from "three/examples/jsm/objects/Water.js";
 import { type Assets, SKY_SUN } from "./assets";
 import { createExplorer, type Drive } from "./explorer";
 import { addClouds, addTranslucency, createLife, createPost, type Weather } from "./atmosphere";
+import { boats } from "./boats";
+import { fauna } from "./fauna";
+import { hills } from "./hills";
 import { lookOf } from "./look";
 import { fbm } from "./noise";
 import { nipaStands } from "./nipa";
@@ -465,18 +468,70 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const low = 1 - smooth(water + 0.7, water + 1.1, drawn.at(x, z));
     return smooth(0.57, 0.67, n * look.pools) * smooth(ring + 3, ring + 9, d) * low;
   };
+  // Tidal channels winding across the low flats: thin lines where a smooth noise field crosses
+  // its middle value, a main network and, where the look calls for a dense one, finer side
+  // channels. Like the pools, the ground shader draws their water: the open water surface, seen
+  // edge-on in a channel a few metres wide, reads as a pale path. Kept out of the plot.
+  const channelAt = (x: number, z: number): number => {
+    if (look.channels <= 0) return 0;
+    const d = Math.hypot(x, z);
+    if (d < ring + 6 || d > 128) return 0;
+    const low = 1 - smooth(water + 0.6, water + 0.95, drawn.at(x, z));
+    if (low <= 0) return 0;
+    const wide = 0.012 + 0.016 * look.channels;
+    const main = Math.abs(fbm(x * 0.018 + 41, z * 0.018 + 7, 3, 61) - 0.5);
+    let c = 1 - smooth(wide * 0.45, wide, main);
+    if (look.channels > 0.3) {
+      const fine = 0.02 * look.channels;
+      const side = Math.abs(fbm(x * 0.045 + 3, z * 0.045 + 77, 2, 67) - 0.5);
+      c = Math.max(c, (1 - smooth(fine * 0.4, fine, side)) * smooth(0.3, 0.6, look.channels));
+    }
+    return c * smooth(ring + 6, ring + 14, d) * low;
+  };
+  // Mud lying within a few centimetres of the water line meets the water surface at a grazing
+  // angle, so the shore wanders across the triangles of the ground in a ragged line and shifts
+  // with every centimetre of tide. Steepening the ground through the water line gives each shore
+  // a clean bank, as tidal mud has, and keeps it where it is.
+  const BANK = 0.12;
+  const bank = (y: number): number => {
+    const t = y - water;
+    if (look.standLevel === null || Math.abs(t) >= BANK) return y;
+    return water + Math.sign(t) * BANK * Math.sqrt(Math.abs(t) / BANK);
+  };
   const terrain: Terrain =
-    look.pools <= 0
+    look.standLevel === null
       ? drawn
       : {
           ...drawn,
           at(x, z) {
-            const y = drawn.at(x, z);
+            const y = bank(drawn.at(x, z));
             // Above the highest the drawn tide reaches (4 cm), so the two never meet and flicker.
-            return y - poolAt(x, z) * Math.max(0, y - water - 0.09);
+            const wet = Math.max(poolAt(x, z), channelAt(x, z));
+            return y - wet * Math.max(0, y - water - 0.09);
           },
-          grows: (x, z) => drawn.grows(x, z) && poolAt(x, z) < 0.05,
+          grows: (x, z) => drawn.grows(x, z) && poolAt(x, z) < 0.05 && channelAt(x, z) < 0.08,
         };
+  // Salt pans on the open flats beyond the forest: rectangular beds between low earth dikes, some
+  // flooded with brine and some white with salt crust. Only their colour is drawn on the ground.
+  const panAt = (x: number, z: number): { bed: number; dike: number; crust: boolean } | null => {
+    if (!look.saltPans || drawn.cover === undefined) return null;
+    const d = Math.hypot(x, z);
+    if (d < ring + 30) return null;
+    const c = drawn.cover(x, z);
+    const open = c === COVER.grass || c === COVER.bare || c === COVER.wetland || c === COVER.shrub;
+    if (!open) return null;
+    // Beds about 24 by 16 m on a grid turned to the site, as the pans are laid out in rows.
+    const turn = 0.35;
+    const u = (x * Math.cos(turn) + z * Math.sin(turn)) / 24;
+    const v = (z * Math.cos(turn) - x * Math.sin(turn)) / 16;
+    const fu = u - Math.floor(u);
+    const fv = v - Math.floor(v);
+    const edge = Math.min(fu, 1 - fu, (fv * 16) / 24, ((1 - fv) * 16) / 24);
+    const dike = 1 - smooth(0.02, 0.05, edge);
+    const cell = Math.floor(u) * 7 + Math.floor(v) * 13;
+    return { bed: 1 - dike, dike, crust: ((cell % 5) + 5) % 5 < 2 };
+  };
+  const mudTint = new THREE.Color(look.mudTint);
   const groundAt = terrain.at;
   const lift = (x: number, z: number): THREE.Vector3 => new THREE.Vector3(x, groundAt(x, z), z);
 
@@ -582,6 +637,27 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const fine = 0.8 + 0.2 * fbm(x * 0.7, z * 0.7, 2, 37);
     return look.turf * smooth(water + 0.08, water + 0.32, y) * (0.4 + 0.6 * patch) * fine;
   };
+  /** The site's mud colour: grey on the Chattogram coast, sandier on Nijhum Dwip. */
+  const tintMud = (out: Float32Array, k: number): void => {
+    out[k] = (out[k] ?? 1) * mudTint.r;
+    out[k + 1] = (out[k + 1] ?? 1) * mudTint.g;
+    out[k + 2] = (out[k + 2] ?? 1) * mudTint.b;
+  };
+  // Salt crust and brine, divided by the mud photo's mean like the satellite colour.
+  const crust = new THREE.Color("#e4e2dc");
+  const brine = new THREE.Color(look.waterColour).lerp(new THREE.Color("#c9ccc8"), 0.35);
+  const paintPan = (
+    pan: { bed: number; dike: number; crust: boolean },
+    out: Float32Array,
+    k: number,
+  ): void => {
+    const want = pan.crust ? crust : brine;
+    const parts = [want.r, want.g, want.b];
+    for (let c = 0; c < 3; c += 1) {
+      const target = Math.min(2.6, (parts[c] ?? 0) / Math.max(mud[c] ?? 0.2, 0.02));
+      out[k + c] = (out[k + c] ?? 1) * (1 - pan.bed) + target * pan.bed;
+    }
+  };
   const segments = options.light ? 180 : 260;
   const groundGeometry = new THREE.PlaneGeometry(260, 260, segments, segments);
   groundGeometry.rotateX(-Math.PI / 2);
@@ -617,10 +693,17 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     colours[i * 3] = base * (0.98 - algae * 0.25 + patch * 0.05) * (1 - green * 0.3);
     colours[i * 3 + 1] = base * (0.97 + algae * 0.1) * (1 + green * 0.18);
     colours[i * 3 + 2] = base * (0.95 - algae * 0.2) * (1 - green * 0.45);
+    tintMud(colours, i * 3);
     // Beyond the plot the ground takes on the colour the satellite saw there.
     const seen = satellite(x, z, colours, i * 3, smooth(40, 125, Math.hypot(x, z)) * 0.92);
-    pools[i] = poolAt(x, z);
+    pools[i] = Math.max(poolAt(x, z), channelAt(x, z));
     turf[i] = turfAt(x, z, y) * (1 - seen) * (1 - (pools[i] ?? 0));
+    const pan = panAt(x, z);
+    if (pan !== null) {
+      paintPan(pan, colours, i * 3);
+      if (!pan.crust) pools[i] = Math.max(pools[i] ?? 0, pan.bed);
+      turf[i] = 0;
+    }
   }
   groundGeometry.setAttribute("color", new THREE.BufferAttribute(colours, 3));
   groundGeometry.setAttribute("wet", new THREE.BufferAttribute(wetness, 1));
@@ -649,8 +732,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
         diffuseColor.rgb = mix(diffuseColor.rgb, grass, vTurf);`
       : "#include <color_fragment>";
   // Standing water in the pools: dark silt under a still surface that mirrors the sky.
-  const silt = new THREE.Color(look.waterColour).multiplyScalar(0.8);
-  const pooled = look.pools > 0;
+  const silt = new THREE.Color(look.waterColour).multiplyScalar(0.55);
+  const pooled = look.pools > 0 || look.channels > 0;
   const poolColour = pooled
     ? `${turfStep}
         float still = smoothstep(0.3, 0.6, vPool);
@@ -711,7 +794,13 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       fc[i * 3] = base * (1 - green * 0.3);
       fc[i * 3 + 1] = base * (1 + green * 0.18);
       fc[i * 3 + 2] = base * 0.95 * (1 - green * 0.45);
+      tintMud(fc, i * 3);
       ft[i] = turfAt(x, z, y) * (1 - satellite(x, z, fc, i * 3, 0.92));
+      const pan = inside ? null : panAt(x, z);
+      if (pan !== null) {
+        paintPan({ ...pan, bed: 0.85 }, fc, i * 3);
+        ft[i] = 0;
+      }
       // Same tile size as the detailed ground, so the mud photo does not jump in scale.
       fuv.setXY(i, fuv.getX(i) * (farSize / 260), fuv.getY(i) * (farSize / 260));
     }
@@ -728,8 +817,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   // Silty estuary water with reflections of the trees and sky.
   const ripples = waterNormals();
   const waterMesh = new Water(new THREE.PlaneGeometry(1600, 1600), {
-    textureWidth: options.light ? 256 : 512,
-    textureHeight: options.light ? 256 : 512,
+    // A finer mirror keeps reflected stems and crowns steady instead of crawling as they sway.
+    textureWidth: options.light ? 256 : 1024,
+    textureHeight: options.light ? 256 : 1024,
     waterNormals: ripples,
     sunDirection: sun.clone().normalize(),
     sunColor: "#fff1d8",
@@ -1008,7 +1098,7 @@ ${shader.fragmentShader}`.replace(
     heights: standHeights,
     inner: contextReach,
     outer: 250,
-    count: options.light ? 1000 : 3000,
+    count: options.light ? 1500 : 4500,
     spacing: look.standSpacing,
     crown: look.crown,
     seed: hashString(`${options.plotId}-band`),
@@ -1023,7 +1113,7 @@ ${shader.fragmentShader}`.replace(
     heights: standHeights.map((h) => Math.max(1.6, h * 0.32)),
     inner: ring + 6,
     outer: 140,
-    count: Math.round((options.light ? 700 : 2200) * look.understorey),
+    count: Math.round((options.light ? 1000 : 3200) * look.understorey),
     spacing: 2.2,
     cards: 12,
     seed: hashString(`${options.plotId}-understorey`),
@@ -1053,6 +1143,90 @@ ${shader.fragmentShader}`.replace(
     });
     surroundings.add(village.group);
     disposables.push(...village.disposables);
+    // Trees on the land beyond the forest: fruit and timber trees round the homesteads, lines of
+    // trees along the field bunds and roads, and clumps on the grassland. Drawn where the map
+    // shows that cover; heights are typical of village trees, not measured.
+    const cover = terrain.cover;
+    const landTrees = forestBand({
+      heights: [7, 8.5, 10, 11, 12.5, 14, 16],
+      inner: Math.max(contextReach, 45),
+      outer: 250,
+      count: options.light ? 500 : 1500,
+      spacing: 4.5,
+      crown: "#b6c993",
+      seed: hashString(`${options.plotId}-land-trees`),
+      water,
+      groundAt,
+      grows: (x, z) => {
+        if (groundAt(x, z) < water + 0.45 || !village.clear(x, z)) return false;
+        const c = cover(x, z);
+        const clumps = fbm(x * 0.045 + 13, z * 0.045 + 29, 3, 53);
+        if (c === COVER.built) return clumps > 0.36;
+        if (c === COVER.crops) return Math.abs(fbm(x * 0.02 + 3, z * 0.02 + 8, 2, 59) - 0.5) < 0.03;
+        if (c === COVER.grass || c === COVER.shrub) return clumps > 0.55;
+        return false;
+      },
+      leafTexture: leafTex.broad,
+      bark: assets.bark,
+    });
+    surroundings.add(landTrees.group);
+    disposables.push(...landTrees.disposables);
+  }
+  // Animals named in the descriptions of the site, on ground the map shows for them.
+  if (look.deer > 0 || look.buffalo > 0) {
+    const forestShare = terrain.forest;
+    const animals = fauna({
+      seed: hashString(`${options.plotId}-fauna`),
+      inner: ring + 14,
+      outer: 160,
+      light: options.light,
+      groundAt,
+      deer: look.deer,
+      buffalo: look.buffalo,
+      // Chital browse in the open stand and on the meadows, on ground the tide has left.
+      deerGround: (x, z) =>
+        groundAt(x, z) > water + 0.15 && poolAt(x, z) < 0.05 && channelAt(x, z) < 0.05,
+      // Buffalo graze the open char, or the grass on the flats where no open char is near.
+      buffaloGround: (x, z) => {
+        const y = groundAt(x, z);
+        if (y < water + 0.05 || poolAt(x, z) > 0.05 || channelAt(x, z) > 0.05) return false;
+        const char = !terrain.grows(x, z) && (forestShare?.(x, z) ?? 0) < 0.4;
+        return char || turfAt(x, z, y) > 0.4;
+      },
+      onCompile: withClouds,
+    });
+    surroundings.add(animals.group);
+    disposables.push(...animals.disposables);
+  }
+  const moored =
+    look.boats > 0
+      ? boats({
+          seed: hashString(`${options.plotId}-boats`),
+          count: look.boats,
+          inner: ring + 20,
+          outer: 420,
+          water,
+          groundAt,
+          ...(terrain.water === undefined ? {} : { open: terrain.water }),
+          onCompile: withClouds,
+        })
+      : null;
+  if (moored !== null) {
+    surroundings.add(moored.group);
+    disposables.push(...moored.disposables);
+  }
+  if (look.hills !== null) {
+    const range = hills({
+      angle: terrain.north + THREE.MathUtils.degToRad(look.hills.bearing),
+      spread: THREE.MathUtils.degToRad(look.hills.spread),
+      distance: look.hills.distance,
+      height: look.hills.height,
+      radius: 600,
+      haze: haze.color,
+      seed: hashString(`${options.site}-hills`) % 97,
+    });
+    surroundings.add(range.group);
+    disposables.push(...range.disposables);
   }
   const floor = groundLayer({
     ...assets.plants,
@@ -1064,7 +1238,7 @@ ${shader.fragmentShader}`.replace(
     stems: placed.map((p) => new THREE.Vector2(p.at.x, p.at.z)),
     groundAt,
     grassy: terrain.grass,
-    turf: (x, z) => turfAt(x, z, groundAt(x, z)) * (1 - poolAt(x, z)),
+    turf: (x, z) => turfAt(x, z, groundAt(x, z)) * (1 - Math.max(poolAt(x, z), channelAt(x, z))),
     tufts: look.tufts,
   });
   surroundings.add(floor.group);
@@ -1587,6 +1761,7 @@ ${shader.fragmentShader}`.replace(
       if (waterTime !== undefined) waterTime.value = now * 0.4;
       // A slow tide breathing a few centimetres against the mud.
       waterMesh.position.y = water + Math.sin((now / 48) * Math.PI * 2) * 0.04;
+      moored?.update(waterMesh.position.y, now);
       if (surroundings.visible) life.update(now, delta);
     }
     weather.uSunView.value.copy(sun).transformDirection(camera.matrixWorldInverse);
