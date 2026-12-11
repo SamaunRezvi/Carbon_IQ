@@ -81,9 +81,15 @@ function placeLeaf(
  * A spray of real leaves on transparent ground: a few shoots from one stem with the leaves
  * crowded towards the shoot tips, as on most mangroves. Narrow suits Sonneratia apetala.
  */
-export function leafSpray(sheet: HTMLImageElement, shape: "narrow" | "broad"): Texture {
+export function leafSpray(
+  sheet: HTMLImageElement,
+  shape: "narrow" | "broad",
+  /** Pixels per layout unit: 2 draws the same spray at 1024 px, sharp enough up close. */
+  scale = 1,
+): Texture {
   const size = 512;
-  const [c, ctx] = canvas(size, size);
+  const [c, ctx] = canvas(size * scale, size * scale);
+  ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = "high";
   const r = rng(shape === "narrow" ? 11 : 12);
   const narrow = shape === "narrow" ? 0.42 : 0.85;

@@ -658,8 +658,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
 
   for (const t of [assets.bark.map, assets.bark.normal]) t.anisotropy = sharp;
   const leafTex = {
-    narrow: leafSpray(assets.leaves, "narrow"),
-    broad: leafSpray(assets.leaves, "broad"),
+    narrow: leafSpray(assets.leaves, "narrow", options.light ? 1 : 2),
+    broad: leafSpray(assets.leaves, "broad", options.light ? 1 : 2),
   };
   const rootGeometry = new THREE.ConeGeometry(1, 1, 6, 1, true);
   rootGeometry.translate(0, 0.5, 0);
