@@ -2,7 +2,7 @@
 
 An auditor-first platform for evidence-backed, conservative carbon credits in Bangladesh. Every credit can be traced from the displayed figure to its raw records, method, uncertainty interval and ledger entry.
 
-Status: working platform. Survey data, estimates with bounds, the plot twin, the map, the attack simulator, the assistant, the credit workflow with its ledgers, station readings and the role workspaces run on the live site. Issuing carbon units waits for a cited carbon method (see the credit pathway). Sign-in comes last.
+Status: working platform. Survey data, estimates with bounds, the plot twin, the map, the attack simulator, the assistant, the credit workflow with its ledgers, station readings, the role workspaces and the analytics page (ledger, consent, benefit shares and stations read from the database) run on the live site. Issuing carbon units waits for a cited carbon method (see the credit pathway), and the emission simulator waits for cited emission factors. Sign-in comes last.
 
 ## Run it
 
