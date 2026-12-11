@@ -19,5 +19,5 @@ export function settingOf(position: string | null): string {
 export function mappedSettingOf(position: string | null, dates: readonly string[]): string {
   const when = dates.length === 0 ? "" : ` of ${dates.join(" and ")}`;
   const level = position === null ? "a middle plot" : `a ${position.toLowerCase()} plot`;
-  return `Around the plot: water, mud, mangroves, fields and villages where the maps of this place put them (ESA WorldCover 2021 land cover and a Sentinel-2 image${when}), at the plot's surveyed position, with north to the top. The plot itself sits at the level of ${level}; the trees on the map are drawn.`;
+  return `Around the plot: water, mud, mangroves, fields and villages where the maps of this place put them (ESA WorldCover 2021 land cover and a Sentinel-2 image${when}), at the plot's surveyed position, with north to the top. The plot itself sits at the level of ${level}; the trees on the map, and the houses and palms of its villages, are drawn.`;
 }

@@ -29,6 +29,10 @@ export interface BandOptions {
   readonly grows: (x: number, z: number) => boolean;
   readonly leafTexture: THREE.Texture;
   readonly bark: { readonly map: THREE.Texture; readonly normal: THREE.Texture };
+  /** Least distance between stems, in metres. */
+  readonly spacing?: number;
+  /** Leaf sprays per crown. */
+  readonly cards?: number;
 }
 
 const FACE = new THREE.Vector3(0, 0, 1);
@@ -83,9 +87,9 @@ function scatter(
 export function forestBand(o: BandOptions): Built {
   const r = rng(o.seed);
   const group = new THREE.Group();
-  const spots = scatter(o.count, o.inner, o.outer, 4.2, r, o.grows);
+  const spots = scatter(o.count, o.inner, o.outer, o.spacing ?? 4.2, r, o.grows);
   const heights = o.heights.length > 0 ? o.heights : [8];
-  const cardsPer = 22;
+  const cardsPer = o.cards ?? 22;
 
   const trunkGeometry = new THREE.CylinderGeometry(0.55, 1, 1, 7, 1, true);
   trunkGeometry.translate(0, 0.5, 0);

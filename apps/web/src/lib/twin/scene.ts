@@ -6,12 +6,13 @@ import { createExplorer, type Drive } from "./explorer";
 import { addClouds, addTranslucency, createLife, createPost, type Weather } from "./atmosphere";
 import { fbm } from "./noise";
 import { between, hashString, rng } from "./random";
-import { mapGround } from "./map-terrain";
+import { COVER, mapGround } from "./map-terrain";
 import type { SiteMap } from "./site-map";
 import { formOf } from "./species";
 import { forestBand, groundLayer } from "./surroundings";
 import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
 import { buildTree } from "./tree";
+import { buildVillage } from "./village";
 
 export interface TwinTree {
   readonly species: string;
@@ -104,6 +105,8 @@ interface Terrain {
   readonly canopy?: (x: number, z: number) => number;
   /** Share of the ground under a stand of trees, 0 to 1, when the site has a map. */
   readonly forest?: (x: number, z: number) => number;
+  /** Land cover class under a point, when the site has a map. */
+  readonly cover?: (x: number, z: number) => number;
   /** Where mangroves can stand: on mud above the water, not on the embankment or the fields. */
   readonly grows: (x: number, z: number) => boolean;
   /** How far a point is into grass cover (embankment and fields), 0 to 1, for the ground colour. */
@@ -387,7 +390,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   scene.background = assets.sky;
   scene.backgroundIntensity = 0.85;
   // Light coastal haze: distant forest softens without washing out the plot.
-  scene.fog = new THREE.Fog("#a3a9b4", 80, 420);
+  const haze = new THREE.Fog("#a3a9b4", 80, 420);
+  scene.fog = haze;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromEquirectangular(assets.sky).texture;
   scene.environment = environment;
@@ -911,11 +915,14 @@ ${shader.fragmentShader}`.replace(
     distance + 8,
     ...placed.filter((p) => p.group === "context").map((p) => Math.hypot(p.at.x, p.at.z) + 3),
   );
+  // A close stand to the edge of the drawn ground, then the canopy of the far ground.
+  const standHeights = [...options.context, ...options.trees].map((t) => t.height);
   const band = forestBand({
-    heights: [...options.context, ...options.trees].map((t) => t.height),
+    heights: standHeights,
     inner: contextReach,
-    outer: 230,
-    count: options.light ? 520 : 1400,
+    outer: 250,
+    count: options.light ? 1000 : 3000,
+    spacing: 3.3,
     seed: hashString(`${options.plotId}-band`),
     water,
     groundAt,
@@ -923,9 +930,42 @@ ${shader.fragmentShader}`.replace(
     leafTexture: leafTex.broad,
     bark: assets.bark,
   });
+  // Under it, young trees and bushes fill the gaps between stems, as in an unthinned stand.
+  const understorey = forestBand({
+    heights: standHeights.map((h) => Math.max(1.6, h * 0.32)),
+    inner: ring + 6,
+    outer: 140,
+    count: options.light ? 700 : 2200,
+    spacing: 2.2,
+    cards: 12,
+    seed: hashString(`${options.plotId}-understorey`),
+    water,
+    groundAt,
+    grows: (x, z) => terrain.grows(x, z) && !open(x, z),
+    leafTexture: leafTex.narrow,
+    bark: assets.bark,
+  });
   const surroundings = new THREE.Group();
   scene.add(surroundings);
-  surroundings.add(band.group);
+  surroundings.add(band.group, understorey.group);
+  disposables.push(...understorey.disposables);
+  if (terrain.cover !== undefined) {
+    const village = buildVillage({
+      seed: hashString(`${options.plotId}-village`),
+      keepClear: Math.max(contextReach, 60),
+      reach: 420,
+      light: options.light,
+      groundAt,
+      cover: terrain.cover,
+      built: COVER.built,
+      grove: COVER.trees,
+      water: COVER.water,
+      canopyFrom: 232,
+      onCompile: withClouds,
+    });
+    surroundings.add(village.group);
+    disposables.push(...village.disposables);
+  }
   const floor = groundLayer({
     ...assets.plants,
     seed: hashString(`${options.plotId}-ground`),
@@ -1429,6 +1469,11 @@ ${shader.fragmentShader}`.replace(
     timer.update();
     now = timer.getElapsed();
     const delta = Math.min(timer.getDelta(), 0.1);
+    // Haze lies along the ground: looking down from height passes through less of it, so the
+    // fog draws back as the camera climbs and the surroundings stay readable from above.
+    const climb = Math.max(0, camera.position.y - 20);
+    haze.near = 80 + climb * 1.2;
+    haze.far = 420 + climb * 1.6;
     if (!options.reducedMotion) {
       time.value = now;
       if (waterTime !== undefined) waterTime.value = now * 0.4;

@@ -1039,8 +1039,9 @@ export function TwinWorkspace({
               <p className="text-sm text-muted-foreground">
                 Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves
                 (a typical form for each species), roots, the trees standing on the map&apos;s
-                mangrove and woodland, wind, cloud shadows, birds and falling leaves. Sky and
-                textures: Poly Haven, CC0.
+                mangrove and woodland, the young trees beneath them, the houses and coconut palms
+                standing where the map shows villages and homestead groves, wind, cloud shadows,
+                birds and falling leaves. Sky and textures: Poly Haven, CC0.
               </p>
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {MAP_SOURCES.map((m) => (

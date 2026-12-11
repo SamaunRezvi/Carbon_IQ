@@ -58,7 +58,18 @@ export interface MapGround {
   readonly water: (x: number, z: number) => number;
   /** Share of the cell under a stand of trees, 0 to 1. */
   readonly forest: (x: number, z: number) => number;
+  /** WorldCover class of the cell under a point. */
+  readonly cover: (x: number, z: number) => number;
 }
+
+/** Land cover classes the scene places things by. */
+export const COVER = {
+  trees: TREES,
+  crops: CROPS,
+  built: BUILT,
+  water: WATER,
+  mangrove: MANGROVE,
+} as const;
 
 const smooth = (a: number, b: number, v: number): number => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
@@ -251,6 +262,10 @@ export function mapGround(
     water(x, z) {
       const [fi, fj] = toCell(x, z);
       return bilinear(waterField, fi, fj);
+    },
+    cover(x, z) {
+      const [fi, fj] = toCell(x, z);
+      return nearestClass(fi, fj);
     },
     forest(x, z) {
       const [fi, fj] = toCell(x, z);
