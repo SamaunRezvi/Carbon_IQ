@@ -34,6 +34,8 @@ export interface Village {
   readonly group: THREE.Group;
   readonly disposables: Disposable[];
   readonly houses: number;
+  /** Whether a tree could stand at a point without growing through a house or a palm. */
+  readonly clear: (x: number, z: number) => boolean;
 }
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -491,5 +493,28 @@ export function buildVillage(o: VillageOptions): Village {
     instanced(trunkGeometry, trunkMaterial, trunks);
     instanced(fg, frondMaterial, fronds);
   }
-  return { group, disposables, houses: houses.length };
+  // Footprints by 20 m cell, so the check stays quick with hundreds of houses.
+  const footprints = new Map<string, { x: number; z: number; r: number }[]>();
+  const keyOf = (x: number, z: number): string =>
+    `${String(Math.floor(x / 20))},${String(Math.floor(z / 20))}`;
+  const mark = (x: number, z: number, radius: number): void => {
+    const k = keyOf(x, z);
+    footprints.set(k, [...(footprints.get(k) ?? []), { x, z, r: radius }]);
+  };
+  for (const h of houses) mark(h.at.x, h.at.z, Math.hypot(h.w, h.d) / 2 + 2.5);
+  for (const p of palms) mark(p.x, p.z, 2.5);
+  for (const c of centres) mark(c.x, c.z, 4.5);
+  const clear = (x: number, z: number): boolean => {
+    const cx = Math.floor(x / 20);
+    const cz = Math.floor(z / 20);
+    for (let i = -1; i <= 1; i += 1) {
+      for (let j = -1; j <= 1; j += 1) {
+        for (const f of footprints.get(`${String(cx + i)},${String(cz + j)}`) ?? []) {
+          if (Math.hypot(f.x - x, f.z - z) < f.r) return false;
+        }
+      }
+    }
+    return true;
+  };
+  return { group, disposables, houses: houses.length, clear };
 }

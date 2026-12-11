@@ -65,9 +65,13 @@ export interface MapGround {
 /** Land cover classes the scene places things by. */
 export const COVER = {
   trees: TREES,
+  shrub: SHRUB,
+  grass: GRASS,
   crops: CROPS,
   built: BUILT,
+  bare: BARE,
   water: WATER,
+  wetland: WETLAND,
   mangrove: MANGROVE,
 } as const;
 
