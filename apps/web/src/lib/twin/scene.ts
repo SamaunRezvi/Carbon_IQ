@@ -274,7 +274,18 @@ function roughenDistantWater(material: THREE.ShaderMaterial): void {
       `float far = smoothstep( 10.0, 200.0, length( eye - worldPosition.xyz ) );
         vec4 noise = getNoise( worldPosition.xz * size );
         vec4 swell = getNoise( worldPosition.xz * size * 0.22 );
-        noise = mix( noise, swell * 1.6, far * 0.75 );`,
+        noise = mix( noise, swell * 1.6, far * 0.75 );
+        // Where one pixel covers more ripples than it can show, the ripples alias and the sun's
+        // glint jumps from pixel to pixel. Smooth them as the pixel's footprint grows.
+        vec2 footprint = fwidth( worldPosition.xz * size );
+        float blur = clamp( max( footprint.x, footprint.y ) * 0.35, 0.0, 1.0 );
+        noise.xy *= 1.0 - blur * 0.85;`,
+    )
+    .replace(
+      "sunLight( surfaceNormal, eyeDirection, 100.0, 2.0, 0.5, diffuseLight, specularLight );",
+      `sunLight( surfaceNormal, eyeDirection, mix( 100.0, 24.0, blur ), 2.0 * ( 1.0 - 0.8 * blur ), 0.5, diffuseLight, specularLight );
+        // No single pixel flares far above the rest: such sparks blink as the ripples move.
+        specularLight = min( specularLight, vec3( 2.5 ) );`,
     )
     .replace(
       "vec3 scatter = max( 0.0, dot( surfaceNormal, eyeDirection ) ) * waterColor;",
@@ -461,7 +472,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
           ...drawn,
           at(x, z) {
             const y = drawn.at(x, z);
-            return y - poolAt(x, z) * Math.max(0, y - water - 0.04);
+            // Above the highest the drawn tide reaches (4 cm), so the two never meet and flicker.
+            return y - poolAt(x, z) * Math.max(0, y - water - 0.09);
           },
           grows: (x, z) => drawn.grows(x, z) && poolAt(x, z) < 0.05,
         };
@@ -1590,6 +1602,15 @@ ${shader.fragmentShader}`.replace(
     } else {
       explorer.update(delta);
       controls.target.copy(camera.position).add(explorer.forward(ahead).multiplyScalar(10));
+    }
+    // Depth precision follows the near plane. From the drone a near plane of a metre or two keeps
+    // the mud and the water line apart hundreds of metres off, where 10 cm would let them flicker.
+    const above =
+      camera.position.y - Math.max(groundAt(camera.position.x, camera.position.z), water);
+    const near = THREE.MathUtils.clamp(above * 0.08, 0.1, 2);
+    if (Math.abs(near - camera.near) > 0.02) {
+      camera.near = near;
+      camera.updateProjectionMatrix();
     }
     declutter();
     post.render(now);
