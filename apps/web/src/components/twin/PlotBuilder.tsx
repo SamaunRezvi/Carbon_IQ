@@ -93,6 +93,13 @@ const PLACE: Record<Position, string> = {
   Landward: "Landward",
 };
 
+/** Where on a site map each tidal position is shown. */
+const STANDS: Record<Position, string> = {
+  Seaside: "beside open water",
+  Middle: "deep inside the forest",
+  Landward: "at the inland edge of the forest",
+};
+
 let nextKey = 1;
 const rowOf = (t: TwinTree, sapling: boolean): Row => ({
   key: nextKey++,
@@ -404,7 +411,7 @@ export function PlotBuilder({
             </div>
             <p className="text-xs text-muted-foreground">
               {hasSiteMap(draft.site) && starter !== undefined && starter.location !== null
-                ? `${draft.position}: shown where surveyed plot ${starter.id} lies, on the maps of ${draft.site}, with the ground at the level of a ${draft.position.toLowerCase()} plot.`
+                ? `${draft.position}: shown on the maps of ${draft.site} near surveyed plot ${starter.id}, ${STANDS[draft.position]}, with the ground at the level of a ${draft.position.toLowerCase()} plot.`
                 : settingOf(draft.position)}
             </p>
             {ageProblem !== null && <p className="text-sm text-destructive">{ageProblem}</p>}

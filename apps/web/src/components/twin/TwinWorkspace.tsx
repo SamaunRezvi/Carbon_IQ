@@ -47,6 +47,7 @@ import { localName } from "@/lib/local-names";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
 import { lookOf } from "@/lib/twin/look";
+import type { Placement } from "@/lib/twin/placement";
 import { MAP_SOURCES, hasSiteMap, sceneDates } from "@/lib/twin/site-map";
 import { mappedSettingOf, settingOf } from "./setting";
 import { storyOf, type Tongue } from "./story";
@@ -161,6 +162,8 @@ export function TwinWorkspace({
   );
   // Set once the scene stands on the site map, so the notes below say what is actually shown.
   const [mapped, setMapped] = useState(false);
+  // Where on the map the plot is shown, when its tidal position moved it off its GPS point.
+  const [placement, setPlacement] = useState<Placement | null>(null);
   const siteNote = lookOf(plot.site).note;
   const twin = useRef<Twin | null>(null);
   const tagRef = useRef<HTMLDivElement>(null);
@@ -220,8 +223,9 @@ export function TwinWorkspace({
       import("@/lib/twin/scene"),
       import("@/lib/twin/assets"),
       import("@/lib/twin/site-map"),
+      import("@/lib/twin/placement"),
     ])
-      .then(async ([{ createTwin }, { loadAssets }, { loadSiteMap }]) => {
+      .then(async ([{ createTwin }, { loadAssets }, { loadSiteMap }, { placeByPosition }]) => {
         // Without its map the plot still shows, on ground drawn from its tidal position.
         const [assets, map] = await Promise.all([
           loadAssets(light),
@@ -231,6 +235,11 @@ export function TwinWorkspace({
         ]);
         if (life.cancelled) return;
         setMapped(map !== null);
+        // A seaside plot is shown beside open water, a middle plot deep in the forest and a
+        // landward plot at its inland edge, nearest the GPS point that fits.
+        const placed =
+          map === null || location === null ? null : placeByPosition(map, location, plot.position);
+        setPlacement(placed);
         twin.current = createTwin(element, {
           plotId: plot.id,
           site: plot.site,
@@ -239,7 +248,7 @@ export function TwinWorkspace({
           context,
           position: plot.position,
           map,
-          location,
+          location: placed?.location ?? location,
           onHover: setHover,
           onSelect: setSelected,
           onFrame,
@@ -869,7 +878,7 @@ export function TwinWorkspace({
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {mapped
-              ? mappedSettingOf(plot.position, sceneDates(plot.site))
+              ? mappedSettingOf(plot.position, sceneDates(plot.site), placement)
               : settingOf(plot.position)}
           </p>
         </section>
