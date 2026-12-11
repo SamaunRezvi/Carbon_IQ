@@ -28,6 +28,11 @@ export interface Look {
   readonly leafTintShare: number;
   /** Join a plot that the map shows in open water to the nearest land by a strip of mud. */
   readonly joinLand: boolean;
+  /**
+   * Level of the mapped mangrove round the plot, in metres above the water line, or null to use
+   * the level the map class gives everywhere.
+   */
+  readonly standLevel: number | null;
   /** What the page says this look draws, or null for the default. */
   readonly note: string | null;
 }
@@ -45,6 +50,7 @@ const DEFAULT: Look = {
   leafTint: "#ffffff",
   leafTintShare: 0,
   joinLand: false,
+  standLevel: null,
   note: null,
 };
 
@@ -69,7 +75,34 @@ const BARGUNA: Look = {
   leafTintShare: 0.35,
   // The Tengragiri shore is eroding, so some plots surveyed in 2020 lie in water on the 2021 map.
   joinLand: true,
-  note: "Around this plot the flats are drawn as the Barguna coast is described: keora planted at wide spacing, uri grass and algae on the mud between the stems, pools left by the ebb, nipa palms on the creek banks and grey-brown silty water. Where the 2021 map shows the plot in open water, a strip of mud joins it to the nearest forest.",
+  standLevel: 0.45,
+  note: "Around this plot the flats are drawn as the Barguna coast is described: keora planted at wide spacing, uri grass and algae on the mud between the stems, pools left by the ebb, nipa palms on the creek banks and grey-brown silty water. Where the 2021 map shows the plot in open water, a strip of mud joins it to the nearest forest. The tidal position sets how high and wet the flats are.",
+};
+
+/**
+ * Across a transect from the sea inland the flats rise and dry out. Seaside stands are flooded by
+ * every tide: low, wet mud with little grass and many pools, and the youngest planting, still
+ * close-spaced. Landward stands are flooded only by the highest tides: higher ground under a
+ * closed grass cover, few pools, and the oldest planting, thinned out, with more undergrowth.
+ */
+const BARGUNA_BY_POSITION: Readonly<Record<string, Partial<Look>>> = {
+  Seaside: {
+    turf: 0.4,
+    pools: 1.06,
+    tufts: 1,
+    standSpacing: 5.2,
+    understorey: 0.1,
+    standLevel: 0.24,
+  },
+  Middle: {},
+  Landward: {
+    turf: 1,
+    pools: 0.92,
+    tufts: 4,
+    standSpacing: 7.5,
+    understorey: 0.45,
+    standLevel: 0.8,
+  },
 };
 
 const LOOKS: Readonly<Record<string, Look>> = {
@@ -77,6 +110,14 @@ const LOOKS: Readonly<Record<string, Look>> = {
   "Borguna West": BARGUNA,
 };
 
-export function lookOf(site: string): Look {
-  return LOOKS[site] ?? DEFAULT;
+const BY_POSITION: Readonly<Record<string, Readonly<Record<string, Partial<Look>>>>> = {
+  "Borguna East": BARGUNA_BY_POSITION,
+  "Borguna West": BARGUNA_BY_POSITION,
+};
+
+/** The look of a site, and of a plot at the given tidal position there when one is recorded. */
+export function lookOf(site: string, position: string | null = null): Look {
+  const look = LOOKS[site] ?? DEFAULT;
+  const shift = position === null ? undefined : BY_POSITION[site]?.[position];
+  return shift === undefined ? look : { ...look, ...shift };
 }

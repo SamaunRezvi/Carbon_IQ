@@ -435,17 +435,13 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const viewAngle = azimuth - 0.75;
   // Where the site has a map, the ground comes from it; otherwise it is drawn from the tidal
   // position alone.
-  const look = lookOf(options.site);
+  const look = lookOf(options.site, options.position);
   const drawn: Terrain =
     options.map !== null && options.location !== null
-      ? mapGround(
-          options.map,
-          options.location,
-          plotLevelOf(options.position),
-          ring,
-          azimuth,
-          look.joinLand,
-        )
+      ? mapGround(options.map, options.location, plotLevelOf(options.position), ring, azimuth, {
+          joinLand: look.joinLand,
+          standLevel: look.standLevel,
+        })
       : makeTerrain(options.site, options.position, ring, viewAngle);
   // Pools the ebb leaves on the low flats, kept out of the plot, where nothing takes root. Their
   // floor stays just above the water line and the ground shader draws the standing water, so

@@ -120,9 +120,15 @@ export function mapGround(
   plotLevel: number,
   ring: number,
   sunAzimuth: number,
-  /** Join a plot that the map shows in open water to the nearest land by a strip of mud. */
-  joinLand = false,
+  site: {
+    /** Join a plot that the map shows in open water to the nearest land by a strip of mud. */
+    readonly joinLand?: boolean;
+    /** Level of mapped mangrove, in metres above the water line, in place of the class level. */
+    readonly standLevel?: number | null;
+  } = {},
 ): MapGround {
+  const joinLand = site.joinLand ?? false;
+  const standLevel = site.standLevel ?? null;
   const g = map.grid;
   const dLon = (g.east - g.west) / g.width;
   const dLat = (g.north - g.south) / g.height;
@@ -152,7 +158,7 @@ export function mapGround(
       const k = j * size + i;
       const c = map.cover[s] ?? WATER;
       cls[k] = c;
-      level[k] = LEVEL[c] ?? 0.4;
+      level[k] = c === MANGROVE && standLevel !== null ? standLevel : (LEVEL[c] ?? 0.4);
       grassy[k] = c === CROPS || c === GRASS || c === SHRUB || c === BUILT ? 1 : 0;
       wet[k] = c === WATER ? 1 : 0;
       canopyRaw[k] = CANOPY[c] ?? 0;

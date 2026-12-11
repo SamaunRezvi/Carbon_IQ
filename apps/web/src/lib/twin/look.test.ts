@@ -13,11 +13,29 @@ describe("lookOf", () => {
     }
   });
 
+  it("draws Barguna flats higher, drier and grassier from the sea inland", () => {
+    for (const site of ["Borguna East", "Borguna West"]) {
+      const sea = lookOf(site, "Seaside");
+      const middle = lookOf(site, "Middle");
+      const land = lookOf(site, "Landward");
+      expect(sea.standLevel ?? 0).toBeLessThan(middle.standLevel ?? 0);
+      expect(middle.standLevel ?? 0).toBeLessThan(land.standLevel ?? 0);
+      expect(sea.turf).toBeLessThan(middle.turf);
+      expect(middle.turf).toBeLessThanOrEqual(land.turf);
+      expect(sea.pools).toBeGreaterThan(land.pools);
+      expect(sea.standSpacing).toBeLessThan(land.standSpacing);
+      expect(lookOf(site, null)).toEqual(middle);
+    }
+  });
+
   it("leaves every other site as it was drawn before", () => {
     const others = Object.keys(siteMaps.sites).filter((s) => !s.startsWith("Borguna"));
     expect(others.length).toBeGreaterThan(0);
-    for (const site of [...others, "A site with no map"]) {
-      expect(lookOf(site)).toMatchObject({
+    const cases = [...others, "A site with no map"].flatMap((site) =>
+      [null, "Seaside", "Middle", "Landward"].map((position) => lookOf(site, position)),
+    );
+    for (const look of cases) {
+      expect(look).toMatchObject({
         turf: 0,
         pools: 0,
         waterColour: "#3a3626",
@@ -28,6 +46,7 @@ describe("lookOf", () => {
         nipa: false,
         leafTintShare: 0,
         joinLand: false,
+        standLevel: null,
         note: null,
       });
     }
