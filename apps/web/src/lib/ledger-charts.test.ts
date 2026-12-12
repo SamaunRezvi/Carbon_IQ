@@ -13,6 +13,10 @@ const overview: LedgerOverview = {
     { state: "retired", count: 0 },
     { state: "rejected", count: 1 },
   ],
+  plotStates: [
+    { plot: "WT5P1SP1", state: "proposed" },
+    { plot: "WT5P1SP1", state: "rejected" },
+  ],
   issuedQuantity: 0,
   projects: 1,
   entriesByDay: [

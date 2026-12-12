@@ -104,6 +104,8 @@ const CONSENT_STATES = ["pending", "granted", "withdrawn"] as const;
 export interface LedgerOverview {
   readonly ledger: LedgerKind;
   readonly units: readonly { readonly state: UnitStatus; readonly count: number }[];
+  /** Each plot with a unit on this ledger and the states its units are in, for filtering. */
+  readonly plotStates: readonly { readonly plot: string; readonly state: UnitStatus }[];
   readonly issuedQuantity: number;
   readonly projects: number;
   readonly entriesByDay: readonly { readonly day: string; readonly count: number }[];
@@ -136,6 +138,14 @@ export async function ledgerOverview(q: Queryable, ledger: LedgerKind): Promise<
   ).rows) {
     counted.set(r.state, r.n);
   }
+  const plotStates = (
+    await q.query<{ plot: string; state: UnitStatus }>(
+      `SELECT DISTINCT p.code AS plot, u.state::text AS state
+         FROM credit_unit u JOIN plot p ON p.id = u.plot_id
+        WHERE u.ledger = $1 ORDER BY 1, 2`,
+      [ledger],
+    )
+  ).rows;
   const consentCounted = new Map<string, number>();
   for (const r of (
     await q.query<{ status: string; n: number }>(
@@ -185,6 +195,7 @@ export async function ledgerOverview(q: Queryable, ledger: LedgerKind): Promise<
   return {
     ledger,
     units: UNIT_STATES.map((state) => ({ state, count: counted.get(state) ?? 0 })),
+    plotStates,
     issuedQuantity: totals?.issued ?? 0,
     projects: totals?.projects ?? 0,
     entriesByDay,

@@ -260,9 +260,14 @@ describe("platform workflow", () => {
     expect(sandbox.check.verification.valid).toBe(true);
     expect(sandbox.entriesByDay.reduce((n, d) => n + d.count, 0)).toBe(sandbox.check.entries);
     expect(sandbox.lastRecalibration).not.toBeNull();
+    // The rejected unit and the fresh one on plot B1 both show against their plot.
+    const b1 = sandbox.plotStates.filter((p) => p.plot === "B1").map((p) => p.state);
+    expect(b1).toContain("rejected");
+    expect(b1.length).toBeGreaterThan(1);
     // Sandbox work never shows on the main ledger.
     const main = await ledgerOverview(db, "main");
     expect(main.units.every((u) => u.count === 0)).toBe(true);
+    expect(main.plotStates).toEqual([]);
     expect(main.consent.every((c) => c.count === 0)).toBe(true);
     expect(main.check.entries).toBe(0);
   });
