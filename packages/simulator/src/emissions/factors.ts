@@ -270,7 +270,7 @@ export const KILN_BRICKS: Record<Kiln, number> = {
   tunnel: 30_000_000,
 };
 export const KILN_BRICKS_WHERE =
-  "Bangladesh Brick Sector Roadmap 2019-2030, footnote 6 (2018 Department of Environment data)";
+  "Bangladesh Brick Sector Roadmap 2019-2030, footnote 6, from 2018 Department of Environment data";
 
 export type WaterRegime =
   | "continuous"

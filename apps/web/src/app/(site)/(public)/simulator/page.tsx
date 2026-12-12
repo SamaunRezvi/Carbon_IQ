@@ -1,5 +1,6 @@
 import { runScoreboard } from "@carbon-iq/simulator";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Bug, FlaskConical, ShieldAlert, ShieldCheck, Siren } from "lucide-react";
 import { BasisBadge, StatsCard } from "@/components/site/bits";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,12 @@ export default async function SimulatorPage({ searchParams }: Props) {
         <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" />
         <p>
           Simulation. The attacks are generated here and nothing is stored. They are not part of any
-          credit calculation. The misses are shown on purpose.
+          credit calculation. The misses are shown on purpose. Emissions from kilns, paddies and
+          boilers are on the{" "}
+          <Link href="/emissions" className="text-primary underline">
+            emission simulator
+          </Link>
+          .
         </p>
       </div>
 

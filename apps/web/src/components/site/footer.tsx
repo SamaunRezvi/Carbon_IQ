@@ -13,6 +13,7 @@ const RECORDS = [
   { href: "/estimates", label: "Estimates" },
   { href: "/ledger", label: "Ledger" },
   { href: "/simulator", label: "Simulator" },
+  { href: "/emissions", label: "Emissions" },
   { href: "/analytics", label: "Analytics" },
 ] as const;
 

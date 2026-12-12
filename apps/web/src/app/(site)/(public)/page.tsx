@@ -6,6 +6,7 @@ import {
   Calculator,
   ClipboardList,
   FileSearch,
+  Factory,
   FlaskConical,
   LayoutDashboard,
   Map as MapIcon,
@@ -32,6 +33,7 @@ const MODULES = [
   { href: "/analytics", label: "Analytics", icon: LayoutDashboard },
   { href: "/ledger", label: "Ledger", icon: ScrollText },
   { href: "/simulator", label: "Simulator", icon: FlaskConical },
+  { href: "/emissions", label: "Emissions", icon: Factory },
   { href: "/assistant", label: "Assistant", icon: Bot },
 ] as const;
 
