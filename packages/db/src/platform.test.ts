@@ -264,10 +264,18 @@ describe("platform workflow", () => {
     const b1 = sandbox.plotStates.filter((p) => p.plot === "B1").map((p) => p.state);
     expect(b1).toContain("rejected");
     expect(b1.length).toBeGreaterThan(1);
+    // Every entry is traced to a day, a plot and its event type, and the counts add up.
+    expect(sandbox.entryPlots.reduce((n, e) => n + e.count, 0)).toBe(sandbox.check.entries);
+    expect(sandbox.entryPlots.some((e) => e.plot === "B1" && e.type === "unit.rejected")).toBe(
+      true,
+    );
+    expect(sandbox.plotConsent.filter((c) => c.status === "granted").length).toBe(1);
     // Sandbox work never shows on the main ledger.
     const main = await ledgerOverview(db, "main");
     expect(main.units.every((u) => u.count === 0)).toBe(true);
     expect(main.plotStates).toEqual([]);
+    expect(main.entryPlots).toEqual([]);
+    expect(main.plotConsent).toEqual([]);
     expect(main.consent.every((c) => c.count === 0)).toBe(true);
     expect(main.check.entries).toBe(0);
   });

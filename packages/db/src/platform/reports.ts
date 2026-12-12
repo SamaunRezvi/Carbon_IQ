@@ -109,6 +109,19 @@ export interface LedgerOverview {
   readonly issuedQuantity: number;
   readonly projects: number;
   readonly entriesByDay: readonly { readonly day: string; readonly count: number }[];
+  /** What each day's entries were and which plots their units stand on, for drilling down. */
+  readonly entryPlots: readonly {
+    readonly day: string;
+    readonly plot: string;
+    readonly type: string;
+    readonly count: number;
+  }[];
+  /** Consent records by plot, without the parties' names, for filtering by consent. */
+  readonly plotConsent: readonly {
+    readonly plot: string;
+    readonly status: string;
+    readonly share: number;
+  }[];
   readonly check: LedgerCheck;
   readonly consent: readonly { readonly status: string; readonly count: number }[];
   readonly benefitShares: readonly number[];
@@ -143,6 +156,26 @@ export async function ledgerOverview(q: Queryable, ledger: LedgerKind): Promise<
       `SELECT DISTINCT p.code AS plot, u.state::text AS state
          FROM credit_unit u JOIN plot p ON p.id = u.plot_id
         WHERE u.ledger = $1 ORDER BY 1, 2`,
+      [ledger],
+    )
+  ).rows;
+  const entryPlots = (
+    await q.query<{ day: string; plot: string; type: string; count: number }>(
+      `SELECT to_char(date_trunc('day', e.at), 'YYYY-MM-DD') AS day, p.code AS plot,
+              coalesce(e.payload->>'type', 'unknown') AS type, count(*)::int AS count
+         FROM ledger_entry e
+         JOIN credit_unit u ON u.id = e.unit_id
+         JOIN plot p ON p.id = u.plot_id
+        WHERE e.ledger = $1
+        GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`,
+      [ledger],
+    )
+  ).rows;
+  const plotConsent = (
+    await q.query<{ plot: string; status: string; share: number }>(
+      `SELECT p.code AS plot, c.status::text AS status, c.benefit_share AS share
+         FROM consent c JOIN plot p ON p.id = c.plot_id
+        WHERE c.ledger = $1 ORDER BY 1, 2, 3`,
       [ledger],
     )
   ).rows;
@@ -199,6 +232,8 @@ export async function ledgerOverview(q: Queryable, ledger: LedgerKind): Promise<
     issuedQuantity: totals?.issued ?? 0,
     projects: totals?.projects ?? 0,
     entriesByDay,
+    entryPlots,
+    plotConsent,
     check: await checkLedger(q, ledger),
     consent: CONSENT_STATES.map((status) => ({ status, count: consentCounted.get(status) ?? 0 })),
     benefitShares,

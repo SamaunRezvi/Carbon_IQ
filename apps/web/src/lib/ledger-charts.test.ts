@@ -19,6 +19,8 @@ const overview: LedgerOverview = {
   ],
   issuedQuantity: 0,
   projects: 1,
+  entryPlots: [{ day: "2026-12-01", plot: "WT5P1SP1", type: "unit.proposed", count: 1 }],
+  plotConsent: [{ plot: "WT5P1SP1", status: "granted", share: 0.6 }],
   entriesByDay: [
     { day: "2026-12-01", count: 3 },
     { day: "2026-12-03", count: 2 },
