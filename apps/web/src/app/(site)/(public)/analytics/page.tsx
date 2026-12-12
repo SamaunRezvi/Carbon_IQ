@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { evaluate, QUESTIONS } from "@carbon-iq/assistant";
+import { evaluate, QUESTIONS, type Report } from "@carbon-iq/assistant";
 import { minimumForOwnBound } from "@carbon-iq/core";
-import { ledgerOverview } from "@carbon-iq/db";
+import { assistantRuns, ledgerOverview, recordAssistantRun } from "@carbon-iq/db";
 import { runScoreboard } from "@carbon-iq/simulator";
 import { Dashboard, type LedgerPanel, type PlatformChecks } from "@/components/Dashboard";
 import { evidence } from "@/lib/assistant-evidence";
 import { dashPlots } from "@/lib/dashboard-data";
 import { report } from "@/lib/estimates";
 import { DRAWS, measurementValue } from "@/lib/measurement-value";
+import { deployedVersion, runOf } from "@/lib/server/assistant-runs";
 import { OUTCOME_TEXT, read } from "@/lib/server/db";
 import { signedIn } from "@/lib/server/identity";
 import { simRecords } from "@/lib/sim-records";
@@ -19,11 +20,10 @@ export const dynamic = "force-dynamic";
 /** The seed the simulator page opens with, so both pages show the same run. */
 const SIMULATOR_SEED = 2026;
 
-function platformChecks(): PlatformChecks {
+function platformChecks(report: Report, history: PlatformChecks["history"]): PlatformChecks {
   const board = runScoreboard(simRecords, SIMULATOR_SEED);
   const sum = (pick: (r: (typeof board.rows)[number]) => number): number =>
     board.rows.reduce((n, r) => n + pick(r), 0);
-  const report = evaluate(QUESTIONS, evidence);
   return {
     seed: SIMULATOR_SEED,
     attacks: {
@@ -43,11 +43,21 @@ function platformChecks(): PlatformChecks {
         correct: c.correct,
       })),
     },
+    history,
   };
 }
 
 export default async function AnalyticsPage() {
-  const outcome = await read((db) => ledgerOverview(db, "main"));
+  const scored = evaluate(QUESTIONS, evidence);
+  const version = deployedVersion();
+  const [outcome, runs] = await Promise.all([
+    read((db) => ledgerOverview(db, "main")),
+    // The first request a production version serves stores its score; later ones find it there.
+    read(async (db) => {
+      if (version !== null) await recordAssistantRun(db, runOf(scored, version));
+      return assistantRuns(db);
+    }),
+  ]);
   // Consent per plot is dropped here, on the server, so it never reaches a visitor's browser.
   const consentByPlot = signedIn();
   const ledger: LedgerPanel = outcome.ok
@@ -60,7 +70,12 @@ export default async function AnalyticsPage() {
   return (
     <Dashboard
       ledger={ledger}
-      checks={platformChecks()}
+      checks={platformChecks(
+        scored,
+        runs.ok
+          ? { ok: true, runs: runs.value, updatedAt: new Date().toISOString() }
+          : { ok: false, message: OUTCOME_TEXT[runs.reason] },
+      )}
       measurement={{
         steps: measurementValue(dashPlots),
         draws: DRAWS,

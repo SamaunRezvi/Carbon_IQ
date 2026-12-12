@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { LedgerOverview } from "@carbon-iq/db";
+import type { AssistantRun, LedgerOverview } from "@carbon-iq/db";
 import {
   BellRing,
   Calculator,
@@ -49,6 +49,7 @@ import {
 } from "../lib/charts";
 import { POSITIONS, dashPlots, dataQuality, headline } from "../lib/dashboard-data";
 import {
+  assistantOverTime,
   assistantScores,
   benefitShares,
   consentByStatus,
@@ -160,6 +161,10 @@ export interface PlatformChecks {
       readonly correct: number;
     }[];
   };
+  /** The score of each deployed version, from the database, or why it could not be read. */
+  readonly history:
+    | { readonly ok: true; readonly runs: readonly AssistantRun[]; readonly updatedAt: string }
+    | { readonly ok: false; readonly message: string };
 }
 
 export function Dashboard({
@@ -984,6 +989,8 @@ function ChecksSection({
 }) {
   const { attacks, assistant } = checks;
   const scores = useMemo(() => assistantScores(assistant.byCategory), [assistant.byCategory]);
+  const { history } = checks;
+  const overTime = useMemo(() => assistantOverTime(history.ok ? history.runs : []), [history]);
   return (
     <>
       <h2 className="text-xl font-semibold">Checks on the platform</h2>
@@ -1040,6 +1047,23 @@ function ChecksSection({
           onPick={onCategory}
         />
       </div>
+      {history.ok ? (
+        <Chart
+          title="Assistant score by deployed version"
+          description="One point per production deploy, scored once on its first analytics request. The score moves only when the code, the questions or the data change. Grounded: every figure and citation in an answer traces back to a tool or passage."
+          source={`assistant_run table in the platform database, read ${stamp(history.updatedAt)}`}
+          option={overTime.option}
+          table={overTime.table}
+          filename="assistant-score-by-version"
+          empty="No production deploy has been scored yet. The first one is stored when this page is opened on it."
+          onPick={onCategory}
+        />
+      ) : (
+        <Card className="p-6 text-sm text-muted-foreground">
+          {history.message} The score by deployed version is kept in the database, so it is not
+          shown.
+        </Card>
+      )}
       <p className="text-sm text-muted-foreground">
         The full question list and every miss are on the{" "}
         <Link href="/assistant#evaluation" className="text-primary underline">

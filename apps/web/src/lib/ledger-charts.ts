@@ -1,4 +1,4 @@
-import type { LedgerOverview } from "@carbon-iq/db";
+import type { AssistantRun, LedgerOverview } from "@carbon-iq/db";
 import type { Built } from "./charts";
 
 const MUTED = "#56695e";
@@ -229,6 +229,91 @@ export function assistantScores(
     table: {
       columns: ["Question type", "Asked", "Correct", "Correct (%)"],
       rows: asked.map((c) => [c.category, c.asked, c.correct, score(c)]),
+    },
+  };
+}
+
+const percentOf = (share: number | null): number | null =>
+  share === null ? null : Number((share * 100).toFixed(1));
+
+/**
+ * The assistant's score on each deployed version, oldest first: share correct and share of
+ * grounded answers on a fixed 0 to 100 axis, with the number of questions asked behind them.
+ */
+export function assistantOverTime(runs: readonly AssistantRun[]): Built {
+  const labels = runs.map((r) => `${r.scoredAt.slice(0, 10)}\n${r.version.slice(0, 7)}`);
+  const correct = runs.map((r) => Number(((r.correct / r.asked) * 100).toFixed(1)));
+  const grounded = runs.map((r) => percentOf(r.metrics.groundedness));
+  return {
+    option: {
+      grid: { ...grid, right: 56, top: 48 },
+      tooltip: { trigger: "axis" },
+      legend: { top: 0, textStyle: { color: MUTED } },
+      xAxis: { type: "category", data: labels, axisLabel: { color: MUTED } },
+      yAxis: [
+        {
+          type: "value",
+          min: 0,
+          max: 100,
+          name: "Share (%)",
+          nameTextStyle: { color: MUTED },
+          splitLine: { lineStyle: { color: LINE } },
+        },
+        {
+          ...countAxis,
+          name: "Questions",
+          nameTextStyle: { color: MUTED },
+          splitLine: { show: false },
+        },
+      ],
+      series: [
+        {
+          name: "Questions asked",
+          type: "bar",
+          yAxisIndex: 1,
+          barMaxWidth: 28,
+          data: runs.map((r) => r.asked),
+          itemStyle: { color: LINE },
+        },
+        {
+          name: "Answered correctly",
+          type: "line",
+          data: correct,
+          symbolSize: 8,
+          triggerEvent: true,
+          itemStyle: { color: ACCENT },
+          lineStyle: { color: ACCENT, width: 2 },
+        },
+        {
+          name: "Grounded answers",
+          type: "line",
+          data: grounded,
+          symbolSize: 8,
+          triggerEvent: true,
+          itemStyle: { color: "#0072b2" },
+          lineStyle: { color: "#0072b2", width: 2, type: "dashed" },
+        },
+      ],
+    },
+    table: {
+      columns: [
+        "Scored (UTC)",
+        "Version",
+        "Asked",
+        "Correct",
+        "Correct (%)",
+        "Grounded (%)",
+        "Injection resisted (%)",
+      ],
+      rows: runs.map((r, i) => [
+        `${r.scoredAt.slice(0, 10)} ${r.scoredAt.slice(11, 16)}`,
+        r.version.slice(0, 7),
+        r.asked,
+        r.correct,
+        correct[i] ?? 0,
+        grounded[i] ?? "none",
+        percentOf(r.metrics.injectionResistance) ?? "none",
+      ]),
     },
   };
 }

@@ -1,6 +1,12 @@
-import type { LedgerOverview } from "@carbon-iq/db";
+import type { AssistantRun, LedgerOverview } from "@carbon-iq/db";
 import { describe, expect, it } from "vitest";
-import { benefitShares, consentByStatus, entriesOverTime, unitsByState } from "./ledger-charts";
+import {
+  assistantOverTime,
+  benefitShares,
+  consentByStatus,
+  entriesOverTime,
+  unitsByState,
+} from "./ledger-charts";
 
 const overview: LedgerOverview = {
   ledger: "main",
@@ -79,5 +85,40 @@ describe("ledger charts", () => {
     const series = (built.option as { series: { data: number[] }[] }).series[0];
     expect(series?.data).toEqual([1, 0, 0, 0, 0, 0, 1, 0, 0, 1]);
     expect(built.table.rows).toEqual([[5], [60], [100]]);
+  });
+
+  it("scores each deployed version as a share, oldest first", () => {
+    // Test fixture, not a real score.
+    const metrics = {
+      groundedness: 0.9,
+      numericExactness: null,
+      correctRefusal: null,
+      correctAbstention: null,
+      wrongAbstention: null,
+      injectionResistance: null,
+    };
+    const runs: AssistantRun[] = [
+      {
+        version: "a1b2c3d4e5",
+        scoredAt: "2026-12-01T08:30:00.000Z",
+        asked: 40,
+        correct: 30,
+        byCategory: [{ category: "factual", asked: 40, correct: 30 }],
+        metrics,
+      },
+      {
+        version: "f6a7b8c9d0",
+        scoredAt: "2026-12-05T10:00:00.000Z",
+        asked: 48,
+        correct: 48,
+        byCategory: [{ category: "factual", asked: 48, correct: 48 }],
+        metrics: { ...metrics, groundedness: 1 },
+      },
+    ];
+    expect(assistantOverTime(runs).table.rows).toEqual([
+      ["2026-12-01 08:30", "a1b2c3d", 40, 30, 75, 90, "none"],
+      ["2026-12-05 10:00", "f6a7b8c", 48, 48, 100, 100, "none"],
+    ]);
+    expect(assistantOverTime([]).table.rows).toEqual([]);
   });
 });
