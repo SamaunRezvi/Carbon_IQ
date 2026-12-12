@@ -13,11 +13,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ledgerOverview } from "@carbon-iq/db";
 import { whole } from "@/lib/estimates";
 import { ruleChecks } from "@/lib/rule-check";
 import { sandbox } from "@/lib/sandbox";
+import { OUTCOME_TEXT, read } from "@/lib/server/db";
 
 export const metadata: Metadata = { title: "Ledger" };
+// The issued count is read from the main ledger on every request, so it is never stale.
+export const dynamic = "force-dynamic";
+
+const ISSUED = new Set(["issued", "authorized", "retired"]);
 
 const short = (hash: string): string => `${hash.slice(0, 10)}...`;
 
@@ -31,6 +37,13 @@ export default async function LedgerPage({ searchParams }: Props) {
   const demo = sandbox(Number.isInteger(requested) ? requested : null);
   const { plot, checks } = ruleChecks();
   const { verification } = demo;
+  const outcome = await read((db) => ledgerOverview(db, "main"));
+  const issued = outcome.ok
+    ? outcome.value.units.filter((u) => ISSUED.has(u.state)).reduce((n, u) => n + u.count, 0)
+    : null;
+  const granted = outcome.ok
+    ? (outcome.value.consent.find((c) => c.status === "granted")?.count ?? 0)
+    : null;
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -46,14 +59,23 @@ export default async function LedgerPage({ searchParams }: Props) {
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Real Credit Units</h2>
         <div className="grid max-w-xs grid-cols-1 gap-4">
-          <StatsCard label="Units issued" value="0" icon={Stamp} />
+          <StatsCard
+            label="Units issued"
+            value={issued === null ? "Not read" : issued.toLocaleString("en")}
+            icon={Stamp}
+          />
         </div>
         <p className="max-w-3xl text-muted-foreground">
-          No unit has been issued, and none can be yet, for two reasons. No consent from a plot
-          owner is on record, and the current estimates are a tree-size index, not tonnes of CO2e.
-          The rules below refuse both cases. They are run now and nothing is stored. The first,
-          second and last rows use the real estimate for plot {plot.id} ({plot.site}). The consent
-          row is a simulation, because no real unit in tonnes of CO2e exists to test it on.
+          {!outcome.ok
+            ? `${OUTCOME_TEXT[outcome.reason]} The current estimates are a tree-size index, not tonnes of CO2e, so the rules below refuse any unit made from them.`
+            : (issued ?? 0) > 0
+              ? "Counted from the main ledger. Every issued unit passed the rules below."
+              : granted === 0
+                ? "Counted from the main ledger. No unit has been issued, and none can be yet, for two reasons. No consent from a plot owner is on record, and the current estimates are a tree-size index, not tonnes of CO2e. The rules below refuse both cases."
+                : "Counted from the main ledger. No unit has been issued, and none can be yet: the current estimates are a tree-size index, not tonnes of CO2e. The rules below refuse such a unit, and one with no consent on record."}{" "}
+          They are run now and nothing is stored. The first, second and last rows use the real
+          estimate for plot {plot.id} ({plot.site}). The consent row is a simulation, because no
+          real unit in tonnes of CO2e exists to test it on.
         </p>
         <Card className="p-6">
           <Table>
