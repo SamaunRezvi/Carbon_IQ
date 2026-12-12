@@ -85,7 +85,7 @@ interface Props {
   /** Shown over the chart when its table has no rows. */
   readonly empty?: string;
   /** Called with the mark clicked, to filter, pick a plot or drill down. */
-  readonly onPick?: (picked: Picked) => void;
+  readonly onPick?: ((picked: Picked) => void) | undefined;
   /** Extra controls shown beside the downloads, for example to step back out of a drill-down. */
   readonly actions?: ReactNode;
 }

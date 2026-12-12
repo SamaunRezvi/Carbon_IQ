@@ -67,7 +67,12 @@ const ISSUED_STATES = new Set(["issued", "authorized", "retired"]);
 
 /** The main ledger as read on the server, or why it could not be read. */
 export type LedgerPanel =
-  | { readonly ok: true; readonly overview: LedgerOverview }
+  | {
+      readonly ok: true;
+      readonly overview: LedgerOverview;
+      /** Whether consent and benefit share per plot came with it (signed-in readers only). */
+      readonly consentByPlot: boolean;
+    }
   | { readonly ok: false; readonly message: string };
 
 /** Value of measurement curves, worked out on the server with the platform's own rules. */
@@ -770,8 +775,8 @@ export function Dashboard({
           overview={overview}
           onUnitState={pickUnitState}
           onDay={pickLedgerDay}
-          onConsent={pickConsent}
-          onShare={pickShare}
+          onConsent={ledger.ok && ledger.consentByPlot ? pickConsent : undefined}
+          onShare={ledger.ok && ledger.consentByPlot ? pickShare : undefined}
         />
       )}
 
@@ -828,8 +833,9 @@ function LedgerSection({
   readonly overview: LedgerOverview;
   readonly onUnitState: (picked: Picked) => void;
   readonly onDay: (picked: Picked) => void;
-  readonly onConsent: (picked: Picked) => void;
-  readonly onShare: (picked: Picked) => void;
+  /** Left out when consent per plot was withheld, so those two charts take no click. */
+  readonly onConsent: ((picked: Picked) => void) | undefined;
+  readonly onShare: ((picked: Picked) => void) | undefined;
 }) {
   const source = `Main ledger in the platform database, read ${stamp(overview.updatedAt)}`;
   const units = unitsByState(overview);
@@ -839,6 +845,8 @@ function LedgerSection({
   const total = overview.units.reduce((n, u) => n + u.count, 0);
   const chain = chainStatus(overview);
   const granted = overview.consent.find((c) => c.status === "granted")?.count ?? 0;
+  const byPlot =
+    onConsent === undefined ? " Which plot holds which consent is shown after signing in." : "";
 
   return (
     <div className="space-y-6">
@@ -899,7 +907,7 @@ function LedgerSection({
         />
         <Chart
           title="Consent records by status"
-          description={`${String(overview.projects)} project${overview.projects === 1 ? "" : "s"} registered. A unit can only be issued against granted consent.`}
+          description={`${String(overview.projects)} project${overview.projects === 1 ? "" : "s"} registered. A unit can only be issued against granted consent.${byPlot}`}
           source={source}
           option={consent.option}
           table={consent.table}
@@ -911,7 +919,7 @@ function LedgerSection({
           description={
             granted === 0
               ? "No consent has been granted yet, so there are no benefit shares to show."
-              : "Share of credit value agreed for the landholder, one count per granted consent."
+              : `Share of credit value agreed for the landholder, one count per granted consent.${byPlot}`
           }
           source={source}
           option={shares.option}

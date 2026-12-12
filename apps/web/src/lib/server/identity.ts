@@ -12,6 +12,15 @@ export function testRolesEnabled(): boolean {
 }
 
 /**
+ * Whether the person reading a public page is signed in. Consent and benefit share per plot
+ * are shown only then. There are no accounts yet, so the answer is no until sign-in is built
+ * and checks the session here. Test identities do not count: they act in workspaces only.
+ */
+export function signedIn(): boolean {
+  return false;
+}
+
+/**
  * The person acting in a workspace. This is the single place identity is decided: today it is
  * a test identity or nobody; when accounts arrive it becomes the signed-in user, checked
  * against the workspace role.

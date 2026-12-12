@@ -9,6 +9,7 @@ import { dashPlots } from "@/lib/dashboard-data";
 import { report } from "@/lib/estimates";
 import { DRAWS, measurementValue } from "@/lib/measurement-value";
 import { OUTCOME_TEXT, read } from "@/lib/server/db";
+import { signedIn } from "@/lib/server/identity";
 import { simRecords } from "@/lib/sim-records";
 
 export const metadata: Metadata = { title: "Analytics" };
@@ -47,8 +48,14 @@ function platformChecks(): PlatformChecks {
 
 export default async function AnalyticsPage() {
   const outcome = await read((db) => ledgerOverview(db, "main"));
+  // Consent per plot is dropped here, on the server, so it never reaches a visitor's browser.
+  const consentByPlot = signedIn();
   const ledger: LedgerPanel = outcome.ok
-    ? { ok: true, overview: outcome.value }
+    ? {
+        ok: true,
+        consentByPlot,
+        overview: consentByPlot ? outcome.value : { ...outcome.value, plotConsent: [] },
+      }
     : { ok: false, message: OUTCOME_TEXT[outcome.reason] };
   return (
     <Dashboard
