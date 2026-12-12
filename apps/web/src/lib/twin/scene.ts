@@ -17,7 +17,7 @@ import { COVER, mapGround } from "./map-terrain";
 import type { SiteMap } from "./site-map";
 import { formOf } from "./species";
 import { forestBand, groundLayer } from "./surroundings";
-import { shadeFoliage } from "./coverage";
+import { fadeEdgeOn, shadeFoliage } from "./coverage";
 import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
 import { buildTree } from "./tree";
 import { buildVillage } from "./village";
@@ -1005,6 +1005,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     const sway = options.reducedMotion ? "0.0" : "1.0";
     m.onBeforeCompile = (shader) => {
       shadeFoliage(shader);
+      fadeEdgeOn(shader);
       shader.uniforms.uTime = time;
       shader.uniforms.uCrown = { value: centre };
       shader.uniforms.uUnder = { value: underside };
@@ -1198,6 +1199,7 @@ ${shader.fragmentShader}`.replace(
     outer: 250,
     count: options.light ? TREE_COUNTS.stand.light : TREE_COUNTS.stand.full,
     spacing: spacingFor(look.standSpacing),
+    cards: options.light ? 20 : 28,
     crown: look.crown,
     seed: hashString(`${options.plotId}-band`),
     water,
@@ -1257,6 +1259,7 @@ ${shader.fragmentShader}`.replace(
       outer: 250,
       count: options.light ? TREE_COUNTS.land.light : TREE_COUNTS.land.full,
       spacing: spacingFor(4.5),
+      cards: options.light ? 20 : 28,
       crown: "#b6c993",
       seed: hashString(`${options.plotId}-land-trees`),
       water,

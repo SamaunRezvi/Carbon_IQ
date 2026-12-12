@@ -36,3 +36,21 @@ export function shadeFoliage(shader: { fragmentShader: string }): void {
   keepCoverage(shader);
   keepGreen(shader);
 }
+
+/**
+ * A leaf card seen edge-on is a hard streak across the crown, which from the side makes a stand
+ * read as stacked plates. Cards fade out as they turn edge-on to the camera, so the crown is
+ * built from the cards that face it. For instanced cards whose flat face points along +z.
+ */
+export function fadeEdgeOn(shader: { vertexShader: string; fragmentShader: string }): void {
+  shader.vertexShader = `varying vec3 vCardFace;\n${shader.vertexShader}`.replace(
+    "#include <uv_vertex>",
+    `#include <uv_vertex>
+    vCardFace = normalize( mat3( modelViewMatrix ) * mat3( instanceMatrix ) * vec3( 0.0, 0.0, 1.0 ) );`,
+  );
+  shader.fragmentShader = `varying vec3 vCardFace;\n${shader.fragmentShader}`.replace(
+    "#include <map_fragment>",
+    `#include <map_fragment>
+    diffuseColor.a *= smoothstep( 0.06, 0.32, abs( dot( normalize( vCardFace ), normalize( vViewPosition ) ) ) );`,
+  );
+}

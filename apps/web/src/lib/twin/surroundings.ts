@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Piece } from "./assets";
 import { between, rng } from "./random";
-import { shadeFoliage } from "./coverage";
+import { fadeEdgeOn, shadeFoliage } from "./coverage";
 
 /**
  * Everything around the measured trees that makes the place read as a forest: a band of stand
@@ -92,14 +92,14 @@ export function forestBand(o: BandOptions): Built {
   const group = new THREE.Group();
   const spots = scatter(o.count, o.inner, o.outer, o.spacing ?? 4.2, r, o.grows);
   const heights = o.heights.length > 0 ? o.heights : [8];
-  const cardsPer = o.cards ?? 22;
+  const cardsPer = o.cards ?? 28;
 
   const trunkGeometry = new THREE.CylinderGeometry(0.55, 1, 1, 7, 1, true);
   trunkGeometry.translate(0, 0.5, 0);
   const trunkMaterial = new THREE.MeshStandardMaterial({
     map: o.bark.map,
     normalMap: o.bark.normal,
-    color: "#8f877a",
+    color: "#a89c8a",
     roughness: 1,
   });
   const trunks = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, spots.length);
@@ -119,6 +119,7 @@ export function forestBand(o: BandOptions): Built {
   });
   material.onBeforeCompile = (shader) => {
     shadeFoliage(shader);
+    fadeEdgeOn(shader);
     shader.vertexShader = `attribute vec3 aCrown;\n${shader.vertexShader}`.replace(
       "#include <beginnormal_vertex>",
       `vec3 outward = normalize(instanceMatrix[3].xyz - aCrown + vec3(0.0, 0.5, 0.0));
@@ -144,29 +145,30 @@ export function forestBand(o: BandOptions): Built {
     );
     trunks.setMatrixAt(i, m);
 
-    // Plantation crowns close over the spacing between stems, as a broad, flattened dome.
+    // Plantation crowns close over the spacing between stems, as a broad, deep dome that reads
+    // as a full crown from the side as well as from above.
     const crownR = Math.max(h * 0.27, 1.8);
-    const centre = new THREE.Vector3(p.x, y + h * 0.74, p.y);
+    const centre = new THREE.Vector3(p.x, y + h * 0.7, p.y);
     const green = between(r, 0.8, 1.12);
     const warm = between(r, 0.94, 1.06);
     for (let c = 0; c < cardsPer; c += 1) {
       const a = between(r, 0, Math.PI * 2);
-      const e = between(r, -0.5, 1);
+      const e = between(r, -0.7, 1);
       // Most sprays sit near the surface of the crown, where the light is.
       const d = Math.pow(r(), 0.3);
       const out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
       const at = new THREE.Vector3(
         centre.x + out.x * crownR * d * Math.sqrt(1 - e * e * 0.6),
-        centre.y + e * crownR * 0.55 * d,
+        centre.y + e * crownR * 0.8 * d,
         centre.z + out.z * crownR * d * Math.sqrt(1 - e * e * 0.6),
       );
-      const size = crownR * between(r, 0.7, 1.0);
-      // Sprays turn their faces up to the sky and lean outwards, so a crown seen from above shows
-      // leaf surfaces rather than cards edge-on.
+      const size = crownR * between(r, 0.55, 0.85);
+      // Sprays face every way between the sky and the side, so the crown shows leaf surfaces from
+      // above and from the side, and cards seen edge-on fade out in the shader.
       facing
-        .set(0, 1, 0)
-        .addScaledVector(out, between(r, 0.3, 0.8))
-        .add(axis.set(between(r, -0.35, 0.35), 0, between(r, -0.35, 0.35)))
+        .set(0, between(r, 0.1, 1), 0)
+        .addScaledVector(out, between(r, 0.4, 1))
+        .add(axis.set(between(r, -0.5, 0.5), between(r, -0.2, 0.2), between(r, -0.5, 0.5)))
         .normalize();
       q.setFromUnitVectors(FACE, facing).multiply(
         roll.setFromAxisAngle(FACE, between(r, 0, Math.PI * 2)),
