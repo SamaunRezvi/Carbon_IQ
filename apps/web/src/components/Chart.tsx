@@ -33,7 +33,7 @@ import {
 } from "echarts/components";
 import { init, use, type EChartsCoreOption, type EChartsType } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 use([
   BarChart,
@@ -84,8 +84,20 @@ interface Props {
   readonly height?: number;
   /** Shown over the chart when its table has no rows. */
   readonly empty?: string;
-  /** Called with the category name or data of the mark clicked, to filter or pick a plot. */
-  readonly onPick?: (picked: { readonly name: string; readonly data: unknown }) => void;
+  /** Called with the mark clicked, to filter, pick a plot or drill down. */
+  readonly onPick?: (picked: Picked) => void;
+  /** Extra controls shown beside the downloads, for example to step back out of a drill-down. */
+  readonly actions?: ReactNode;
+}
+
+/** The mark a reader clicked: its category or item name, data, series and place in a tree. */
+export interface Picked {
+  readonly name: string;
+  readonly data: unknown;
+  readonly seriesName: string;
+  readonly dataIndex: number;
+  /** For a treemap, the names from the top level down to the block clicked. */
+  readonly path: readonly string[];
 }
 
 function download(href: string, name: string): void {
@@ -110,6 +122,7 @@ export function Chart({
   height = 320,
   empty = "No plots match the current filter.",
   onPick,
+  actions,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   // Kept in a ref so a new handler on each render does not rebuild the chart.
@@ -126,9 +139,24 @@ export function Chart({
     try {
       const instance = init(element, undefined, { renderer: "canvas" });
       chart.current = instance;
-      instance.on("click", (params: { name?: string; data?: unknown }) => {
-        pick.current?.({ name: params.name ?? "", data: params.data });
-      });
+      instance.on(
+        "click",
+        (params: {
+          name?: string;
+          data?: unknown;
+          seriesName?: string;
+          dataIndex?: number;
+          treePathInfo?: { name: string }[];
+        }) => {
+          pick.current?.({
+            name: params.name ?? "",
+            data: params.data,
+            seriesName: params.seriesName ?? "",
+            dataIndex: params.dataIndex ?? -1,
+            path: (params.treePathInfo ?? []).map((n) => n.name).filter((n) => n !== ""),
+          });
+        },
+      );
       const resize = new ResizeObserver(() => {
         instance.resize();
       });
@@ -184,7 +212,7 @@ export function Chart({
         </div>
         <p className="text-xs text-muted-foreground">
           Source: {source}
-          {onPick === undefined ? null : ". Click a mark to filter or pick a plot."}
+          {onPick === undefined ? null : ". Click a mark to filter, pick or open it."}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -213,6 +241,7 @@ export function Chart({
           >
             Download image
           </Button>
+          {actions}
         </div>
         <details className="text-sm">
           <summary className="cursor-pointer font-medium">

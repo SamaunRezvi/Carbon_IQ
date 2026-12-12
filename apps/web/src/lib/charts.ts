@@ -194,8 +194,30 @@ export function predictedVsObserved(
   };
 }
 
-export function residuals(visible: readonly DashPlot[]): Built {
-  const errors = visible.map((p) => Math.log1p(p.point) - Math.log1p(p.observed));
+/** Prediction error of one plot on the log scale: above 0 means the model guessed too high. */
+export const predictionError = (p: DashPlot): number =>
+  Math.log1p(p.point) - Math.log1p(p.observed);
+
+/** The plots whose prediction error falls in one bar of the error chart. */
+export function plotsInErrorBin(
+  plots: readonly DashPlot[],
+  edges: readonly number[],
+  bin: number,
+): DashPlot[] {
+  const low = edges[bin] ?? Number.NaN;
+  const high = edges[bin + 1] ?? Number.NaN;
+  const last = bin === edges.length - 2;
+  return plots.filter((p) => {
+    const e = predictionError(p);
+    return e >= low && (last ? e <= high : e < high);
+  });
+}
+
+export function residuals(
+  visible: readonly DashPlot[],
+  chosenBin: number | null = null,
+): Built & { readonly edges: readonly number[] } {
+  const errors = visible.map(predictionError);
   const h = histogram(errors, 14);
   const labels = h.counts.map((_, i) => ((h.edges[i] ?? 0) + (h.edges[i + 1] ?? 0)) / 2);
   return {
@@ -210,13 +232,23 @@ export function residuals(visible: readonly DashPlot[]): Built {
       },
       yAxis: { type: "value", name: "Plots", minInterval: 1 },
       series: [
-        { type: "bar", barCategoryGap: "8%", data: h.counts, itemStyle: { color: "#0072b2" } },
+        {
+          type: "bar",
+          barCategoryGap: "8%",
+          data: h.counts.map((n, i) => ({
+            value: n,
+            itemStyle: {
+              color: chosenBin === null || chosenBin === i ? "#0072b2" : "#b8d3e8",
+            },
+          })),
+        },
       ],
     },
     table: {
       columns: ["Error (bin centre)", "Plots"],
       rows: labels.map((v, i) => [Number(v.toFixed(2)), h.counts[i] ?? 0]),
     },
+    edges: h.edges,
   };
 }
 
@@ -255,7 +287,10 @@ export function byAge(visible: readonly DashPlot[], picked: string | null = null
   };
 }
 
-export function heat(visible: readonly DashPlot[]): Built {
+export function heat(
+  visible: readonly DashPlot[],
+  chosen: { readonly site: string; readonly position: string } | null = null,
+): Built & { readonly sites: readonly string[] } {
   const sites = [...new Set(visible.map((p) => p.site))].sort();
   const cells: [number, number, number][] = [];
   sites.forEach((site, y) => {
@@ -288,7 +323,13 @@ export function heat(visible: readonly DashPlot[]): Built {
       series: [
         {
           type: "heatmap",
-          data: cells,
+          data: cells.map((c) => ({
+            value: c,
+            itemStyle:
+              chosen !== null && sites[c[1]] === chosen.site && POSITIONS[c[0]] === chosen.position
+                ? { borderColor: WARN, borderWidth: 3 }
+                : {},
+          })),
           label: {
             show: true,
             formatter: (p: { data: number[] }) => `${String(Math.round((p.data[2] ?? 0) / 1000))}k`,
@@ -300,6 +341,7 @@ export function heat(visible: readonly DashPlot[]): Built {
       columns: ["Site", "Position", "Median structure index"],
       rows: cells.map((c) => [sites[c[1]] ?? "", POSITIONS[c[0]] ?? "", c[2]]),
     },
+    sites,
   };
 }
 
@@ -324,7 +366,14 @@ export function boxBySite(visible: readonly DashPlot[]): Built {
           type: "scatter",
           symbolSize: 5,
           itemStyle: { color: ACCENT },
-          data: stats.flatMap((s, i) => s.outliers.map((v) => [i, v])),
+          // Each unusual plot carries its identifier, so clicking it picks that plot.
+          data: stats.flatMap((s, i) =>
+            s.outliers.map((v) => [
+              i,
+              v,
+              visible.find((p) => p.site === sites[i] && p.observed === v)?.id ?? "",
+            ]),
+          ),
         },
       ],
     },
@@ -495,14 +544,14 @@ export function profiles(visible: readonly DashPlot[], picked: string | null = n
           name: site,
           type: "parallel",
           lineStyle: { width: 1.2, opacity: picked === null ? 0.5 : 0.25 },
-          data: visible.filter((p) => p.site === site).map(line),
+          data: visible.filter((p) => p.site === site).map((p) => ({ name: p.id, value: line(p) })),
         })),
         {
           name: "Picked plot",
           type: "parallel",
           z: 5,
           lineStyle: { width: 3, opacity: 1, color: WARN },
-          data: visible.filter((p) => p.id === picked).map(line),
+          data: visible.filter((p) => p.id === picked).map((p) => ({ name: p.id, value: line(p) })),
         },
       ],
     },
@@ -583,6 +632,39 @@ export function waterfall(visible: readonly DashPlot[]): Built {
   };
 }
 
+export const FLOW_STEPS = ["Estimate", "Withheld by the bound", "Creditable"] as const;
+export type FlowStep = (typeof FLOW_STEPS)[number];
+
+/** One step of the estimate-to-creditable chart opened out site by site. */
+export function waterfallBySite(visible: readonly DashPlot[], step: FlowStep): Built {
+  const sites = [...new Set(visible.map((p) => p.site))].sort();
+  const value = (p: DashPlot): number =>
+    step === "Estimate" ? p.point : step === "Creditable" ? p.lower : p.point - p.lower;
+  const totals = sites.map((site) =>
+    visible.filter((p) => p.site === site).reduce((a, p) => a + value(p), 0),
+  );
+  const colour = step === "Estimate" ? "#0072b2" : step === "Creditable" ? ACCENT : "#e69f00";
+  return {
+    option: {
+      grid: gridRotated,
+      tooltip: { trigger: "axis", valueFormatter: (v: number) => fmt(v) },
+      xAxis: { type: "category", data: sites, axisLabel: siteLabels },
+      yAxis: {
+        type: "value",
+        name: `${step}, structure index (cm2 m)`,
+        nameGap: 64,
+        nameLocation: "middle",
+        axisLabel: { formatter: (v: number) => `${String(Math.round(v / 1_000_000))}M` },
+      },
+      series: [{ type: "bar", barMaxWidth: 42, data: totals, itemStyle: { color: colour } }],
+    },
+    table: {
+      columns: ["Site", `${step} (structure index)`],
+      rows: sites.map((site, i) => [site, Math.round(totals[i] ?? 0)]),
+    },
+  };
+}
+
 /** One line per site, or only the filtered site, over the number of plots measured. */
 function measurementLines(
   steps: readonly MeasurementStep[],
@@ -616,6 +698,8 @@ function measurementLines(
         name: site,
         type: "line",
         showSymbol: false,
+        // Without symbols a line only answers clicks when asked to.
+        triggerLineEvent: true,
         lineStyle: { width: 1.8 },
         itemStyle: { color: PALETTE_AT(i) },
         data: shown.filter((s) => s.site === site).map((s) => Number((pick(s) * 100).toFixed(1))),

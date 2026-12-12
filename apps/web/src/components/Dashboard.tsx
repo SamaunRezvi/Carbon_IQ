@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { LedgerOverview } from "@carbon-iq/db";
 import {
   BellRing,
@@ -31,18 +32,22 @@ import {
   boxBySite,
   byAge,
   composition,
+  FLOW_STEPS,
+  type FlowStep,
   heat,
   measurementCoverage,
   measurementHaircut,
   predictedVsObserved,
   profiles,
+  plotsInErrorBin,
   ranges,
   reliability,
   residuals,
   siteProfile,
   waterfall,
+  waterfallBySite,
 } from "../lib/charts";
-import { dashPlots, dataQuality, headline } from "../lib/dashboard-data";
+import { POSITIONS, dashPlots, dataQuality, headline } from "../lib/dashboard-data";
 import {
   assistantScores,
   benefitShares,
@@ -54,7 +59,7 @@ import {
 import { percent, report, whole } from "../lib/estimates";
 import type { MeasurementStep } from "../lib/measurement-value";
 import { plots } from "../lib/plots";
-import { Chart } from "./Chart";
+import { Chart, type Picked } from "./Chart";
 
 const MODEL_SOURCE = "estimates.json, from the model service run on the Figshare tree surveys";
 const FIELD_SOURCE = "plots.json, from the Figshare tree surveys (Uddin and Lovelock, 2023)";
@@ -92,6 +97,30 @@ const monthName = (month: string): string =>
   });
 const SITE_NAMES = new Set(report.sites.map((s) => s.site));
 const SELECT = "h-8 rounded-lg border bg-background px-2 text-sm";
+
+/** Plots picked out by clicking a group on one chart: a bin, a cell, a block or a ledger day. */
+interface Selection {
+  /** The chart it came from, which keeps showing every plot so the choice stays in view. */
+  readonly source: string;
+  readonly label: string;
+  readonly ids: ReadonlySet<string>;
+  /** Which bar or cell of the source chart was clicked, so that chart can mark it. */
+  readonly key?: string;
+}
+
+const CONSENT_KEY: Record<string, string> = {
+  Pending: "pending",
+  Granted: "granted",
+  Withdrawn: "withdrawn",
+};
+
+/** "unit.proposed" read as "proposed", for the drill-down labels. */
+const eventName = (type: string): string => type.replace(/^unit\./, "");
+
+/** A clicked mark's value, whether ECharts hands over the value itself or a data item. */
+function valueOf(data: unknown): unknown {
+  return typeof data === "object" && data !== null && "value" in data ? data.value : data;
+}
 
 function chainStatus(overview: LedgerOverview): string {
   const verification = overview.check.verification;
@@ -143,6 +172,9 @@ export function Dashboard({
   const [to, setTo] = useState("");
   const [creditState, setCreditState] = useState("any");
   const [picked, setPicked] = useState<string | null>(null);
+  const [selection, setSelection] = useState<Selection | null>(null);
+  const [flowStep, setFlowStep] = useState<FlowStep | null>(null);
+  const router = useRouter();
   const overview = ledger.ok ? ledger.overview : null;
   const statesOf = useMemo(() => {
     const map = new Map<string, Set<string>>();
@@ -151,7 +183,7 @@ export function Dashboard({
     }
     return map;
   }, [overview]);
-  const visible = useMemo(() => {
+  const base = useMemo(() => {
     const ages = AGE_CLASSES.find((c) => c.key === ageClass) ?? AGE_CLASSES[0];
     return dashPlots.filter(
       (p) =>
@@ -165,8 +197,15 @@ export function Dashboard({
             : statesOf.get(p.id)?.has(creditState) === true)),
     );
   }, [site, ageClass, from, to, creditState, statesOf]);
+  const visible = useMemo(
+    () => (selection === null ? base : base.filter((p) => selection.ids.has(p.id))),
+    [base, selection],
+  );
+  /** The plots a chart draws: all filtered plots for the chart a selection came from. */
+  const plotsFor = (source: string): readonly (typeof dashPlots)[number][] =>
+    selection?.source === source ? base : visible;
   const filtered = site !== null || ageClass !== "all" || from !== "" || to !== "";
-  const narrowed = filtered || creditState !== "any";
+  const narrowed = filtered || creditState !== "any" || selection !== null;
   const figures = headline(site);
   const quality = dataQuality();
   const chosen = picked === null ? undefined : dashPlots.find((p) => p.id === picked);
@@ -174,26 +213,152 @@ export function Dashboard({
   const reliabilityChart = useMemo(() => reliability(site), [site]);
   const rangeChart = useMemo(() => ranges(site), [site]);
   const calibration = useMemo(() => predictedVsObserved(visible, picked), [visible, picked]);
-  const error = useMemo(() => residuals(visible), [visible]);
+  const errorPlots = plotsFor("error");
+  const errorBin = selection?.source === "error" ? Number(selection.key) : null;
+  const error = useMemo(() => residuals(errorPlots, errorBin), [errorPlots, errorBin]);
   const age = useMemo(() => byAge(visible, picked), [visible, picked]);
-  const heatmap = useMemo(() => heat(visible), [visible]);
+  const heatPlots = plotsFor("heat");
+  const heatKey = selection?.source === "heat" ? (selection.key ?? null) : null;
+  const heatmap = useMemo(() => {
+    const [cellSite = "", position = ""] = heatKey === null ? [] : heatKey.split("|");
+    return heat(heatPlots, heatKey === null ? null : { site: cellSite, position });
+  }, [heatPlots, heatKey]);
   const box = useMemo(() => boxBySite(visible), [visible]);
   const spider = useMemo(() => siteProfile(site), [site]);
-  const tiles = useMemo(() => composition(visible), [visible]);
+  const tilePlots = plotsFor("tiles");
+  const tiles = useMemo(() => composition(tilePlots), [tilePlots]);
   const lines = useMemo(() => profiles(visible, picked), [visible, picked]);
-  const flow = useMemo(() => waterfall(visible), [visible]);
+  const flow = useMemo(
+    () => (flowStep === null ? waterfall(visible) : waterfallBySite(visible, flowStep)),
+    [visible, flowStep],
+  );
   const withheld = useMemo(() => measurementHaircut(measurement.steps, site), [measurement, site]);
   const held = useMemo(() => measurementCoverage(measurement.steps, site), [measurement, site]);
   const issuedUnits =
     overview === null
       ? null
       : overview.units.filter((u) => ISSUED_STATES.has(u.state)).reduce((n, u) => n + u.count, 0);
-  const pickSite = (p: { readonly name: string }): void => {
-    if (SITE_NAMES.has(p.name)) setSite(p.name);
+  const pickSite = (p: Picked): void => {
+    const name = SITE_NAMES.has(p.name) ? p.name : p.seriesName;
+    if (SITE_NAMES.has(name)) setSite(name);
   };
-  const pickPlot = (p: { readonly data: unknown }): void => {
-    const id: unknown = Array.isArray(p.data) ? p.data[2] : undefined;
-    if (typeof id === "string") setPicked(id);
+  const pickPlot = (p: Picked): void => {
+    const value = valueOf(p.data);
+    const id: unknown = Array.isArray(value) ? value[2] : undefined;
+    if (typeof id === "string" && id !== "") setPicked(id);
+    else if (dashPlots.some((d) => d.id === p.name)) setPicked(p.name);
+  };
+  const pickPlotOrSite = (p: Picked): void => {
+    if (SITE_NAMES.has(p.name)) pickSite(p);
+    else pickPlot(p);
+  };
+  /** Ledger selections change the plot charts higher up, so the filter bar comes into view. */
+  const select = (next: Selection, scroll = false): void => {
+    setSelection(next);
+    if (scroll) document.getElementById("filters")?.scrollIntoView({ behavior: "smooth" });
+  };
+  const pickErrorBin = (p: Picked): void => {
+    if (p.dataIndex < 0) return;
+    const chosen = plotsInErrorBin(errorPlots, error.edges, p.dataIndex);
+    const low = error.edges[p.dataIndex] ?? 0;
+    const high = error.edges[p.dataIndex + 1] ?? 0;
+    select({
+      source: "error",
+      label: `Prediction error ${low.toFixed(2)} to ${high.toFixed(2)} on the log scale`,
+      ids: new Set(chosen.map((c) => c.id)),
+      key: String(p.dataIndex),
+    });
+  };
+  const pickHeatCell = (p: Picked): void => {
+    const value = valueOf(p.data);
+    if (!Array.isArray(value)) return;
+    const cellSite = heatmap.sites[Number(value[1])];
+    const position = POSITIONS[Number(value[0])];
+    if (cellSite === undefined || position === undefined) return;
+    select({
+      source: "heat",
+      label: `${cellSite}, ${position}`,
+      key: `${cellSite}|${position}`,
+      ids: new Set(
+        heatPlots.filter((d) => d.site === cellSite && d.position === position).map((d) => d.id),
+      ),
+    });
+  };
+  const pickTile = (p: Picked): void => {
+    const [tileSite, position] = p.path;
+    if (tileSite === undefined) return;
+    if (position === undefined) {
+      setSite(tileSite);
+      return;
+    }
+    select({
+      source: "tiles",
+      label: `${tileSite}, ${position}`,
+      ids: new Set(
+        tilePlots.filter((d) => d.site === tileSite && d.position === position).map((d) => d.id),
+      ),
+    });
+  };
+  const pickFlow = (p: Picked): void => {
+    if (flowStep === null) {
+      const step = FLOW_STEPS.find((s) => s === p.name);
+      if (step !== undefined) setFlowStep(step);
+    } else if (SITE_NAMES.has(p.name)) {
+      setSite(p.name);
+      setFlowStep(null);
+    }
+  };
+  const pickUnitState = (p: Picked): void => {
+    const key = Object.entries(STATE_LABEL).find(([, label]) => label === p.name)?.[0];
+    if (key === undefined) return;
+    setCreditState(key);
+    document.getElementById("filters")?.scrollIntoView({ behavior: "smooth" });
+  };
+  const pickLedgerDay = (p: Picked): void => {
+    const rows = (overview?.entryPlots ?? []).filter((e) => e.day === p.name);
+    if (rows.length === 0) return;
+    const kinds = new Map<string, number>();
+    for (const r of rows)
+      kinds.set(eventName(r.type), (kinds.get(eventName(r.type)) ?? 0) + r.count);
+    const told = [...kinds].map(([k, n]) => `${String(n)} ${k}`).join(", ");
+    select(
+      {
+        source: "ledger-day",
+        label: `Ledger entries on ${p.name}: ${told}`,
+        ids: new Set(rows.map((r) => r.plot)),
+      },
+      true,
+    );
+  };
+  const pickConsent = (p: Picked): void => {
+    const status = CONSENT_KEY[p.name];
+    if (status === undefined) return;
+    select(
+      {
+        source: "consent",
+        label: `Consent ${status}`,
+        ids: new Set(
+          (overview?.plotConsent ?? []).filter((c) => c.status === status).map((c) => c.plot),
+        ),
+      },
+      true,
+    );
+  };
+  const pickShare = (p: Picked): void => {
+    if (p.dataIndex < 0) return;
+    const bin = p.dataIndex;
+    select(
+      {
+        source: "benefit",
+        label: `Benefit share ${String(bin * 10)} to ${String(bin * 10 + 10)}%`,
+        ids: new Set(
+          (overview?.plotConsent ?? [])
+            .filter((c) => c.status === "granted" && Math.min(9, Math.floor(c.share * 10)) === bin)
+            .map((c) => c.plot),
+        ),
+      },
+      true,
+    );
   };
   const clear = (): void => {
     setSite(null);
@@ -201,6 +366,7 @@ export function Dashboard({
     setFrom("");
     setTo("");
     setCreditState("any");
+    setSelection(null);
   };
 
   return (
@@ -213,7 +379,7 @@ export function Dashboard({
         </p>
       </div>
 
-      <div className="space-y-2">
+      <div id="filters" className="scroll-mt-24 space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm">
             Site
@@ -311,10 +477,29 @@ export function Dashboard({
         <p className="text-sm text-muted-foreground">
           The site applies to every chart on this page. Stand age, survey month and credit state
           apply to the charts of single plots; the site-level figures come from the published
-          estimates and follow the site only. Click a site on a site chart to filter by it, or a
-          plot on a plot chart to pick it out on every plot chart. {visible.length} of{" "}
-          {dashPlots.length} plots shown.
+          estimates and follow the site only. Click any chart: a site filters by it, a plot is
+          picked out on every plot chart, and a bar, cell or block selects its plots for the other
+          charts. {visible.length} of {dashPlots.length} plots shown.
         </p>
+        {selection === null ? null : (
+          <p className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="rounded-md border bg-muted px-2 py-1">
+              Selected: {selection.label} ({selection.ids.size} plot
+              {selection.ids.size === 1 ? "" : "s"})
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSelection(null);
+              }}
+            >
+              <X className="size-4" aria-hidden />
+              Clear selection
+            </Button>
+          </p>
+        )}
       </div>
 
       {chosen === undefined ? null : (
@@ -424,11 +609,30 @@ export function Dashboard({
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart
           title="From estimate to creditable amount"
-          description="The bound withholds part of the estimate. Only the dark bar could back a credit. Totals are over the plots shown."
+          description={
+            flowStep === null
+              ? "The bound withholds part of the estimate. Only the dark bar could back a credit. Totals are over the plots shown. Click a bar to open it site by site."
+              : `${flowStep}, site by site, over the plots shown. Click a site to filter by it.`
+          }
           source={MODEL_SOURCE}
           option={flow.option}
           table={flow.table}
           filename="estimate-to-creditable"
+          onPick={pickFlow}
+          actions={
+            flowStep === null ? null : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setFlowStep(null);
+                }}
+              >
+                Back to the totals
+              </Button>
+            )
+          }
         />
         <Chart
           title="Site profile"
@@ -438,6 +642,7 @@ export function Dashboard({
           table={spider.table}
           filename="site-profile"
           height={360}
+          onPick={pickSite}
         />
       </div>
 
@@ -459,6 +664,7 @@ export function Dashboard({
           option={error.option}
           table={error.table}
           filename="prediction-error"
+          onPick={pickErrorBin}
         />
       </div>
 
@@ -481,6 +687,7 @@ export function Dashboard({
           table={withheld.table}
           filename="value-of-measurement-withheld"
           height={340}
+          onPick={pickSite}
         />
         <Chart
           title="Bound held on the plots not measured"
@@ -490,6 +697,7 @@ export function Dashboard({
           table={held.table}
           filename="value-of-measurement-coverage"
           height={340}
+          onPick={pickSite}
         />
       </div>
 
@@ -515,6 +723,7 @@ export function Dashboard({
           option={heatmap.option}
           table={heatmap.table}
           filename="index-by-site-and-position"
+          onPick={pickHeatCell}
         />
         <Chart
           title="Spread of the index within each site"
@@ -523,7 +732,7 @@ export function Dashboard({
           option={box.option}
           table={box.table}
           filename="index-spread-by-site"
-          onPick={pickSite}
+          onPick={pickPlotOrSite}
         />
       </div>
 
@@ -536,6 +745,7 @@ export function Dashboard({
           option={tiles.option}
           table={tiles.table}
           filename="plots-by-site-and-position"
+          onPick={pickTile}
         />
         <Chart
           title="Plot profiles"
@@ -545,6 +755,7 @@ export function Dashboard({
           table={lines.table}
           filename="plot-profiles"
           height={360}
+          onPick={pickPlot}
         />
       </div>
 
@@ -555,10 +766,21 @@ export function Dashboard({
           not need the database.
         </Card>
       ) : (
-        <LedgerSection overview={overview} />
+        <LedgerSection
+          overview={overview}
+          onUnitState={pickUnitState}
+          onDay={pickLedgerDay}
+          onConsent={pickConsent}
+          onShare={pickShare}
+        />
       )}
 
-      <ChecksSection checks={checks} />
+      <ChecksSection
+        checks={checks}
+        onCategory={() => {
+          router.push("/assistant#evaluation");
+        }}
+      />
 
       <h2 className="text-xl font-semibold">Data Sources</h2>
       <Card className="p-6">
@@ -596,7 +818,19 @@ export function Dashboard({
   );
 }
 
-function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
+function LedgerSection({
+  overview,
+  onUnitState,
+  onDay,
+  onConsent,
+  onShare,
+}: {
+  readonly overview: LedgerOverview;
+  readonly onUnitState: (picked: Picked) => void;
+  readonly onDay: (picked: Picked) => void;
+  readonly onConsent: (picked: Picked) => void;
+  readonly onShare: (picked: Picked) => void;
+}) {
   const source = `Main ledger in the platform database, read ${stamp(overview.updatedAt)}`;
   const units = unitsByState(overview);
   const entries = entriesOverTime(overview);
@@ -647,6 +881,7 @@ function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
           option={units.option}
           table={units.table}
           filename="units-by-state"
+          onPick={onUnitState}
         />
         <Chart
           title="Ledger entries over time"
@@ -660,6 +895,7 @@ function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
           table={entries.table}
           filename="ledger-entries-over-time"
           empty="No entries yet."
+          onPick={onDay}
         />
         <Chart
           title="Consent records by status"
@@ -668,6 +904,7 @@ function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
           option={consent.option}
           table={consent.table}
           filename="consent-by-status"
+          onPick={onConsent}
         />
         <Chart
           title="Benefit share for landholders"
@@ -681,6 +918,7 @@ function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
           table={shares.table}
           filename="benefit-shares"
           empty="No granted consent yet."
+          onPick={onShare}
         />
       </div>
 
@@ -729,7 +967,13 @@ function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
 const share = (part: number, whole: number): string =>
   whole === 0 ? "none" : `${((part / whole) * 100).toFixed(1)}%`;
 
-function ChecksSection({ checks }: { readonly checks: PlatformChecks }) {
+function ChecksSection({
+  checks,
+  onCategory,
+}: {
+  readonly checks: PlatformChecks;
+  readonly onCategory: (picked: Picked) => void;
+}) {
   const { attacks, assistant } = checks;
   const scores = useMemo(() => assistantScores(assistant.byCategory), [assistant.byCategory]);
   return (
@@ -785,6 +1029,7 @@ function ChecksSection({ checks }: { readonly checks: PlatformChecks }) {
           option={scores.option}
           table={scores.table}
           filename="assistant-evaluation"
+          onPick={onCategory}
         />
       </div>
       <p className="text-sm text-muted-foreground">
