@@ -40,5 +40,5 @@ export function mappedSettingOf(
     placement === null || reason === null || placement.moved === 0
       ? "at the plot's surveyed position"
       : `${placement.moved.toLocaleString("en")} m from the plot's surveyed position, ${MOVED[reason]}: at its GPS point the 2021 map does not show that setting`;
-  return `Around the plot: water, mud, mangroves, fields and villages where the maps of this place put them (ESA WorldCover 2021 land cover and a Sentinel-2 image${when}), ${where}, with north to the top. The plot itself sits at the level of ${level}; the trees on the map, and the houses and palms of its villages, are drawn.`;
+  return `Around the plot: water, mud, mangroves, fields and villages where the maps of this place put them (ESA WorldCover 2021 land cover and a Sentinel-2 image${when}), ${where}, with north to the top. The plot itself sits at the level of ${level}; the trees on the map, the palms of its villages and the tong ghor (huts on stilts) in the forest are drawn.`;
 }

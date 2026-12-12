@@ -2,12 +2,14 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Water } from "three/examples/jsm/objects/Water.js";
 import { type Assets, SKY_SUN } from "./assets";
+import { spacingFor, TREE_COUNTS } from "./density";
 import { createExplorer, type Drive } from "./explorer";
 import { addClouds, addTranslucency, createLife, createPost, type Weather } from "./atmosphere";
 import { boats } from "./boats";
 import { fauna } from "./fauna";
 import { hills } from "./hills";
 import { lookOf } from "./look";
+import { machans } from "./machan";
 import { fbm } from "./noise";
 import { nipaStands } from "./nipa";
 import { between, hashString, rng } from "./random";
@@ -15,6 +17,7 @@ import { COVER, mapGround } from "./map-terrain";
 import type { SiteMap } from "./site-map";
 import { formOf } from "./species";
 import { forestBand, groundLayer } from "./surroundings";
+import { shadeFoliage } from "./coverage";
 import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
 import { buildTree } from "./tree";
 import { buildVillage } from "./village";
@@ -293,10 +296,70 @@ function roughenDistantWater(material: THREE.ShaderMaterial): void {
     .replace(
       "vec3 scatter = max( 0.0, dot( surfaceNormal, eyeDirection ) ) * waterColor;",
       `reflectance = min( reflectance, mix( 0.7, 0.4, far ) );
-        float band = 0.85 + 0.3 * swell.y;
+        float band = 0.93 + 0.12 * swell.y;
         vec3 scatter = max( 0.0, dot( surfaceNormal, eyeDirection ) ) * waterColor;
         scatter += waterColor * far * 0.9 * band;`,
     );
+  material.needsUpdate = true;
+}
+
+/**
+ * Ground heights round the plot as a texture the water can read, metres from 2 below to 2 above
+ * the water line in one byte. Vertices of an n by n grid become texel centres.
+ */
+function bedTexture(heights: Float32Array, n: number, water: number): THREE.DataTexture {
+  const data = new Uint8Array(n * n * 4);
+  for (let k = 0; k < n * n; k += 1) {
+    const e = THREE.MathUtils.clamp(((heights[k] ?? -2) - water + 2) / 4, 0, 1);
+    data[k * 4] = Math.round(e * 255);
+    data[k * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(data, n, n);
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+
+/**
+ * Where water meets mud, a surface that stays opaque to the last millimetre cuts a hard line
+ * along the ground's triangles. Real shallow water clears as it thins: the mud shows through it
+ * and the edge dissolves into a wet sheen. The water reads the depth beneath each point from the
+ * ground heights and fades out, and pales, over its last few centimetres.
+ */
+function softenShore(
+  material: THREE.ShaderMaterial,
+  near: THREE.DataTexture,
+  far: THREE.DataTexture,
+  span: THREE.Vector4,
+): void {
+  material.transparent = true;
+  material.uniforms.uBedNear = { value: near };
+  material.uniforms.uBedFar = { value: far };
+  material.uniforms.uBedSpan = { value: span };
+  material.fragmentShader = `uniform sampler2D uBedNear;
+uniform sampler2D uBedFar;
+uniform vec4 uBedSpan;
+float bedAt( vec2 p ) {
+  vec2 n = ( p + uBedSpan.x ) / ( 2.0 * uBedSpan.x );
+  if ( all( greaterThan( n, vec2( 0.0 ) ) ) && all( lessThan( n, vec2( 1.0 ) ) ) ) {
+    n = n * ( uBedSpan.z - 1.0 ) / uBedSpan.z + 0.5 / uBedSpan.z;
+    return texture2D( uBedNear, n ).r * 4.0 - 2.0;
+  }
+  vec2 f = ( p + uBedSpan.y ) / ( 2.0 * uBedSpan.y );
+  if ( all( greaterThan( f, vec2( 0.0 ) ) ) && all( lessThan( f, vec2( 1.0 ) ) ) ) {
+    f = f * ( uBedSpan.w - 1.0 ) / uBedSpan.w + 0.5 / uBedSpan.w;
+    return texture2D( uBedFar, f ).r * 4.0 - 2.0;
+  }
+  return -2.0;
+}
+${material.fragmentShader}`.replace(
+    "gl_FragColor = vec4( outgoingLight, alpha );",
+    `float depth = worldPosition.y - bedAt( worldPosition.xz );
+        float shallow = 1.0 - smoothstep( 0.0, 0.5, depth );
+        outgoingLight = mix( outgoingLight, outgoingLight * 1.1 + waterColor * 0.08, shallow * 0.5 );
+        gl_FragColor = vec4( outgoingLight, alpha * smoothstep( 0.0, 0.14, depth ) );`,
+  );
   material.needsUpdate = true;
 }
 
@@ -383,7 +446,12 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     antialias: false,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.light ? 1.25 : 2));
+  // Resolution follows the frame rate: it drops on a slow device until frames come smoothly
+  // again, and climbs back to the screen's own when there is time to spare.
+  const sharpest = Math.min(window.devicePixelRatio, options.light ? 1.25 : 2);
+  const softest = Math.min(sharpest, options.light ? 0.6 : 0.75);
+  let pixelRatio = sharpest;
+  renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.2;
@@ -673,11 +741,13 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       z: p.at.z,
       r: 1.2 + formOf(p.tree.species).crownWidth * p.tree.height * 0.25,
     }));
+  const nearBed = new Float32Array(gpos.count);
   for (let i = 0; i < gpos.count; i += 1) {
     const x = gpos.getX(i);
     const z = gpos.getZ(i);
     const y = groundAt(x, z);
     gpos.setY(i, y);
+    nearBed[i] = y;
     const wet = THREE.MathUtils.clamp(1 - (y - water) / 0.35, 0, 1);
     const puddle = THREE.MathUtils.smoothstep(fbm(x * 0.09 + 3, z * 0.09 + 7, 3, 13), 0.6, 0.72);
     wetness[i] = Math.max(wet, puddle * 0.8);
@@ -768,7 +838,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   // Coarser ground beyond the detailed square, so land runs on to the haze instead of ending
   // at an edge. Under the detailed square it is sunk out of sight.
   const farSize = 1400;
-  const farGeometry = new THREE.PlaneGeometry(farSize, farSize, 140, 140);
+  const farSegments = 140;
+  const farGeometry = new THREE.PlaneGeometry(farSize, farSize, farSegments, farSegments);
+  const farBed = new Float32Array((farSegments + 1) ** 2);
   farGeometry.rotateX(-Math.PI / 2);
   {
     const fp = farGeometry.getAttribute("position");
@@ -781,6 +853,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
       const z = fp.getZ(i);
       const inside = Math.abs(x) < 125 && Math.abs(z) < 125;
       const y = groundAt(x, z);
+      farBed[i] = y;
       // Past the drawn stand, the forest seen from afar is its canopy surface.
       const crown =
         terrain.canopy === undefined
@@ -829,6 +902,14 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     alpha: 0.95,
   });
   roughenDistantWater(waterMesh.material);
+  const bedNear = bedTexture(nearBed, segments + 1, water);
+  const bedFar = bedTexture(farBed, farSegments + 1, water);
+  softenShore(
+    waterMesh.material,
+    bedNear,
+    bedFar,
+    new THREE.Vector4(130, farSize / 2, segments + 1, farSegments + 1),
+  );
   waterMesh.rotation.x = -Math.PI / 2;
   waterMesh.position.y = water;
   const waterSize = waterMesh.material.uniforms.size;
@@ -877,6 +958,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     farGeometry,
     groundMaterial,
     ripples,
+    bedNear,
+    bedFar,
     waterMesh.geometry,
     waterMesh.material,
     leafTex.narrow,
@@ -919,6 +1002,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     });
     const sway = options.reducedMotion ? "0.0" : "1.0";
     m.onBeforeCompile = (shader) => {
+      shadeFoliage(shader);
       shader.uniforms.uTime = time;
       shader.uniforms.uCrown = { value: centre };
       shader.uniforms.uUnder = { value: underside };
@@ -1092,19 +1176,31 @@ ${shader.fragmentShader}`.replace(
     distance + 8,
     ...placed.filter((p) => p.group === "context").map((p) => Math.hypot(p.at.x, p.at.z) + 3),
   );
+  // Tong ghor, huts on stilts in the forest, placed first so the trees grow round them.
+  const huts = machans({
+    seed: hashString(`${options.plotId}-machans`),
+    count: options.light ? 5 : 6,
+    inner: ring + 16,
+    outer: 110,
+    groundAt,
+    ground: (x, z) =>
+      groundAt(x, z) > water + 0.08 && poolAt(x, z) < 0.05 && channelAt(x, z) < 0.05,
+    stems: placed.map((p) => new THREE.Vector2(p.at.x, p.at.z)),
+    onCompile: withClouds,
+  });
   // A close stand to the edge of the drawn ground, then the canopy of the far ground.
   const standHeights = [...options.context, ...options.trees].map((t) => t.height);
   const band = forestBand({
     heights: standHeights,
     inner: contextReach,
     outer: 250,
-    count: options.light ? 1500 : 4500,
-    spacing: look.standSpacing,
+    count: options.light ? TREE_COUNTS.stand.light : TREE_COUNTS.stand.full,
+    spacing: spacingFor(look.standSpacing),
     crown: look.crown,
     seed: hashString(`${options.plotId}-band`),
     water,
     groundAt,
-    grows: terrain.grows,
+    grows: (x, z) => terrain.grows(x, z) && huts.clear(x, z),
     leafTexture: leafTex.broad,
     bark: assets.bark,
   });
@@ -1113,19 +1209,23 @@ ${shader.fragmentShader}`.replace(
     heights: standHeights.map((h) => Math.max(1.6, h * 0.32)),
     inner: ring + 6,
     outer: 140,
-    count: Math.round((options.light ? 1000 : 3200) * look.understorey),
-    spacing: 2.2,
+    count: Math.round(
+      (options.light ? TREE_COUNTS.understorey.light : TREE_COUNTS.understorey.full) *
+        look.understorey,
+    ),
+    spacing: spacingFor(2.2),
     cards: 12,
     seed: hashString(`${options.plotId}-understorey`),
     water,
     groundAt,
-    grows: (x, z) => terrain.grows(x, z) && !open(x, z),
+    grows: (x, z) => terrain.grows(x, z) && !open(x, z) && huts.clear(x, z),
     leafTexture: leafTex.narrow,
     bark: assets.bark,
   });
   const surroundings = new THREE.Group();
   scene.add(surroundings);
-  surroundings.add(band.group, understorey.group);
+  surroundings.add(band.group, understorey.group, huts.group);
+  disposables.push(...huts.disposables);
   disposables.push(...understorey.disposables);
   if (terrain.cover !== undefined) {
     const village = buildVillage({
@@ -1139,6 +1239,8 @@ ${shader.fragmentShader}`.replace(
       grove: COVER.trees,
       water: COVER.water,
       canopyFrom: 232,
+      // The map's villages keep their palms; tong ghor in the forest stand in for houses.
+      homes: false,
       onCompile: withClouds,
     });
     surroundings.add(village.group);
@@ -1151,14 +1253,16 @@ ${shader.fragmentShader}`.replace(
       heights: [7, 8.5, 10, 11, 12.5, 14, 16],
       inner: Math.max(contextReach, 45),
       outer: 250,
-      count: options.light ? 500 : 1500,
-      spacing: 4.5,
+      count: options.light ? TREE_COUNTS.land.light : TREE_COUNTS.land.full,
+      spacing: spacingFor(4.5),
       crown: "#b6c993",
       seed: hashString(`${options.plotId}-land-trees`),
       water,
       groundAt,
       grows: (x, z) => {
-        if (groundAt(x, z) < water + 0.45 || !village.clear(x, z)) return false;
+        if (groundAt(x, z) < water + 0.45 || !village.clear(x, z) || !huts.clear(x, z)) {
+          return false;
+        }
         const c = cover(x, z);
         const clumps = fbm(x * 0.045 + 13, z * 0.045 + 29, 3, 53);
         if (c === COVER.built) return clumps > 0.36;
@@ -1747,10 +1851,27 @@ ${shader.fragmentShader}`.replace(
   const timer = new THREE.Timer();
   const waterTime = waterMesh.material.uniforms.time;
   let frame = 0;
+  let frameTime = 1 / 60;
+  let sinceChange = 0;
+  const adapt = (delta: number): void => {
+    frameTime = frameTime * 0.95 + delta * 0.05;
+    sinceChange += 1;
+    if (sinceChange < 90) return;
+    let next = pixelRatio;
+    if (frameTime > 1 / 40) next = Math.max(softest, pixelRatio - 0.15);
+    else if (frameTime < 1 / 57) next = Math.min(sharpest, pixelRatio + 0.1);
+    if (Math.abs(next - pixelRatio) < 0.01) return;
+    pixelRatio = next;
+    sinceChange = 0;
+    renderer.setPixelRatio(pixelRatio);
+    renderer.setSize(width, height);
+    post.setSize(width, height);
+  };
   const loop = (): void => {
     timer.update();
     now = timer.getElapsed();
     const delta = Math.min(timer.getDelta(), 0.1);
+    adapt(delta);
     // Haze lies along the ground: looking down from height passes through less of it, so the
     // fog draws back as the camera climbs and the surroundings stay readable from above.
     const climb = Math.max(0, camera.position.y - 20);

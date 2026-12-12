@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { between, rng } from "./random";
+import { shadeFoliage } from "./coverage";
 
 /**
  * Homesteads where the site map shows villages and homestead groves: a few houses round a
@@ -27,6 +28,8 @@ export interface VillageOptions {
   readonly water: number;
   /** Distance past which groves are drawn as canopy, so houses there would sit under it. */
   readonly canopyFrom: number;
+  /** Draw the houses; without them only the palms of the homesteads stand. */
+  readonly homes?: boolean;
   readonly onCompile?: (shader: THREE.WebGLProgramParametersWithUniforms) => void;
 }
 
@@ -57,7 +60,7 @@ function finish(c: HTMLCanvasElement, colour: boolean): THREE.CanvasTexture {
 }
 
 /** Corrugated sheet: ridges across u, with streaks and rust spots; tinted per house. */
-function corrugated(seed: number): THREE.CanvasTexture {
+export function corrugated(seed: number): THREE.CanvasTexture {
   const size = 256;
   const [c, ctx] = canvas(size);
   const r = rng(seed);
@@ -105,7 +108,7 @@ function bamboo(seed: number): THREE.CanvasTexture {
 }
 
 /** Thatch of rice straw: dense streaks running down the slope. */
-function thatch(seed: number): THREE.CanvasTexture {
+export function thatch(seed: number): THREE.CanvasTexture {
   const size = 256;
   const [c, ctx] = canvas(size);
   const r = rng(seed);
@@ -288,7 +291,7 @@ export function buildVillage(o: VillageOptions): Village {
       const dist = between(r, 6, 8.5);
       const x = c.x + Math.cos(a) * dist;
       const z = c.z + Math.sin(a) * dist;
-      if (!allowed(x, z)) continue;
+      if (o.homes === false || !allowed(x, z)) continue;
       const y = o.groundAt(x, z);
       if (y < 0.3) continue;
       houses.push({
@@ -445,7 +448,11 @@ export function buildVillage(o: VillageOptions): Village {
       roughness: 0.7,
       color: "#d8e0c0",
     });
-    if (o.onCompile !== undefined) frondMaterial.onBeforeCompile = o.onCompile;
+    const frondCompile = o.onCompile;
+    frondMaterial.onBeforeCompile = (shader) => {
+      shadeFoliage(shader);
+      frondCompile?.(shader);
+    };
     const fg = frondGeometry();
     disposables.push(trunkGeometry, frondTex, frondMaterial, fg);
     const trunks: { matrix: THREE.Matrix4 }[] = [];
