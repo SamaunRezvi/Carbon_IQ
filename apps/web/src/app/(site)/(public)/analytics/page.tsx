@@ -3,6 +3,7 @@ import { evaluate, QUESTIONS, type Report } from "@carbon-iq/assistant";
 import { minimumForOwnBound } from "@carbon-iq/core";
 import { assistantRuns, ledgerOverview, recordAssistantRun } from "@carbon-iq/db";
 import { runScoreboard } from "@carbon-iq/simulator";
+import { EXAMPLE, simulate } from "@carbon-iq/simulator/emissions";
 import { Dashboard, type LedgerPanel, type PlatformChecks } from "@/components/Dashboard";
 import { evidence } from "@/lib/assistant-evidence";
 import { dashPlots } from "@/lib/dashboard-data";
@@ -81,6 +82,7 @@ export default async function AnalyticsPage() {
         draws: DRAWS,
         ownBound: minimumForOwnBound(report.level),
       }}
+      emissions={simulate(EXAMPLE)}
     />
   );
 }

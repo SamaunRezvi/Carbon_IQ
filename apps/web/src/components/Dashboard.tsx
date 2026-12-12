@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { Result as EmissionResult } from "@carbon-iq/simulator/emissions";
 import type { AssistantRun, LedgerOverview } from "@carbon-iq/db";
 import {
   BellRing,
@@ -57,6 +58,7 @@ import {
   STATE_LABEL,
   unitsByState,
 } from "../lib/ledger-charts";
+import { between, emissionRanges, tonnes } from "../lib/emission-charts";
 import { percent, report, whole } from "../lib/estimates";
 import type { MeasurementStep } from "../lib/measurement-value";
 import { plots } from "../lib/plots";
@@ -171,10 +173,13 @@ export function Dashboard({
   ledger,
   checks,
   measurement,
+  emissions,
 }: {
   readonly ledger: LedgerPanel;
   readonly checks: PlatformChecks;
   readonly measurement: MeasurementPanel;
+  /** The emission simulator run on its starting inputs, worked out on the server. */
+  readonly emissions: EmissionResult;
 }) {
   const [site, setSite] = useState<string | null>(null);
   const [ageClass, setAgeClass] = useState<AgeClass>("all");
@@ -792,6 +797,13 @@ export function Dashboard({
         }}
       />
 
+      <EmissionsSection
+        result={emissions}
+        onOpen={() => {
+          router.push("/emissions");
+        }}
+      />
+
       <h2 className="text-xl font-semibold">Data Sources</h2>
       <Card className="p-6">
         <Table>
@@ -1068,6 +1080,41 @@ function ChecksSection({
         The full question list and every miss are on the{" "}
         <Link href="/assistant#evaluation" className="text-primary underline">
           assistant page
+        </Link>
+        .
+      </p>
+    </>
+  );
+}
+
+function EmissionsSection({
+  result,
+  onOpen,
+}: {
+  readonly result: EmissionResult;
+  readonly onOpen: (picked: Picked) => void;
+}) {
+  const built = useMemo(() => emissionRanges(result), [result]);
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-xl font-semibold">Emission Simulation</h2>
+        <BasisBadge basis="Simulated" />
+      </div>
+      <Chart
+        title="Emissions by source against the mangrove removal"
+        description={`The emission simulator on its starting inputs, which describe no real kiln, farm, factory or forest. Emitted ${tonnes(result.emissions.point)} t CO2e a year (95% interval ${between(result.emissions)}), removed ${tonnes(result.removals.point)} (${between(result.removals)}), net ${tonnes(result.net.point)} (${between(result.net)}).`}
+        source={`Simulation of ${result.draws.toLocaleString("en")} draws (seed ${String(result.seed)}) over cited IPCC and Bangladesh brick sector factors. Simulated figures, not measurements`}
+        option={built.option}
+        table={built.table}
+        filename="emission-simulation"
+        height={300}
+        onPick={onOpen}
+      />
+      <p className="text-sm text-muted-foreground">
+        Change the inputs and read every factor and its source on the{" "}
+        <Link href="/emissions" className="text-primary underline">
+          emission simulator
         </Link>
         .
       </p>
