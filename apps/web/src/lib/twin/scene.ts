@@ -100,6 +100,8 @@ export interface Twin {
 }
 
 const SPACING = 3.2;
+/** How far from the plot a visitor may go, in metres: the edge of the drawn forest. */
+const ROAM = 240;
 
 interface Terrain {
   readonly at: (x: number, z: number) => number;
@@ -1604,15 +1606,35 @@ ${shader.fragmentShader}`.replace(
     groundAt,
     water: () => waterMesh.position.y,
     obstacles: placed.map((p) => ({ x: p.at.x, z: p.at.z, r: p.tree.dbh / 200 + 0.35 })),
-    limit: 115,
+    limit: ROAM,
     reducedMotion: options.reducedMotion,
   });
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.minDistance = 1;
-  controls.maxDistance = 180;
+  controls.maxDistance = 320;
   controls.maxPolarAngle = Math.PI / 2 - 0.02;
+  // Moving about the whole forest, not only round the plot: right-drag, two fingers or the arrow
+  // keys slide the view along the ground.
+  controls.enablePan = true;
+  controls.screenSpacePanning = false;
+  controls.panSpeed = 1.4;
+  controls.keyPanSpeed = 25;
   controls.listenToKeyEvents(renderer.domElement);
+  /** Keeps the orbit's centre inside the drawn forest and the camera above the ground. */
+  const stayInside = (): void => {
+    const t = controls.target;
+    const flat = Math.hypot(t.x, t.z);
+    if (flat > ROAM) {
+      const k = ROAM / flat;
+      camera.position.x -= t.x * (1 - k);
+      camera.position.z -= t.z * (1 - k);
+      t.x *= k;
+      t.z *= k;
+    }
+    const floor = Math.max(groundAt(camera.position.x, camera.position.z), water) + 0.9;
+    if (camera.position.y < floor) camera.position.y = floor;
+  };
 
   let now = 0;
   // Every camera move follows smooth curves for position and aim, so nothing cuts or jerks.
@@ -1671,6 +1693,11 @@ ${shader.fragmentShader}`.replace(
       explorer.enter(name);
       return;
     }
+    // Straight down, dragging moves over the forest like a map; elsewhere it turns the view.
+    const map = name === "top";
+    controls.mouseButtons.LEFT = map ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+    controls.mouseButtons.RIGHT = map ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
+    controls.touches.ONE = map ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
     if (explorer.active() !== null) {
       explorer.leave();
       controls.target.copy(camera.position).add(explorer.forward(ahead).multiplyScalar(10));
@@ -1895,6 +1922,7 @@ ${shader.fragmentShader}`.replace(
     }
     if (explorer.active() === null) {
       controls.update();
+      stayInside();
     } else {
       explorer.update(delta);
       controls.target.copy(camera.position).add(explorer.forward(ahead).multiplyScalar(10));

@@ -924,7 +924,7 @@ export function TwinWorkspace({
           <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span aria-live="polite">
               {hover === null
-                ? "Click a tree to read its record. Drag to turn, scroll to zoom."
+                ? "Click a tree to read its record. Drag to turn, right-drag or two fingers to move about, scroll or pinch to zoom."
                 : `${hover.name}: ${hover.tree.species}, ${String(hover.tree.dbh)} cm, ${String(hover.tree.height)} m`}
             </span>
             <span>
