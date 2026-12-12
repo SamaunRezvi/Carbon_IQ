@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { between, rng } from "./random";
+import { shadeFoliage } from "./coverage";
 import { frond, frondGeometry } from "./village";
 
 /**
@@ -34,7 +35,11 @@ export function nipaStands(o: NipaOptions): { group: THREE.Group; disposables: D
     roughness: 0.55,
     color: "#c4d6a0",
   });
-  if (o.onCompile !== undefined) material.onBeforeCompile = o.onCompile;
+  const compile = o.onCompile;
+  material.onBeforeCompile = (shader) => {
+    shadeFoliage(shader);
+    compile?.(shader);
+  };
   const geometry = frondGeometry();
 
   // Clump centres along the banks, a few metres apart.

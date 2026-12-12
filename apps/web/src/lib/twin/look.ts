@@ -101,7 +101,7 @@ const BAEN = { leafTint: "#9fb08a" } as const;
 const BARGUNA: Look = {
   ...DEFAULT,
   turf: 0.85,
-  turfColour: "#86a24c",
+  turfColour: "#6a8240",
   pools: 1,
   waterColour: "#867e6b",
   standSpacing: 6.5,
@@ -125,7 +125,7 @@ const BARGUNA: Look = {
 const HATIYA: Look = {
   ...DEFAULT,
   turf: 0.7,
-  turfColour: "#93a95c",
+  turfColour: "#748646",
   mudTint: "#f4ece0",
   pools: 0.9,
   channels: 0.2,
@@ -149,7 +149,7 @@ const HATIYA: Look = {
 const NIJHUM: Look = {
   ...DEFAULT,
   turf: 0.5,
-  turfColour: "#97ab62",
+  turfColour: "#7a8a50",
   mudTint: "#fff4e2",
   pools: 0.8,
   channels: 0.35,
@@ -174,7 +174,7 @@ const NIJHUM: Look = {
 const MIRSHARAI: Look = {
   ...DEFAULT,
   turf: 0.22,
-  turfColour: "#8aa055",
+  turfColour: "#6c8044",
   mudTint: "#e2e2e0",
   pools: 0.95,
   channels: 0.7,
@@ -199,7 +199,7 @@ const MIRSHARAI: Look = {
 const SITAKUNDA: Look = {
   ...DEFAULT,
   turf: 1,
-  turfColour: "#7fa24c",
+  turfColour: "#5f7f36",
   mudTint: "#e8e6e0",
   pools: 0.6,
   channels: 1,
@@ -223,7 +223,7 @@ const SITAKUNDA: Look = {
 const MOHESHKHALI: Look = {
   ...DEFAULT,
   turf: 0.15,
-  turfColour: "#8a9a5a",
+  turfColour: "#6e7a46",
   mudTint: "#e6e4de",
   pools: 0.7,
   channels: 0.3,
@@ -248,7 +248,7 @@ const MOHESHKHALI: Look = {
 const GORAKGHATA: Look = {
   ...DEFAULT,
   turf: 0.35,
-  turfColour: "#8b9f5c",
+  turfColour: "#6a7c44",
   mudTint: "#ece6dc",
   pools: 0.6,
   channels: 0.2,

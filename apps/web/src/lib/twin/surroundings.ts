@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Piece } from "./assets";
 import { between, rng } from "./random";
+import { shadeFoliage } from "./coverage";
 
 /**
  * Everything around the measured trees that makes the place read as a forest: a band of stand
@@ -117,6 +118,7 @@ export function forestBand(o: BandOptions): Built {
     emissiveMap: o.leafTexture,
   });
   material.onBeforeCompile = (shader) => {
+    shadeFoliage(shader);
     shader.vertexShader = `attribute vec3 aCrown;\n${shader.vertexShader}`.replace(
       "#include <beginnormal_vertex>",
       `vec3 outward = normalize(instanceMatrix[3].xyz - aCrown + vec3(0.0, 0.5, 0.0));

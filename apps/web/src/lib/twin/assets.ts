@@ -11,6 +11,7 @@ import {
   TextureLoader,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { shadeFoliage } from "./coverage";
 
 /** One scanned model variant: its mesh in its own coordinates and its material. */
 export interface Piece {
@@ -77,6 +78,16 @@ async function texture(loader: TextureLoader, name: string, colour: boolean): Pr
   return t;
 }
 
+/**
+ * The scanned grass is a bright spring green; grass on tidal flats in the dry season is a deeper,
+ * duller olive green. Far tufts also keep their blades through the coverage step.
+ */
+function grassLook(material: MeshStandardMaterial): MeshStandardMaterial {
+  material.color.setRGB(0.62, 0.66, 0.5);
+  material.onBeforeCompile = shadeFoliage;
+  return material;
+}
+
 /** The scanned branches are pale and dry; on tidal mud they are dark and wet. */
 function deadwoodLook(material: MeshStandardMaterial): MeshStandardMaterial {
   material.color.setRGB(0.55, 0.5, 0.45);
@@ -128,7 +139,7 @@ export function loadAssets(small: boolean): Promise<Assets> {
       leaves,
       plants: {
         fern,
-        grass,
+        grass: grass.map((p) => ({ ...p, material: grassLook(p.material) })),
         deadwood: wood.map((p) => ({ ...p, material: deadwoodLook(p.material) })),
       },
     };
