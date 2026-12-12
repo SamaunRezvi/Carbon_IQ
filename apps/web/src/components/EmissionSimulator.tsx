@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/table";
 import { between, emissionRanges, rowKey, SOURCE_LABEL, tonnes } from "@/lib/emission-charts";
 import { Chart, type Picked } from "./Chart";
+import { KilnScene } from "./emissions/KilnScene";
 
 const SELECT = "h-9 w-full rounded-lg border bg-background px-2 text-sm";
 
@@ -226,6 +227,8 @@ export function EmissionSimulator() {
   };
 
   const change = result === null ? null : result.net.point - start.net.point;
+  const kilnTonnes = result?.sources.find((s) => s.key === "kiln")?.co2e.point ?? 0;
+  const bricks = Number(form.bricks);
 
   return (
     <div className="space-y-8">
@@ -445,6 +448,15 @@ export function EmissionSimulator() {
             </p>
           </Card>
         </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Brick Kiln in 3D</h2>
+        <KilnScene
+          kiln={form.kiln}
+          bricks={Number.isFinite(bricks) && bricks > 0 ? bricks : 0}
+          tonnes={kilnTonnes}
+        />
       </section>
 
       {"error" in outcome ? (
