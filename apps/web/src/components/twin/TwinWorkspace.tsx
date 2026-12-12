@@ -103,6 +103,17 @@ const VIEWS: readonly { view: View; label: string; icon: LucideIcon; caption: st
   { view: "fly", label: "Fly", icon: Bird, caption: "Anywhere; E up, Q down" },
 ];
 
+// How the mouse and fingers move the camera in each view.
+const ORBIT =
+  "Click a tree to read its record. Drag to turn, right-drag or two fingers to move about, scroll or pinch to zoom.";
+const HINTS: Record<View, string> = {
+  aerial: ORBIT,
+  ground: ORBIT,
+  top: "Click a tree to read its record. Drag to move over the forest, right-drag to turn, scroll or pinch to zoom.",
+  walk: "Click a tree to read its record. WASD, the arrows or the pad to walk, drag to look round.",
+  fly: "Click a tree to read its record. WASD, the arrows or the pad to fly, E up, Q down, drag to look round.",
+};
+
 // On-screen pad for touch screens, laid out as a cross in a three-column grid.
 const PAD = [
   {
@@ -924,7 +935,7 @@ export function TwinWorkspace({
           <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span aria-live="polite">
               {hover === null
-                ? "Click a tree to read its record. Drag to turn, right-drag or two fingers to move about, scroll or pinch to zoom."
+                ? HINTS[view]
                 : `${hover.name}: ${hover.tree.species}, ${String(hover.tree.dbh)} cm, ${String(hover.tree.height)} m`}
             </span>
             <span>
