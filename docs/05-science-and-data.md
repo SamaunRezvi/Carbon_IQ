@@ -76,7 +76,7 @@ A check on the extraction showed values were sensible (Sentinel-2 NDVI 0.42 to 0
 1. Read the source paper for the loss-on-ignition protocol and plot sizes.
 2. Obtain allometric equations and wood densities and compute biomass and carbon with cited parameters.
 3. Obtain Bangladesh Forest Inventory 2019 plots for a larger and independent check.
-4. Check emission factors for the emission simulator against the IPCC guidelines and Bangladesh specific sources.
+4. Check emission factors for the emission simulator against the IPCC guidelines and Bangladesh specific sources. Done for the factors in use, see the emission simulator part of the simulation document. A Bangladesh calorific value for kiln coal was not used: the reports disagree (6,135 and 7,192 kcal/kg) and do not say whether the values are gross or net.
 5. Read the full text of the draft national carbon market framework and the national designated authority documents.
 6. Literature check before any statement of novelty. Related work found so far: conformal prediction for soil organic carbon from remote sensing (Kakhani et al. 2024), smallholder soil carbon accounting comparisons, satellite limits on heterogeneous smallholder plots, knowledge-graph augmented greenwashing detection with abstention, and carbon accounting assistants.
 
