@@ -88,6 +88,13 @@ interface Props {
   readonly userMade?: boolean;
 }
 
+/** Full screen as Safari names it, where the standard calls are missing. */
+type WebkitDocument = Document & {
+  readonly webkitFullscreenElement?: Element | null;
+  readonly webkitExitFullscreen?: () => void;
+};
+type WebkitElement = HTMLDivElement & { readonly webkitRequestFullscreen?: () => void };
+
 const VIEWS: readonly { view: View; label: string; icon: LucideIcon; caption: string }[] = [
   { view: "aerial", label: "Aerial", icon: Plane, caption: "Drone height, whole plot" },
   { view: "ground", label: "Ground", icon: PersonStanding, caption: "Eye height at the rope" },
@@ -174,7 +181,11 @@ export function TwinWorkspace({
   const [view, setView] = useState<View>("aerial");
   const [hover, setHover] = useState<Picked | null>(null);
   const [selected, setSelected] = useState<Picked | null>(null);
-  const [full, setFull] = useState(false);
+  const [native, setNative] = useState(false);
+  // iPhone Safari cannot put a page element into full screen, only a video. There the scene
+  // fills the window above the page instead.
+  const [filling, setFilling] = useState(false);
+  const full = native || filling;
   const [layers, setLayers] = useState<Record<Layer, boolean>>(
     () =>
       Object.fromEntries(LAYERS.map((l) => [l.layer, l.start])) as unknown as Record<
@@ -276,13 +287,32 @@ export function TwinWorkspace({
 
   useEffect(() => {
     const change = (): void => {
-      setFull(document.fullscreenElement === frame.current);
+      const doc = document as WebkitDocument;
+      const shown = document.fullscreenElement ?? doc.webkitFullscreenElement ?? null;
+      setNative(shown !== null && shown === frame.current);
     };
     document.addEventListener("fullscreenchange", change);
+    document.addEventListener("webkitfullscreenchange", change);
     return () => {
       document.removeEventListener("fullscreenchange", change);
+      document.removeEventListener("webkitfullscreenchange", change);
     };
   }, []);
+
+  useEffect(() => {
+    if (!filling) return;
+    // The page behind stays still while the scene fills the window; Escape leaves.
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const key = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") setFilling(false);
+    };
+    window.addEventListener("keydown", key);
+    return () => {
+      document.body.style.overflow = before;
+      window.removeEventListener("keydown", key);
+    };
+  }, [filling]);
 
   const ready = status === "ready";
 
@@ -401,8 +431,31 @@ export function TwinWorkspace({
     frame.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
   const toggleFull = (): void => {
-    if (document.fullscreenElement === null) void frame.current?.requestFullscreen();
-    else void document.exitFullscreen();
+    const doc = document as WebkitDocument;
+    if (filling) {
+      setFilling(false);
+      return;
+    }
+    if ((document.fullscreenElement ?? doc.webkitFullscreenElement ?? null) !== null) {
+      if (typeof document.exitFullscreen === "function") void document.exitFullscreen();
+      else doc.webkitExitFullscreen?.();
+      return;
+    }
+    const element: WebkitElement | null = frame.current;
+    if (element === null) return;
+    if (typeof element.requestFullscreen === "function") {
+      element.requestFullscreen().catch(() => {
+        setFilling(true);
+      });
+    } else if (typeof element.webkitRequestFullscreen === "function") {
+      element.webkitRequestFullscreen();
+      // The old call gives no answer when it is refused, so fill the window if nothing happened.
+      window.setTimeout(() => {
+        if ((doc.webkitFullscreenElement ?? null) === null) setFilling(true);
+      }, 500);
+    } else {
+      setFilling(true);
+    }
   };
 
   const own = [...trees, ...saplings];
@@ -522,7 +575,11 @@ export function TwinWorkspace({
             ref={frame}
             className={cn(
               "relative overflow-hidden rounded-xl border bg-[#9aa3a8] shadow-sm",
-              full ? "h-screen rounded-none border-0" : "h-[62vh] min-h-[420px] lg:h-[70vh]",
+              filling
+                ? "fixed inset-0 z-[100] h-[100dvh] rounded-none border-0"
+                : native
+                  ? "h-screen rounded-none border-0"
+                  : "h-[62vh] min-h-[420px] lg:h-[70vh]",
             )}
           >
             <div
