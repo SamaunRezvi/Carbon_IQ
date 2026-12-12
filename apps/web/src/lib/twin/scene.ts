@@ -449,10 +449,12 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
     powerPreference: "high-performance",
   });
   // Resolution follows the frame rate: it drops on a slow device until frames come smoothly
-  // again, and climbs back to the screen's own when there is time to spare.
-  const sharpest = Math.min(window.devicePixelRatio, options.light ? 1.25 : 2);
-  const softest = Math.min(sharpest, options.light ? 0.6 : 0.75);
-  let pixelRatio = sharpest;
+  // again, and climbs back towards the screen's own when there is time to spare. It never falls
+  // below one pixel per screen point, under which a phone's sharp screen shows the scene as a blur;
+  // phones keep up by drawing less instead. They start part way up and climb if they can.
+  const sharpest = Math.min(window.devicePixelRatio, 2);
+  const softest = Math.min(sharpest, 1);
+  let pixelRatio = options.light ? Math.min(sharpest, 1.5) : sharpest;
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -478,7 +480,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   scene.background = assets.sky;
   scene.backgroundIntensity = 0.85;
   // Light coastal haze: distant forest softens without washing out the plot.
-  const haze = new THREE.Fog("#a3a9b4", 80, 420);
+  const haze = new THREE.Fog("#a3a9b4", 130, 520);
   scene.fog = haze;
   const pmrem = new THREE.PMREMGenerator(renderer);
   const environment = pmrem.fromEquirectangular(assets.sky).texture;
@@ -498,8 +500,7 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const light = new THREE.DirectionalLight("#fff0dc", 2.9);
   light.position.copy(sun).multiplyScalar(90);
   light.castShadow = true;
-  const shadowSize = options.light ? 1024 : 2048;
-  light.shadow.mapSize.set(shadowSize, shadowSize);
+  light.shadow.mapSize.set(2048, 2048);
   light.shadow.camera.left = -42;
   light.shadow.camera.right = 42;
   light.shadow.camera.top = 42;
@@ -893,8 +894,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const ripples = waterNormals();
   const waterMesh = new Water(new THREE.PlaneGeometry(1600, 1600), {
     // A finer mirror keeps reflected stems and crowns steady instead of crawling as they sway.
-    textureWidth: options.light ? 256 : 1024,
-    textureHeight: options.light ? 256 : 1024,
+    textureWidth: options.light ? 512 : 1024,
+    textureHeight: options.light ? 512 : 1024,
     waterNormals: ripples,
     sunDirection: sun.clone().normalize(),
     sunColor: "#fff1d8",
@@ -920,8 +921,8 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
 
   for (const t of [assets.bark.map, assets.bark.normal]) t.anisotropy = sharp;
   const leafTex = {
-    narrow: leafSpray(assets.leaves, "narrow", options.light ? 1 : 2),
-    broad: leafSpray(assets.leaves, "broad", options.light ? 1 : 2),
+    narrow: leafSpray(assets.leaves, "narrow", 2),
+    broad: leafSpray(assets.leaves, "broad", 2),
   };
   const rootGeometry = new THREE.ConeGeometry(1, 1, 6, 1, true);
   rootGeometry.translate(0, 0.5, 0);
@@ -1888,7 +1889,8 @@ ${shader.fragmentShader}`.replace(
     sinceChange += 1;
     if (sinceChange < 90) return;
     let next = pixelRatio;
-    if (frameTime > 1 / 40) next = Math.max(softest, pixelRatio - 0.15);
+    if (frameTime > 1 / 30) next = Math.max(softest, pixelRatio - 0.25);
+    else if (frameTime > 1 / 40) next = Math.max(softest, pixelRatio - 0.15);
     else if (frameTime < 1 / 57) next = Math.min(sharpest, pixelRatio + 0.1);
     if (Math.abs(next - pixelRatio) < 0.01) return;
     pixelRatio = next;
@@ -1905,8 +1907,8 @@ ${shader.fragmentShader}`.replace(
     // Haze lies along the ground: looking down from height passes through less of it, so the
     // fog draws back as the camera climbs and the surroundings stay readable from above.
     const climb = Math.max(0, camera.position.y - 20);
-    haze.near = 80 + climb * 1.2;
-    haze.far = 420 + climb * 1.6;
+    haze.near = 130 + climb * 1.2;
+    haze.far = 520 + climb * 1.6;
     if (!options.reducedMotion) {
       time.value = now;
       if (waterTime !== undefined) waterTime.value = now * 0.4;

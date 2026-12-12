@@ -5,11 +5,11 @@ All images come from Poly Haven (https://polyhaven.com) and are released under C
 Each source file was checked against the md5 published by the Poly Haven API, then resized
 or re-encoded to WebP for the web. Nothing else was changed.
 
-sky.webp, sky-small.webp
+sky.webp
   Kloofendal 48d Partly Cloudy (Pure Sky), Greg Zaal and Jarod Guest
   https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
   Source: tonemapped JPG, md5 3f2b19fa9c14943b34e5d4f480ba13ba
-  Resized to 4096 x 2048 and 2048 x 1024.
+  Resized to 4096 x 2048.
 
 mud.webp, mud-normal.webp, mud-rough.webp
   Brown Mud 02, Rob Tuytel

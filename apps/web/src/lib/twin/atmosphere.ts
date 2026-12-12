@@ -114,7 +114,7 @@ export function createPost(
 ): Post {
   const target = new THREE.WebGLRenderTarget(1, 1, {
     type: THREE.HalfFloatType,
-    samples: light ? 2 : 4,
+    samples: 4,
   });
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));

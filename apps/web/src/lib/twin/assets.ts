@@ -111,13 +111,17 @@ async function model(loader: GLTFLoader, name: string): Promise<Piece[]> {
   return pieces;
 }
 
-/** Loads once per page and is shared by every plot shown, so changing plot costs nothing. */
-export function loadAssets(small: boolean): Promise<Assets> {
+/**
+ * Loads once per page and is shared by every plot shown, so changing plot costs nothing. Every
+ * device gets the full sky: a phone held upright sees a narrow slice of it, which a smaller photo
+ * would stretch into a blur.
+ */
+export function loadAssets(): Promise<Assets> {
   if (pending !== null) return pending;
   const loader = new TextureLoader();
   const gltf = new GLTFLoader();
   pending = Promise.all([
-    texture(loader, small ? "sky-small.webp" : "sky.webp", true),
+    texture(loader, "sky.webp", true),
     texture(loader, "mud.webp", true),
     texture(loader, "mud-normal.webp", false),
     texture(loader, "mud-rough.webp", false),

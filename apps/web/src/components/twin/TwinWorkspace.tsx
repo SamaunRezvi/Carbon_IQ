@@ -239,7 +239,7 @@ export function TwinWorkspace({
       .then(async ([{ createTwin }, { loadAssets }, { loadSiteMap }, { placeByPosition }]) => {
         // Without its map the plot still shows, on ground drawn from its tidal position.
         const [assets, map] = await Promise.all([
-          loadAssets(light),
+          loadAssets(),
           location === null || !hasSiteMap(plot.site)
             ? null
             : loadSiteMap(plot.site).catch(() => null),
