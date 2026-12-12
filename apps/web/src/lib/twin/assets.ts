@@ -83,7 +83,7 @@ async function texture(loader: TextureLoader, name: string, colour: boolean): Pr
  * duller olive green. Far tufts also keep their blades through the coverage step.
  */
 function grassLook(material: MeshStandardMaterial): MeshStandardMaterial {
-  material.color.setRGB(0.62, 0.66, 0.5);
+  material.color.setRGB(0.58, 0.7, 0.48);
   material.onBeforeCompile = shadeFoliage;
   return material;
 }
