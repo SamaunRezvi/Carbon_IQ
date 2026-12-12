@@ -699,7 +699,7 @@ function measurementLines(
         type: "line",
         showSymbol: false,
         // Without symbols a line only answers clicks when asked to.
-        triggerLineEvent: true,
+        triggerEvent: true,
         lineStyle: { width: 1.8 },
         itemStyle: { color: PALETTE_AT(i) },
         data: shown.filter((s) => s.site === site).map((s) => Number((pick(s) * 100).toFixed(1))),
