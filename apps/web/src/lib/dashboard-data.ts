@@ -6,6 +6,8 @@ export interface DashPlot {
   readonly site: string;
   readonly age: number;
   readonly position: string;
+  /** Survey date as YYYY-MM-DD, when the source gives one. */
+  readonly surveyed: string | null;
   readonly observed: number;
   readonly point: number;
   readonly lower: number;
@@ -24,6 +26,7 @@ export const dashPlots: readonly DashPlot[] = (() => {
         site: e.site,
         age: m.ageYears,
         position: m.position,
+        surveyed: m.surveyedAt ?? null,
         observed: m.structureIndex,
         point: e.point,
         lower: e.lower,

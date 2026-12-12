@@ -84,6 +84,8 @@ interface Props {
   readonly height?: number;
   /** Shown over the chart when its table has no rows. */
   readonly empty?: string;
+  /** Called with the category name or data of the mark clicked, to filter or pick a plot. */
+  readonly onPick?: (picked: { readonly name: string; readonly data: unknown }) => void;
 }
 
 function download(href: string, name: string): void {
@@ -107,8 +109,14 @@ export function Chart({
   filename,
   height = 320,
   empty = "No plots match the current filter.",
+  onPick,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  // Kept in a ref so a new handler on each render does not rebuild the chart.
+  const pick = useRef(onPick);
+  useEffect(() => {
+    pick.current = onPick;
+  }, [onPick]);
   const chart = useRef<EChartsType | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -118,6 +126,9 @@ export function Chart({
     try {
       const instance = init(element, undefined, { renderer: "canvas" });
       chart.current = instance;
+      instance.on("click", (params: { name?: string; data?: unknown }) => {
+        pick.current?.({ name: params.name ?? "", data: params.data });
+      });
       const resize = new ResizeObserver(() => {
         instance.resize();
       });
@@ -171,7 +182,10 @@ export function Chart({
             </p>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">Source: {source}</p>
+        <p className="text-xs text-muted-foreground">
+          Source: {source}
+          {onPick === undefined ? null : ". Click a mark to filter or pick a plot."}
+        </p>
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"

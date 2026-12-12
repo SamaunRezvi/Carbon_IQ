@@ -2,6 +2,7 @@ import type { EChartsCoreOption } from "echarts/core";
 import type { DataTable } from "../components/Chart";
 import { POSITIONS, dashPlots, type DashPlot } from "./dashboard-data";
 import { report } from "./estimates";
+import type { MeasurementStep } from "./measurement-value";
 import { PALETTE } from "../components/Chart";
 import { boxStats, histogram, median } from "./stats";
 
@@ -140,6 +141,18 @@ export function ranges(selected: string | null): Built {
   };
 }
 
+/** The plot picked on any chart, ringed on the charts that show single plots. */
+function pickedSeries(points: [number, number, string][]) {
+  return {
+    name: "Picked plot",
+    type: "scatter" as const,
+    symbolSize: 16,
+    z: 5,
+    itemStyle: { color: "rgba(0,0,0,0)", borderColor: WARN, borderWidth: 2.5 },
+    data: points,
+  };
+}
+
 function diagonal(): [number, number][] {
   const values = dashPlots.flatMap((p) => [p.observed, p.point]).filter((v) => v > 0);
   return [
@@ -148,7 +161,11 @@ function diagonal(): [number, number][] {
   ];
 }
 
-export function predictedVsObserved(visible: readonly DashPlot[]): Built {
+export function predictedVsObserved(
+  visible: readonly DashPlot[],
+  picked: string | null = null,
+): Built {
+  const ringed = visible.filter((p) => p.id === picked);
   return {
     option: {
       grid,
@@ -160,6 +177,7 @@ export function predictedVsObserved(visible: readonly DashPlot[]): Built {
       yAxis: logAxis("Predicted (cm2 m)", 72),
       series: [
         { type: "scatter", symbolSize: 7, data: visible.map((p) => [p.observed, p.point, p.id]) },
+        pickedSeries(ringed.map((p) => [p.observed, p.point, p.id])),
         {
           type: "line",
           data: diagonal(),
@@ -202,7 +220,8 @@ export function residuals(visible: readonly DashPlot[]): Built {
   };
 }
 
-export function byAge(visible: readonly DashPlot[]): Built {
+export function byAge(visible: readonly DashPlot[], picked: string | null = null): Built {
+  const ringed = visible.filter((p) => p.id === picked);
   return {
     option: {
       grid,
@@ -210,19 +229,24 @@ export function byAge(visible: readonly DashPlot[]): Built {
         formatter: (p: { data: [number, number, string] }) =>
           `${p.data[2]}<br/>Age ${String(p.data[0])} years<br/>Index ${fmt(p.data[1])}`,
       },
-      legend: { top: 0 },
+      legend: { top: 0, data: [...POSITIONS] },
       xAxis: {
         type: "value",
         ...axisName("Stand age (years)"),
         splitLine: { lineStyle: { color: LINE } },
       },
       yAxis: logAxis("Structure index (cm2 m)", 72),
-      series: POSITIONS.map((position) => ({
-        name: position,
-        type: "scatter",
-        symbolSize: 7,
-        data: visible.filter((p) => p.position === position).map((p) => [p.age, p.observed, p.id]),
-      })),
+      series: [
+        ...POSITIONS.map((position) => ({
+          name: position,
+          type: "scatter",
+          symbolSize: 7,
+          data: visible
+            .filter((p) => p.position === position)
+            .map((p) => [p.age, p.observed, p.id]),
+        })),
+        pickedSeries(ringed.map((p) => [p.age, p.observed, p.id])),
+      ],
     },
     table: {
       columns: ["Plot", "Site", "Position", "Age (years)", "Structure index"],
@@ -445,12 +469,19 @@ export function composition(visible: readonly DashPlot[]): Built {
   };
 }
 
-export function profiles(visible: readonly DashPlot[]): Built {
+export function profiles(visible: readonly DashPlot[], picked: string | null = null): Built {
   const sites = [...new Set(visible.map((p) => p.site))].sort();
+  const line = (p: DashPlot) => [
+    p.age,
+    Math.round(p.observed),
+    Math.round(p.point),
+    Math.round(p.lower),
+    Number((p.haircut * 100).toFixed(1)),
+  ];
   return {
     option: {
       tooltip: {},
-      legend: { top: 0, type: "scroll" },
+      legend: { top: 0, type: "scroll", data: sites },
       parallelAxis: [
         { dim: 0, name: "Age (years)" },
         { dim: 1, name: "Measured", type: "log" },
@@ -459,20 +490,21 @@ export function profiles(visible: readonly DashPlot[]): Built {
         { dim: 4, name: "Withheld (%)" },
       ],
       parallel: { left: 56, right: 56, top: 64, bottom: 24 },
-      series: sites.map((site) => ({
-        name: site,
-        type: "parallel",
-        lineStyle: { width: 1.2, opacity: 0.5 },
-        data: visible
-          .filter((p) => p.site === site)
-          .map((p) => [
-            p.age,
-            Math.round(p.observed),
-            Math.round(p.point),
-            Math.round(p.lower),
-            Number((p.haircut * 100).toFixed(1)),
-          ]),
-      })),
+      series: [
+        ...sites.map((site) => ({
+          name: site,
+          type: "parallel",
+          lineStyle: { width: 1.2, opacity: picked === null ? 0.5 : 0.25 },
+          data: visible.filter((p) => p.site === site).map(line),
+        })),
+        {
+          name: "Picked plot",
+          type: "parallel",
+          z: 5,
+          lineStyle: { width: 3, opacity: 1, color: WARN },
+          data: visible.filter((p) => p.id === picked).map(line),
+        },
+      ],
     },
     table: {
       columns: [
@@ -549,4 +581,87 @@ export function waterfall(visible: readonly DashPlot[]): Built {
       rows: steps.map((s) => [s.name, Math.round(s.value)]),
     },
   };
+}
+
+/** One line per site, or only the filtered site, over the number of plots measured. */
+function measurementLines(
+  steps: readonly MeasurementStep[],
+  selected: string | null,
+  pick: (s: MeasurementStep) => number,
+  axis: string,
+  target: number | null,
+): Built {
+  const shown = steps.filter((s) => selected === null || s.site === selected);
+  const sites = [...new Set(shown.map((s) => s.site))].sort();
+  const most = Math.max(0, ...shown.map((s) => s.measured));
+  return {
+    option: {
+      grid: { ...grid, top: 64 },
+      tooltip: { trigger: "axis", valueFormatter: (v: number) => `${v.toFixed(1)}%` },
+      legend: { top: 0, type: "scroll" },
+      xAxis: {
+        type: "category",
+        data: Array.from({ length: most + 1 }, (_, i) => String(i)),
+        ...axisName("Plots of the site measured by the auditor"),
+      },
+      yAxis: {
+        type: "value",
+        min: 0,
+        max: 100,
+        ...axisName(axis),
+        nameGap: 44,
+        splitLine: { lineStyle: { color: LINE } },
+      },
+      series: sites.map((site, i) => ({
+        name: site,
+        type: "line",
+        showSymbol: false,
+        lineStyle: { width: 1.8 },
+        itemStyle: { color: PALETTE_AT(i) },
+        data: shown.filter((s) => s.site === site).map((s) => Number((pick(s) * 100).toFixed(1))),
+        ...(target === null || i > 0
+          ? {}
+          : {
+              markLine: {
+                silent: true,
+                symbol: "none",
+                label: { formatter: "Target", color: WARN, position: "insideEndTop" },
+                lineStyle: { color: WARN, type: "dashed" },
+                data: [{ yAxis: target * 100 }],
+              },
+            }),
+      })),
+    },
+    table: {
+      columns: ["Site", "Plots measured", "Withheld (%)", "Bound held on the other plots (%)"],
+      rows: shown.map((s) => [
+        s.site,
+        s.measured,
+        Number((s.haircut * 100).toFixed(1)),
+        Number((s.coverage * 100).toFixed(1)),
+      ]),
+    },
+  };
+}
+
+/** FR-30 panel 6: the share withheld as the auditor measures more plots of a site. */
+export function measurementHaircut(
+  steps: readonly MeasurementStep[],
+  selected: string | null,
+): Built {
+  return measurementLines(steps, selected, (s) => s.haircut, "Share withheld (%)", null);
+}
+
+/** FR-30 panel 6: how often the recalibrated bound holds on the plots not measured. */
+export function measurementCoverage(
+  steps: readonly MeasurementStep[],
+  selected: string | null,
+): Built {
+  return measurementLines(
+    steps,
+    selected,
+    (s) => s.coverage,
+    "Plots at or above the bound (%)",
+    report.level,
+  );
 }

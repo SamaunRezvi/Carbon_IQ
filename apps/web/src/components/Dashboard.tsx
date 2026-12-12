@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Link2,
   MapPin,
+  X,
   Percent,
   RadioTower,
   Scale,
@@ -24,12 +25,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import { useMemo, useState } from "react";
 import {
   boxBySite,
   byAge,
   composition,
   heat,
+  measurementCoverage,
+  measurementHaircut,
   predictedVsObserved,
   profiles,
   ranges,
@@ -44,9 +48,11 @@ import {
   benefitShares,
   consentByStatus,
   entriesOverTime,
+  STATE_LABEL,
   unitsByState,
 } from "../lib/ledger-charts";
-import { percent, report } from "../lib/estimates";
+import { percent, report, whole } from "../lib/estimates";
+import type { MeasurementStep } from "../lib/measurement-value";
 import { plots } from "../lib/plots";
 import { Chart } from "./Chart";
 
@@ -58,6 +64,43 @@ const ISSUED_STATES = new Set(["issued", "authorized", "retired"]);
 export type LedgerPanel =
   | { readonly ok: true; readonly overview: LedgerOverview }
   | { readonly ok: false; readonly message: string };
+
+/** Value of measurement curves, worked out on the server with the platform's own rules. */
+export interface MeasurementPanel {
+  readonly steps: readonly MeasurementStep[];
+  readonly draws: number;
+  /** Measured plots from which a site gets a bound of its own. */
+  readonly ownBound: number;
+}
+
+const AGE_CLASSES = [
+  { key: "all", label: "All ages", holds: () => true },
+  { key: "under20", label: "Under 20 years", holds: (a: number) => a < 20 },
+  { key: "20to29", label: "20 to 29 years", holds: (a: number) => a >= 20 && a < 30 },
+  { key: "30up", label: "30 years and over", holds: (a: number) => a >= 30 },
+] as const;
+type AgeClass = (typeof AGE_CLASSES)[number]["key"];
+
+const SURVEY_MONTHS = [
+  ...new Set(dashPlots.flatMap((p) => (p.surveyed === null ? [] : [p.surveyed.slice(0, 7)]))),
+].sort();
+const monthName = (month: string): string =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleString("en", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+const SITE_NAMES = new Set(report.sites.map((s) => s.site));
+const SELECT = "h-8 rounded-lg border bg-background px-2 text-sm";
+
+function chainStatus(overview: LedgerOverview): string {
+  const verification = overview.check.verification;
+  return !verification.valid
+    ? `Broken at entry ${String(verification.index)}`
+    : overview.check.batchesValid
+      ? "Intact"
+      : "Batch root mismatch";
+}
 
 function stamp(iso: string): string {
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
@@ -88,34 +131,77 @@ export interface PlatformChecks {
 export function Dashboard({
   ledger,
   checks,
+  measurement,
 }: {
   readonly ledger: LedgerPanel;
   readonly checks: PlatformChecks;
+  readonly measurement: MeasurementPanel;
 }) {
   const [site, setSite] = useState<string | null>(null);
-  const visible = useMemo(
-    () => (site === null ? dashPlots : dashPlots.filter((p) => p.site === site)),
-    [site],
-  );
+  const [ageClass, setAgeClass] = useState<AgeClass>("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [creditState, setCreditState] = useState("any");
+  const [picked, setPicked] = useState<string | null>(null);
+  const overview = ledger.ok ? ledger.overview : null;
+  const statesOf = useMemo(() => {
+    const map = new Map<string, Set<string>>();
+    for (const r of overview?.plotStates ?? []) {
+      map.set(r.plot, (map.get(r.plot) ?? new Set()).add(r.state));
+    }
+    return map;
+  }, [overview]);
+  const visible = useMemo(() => {
+    const ages = AGE_CLASSES.find((c) => c.key === ageClass) ?? AGE_CLASSES[0];
+    return dashPlots.filter(
+      (p) =>
+        (site === null || p.site === site) &&
+        ages.holds(p.age) &&
+        (from === "" || (p.surveyed !== null && p.surveyed.slice(0, 7) >= from)) &&
+        (to === "" || (p.surveyed !== null && p.surveyed.slice(0, 7) <= to)) &&
+        (creditState === "any" ||
+          (creditState === "none"
+            ? !statesOf.has(p.id)
+            : statesOf.get(p.id)?.has(creditState) === true)),
+    );
+  }, [site, ageClass, from, to, creditState, statesOf]);
+  const filtered = site !== null || ageClass !== "all" || from !== "" || to !== "";
+  const narrowed = filtered || creditState !== "any";
   const figures = headline(site);
   const quality = dataQuality();
+  const chosen = picked === null ? undefined : dashPlots.find((p) => p.id === picked);
 
   const reliabilityChart = useMemo(() => reliability(site), [site]);
   const rangeChart = useMemo(() => ranges(site), [site]);
-  const calibration = useMemo(() => predictedVsObserved(visible), [visible]);
+  const calibration = useMemo(() => predictedVsObserved(visible, picked), [visible, picked]);
   const error = useMemo(() => residuals(visible), [visible]);
-  const age = useMemo(() => byAge(visible), [visible]);
+  const age = useMemo(() => byAge(visible, picked), [visible, picked]);
   const heatmap = useMemo(() => heat(visible), [visible]);
   const box = useMemo(() => boxBySite(visible), [visible]);
   const spider = useMemo(() => siteProfile(site), [site]);
   const tiles = useMemo(() => composition(visible), [visible]);
-  const lines = useMemo(() => profiles(visible), [visible]);
+  const lines = useMemo(() => profiles(visible, picked), [visible, picked]);
   const flow = useMemo(() => waterfall(visible), [visible]);
-  const overview = ledger.ok ? ledger.overview : null;
+  const withheld = useMemo(() => measurementHaircut(measurement.steps, site), [measurement, site]);
+  const held = useMemo(() => measurementCoverage(measurement.steps, site), [measurement, site]);
   const issuedUnits =
     overview === null
       ? null
       : overview.units.filter((u) => ISSUED_STATES.has(u.state)).reduce((n, u) => n + u.count, 0);
+  const pickSite = (p: { readonly name: string }): void => {
+    if (SITE_NAMES.has(p.name)) setSite(p.name);
+  };
+  const pickPlot = (p: { readonly data: unknown }): void => {
+    const id: unknown = Array.isArray(p.data) ? p.data[2] : undefined;
+    if (typeof id === "string") setPicked(id);
+  };
+  const clear = (): void => {
+    setSite(null);
+    setAgeClass("all");
+    setFrom("");
+    setTo("");
+    setCreditState("any");
+  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -127,32 +213,147 @@ export function Dashboard({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="flex items-center gap-2 text-sm">
-          Site
-          <select
-            className="h-8 rounded-lg border bg-background px-2 text-sm"
-            value={site ?? ""}
-            onChange={(event) => {
-              setSite(event.target.value === "" ? null : event.target.value);
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm">
+            Site
+            <select
+              className={SELECT}
+              value={site ?? ""}
+              onChange={(event) => {
+                setSite(event.target.value === "" ? null : event.target.value);
+              }}
+            >
+              <option value="">All sites</option>
+              {report.sites.map((s) => (
+                <option key={s.site} value={s.site}>
+                  {s.site}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            Stand age
+            <select
+              className={SELECT}
+              value={ageClass}
+              onChange={(event) => {
+                setAgeClass(event.target.value as AgeClass);
+              }}
+            >
+              {AGE_CLASSES.map((c) => (
+                <option key={c.key} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            Surveyed from
+            <select
+              className={SELECT}
+              value={from}
+              onChange={(event) => {
+                setFrom(event.target.value);
+              }}
+            >
+              <option value="">First survey</option>
+              {SURVEY_MONTHS.map((m) => (
+                <option key={m} value={m}>
+                  {monthName(m)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            to
+            <select
+              className={SELECT}
+              value={to}
+              onChange={(event) => {
+                setTo(event.target.value);
+              }}
+            >
+              <option value="">Last survey</option>
+              {SURVEY_MONTHS.map((m) => (
+                <option key={m} value={m}>
+                  {monthName(m)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            Credit state
+            <select
+              className={SELECT}
+              value={creditState}
+              disabled={overview === null}
+              title={overview === null ? "The ledger could not be read." : undefined}
+              onChange={(event) => {
+                setCreditState(event.target.value);
+              }}
+            >
+              <option value="any">Any</option>
+              <option value="none">No unit yet</option>
+              {Object.entries(STATE_LABEL).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          {narrowed ? (
+            <Button type="button" variant="outline" size="sm" onClick={clear}>
+              Clear filters
+            </Button>
+          ) : null}
+        </div>
+        <p className="text-sm text-muted-foreground">
+          The site applies to every chart on this page. Stand age, survey month and credit state
+          apply to the charts of single plots; the site-level figures come from the published
+          estimates and follow the site only. Click a site on a site chart to filter by it, or a
+          plot on a plot chart to pick it out on every plot chart. {visible.length} of{" "}
+          {dashPlots.length} plots shown.
+        </p>
+      </div>
+
+      {chosen === undefined ? null : (
+        <Card className="flex flex-row flex-wrap items-center gap-x-6 gap-y-2 p-4 text-left text-sm">
+          <strong className="text-base">Plot {chosen.id}</strong>
+          <span>
+            {chosen.site}, {chosen.position.toLowerCase()}, {chosen.age} years
+            {chosen.surveyed === null ? "" : `, surveyed ${chosen.surveyed}`}
+          </span>
+          <span>Measured {whole(chosen.observed)}</span>
+          <span>Estimate {whole(chosen.point)}</span>
+          <span>Lower bound {whole(chosen.lower)}</span>
+          <span>Withheld {percent(chosen.haircut)}</span>
+          <span className="flex flex-wrap gap-3">
+            <Link href={`/twin?plot=${chosen.id}`} className="text-primary underline">
+              Open in plot twin
+            </Link>
+            <Link href={`/map?plot=${chosen.id}`} className="text-primary underline">
+              Show on map
+            </Link>
+          </span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="ml-auto"
+            onClick={() => {
+              setPicked(null);
             }}
           >
-            <option value="">All sites</option>
-            {report.sites.map((s) => (
-              <option key={s.site} value={s.site}>
-                {s.site}
-              </option>
-            ))}
-          </select>
-        </label>
-        <span className="text-sm text-muted-foreground">
-          The filter applies to every chart on this page.
-        </span>
-      </div>
+            <X className="size-4" aria-hidden />
+            Clear pick
+          </Button>
+        </Card>
+      )}
 
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Headline Figures</h2>
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <StatsCard label="Plots modelled" value={String(figures.plots)} icon={Calculator} />
           <StatsCard label="Sites" value={String(figures.sites)} icon={MapPin} />
           <StatsCard
@@ -170,6 +371,31 @@ export function Dashboard({
             value={issuedUnits === null ? "Not available" : issuedUnits.toLocaleString("en")}
             icon={Stamp}
           />
+          <StatsCard
+            label="Issued at the lower bound (tCO2e)"
+            value={
+              overview === null
+                ? "Not available"
+                : overview.issuedQuantity.toLocaleString("en", { maximumFractionDigits: 1 })
+            }
+            icon={Scale}
+          />
+          <StatsCard
+            label="Ledger chain check"
+            value={overview === null ? "Not available" : chainStatus(overview)}
+            icon={Link2}
+          />
+          <StatsCard
+            label="Last site recalibration"
+            value={
+              overview === null
+                ? "Not available"
+                : overview.lastRecalibration === null
+                  ? "None since the model run"
+                  : overview.lastRecalibration.slice(0, 10)
+            }
+            icon={CalendarClock}
+          />
         </div>
       </section>
 
@@ -182,6 +408,7 @@ export function Dashboard({
           option={reliabilityChart.option}
           table={reliabilityChart.table}
           filename="reliability-by-site"
+          onPick={pickSite}
         />
         <Chart
           title="Estimate and lower bound by site"
@@ -190,6 +417,7 @@ export function Dashboard({
           option={rangeChart.option}
           table={rangeChart.table}
           filename="estimate-and-lower-bound"
+          onPick={pickSite}
         />
       </div>
 
@@ -222,6 +450,7 @@ export function Dashboard({
           option={calibration.option}
           table={calibration.table}
           filename="predicted-vs-measured"
+          onPick={pickPlot}
         />
         <Chart
           title="Prediction error"
@@ -230,6 +459,37 @@ export function Dashboard({
           option={error.option}
           table={error.table}
           filename="prediction-error"
+        />
+      </div>
+
+      <h2 className="text-xl font-semibold">Value of Measurement</h2>
+      <p className="text-sm text-muted-foreground">
+        What measuring more plots of a site does to its bound, worked out on the published survey
+        with the platform's own rules: plots are chosen by stratified random sampling, the site is
+        recalibrated from them as an auditor's recalibration does, and the new bound is checked on
+        the site's plots that were not measured. Each point is the mean of {measurement.draws}{" "}
+        draws. Below {measurement.ownBound} measured plots a site's own plots can only widen its
+        bound; from {measurement.ownBound} on it gets a bound of its own. These charts follow the
+        site filter only.
+      </p>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Chart
+          title="Share withheld as plots are measured"
+          description="One line per site. Lower means more of the estimate could back a credit."
+          source={MODEL_SOURCE}
+          option={withheld.option}
+          table={withheld.table}
+          filename="value-of-measurement-withheld"
+          height={340}
+        />
+        <Chart
+          title="Bound held on the plots not measured"
+          description="One line per site, against the target. Higher means the bound is safer."
+          source={MODEL_SOURCE}
+          option={held.option}
+          table={held.table}
+          filename="value-of-measurement-coverage"
+          height={340}
         />
       </div>
 
@@ -246,6 +506,7 @@ export function Dashboard({
           option={age.option}
           table={age.table}
           filename="structure-by-age"
+          onPick={pickPlot}
         />
         <Chart
           title="Median index by site and position"
@@ -262,6 +523,7 @@ export function Dashboard({
           option={box.option}
           table={box.table}
           filename="index-spread-by-site"
+          onPick={pickSite}
         />
       </div>
 
@@ -341,12 +603,7 @@ function LedgerSection({ overview }: { readonly overview: LedgerOverview }) {
   const consent = consentByStatus(overview);
   const shares = benefitShares(overview);
   const total = overview.units.reduce((n, u) => n + u.count, 0);
-  const verification = overview.check.verification;
-  const chain = !verification.valid
-    ? `Broken at entry ${String(verification.index)}`
-    : overview.check.batchesValid
-      ? "Intact"
-      : "Batch root mismatch";
+  const chain = chainStatus(overview);
   const granted = overview.consent.find((c) => c.status === "granted")?.count ?? 0;
 
   return (

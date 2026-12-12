@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { evaluate, QUESTIONS } from "@carbon-iq/assistant";
+import { minimumForOwnBound } from "@carbon-iq/core";
 import { ledgerOverview } from "@carbon-iq/db";
 import { runScoreboard } from "@carbon-iq/simulator";
 import { Dashboard, type LedgerPanel, type PlatformChecks } from "@/components/Dashboard";
 import { evidence } from "@/lib/assistant-evidence";
+import { dashPlots } from "@/lib/dashboard-data";
+import { report } from "@/lib/estimates";
+import { DRAWS, measurementValue } from "@/lib/measurement-value";
 import { OUTCOME_TEXT, read } from "@/lib/server/db";
 import { simRecords } from "@/lib/sim-records";
 
@@ -46,5 +50,15 @@ export default async function AnalyticsPage() {
   const ledger: LedgerPanel = outcome.ok
     ? { ok: true, overview: outcome.value }
     : { ok: false, message: OUTCOME_TEXT[outcome.reason] };
-  return <Dashboard ledger={ledger} checks={platformChecks()} />;
+  return (
+    <Dashboard
+      ledger={ledger}
+      checks={platformChecks()}
+      measurement={{
+        steps: measurementValue(dashPlots),
+        draws: DRAWS,
+        ownBound: minimumForOwnBound(report.level),
+      }}
+    />
+  );
 }
