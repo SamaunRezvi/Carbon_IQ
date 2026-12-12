@@ -1,6 +1,6 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot, a narrated plot story in English and Bangla, and a build-your-own-plot page (`/twin/build`). Still open: structure in 3D, cross-section, layers and timeline.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, and a build-your-own-plot page (`/twin/build`). Still open: cross-section, underground layers and timeline, each waiting on data listed under Open points.
 
 ## Purpose
 
@@ -42,7 +42,8 @@ The gap to close: the mockups are still images. A live scene in the browser has 
 The whole plot seen from above. Rotate, zoom and pan to see how far the trees spread and where the plot ends.
 
 - Exists in a first form: the overview view, plot boundary tape and clear strip around the plot.
-- Still to do: pan, a clearer boundary, and a cut-away ground block under the plot (this links to mode 5).
+- Pan is built: every view can move about the forest round the plot.
+- Still to do: a cut-away ground block under the plot (this links to mode 5).
 - Reference image 1: an isometric terrain block with layers cut away at the edge.
 
 ### 2. Field walk
@@ -57,7 +58,7 @@ First-person walking inside the forest, so the auditor feels they have come to t
 
 Clicking a tree shows its species, stem diameter, height, survey record and measurement source. A measurement ruler stands beside the tree.
 
-- Exists in part: a hover line with species, diameter and height, and a paint band at 1.3 m.
+- Built: a hover line with species, diameter and height, a paint band at 1.3 m, and a tree details card with the record's source. Selecting a tree stands a staff beside it, marked in red and white metres up to its measured height, and puts a tape round the stem at 1.3 m, each tagged with the recorded value.
 - Needed first: the data holds only species, diameter and height per tree. A record identifier and source (dataset, file, row) must be carried through the import so the panel can show where each value came from.
 - Ruler: a vertical scale up the stem to the measured height, and a tape at 1.3 m that reads the diameter.
 - To check: how this survey measured height is not stated in what we hold. The panel must not describe a method that has not been confirmed from the dataset description.

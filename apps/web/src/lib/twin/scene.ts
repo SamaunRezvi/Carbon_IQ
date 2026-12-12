@@ -376,22 +376,22 @@ export function scaleColour(share: number): THREE.Color {
   );
 }
 
-/** Small number tag drawn on a canvas, used for the tree labels layer. */
-function tagTexture(text: string): THREE.CanvasTexture {
+/** Small tag drawn on a canvas, used for the tree labels and the measuring staff. */
+function tagTexture(text: string, width = 128): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 128;
+  canvas.width = width;
   canvas.height = 64;
   const g = canvas.getContext("2d");
   if (g !== null) {
     g.fillStyle = "rgba(20, 38, 30, 0.86)";
     g.beginPath();
-    g.roundRect(4, 8, 120, 48, 12);
+    g.roundRect(4, 8, width - 8, 48, 12);
     g.fill();
     g.fillStyle = "#ffffff";
     g.font = "bold 30px 'Times New Roman', serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText(text, 64, 33);
+    g.fillText(text, width / 2, 33);
   }
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -1069,6 +1069,8 @@ ${shader.fragmentShader}`.replace(
   const markLevel = Math.max(water + 0.9, 0.6);
 
   const marks: { at: THREE.Vector3; radius: number }[] = [];
+  // Where each plant's stem passes 1.3 m, for the measuring tape on the selected plant.
+  const breastOf = new Map<Placed, { at: THREE.Vector3; radius: number }>();
   for (const p of placed) {
     const form = formOf(p.tree.species);
     const built = buildTree(form, p.tree.height, p.tree.dbh, p.seed, p.detail, groundAt, p.at);
@@ -1160,8 +1162,10 @@ ${shader.fragmentShader}`.replace(
     }
 
     groups[p.group].add(holder);
-    if (p.group === "focus" && built.breast !== null) {
-      marks.push({ at: built.breast.at.clone().add(p.at), radius: built.breast.radius });
+    if (built.breast !== null) {
+      const breast = { at: built.breast.at.clone().add(p.at), radius: built.breast.radius };
+      breastOf.set(p, breast);
+      if (p.group === "focus") marks.push(breast);
     }
     for (const part of [wood, foliage]) {
       pickable.set(part, p);
@@ -1587,9 +1591,75 @@ ${shader.fragmentShader}`.replace(
     name: p.name,
     tree: p.tree,
   });
+
+  // The selected plant's record drawn to scale beside it: a staff in red and white metres up to
+  // its measured height, and a yellow tape round the stem at 1.3 m, where its diameter was taken.
+  // The values on both come from the record; only the stem they stand by is drawn.
+  const ruler = new THREE.Group();
+  ruler.visible = false;
+  scene.add(ruler);
+  const staffGeometry = new THREE.CylinderGeometry(0.03, 0.03, 1, 8);
+  staffGeometry.translate(0, 0.5, 0);
+  const staffMaterials = [
+    new THREE.MeshStandardMaterial({ color: "#c8372d", roughness: 0.6 }),
+    new THREE.MeshStandardMaterial({ color: "#f2efe6", roughness: 0.6 }),
+  ] as const;
+  const tapeMaterial = new THREE.MeshStandardMaterial({ color: "#f0d23c", roughness: 0.5 });
+  disposables.push(staffGeometry, ...staffMaterials, tapeMaterial);
+  const RULER_TAG = 0.04;
+  let rulerParts: { dispose(): void }[] = [];
+  const rulerTag = (text: string, at: THREE.Vector3): void => {
+    const map = tagTexture(text, 256);
+    const material = new THREE.SpriteMaterial({ map, depthTest: false, transparent: true });
+    const sprite = new THREE.Sprite(material);
+    sprite.position.copy(at);
+    sprite.center.set(0, 0.5);
+    sprite.scale.set(RULER_TAG * 4, RULER_TAG, 1);
+    sprite.material.sizeAttenuation = false;
+    sprite.renderOrder = 11;
+    ruler.add(sprite);
+    rulerParts.push(map, material);
+  };
+  const measure = (p: Placed | null): void => {
+    ruler.clear();
+    for (const part of rulerParts) part.dispose();
+    rulerParts = [];
+    ruler.visible = p !== null;
+    if (p === null) return;
+    const breast = breastOf.get(p) ?? {
+      at: p.at.clone().add(new THREE.Vector3(0, 1.3, 0)),
+      radius: Math.max(p.tree.dbh / 200, 0.01),
+    };
+    // The staff stands on the side of the stem facing the viewer, clear of the bark.
+    const side = new THREE.Vector3().subVectors(camera.position, p.at).setY(0);
+    if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+    side.normalize().multiplyScalar(breast.radius + 0.35);
+    const foot = p.at.clone().add(side);
+    foot.y = Math.max(groundAt(foot.x, foot.z), water);
+    const top = p.at.y + p.tree.height;
+    for (let y = foot.y, i = 0; y < top - 0.001; y += 1, i += 1) {
+      const piece = new THREE.Mesh(staffGeometry, staffMaterials[i % 2]);
+      piece.position.set(foot.x, y, foot.z);
+      piece.scale.set(1, Math.min(1, top - y), 1);
+      ruler.add(piece);
+    }
+    const tapeGeometry = new THREE.TorusGeometry(breast.radius * 1.06 + 0.012, 0.014, 6, 48);
+    tapeGeometry.rotateX(Math.PI / 2);
+    rulerParts.push(tapeGeometry);
+    const tape = new THREE.Mesh(tapeGeometry, tapeMaterial);
+    tape.position.copy(breast.at);
+    ruler.add(tape);
+    rulerTag(`Height ${String(p.tree.height)} m`, new THREE.Vector3(foot.x, top, foot.z));
+    rulerTag(
+      `Diameter ${String(p.tree.dbh)} cm`,
+      breast.at.clone().addScaledVector(side.clone().normalize(), breast.radius + 0.1),
+    );
+  };
+
   const choose = (p: Placed | null): void => {
     selected = p;
     glow();
+    measure(p);
     if (p === null) {
       marker.visible = false;
     } else {
@@ -2089,6 +2159,7 @@ ${shader.fragmentShader}`.replace(
       canvas.removeEventListener("pointerleave", onLeave);
       controls.dispose();
       for (const d of disposables) d.dispose();
+      for (const part of rulerParts) part.dispose();
       life.dispose();
       explorer.dispose();
       post.dispose();
