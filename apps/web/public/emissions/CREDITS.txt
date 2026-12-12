@@ -1,0 +1,20 @@
+Textures used by the emission simulator's 3D views (/emissions)
+
+All images come from Poly Haven (https://polyhaven.com) and are released under CC0 1.0
+(public domain). Attribution is not required; it is given here so each file can be traced.
+Each source file was checked against the md5 published by the Poly Haven API, then re-encoded
+to WebP for the web. Nothing else was changed. The sky is the one in public/twin (see the
+CREDITS.txt there).
+
+brick.webp, brick-normal.webp
+  Brick Wall 001, Rob Tuytel and Dimitrios Savva
+  https://polyhaven.com/a/brick_wall_001
+  Sources (1k JPG): diffuse 955d2d4500eb549be0f2873305782798,
+  nor_gl be151875ed0897fc716aeef6daac8bd5
+
+ground.webp, ground-normal.webp, ground-rough.webp
+  Dry Mud Field 001, Rob Tuytel
+  https://polyhaven.com/a/dry_mud_field_001
+  Sources (1k JPG): diff 9857f2e20a04c93172134e0f670a029b,
+  nor_gl ab31e4c10be64474d48b5fac58788c82, rough c53ede21e943ae23d82bf94f04c998df
+  The normal and roughness maps were resized to 512 px.
