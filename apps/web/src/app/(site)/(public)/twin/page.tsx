@@ -54,7 +54,7 @@ export default async function TwinPage({ searchParams }: Props) {
           <p className="text-sm font-medium text-accent-foreground/70">{chosen.site}</p>
           <h1 className="text-3xl font-bold tracking-tight">Plot {chosen.id}</h1>
         </div>
-        <form method="get" className="flex items-center gap-2">
+        <form method="get" className="flex flex-wrap items-center gap-2">
           <label className="text-sm text-muted-foreground" htmlFor="plot">
             Plot
           </label>

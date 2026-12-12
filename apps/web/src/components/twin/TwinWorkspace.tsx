@@ -615,7 +615,7 @@ export function TwinWorkspace({
             </div>
 
             <div className={cn("contents", playing && "hidden")}>
-              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-lg border bg-background/95 text-sm shadow-sm backdrop-blur">
+              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-lg border bg-background/95 text-xs shadow-sm backdrop-blur sm:text-sm">
                 {VIEWS.map(({ view: v, label }) => (
                   <button
                     key={v}
@@ -626,7 +626,7 @@ export function TwinWorkspace({
                       go(v);
                     }}
                     className={cn(
-                      "px-3 py-1.5 disabled:opacity-50",
+                      "px-2 py-1.5 disabled:opacity-50 sm:px-3",
                       view === v ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                     )}
                   >
@@ -661,7 +661,7 @@ export function TwinWorkspace({
             </div>
 
             {ready && !playing && (
-              <div className="absolute top-14 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1 sm:top-3">
+              <div className="absolute top-14 left-3 flex flex-col items-start gap-1 sm:top-3 sm:left-1/2 sm:-translate-x-1/2 sm:items-center">
                 <div className="flex items-center gap-1 rounded-full bg-black/55 p-1 text-white shadow-lg backdrop-blur">
                   <button
                     type="button"
@@ -1050,9 +1050,10 @@ export function TwinWorkspace({
               <p className="text-sm text-muted-foreground">
                 Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves
                 (a typical form for each species), roots, the trees standing on the map&apos;s
-                mangrove and woodland, the young trees beneath them, the houses and coconut palms
-                standing where the map shows villages and homestead groves, wind, cloud shadows,
-                birds and falling leaves. Sky and textures: Poly Haven, CC0.
+                mangrove and woodland, the young trees beneath them, the trees and coconut palms
+                where the map shows villages and homestead groves, the tong ghor (huts on stilts) in
+                the forest, wind, cloud shadows, birds and falling leaves. Sky and textures: Poly
+                Haven, CC0.
               </p>
               {siteNote !== null && <p className="text-sm text-muted-foreground">{siteNote}</p>}
               <ul className="space-y-1 text-sm text-muted-foreground">
