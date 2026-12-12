@@ -11,3 +11,4 @@ export * from "./platform/feeder.js";
 export * from "./platform/purge.js";
 export * from "./platform/reports.js";
 export * from "./platform/workspace.js";
+export * from "./platform/assistant.js";
