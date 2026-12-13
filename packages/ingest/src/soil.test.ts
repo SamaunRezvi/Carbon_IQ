@@ -6,6 +6,7 @@ import {
   loiFromWeights,
   readSoilRows,
   sampleDate,
+  toSoilFile,
 } from "./soil.js";
 
 // Invented rows used only to test the checks. They are not survey data.
@@ -162,5 +163,22 @@ describe("dropDuplicates and keepMapped", () => {
 describe("loiFromWeights", () => {
   it("is the weight lost as a percentage of the dry weight", () => {
     expect(loiFromWeights({ dryMass: 5, ashMass: 4.5 })).toBeCloseTo(10, 10);
+  });
+});
+
+describe("toSoilFile", () => {
+  it("groups samples by subplot in layer order", () => {
+    const second = row({
+      sample_id: "ET1P2SP3D2",
+      soil_depth_field: "10-30",
+      sample_depth_collected: "15-25",
+      depth_interval: 20,
+      "depth_no.": 2,
+    });
+    const file = toSoilFile(readSoilRows([second, row()], "plantation"));
+    expect(Object.keys(file.plots)).toEqual(["ET1P2SP3"]);
+    expect(file.plots.ET1P2SP3?.map((r) => r[0])).toEqual([1, 2]);
+    expect(file.plots.ET1P2SP3?.[0]).toEqual([1, "2020-01-30", 1.1, 5, 4.5, 10]);
+    expect(file.columns).toHaveLength(file.plots.ET1P2SP3?.[0]?.length ?? 0);
   });
 });

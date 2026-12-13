@@ -238,3 +238,59 @@ export function keepMapped(read: SoilRead, plots: ReadonlySet<string>): SoilRead
 export function loiFromWeights(s: Pick<SoilSample, "dryMass" | "ashMass">): number {
   return (100 * (s.dryMass - s.ashMass)) / s.dryMass;
 }
+
+/** Values of one sample in the exported file, in the order of `SOIL_COLUMNS`. */
+export type SoilRow = readonly [number, string | null, number, number, number, number];
+
+export const SOIL_COLUMNS = [
+  "layer",
+  "sampledAt",
+  "bulkDensity",
+  "dryMass",
+  "ashMass",
+  "loi",
+] as const;
+
+/**
+ * Compact file for the web app and the database seed: per subplot, one row per layer.
+ * The sample id is the subplot code, "D" and the layer number.
+ */
+export interface SoilFile {
+  readonly layers: typeof SOIL_LAYERS;
+  readonly columns: typeof SOIL_COLUMNS;
+  readonly units: Readonly<Record<string, string>>;
+  readonly plots: Readonly<Record<string, readonly SoilRow[]>>;
+  readonly setAside: readonly SoilIssue[];
+  readonly notes: readonly SoilIssue[];
+}
+
+export function toSoilFile(read: SoilRead): SoilFile {
+  const plots: Record<string, SoilRow[]> = {};
+  const sorted = [...read.samples].sort(
+    (a, b) => a.subplot.localeCompare(b.subplot) || a.layer - b.layer,
+  );
+  for (const s of sorted) {
+    (plots[s.subplot] ??= []).push([
+      s.layer,
+      s.sampledAt,
+      s.bulkDensity,
+      s.dryMass,
+      s.ashMass,
+      s.loi,
+    ]);
+  }
+  return {
+    layers: SOIL_LAYERS,
+    columns: SOIL_COLUMNS,
+    units: {
+      depth: "cm",
+      bulkDensity: "g cm-3",
+      dryMass: "g",
+      ashMass: "g",
+      loi: "percent, as published",
+    },
+    plots,
+    setAside: read.setAside,
+    notes: read.notes,
+  };
+}
