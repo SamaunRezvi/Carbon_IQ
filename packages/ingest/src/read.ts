@@ -12,7 +12,8 @@ import {
   type Subplot,
   type Tree,
 } from "./mangrove.js";
-import { MANGROVE_FILES, SAPLING_FILES } from "./sources.js";
+import { dropDuplicates, readSoilRows, type SoilRead } from "./soil.js";
+import { MANGROVE_FILES, SAPLING_FILES, SOIL_FILES } from "./sources.js";
 
 export interface MangroveRead {
   readonly subplots: Subplot[];
@@ -65,4 +66,18 @@ export async function readMangrove(folder: string): Promise<MangroveRead> {
     saplings,
     retrievedAt: new Date(newest).toISOString().slice(0, 10),
   };
+}
+
+/** Read both soil files from `folder`, refusing any file that differs from the published one. */
+export async function readSoil(folder: string): Promise<SoilRead> {
+  const parts: SoilRead[] = [];
+  for (const file of SOIL_FILES) {
+    const path = await verified(folder, file.name, file.md5);
+    parts.push(readSoilRows(rowsToObjects(await readSheet(path)), file.stand));
+  }
+  return dropDuplicates({
+    samples: parts.flatMap((p) => p.samples),
+    setAside: parts.flatMap((p) => p.setAside),
+    notes: parts.flatMap((p) => p.notes),
+  });
 }

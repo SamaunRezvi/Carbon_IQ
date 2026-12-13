@@ -6,7 +6,7 @@ export const MANGROVE_SOURCE = {
   url: "https://doi.org/10.6084/m9.figshare.22226563",
   version: "figshare v1",
   description:
-    "Tree surveys of eight plantation sites (stand ages 10 to 42 years) and a Sundarbans reference site. Tree and sapling files.",
+    "Tree surveys and soil cores of eight plantation sites (stand ages 10 to 42 years) and a Sundarbans reference site. Tree, sapling and soil files.",
 } as const;
 
 export const MANGROVE_FILES = [
@@ -33,3 +33,17 @@ export const STRUCTURE_INDEX = {
   unit: "cm2 m",
   method: "Sum of DBH squared times height over the measured trees in the subplot",
 } as const;
+
+/** Soil cores, five depth layers per subplot. Same Figshare record as the tree files. */
+export const SOIL_FILES = [
+  {
+    name: "plantations_soil_raw_data.xlsx",
+    stand: "plantation",
+    md5: "33cd0f5ff3fdc012c857baf606566e62",
+  },
+  {
+    name: "reference_sites_soil_raw_data.xlsx",
+    stand: "reference",
+    md5: "aefd7ec83d9e3c3d2d4a78712f040c12",
+  },
+] as const;
