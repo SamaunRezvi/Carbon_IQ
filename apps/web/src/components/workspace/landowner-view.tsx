@@ -26,9 +26,13 @@ import { ActionForm } from "./action-form";
 import { AreaField, FieldRow, SelectField, TextField } from "./fields";
 import { Notice, Section } from "./notices";
 import { StateBadge } from "./state-badge";
-import { day, quantityText } from "./tables";
+import { quantityText } from "./tables";
 
 type Text = ReturnType<typeof landownerText>;
+
+/** The date in Bangladesh, so a change made after midnight there is not shown a day early. */
+const dhakaDay = (iso: string): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date(iso));
 
 function Steps({
   t,
@@ -113,7 +117,7 @@ function UnitList({
             <TableCell>
               <Ledger ledger={u.ledger} t={t} />
             </TableCell>
-            <TableCell>{day(u.updatedAt)}</TableCell>
+            <TableCell>{dhakaDay(u.updatedAt)}</TableCell>
           </TableRow>
         ))}
       </TableBody>
