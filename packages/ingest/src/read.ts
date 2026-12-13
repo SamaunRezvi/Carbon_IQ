@@ -8,6 +8,7 @@ import {
   collectTrees,
   excludeMisplaced,
   rowsToObjects,
+  SHEET_ROW,
   type Exclusion,
   type Subplot,
   type Tree,
@@ -26,6 +27,10 @@ export interface MangroveRead {
   /** Date the newest file was saved locally, used as the retrieval date. */
   readonly retrievedAt: string;
 }
+
+/** Rows of a sheet with their row number in the file (the header is row 1), so a stem can be traced. */
+const numbered = (rows: Record<string, unknown>[]): Record<string, unknown>[] =>
+  rows.map((row, i) => ({ ...row, [SHEET_ROW]: i + 2 }));
 
 async function verified(folder: string, name: string, md5: string): Promise<string> {
   const path = join(folder, name);
@@ -46,7 +51,7 @@ export async function readMangrove(folder: string): Promise<MangroveRead> {
   for (const file of MANGROVE_FILES) {
     const path = await verified(folder, file.name, file.md5);
     newest = Math.max(newest, (await stat(path)).mtimeMs);
-    const rows = rowsToObjects(await readSheet(path));
+    const rows = numbered(rowsToObjects(await readSheet(path)));
     sheets.push(...rows);
     all.push(...aggregateSubplots(rows, file.stand));
   }
@@ -56,7 +61,7 @@ export async function readMangrove(folder: string): Promise<MangroveRead> {
   const saplingRows: Record<string, unknown>[] = [];
   for (const file of SAPLING_FILES) {
     const path = await verified(folder, file.name, file.md5);
-    saplingRows.push(...rowsToObjects(await readSheet(path)));
+    saplingRows.push(...numbered(rowsToObjects(await readSheet(path))));
   }
   const saplings = collectSaplings(saplingRows, keep);
   return {

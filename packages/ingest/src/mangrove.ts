@@ -80,12 +80,23 @@ export function aggregateSubplots(rows: readonly Row[], stand: Stand): Subplot[]
   return subplots;
 }
 
+/** Key under which the reader keeps each row's number in its sheet. */
+export const SHEET_ROW = "__sheet_row";
+
+/** Where a stem is in the published sheet: its row (header is row 1) and its number in the field. */
+export interface StemRecord {
+  readonly row: number;
+  readonly fieldNo: number | null;
+}
+
 export interface Tree {
   readonly species: string;
   /** Diameter at breast height in cm. */
   readonly dbh: number;
   /** Height in m. */
   readonly height: number;
+  /** Present when the row number of the sheet is known. */
+  readonly record?: StemRecord;
 }
 
 /** The measured trees of the listed subplots, in sheet order. Unmeasured trees are skipped. */
@@ -96,9 +107,14 @@ export function collectTrees(rows: readonly Row[], keep: ReadonlySet<string>): M
     const dbh = number(row.dbh);
     const height = number(row.height);
     if (id === null || !keep.has(id) || dbh === null || height === null) continue;
+    const sheetRow = number(row[SHEET_ROW]);
+    // The field number is "tree_no." in the tree sheets and "saplings_no." or "sapling_no."
+    // in the sapling sheets.
+    const fieldNo = number(row["tree_no."] ?? row["saplings_no."] ?? row["sapling_no."]);
+    const tree: Tree = { species: text(row.species_name) ?? "Unknown", dbh, height };
     byPlot.set(id, [
       ...(byPlot.get(id) ?? []),
-      { species: text(row.species_name) ?? "Unknown", dbh, height },
+      sheetRow === null ? tree : { ...tree, record: { row: sheetRow, fieldNo } },
     ]);
   }
   return byPlot;

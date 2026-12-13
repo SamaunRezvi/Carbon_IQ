@@ -1,10 +1,13 @@
 import type { Tree } from "./mangrove.js";
 
-type Rows = Readonly<Record<string, readonly (readonly [number, number, number])[]>>;
+type Stem =
+  readonly [number, number, number] | readonly [number, number, number, number, number | null];
+type Rows = Readonly<Record<string, readonly Stem[]>>;
 
 /**
  * Compact file for the plot twin: one species list, then per subplot rows of
- * [species index, dbh cm, height m] for trees and for saplings.
+ * [species index, dbh cm, height m, sheet row, field number] for trees and for saplings.
+ * The last two are left out when the sheet row is not known.
  */
 export interface TreeFile {
   readonly species: readonly string[];
@@ -25,7 +28,12 @@ export function toTreeFile(
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([id, list]) => [
           id,
-          list.map((t) => [index.get(t.species) ?? 0, t.dbh, t.height] as const),
+          list.map((t): Stem => {
+            const s = index.get(t.species) ?? 0;
+            return t.record === undefined
+              ? [s, t.dbh, t.height]
+              : [s, t.dbh, t.height, t.record.row, t.record.fieldNo];
+          }),
         ]),
     );
   return { species, plots: rows(trees), saplings: rows(saplings) };

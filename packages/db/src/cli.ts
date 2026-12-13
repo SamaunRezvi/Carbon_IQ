@@ -19,7 +19,8 @@ interface PlotsFile {
 
 interface TreesFile {
   species: string[];
-  plots: Record<string, [number, number, number][]>;
+  /** [species index, dbh, height], then the sheet row and field number, which are not stored. */
+  plots: Record<string, [number, number, number, ...(number | null)[]][]>;
 }
 
 async function readJson<T>(name: string): Promise<T> {

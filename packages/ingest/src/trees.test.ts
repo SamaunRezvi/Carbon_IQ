@@ -55,3 +55,41 @@ describe("saplings", () => {
     expect(saplings.get("A")).toEqual([{ species: "Sp one", dbh: 3.4, height: 2.6 }]);
   });
 });
+
+describe("stem records", () => {
+  it("keeps the sheet row and the field number of each stem", () => {
+    const trees = collectTrees(
+      [
+        { plot_id: "A", species_name: "Sp one", dbh: 10, height: 5, "tree_no.": 1, __sheet_row: 2 },
+        { plot_id: "A", species_name: "Sp one", dbh: 11, height: 6, __sheet_row: 3 },
+      ],
+      new Set(["A"]),
+    );
+    expect(trees.get("A")?.map((t) => t.record)).toEqual([
+      { row: 2, fieldNo: 1 },
+      { row: 3, fieldNo: null },
+    ]);
+    expect(toTreeFile(trees).plots.A).toEqual([
+      [0, 10, 5, 2, 1],
+      [0, 11, 6, 3, null],
+    ]);
+  });
+
+  it("reads the sapling sheets' own field number columns", () => {
+    const saplings = collectSaplings(
+      [
+        { id: "A", species_name: "Sp one", dbh: 1, ht: 2, "saplings_no.": 4, __sheet_row: 9 },
+        {
+          plot_id: "A",
+          species_name: "Sp one",
+          dbh: 1,
+          height: 2,
+          "sapling_no.": 5,
+          __sheet_row: 7,
+        },
+      ],
+      new Set(["A"]),
+    );
+    expect(saplings.get("A")?.map((t) => t.record?.fieldNo)).toEqual([4, 5]);
+  });
+});
