@@ -55,6 +55,7 @@ export function SoilProfile({
   }
 
   const disagree = soil.layers.some((l) => l.sample !== null && !l.sample.agrees);
+  const { carbon, paper } = soil;
   const range = soil.bulkDensityRange;
   const [low, high] = range;
   const height = y(DEPTH_CM) + 8;
@@ -79,9 +80,32 @@ export function SoilProfile({
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <BasisBadge basis="Measured" /> bulk density, weights, published loss on ignition
+          <BasisBadge basis="Estimated" /> soil organic carbon
           <BasisBadge basis="Drawn" /> the column, to depth scale
         </div>
       </div>
+
+      {carbon.estimated > 0 && (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-md border bg-muted/40 px-4 py-3">
+          <span className="text-sm text-muted-foreground">
+            {carbon.total === null
+              ? `Soil organic carbon in ${String(carbon.estimated)} of 5 layers (${String(carbon.keptDepth)} cm)`
+              : "Soil organic carbon, top 1 m"}
+          </span>
+          <span className="text-2xl font-semibold tabular-nums">
+            {fixed(carbon.total ?? carbon.kept, 1)}
+          </span>
+          <span className="text-sm text-muted-foreground">Mg C ha-1</span>
+          <BasisBadge basis="Estimated" />
+          {carbon.total === null && (
+            <span className="basis-full text-xs text-muted-foreground">
+              No 1 m figure for this plot:{" "}
+              {carbon.impossible > 0 ? "a layer has no estimate" : "a layer is missing"}, and
+              filling it in would be a guess.
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[9rem_minmax(0,1fr)]">
         <figure className="flex flex-col items-center gap-2">
@@ -181,6 +205,8 @@ export function SoilProfile({
                 <TableHead className="text-right">Bulk density (g cm-3)</TableHead>
                 <TableHead className="text-right">Loss on ignition, published (%)</TableHead>
                 <TableHead className="text-right">From the weights (%)</TableHead>
+                <TableHead className="text-right">Organic carbon (%)</TableHead>
+                <TableHead className="text-right">Carbon (Mg C ha-1)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -193,7 +219,7 @@ export function SoilProfile({
                     {l.coredTop}-{l.coredBottom}
                   </TableCell>
                   {l.sample === null ? (
-                    <TableCell colSpan={3} className="text-right text-muted-foreground">
+                    <TableCell colSpan={5} className="text-right text-muted-foreground">
                       No sample kept
                     </TableCell>
                   ) : (
@@ -208,6 +234,28 @@ export function SoilProfile({
                           </span>
                         )}
                       </TableCell>
+                      <TableCell className="text-right">
+                        {l.sample.carbon.percent === null ? (
+                          <span className="text-xs text-amber-700 dark:text-amber-400">
+                            more than the organic matter
+                          </span>
+                        ) : (
+                          fixed(l.sample.carbon.percent, 2)
+                        )}
+                        {l.sample.carbon.floored && (
+                          <span className="ml-1 text-xs text-muted-foreground">counted as 0</span>
+                        )}
+                        {l.sample.carbon.beyondFit && (
+                          <span className="ml-1 text-xs text-muted-foreground">beyond fit</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {l.sample.carbon.stock === null ? (
+                          <span className="text-muted-foreground">no estimate</span>
+                        ) : (
+                          fixed(l.sample.carbon.stock, 1)
+                        )}
+                      </TableCell>
                     </>
                   )}
                 </TableRow>
@@ -216,16 +264,46 @@ export function SoilProfile({
           </Table>
 
           <p className="text-sm text-muted-foreground">
-            Shows what the cores recorded. Does not show soil carbon, roots or below-ground biomass:
-            loss on ignition is not turned into carbon until the source paper&apos;s method has been
-            read. &quot;From the weights&quot; is the weight lost on ignition as a share of the dry
+            Organic carbon comes from the published loss on ignition through {paper.equation} of the
+            source paper as printed, %OC = 0.1109 LOI&sup2; &minus; 0.4383 LOI + 0.3453, which the
+            authors fitted to 100 samples from these plots run on an elemental analyser (R&sup2;
+            0.72). Each layer&apos;s carbon is bulk density times the layer&apos;s depth times
+            organic carbon, summed to 1 m as in the paper. Roots and below-ground biomass are not
+            shown. &quot;From the weights&quot; is the weight lost on ignition as a share of the dry
             weight, worked out here from the two published weights.
           </p>
+          <details className="text-sm text-muted-foreground">
+            <summary className="cursor-pointer">Limits of this estimate</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              <li>
+                The equation was fitted on loss on ignition from {paper.fittedLoi[0]}% to{" "}
+                {paper.fittedLoi[1]}%. Layers above that are marked &quot;beyond fit&quot;: the
+                paper applies the equation to them too, and so does this page.
+              </li>
+              <li>
+                Below about 2.87% the printed equation gives less than zero, so those layers are
+                counted as zero, although the lab measured about 0.5 to 1% carbon at that level.
+              </li>
+              <li>
+                Where the equation gives more carbon than the organic matter itself, which cannot
+                be, the layer gets no estimate.
+              </li>
+              <li>
+                The curve drawn in the paper&apos;s Figure S2 has a constant of{" "}
+                {paper.supplementConstant} instead of 0.3453, which would add about 0.74 percentage
+                points of carbon to every layer. The printed form is used because it reproduces the
+                paper&apos;s own soil stocks.
+              </li>
+            </ul>
+          </details>
           {disagree && (
             <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
               In this plot the published loss on ignition differs from the figure the weights give.
               That is so for most plantation samples, while in the Sundarbans reference file the two
-              always agree. Both are shown and neither is used for carbon.
+              always agree. Carbon uses the published figure: through the equation it gives the
+              paper&apos;s soil carbon for the East coast and the Sundarbans, while the weights give
+              plantation stocks under a fifth of the paper&apos;s. Why the weights differ is not
+              explained in the paper.
             </p>
           )}
           {soil.setAside.length > 0 && (
@@ -247,7 +325,11 @@ export function SoilProfile({
             <a href={source.url} target="_blank" rel="noreferrer" className="underline">
               {source.title}
             </a>
-            , {source.attribution} Soil files.
+            , {source.attribution} Soil files. Method and equation:{" "}
+            <a href={paper.url} target="_blank" rel="noreferrer" className="underline">
+              {paper.citation}
+            </a>
+            , {paper.licence}.
           </p>
         </div>
       </div>
