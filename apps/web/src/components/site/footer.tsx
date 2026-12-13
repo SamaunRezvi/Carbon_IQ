@@ -17,6 +17,11 @@ const RECORDS = [
   { href: "/analytics", label: "Analytics" },
 ] as const;
 
+const LEGAL = [
+  { href: "/privacy", label: "Privacy policy" },
+  { href: "/terms", label: "Terms of service" },
+] as const;
+
 const LINK = "text-sm text-sidebar-foreground/70 hover:text-sidebar-primary";
 const HEAD = "mb-4 text-sm font-semibold uppercase tracking-wide text-sidebar-foreground/90";
 
@@ -73,9 +78,19 @@ export function Footer() {
       </div>
 
       <div className="border-t border-sidebar-border px-4 py-5 text-center text-xs text-sidebar-foreground/60 sm:px-6 lg:px-8">
+        <p className="mb-3 flex justify-center gap-6">
+          {LEGAL.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="underline underline-offset-2 hover:text-sidebar-primary"
+            >
+              {l.label}
+            </Link>
+          ))}
+        </p>
         Survey data: Mohammad Main Uddin and Catherine Lovelock, Figshare 2023, CC BY 4.0. Sky and
-        textures: Poly Haven, CC0. Place photos: Wikimedia Commons, credited on each photo. Design
-        preview, no login yet.
+        textures: Poly Haven, CC0. Place photos: Wikimedia Commons, credited on each photo.
       </div>
     </footer>
   );
