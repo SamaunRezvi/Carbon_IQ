@@ -1,6 +1,7 @@
 import { Leaf } from "lucide-react";
 import { BasisBadge } from "@/components/site/bits";
 import { Card } from "@/components/ui/card";
+import { StandStructure } from "./StandStructure";
 import {
   Table,
   TableBody,
@@ -59,11 +60,14 @@ export function BiomassPanel({
   trees,
   saplings,
   source,
+  onShowColour,
 }: {
   readonly plotId: string;
   readonly trees: readonly TreeInput[];
   readonly saplings: readonly TreeInput[];
   readonly source: { readonly title: string; readonly attribution: string; readonly url: string };
+  /** Turns on the biomass carbon colour in the 3D view. */
+  readonly onShowColour?: (() => void) | undefined;
 }) {
   const plot = plotBiomass(trees, saplings);
   const bySpecies = new Map<string, { stems: number; carbon: number }>();
@@ -112,6 +116,14 @@ export function BiomassPanel({
         <Stand label="Trees" stand={plot.trees} radius={PLOT_RADIUS.tree} />
         <Stand label="Saplings" stand={plot.saplings} radius={PLOT_RADIUS.sapling} />
       </div>
+
+      <StandStructure
+        plotId={plotId}
+        trees={trees}
+        saplings={saplings}
+        source={`${source.title}, ${source.attribution}`}
+        onShowColour={onShowColour}
+      />
 
       {species.length > 0 && (
         <Table>

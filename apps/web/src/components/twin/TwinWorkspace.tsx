@@ -1410,7 +1410,23 @@ export function TwinWorkspace({
       </div>
 
       {!userMade && (
-        <BiomassPanel plotId={plot.id} trees={trees} saplings={saplings} source={source} />
+        <BiomassPanel
+          plotId={plot.id}
+          trees={trees}
+          saplings={saplings}
+          source={source}
+          onShowColour={
+            ready
+              ? () => {
+                  // The colour is off in the evidence view, so leave it, and show the whole stand.
+                  setEvidence(false);
+                  setLayers((l) => ({ ...l, biomass: true }));
+                  go("aerial");
+                  frame.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+              : undefined
+          }
+        />
       )}
 
       {!userMade && (
