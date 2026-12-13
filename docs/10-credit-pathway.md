@@ -59,9 +59,43 @@ Test identities are refused on the main ledger in code (`requireLedgerAccess`).
 
 Under the Article 6.2 guidance (decision 2/CMA.3), a participating Party authorizes mitigation outcomes for international transfer, states whether they are for use towards another Party's NDC or for other international mitigation purposes, defines the first transfer (authorization, issuance, or use or cancellation), and applies a corresponding adjustment. The platform records each of these per unit in `authorization_record` and on the ledger. It does not decide authorization; it keeps the national authority's decision with the unit's evidence.
 
+## Bangladesh's Article 6 arrangements
+
+Read on 2026-12-14 from the documents on the Department of Environment's Article 6 page (doe.gov.bd): the DNA notification of the Ministry of Environment, Forest and Climate Change (memo 22.00.0000.085.24.003.24-148, 27 June 2024), the Article 6 Readiness Roadmap for Bangladesh, the Standardized Crediting Framework (SCF) Program Standard, and the DNA's grid emission factor letter of 23 January 2025. The full text of the national carbon market framework pre-launched in November 2025 is not published there and has not been read.
+
+Who does what under the notification:
+
+| Body                                                                          | Role                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A6 DNA Governing Board (chaired by the Secretary, MoEFCC)                     | Approves Article 6 activities, including other compliance and voluntary market activities; decides on issuance, authorization and transfer of mitigation outcomes and how much to transfer, including corresponding adjustments; approves methodologies and templates.                                          |
+| A6 DNA Technical Committee (chaired by the Director General, DoE)             | Reviews activities and requests and recommends to the Board; assesses the effect of issuance, authorization and transfer on the NDC.                                                                                                                                                                            |
+| A6 DNA Secretariat (Climate Change and International Convention Section, DoE) | Receives project documents and requests, runs completeness checks, issues the host country approval letter and the letter of authorization after Board approval, keeps the registry of projects and mitigation outcomes, lists eligible verifiers, implements corresponding adjustments, reports to the UNFCCC. |
+
+How the platform's roles line up with it:
+
+| Platform role    | Bangladesh counterpart                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Project holder   | Activity Participant                                                                                                |
+| Auditor          | Third-party verifier chosen from the Secretariat's list of approved verifiers                                       |
+| Registry officer | DNA Secretariat, which records listing, issuance and transfers; issuance itself is a Board decision                 |
+| Regulator        | Governing Board (authorization, corresponding adjustment), acting through the Secretariat's letter of authorization |
+
+SCF steps (Program Standard, section 4): listing after a completeness check, monitoring, verification by an approved verifier, issuance approved by the Board, then optionally authorization (request, Technical Committee review against the interim evaluation criteria and the NDC, Board decision) and transfer (checked against the terms of authorization, approved by the Board, entered in the registry). Outcomes that are not authorized may still be used for results-based climate finance without an international transfer. Listing documents, monitoring and verification reports are published on the ministry's website. A stakeholder consultation must be finished before verification and recorded in the monitoring report.
+
+What this means for mangrove units today:
+
+- The SCF covers solar home systems only, with one methodology; the Board may add methodologies later, including ones already approved under the CDM, the Verified Carbon Standard or the Gold Standard (section 5.3). No forestry, mangrove or blue carbon methodology is listed, and the roadmap does not mention land use.
+- The current verifier list covers the energy sector scope only.
+- Under the SCF, only activities starting after 1 January 2021 may be included, with five-year crediting periods renewable twice. The surveyed plantations were already standing when they were surveyed in 2020.
+- No positive or negative list of activity types has been published; the roadmap describes both as options.
+- The notification also covers voluntary carbon market activities, so a voluntary mangrove project in Bangladesh would also need the Board's approval.
+
+The platform keeps the authority's decisions with each unit (above); it does not decide eligibility. The grid emission factor (0.61 tCO2/MWh for 2019-20, 0.62 for 2020-21 and 2021-22, from the First Biennial Update Report 2023) is not used anywhere in the platform yet.
+
 ## What is not possible yet, and why
 
 - Issue. The model's quantity is a stand structure index, not carbon (FR-11). A unit in tCO2e needs a carbon method loaded with its citation: allometric equations, wood densities per species, the carbon fraction and the root to shoot treatment. The `conversion_method` table exists; the parameters will be loaded only after they are checked against the original publications. The plot twin already shows biomass carbon with the equations as the source paper reports them, but that figure is not loaded as a conversion method and cannot issue a unit. Until then units can be proposed, validated, verified and rejected, and issue is refused with the reason shown.
+- Article 6 authorization of a mangrove unit. Bangladesh's crediting framework has no methodology for mangroves yet and admits only activities started after 1 January 2021 (see Bangladesh's Article 6 arrangements). This needs a decision by the A6 DNA Governing Board, not code.
 - Real accounts. Identity comes from one function, `currentActor`. Today it returns a test identity where those are switched on, and nobody elsewhere, so production is read only. Sign-in replaces the inside of that function.
 
 ## Exports (FR-27)
