@@ -36,7 +36,9 @@ import { database } from "@/lib/server/db";
 import { currentActor } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
 import type { Locale } from "@/lib/i18n";
+import { ROLE_NAME } from "@/lib/messages/account";
 import { landownerText, plainError } from "@/lib/messages/landowner";
+import { tx } from "@/lib/messages/workspace";
 
 const fail = (message: string): ActionState => ({ ok: false, message });
 
@@ -159,7 +161,8 @@ export async function revalidateUnitAction(role: string, _s: ActionState, form: 
 // ---------- Auditor ----------
 
 export async function fieldCheckAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const { id } = await recordFieldCheck(db, actor, {
       plotCode: text(form, "plot"),
       value: num(form, "value"),
@@ -168,80 +171,97 @@ export async function fieldCheckAction(role: string, _s: ActionState, form: Form
       notes: text(form, "notes"),
       trees: [],
     });
-    return `Field check ${id} recorded.`;
+    return tr("Field check {id} recorded.", { id });
   });
 }
 
 export async function verifyUnitAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     await verifyUnit(db, actor, {
       unitCode: text(form, "unit"),
       fieldCheckId: text(form, "check"),
     });
-    return "Unit verified.";
+    return tr("Unit verified.");
   });
 }
 
 export async function rejectUnitAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     await rejectUnit(db, actor, { unitCode: text(form, "unit"), reason: text(form, "reason") });
-    return "Unit rejected.";
+    return tr("Unit rejected.");
   });
 }
 
 export async function recalibrateAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const r = await recalibrateSite(db, actor, text(form, "site"));
     const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
-    return `${r.site}: share withheld ${pct(r.before.haircut)} before, ${pct(r.after.haircut)} after, from ${String(r.after.plots)} measured plots.`;
+    return tr(
+      "{site}: share withheld {before} before, {after} after, from {plots} measured plots.",
+      {
+        site: r.site,
+        before: pct(r.before.haircut),
+        after: pct(r.after.haircut),
+        plots: r.after.plots,
+      },
+    );
   });
 }
 
 export async function acknowledgeAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     await acknowledgeAlert(db, actor, text(form, "alert"), text(form, "note"));
-    return "Alert closed.";
+    return tr("Alert closed.");
   });
 }
 
 export async function judgeAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const verdict = text(form, "verdict") === "disputed" ? "disputed" : "verified";
     await judgeMessage(db, actor, text(form, "message"), verdict);
-    return `Message marked ${verdict}.`;
+    return verdict === "disputed" ? tr("Message marked disputed.") : tr("Message marked verified.");
   });
 }
 
 // ---------- Registry, regulator, buyer ----------
 
 export async function issueAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     await issueUnit(db, actor, text(form, "unit"));
-    return "Unit issued.";
+    return tr("Unit issued.");
   });
 }
 
 export async function retireAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     await retireUnit(db, actor, {
       unitCode: text(form, "unit"),
       beneficiary: text(form, "beneficiary"),
     });
-    return "Unit retired.";
+    return tr("Unit retired.");
   });
 }
 
 export async function sealAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const batch = await sealLedger(db, actor, text(form, "ledger") === "main" ? "main" : "sandbox");
     return batch === null
-      ? "No open entries to seal."
-      : `Sealed ${String(batch.entries)} entries in batch ${batch.id}.`;
+      ? tr("No open entries to seal.")
+      : tr("Sealed {count} entries in batch {id}.", { count: batch.entries, id: batch.id });
   });
 }
 
 export async function authorizeAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const use = text(form, "useType");
     const first = text(form, "firstTransfer");
     await authorizeUnit(db, actor, {
@@ -253,7 +273,7 @@ export async function authorizeAction(role: string, _s: ActionState, form: FormD
         first === "issuance" || first === "use_or_cancellation" ? first : "authorization",
       correspondingAdjustment: text(form, "adjustment"),
     });
-    return "Authorization recorded.";
+    return tr("Authorization recorded.");
   });
 }
 
@@ -263,25 +283,31 @@ const rolesFrom = (form: FormData): Role[] =>
   form.getAll("roles").filter((r): r is Role => typeof r === "string" && isRole(r));
 
 export async function createUserAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const user = await createUser(db, actor, {
       email: text(form, "email"),
       name: text(form, "name"),
       roles: rolesFrom(form),
     });
-    return `Account for ${user.name} created.`;
+    return tr("Account for {name} created.", { name: user.name });
   });
 }
 
 export async function issuePasswordAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const { password } = await issueTemporaryPassword(db, actor, text(form, "user"));
-    return `Temporary password: ${password}  Give it to the person in private. It works once to sign in, and they must choose their own password straight away. It is not shown again.`;
+    return tr(
+      "Temporary password: {password}  Give it to the person in private. It works once to sign in, and they must choose their own password straight away. It is not shown again.",
+      { password },
+    );
   });
 }
 
 export async function decideAccessAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const decision = text(form, "decision") === "approved" ? "approved" : "rejected";
     const saved = await decideAccess(
       db,
@@ -291,28 +317,34 @@ export async function decideAccessAction(role: string, _s: ActionState, form: Fo
       text(form, "reason"),
     );
     return decision === "approved"
-      ? `${saved.name} can now act as ${saved.role}.`
-      : `Request from ${saved.name} refused.`;
+      ? tr("{name} can now act as {role}.", {
+          name: saved.name,
+          role: ROLE_NAME[locale][saved.role],
+        })
+      : tr("Request from {name} refused.", { name: saved.name });
   });
 }
 
 export async function setRolesAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const user = await setRoles(db, actor, text(form, "user"), rolesFrom(form));
-    return `Roles for ${user.name} saved.`;
+    return tr("Roles for {name} saved.", { name: user.name });
   });
 }
 
 export async function setDisabledAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const disable = text(form, "disable") === "true";
     await setDisabled(db, actor, text(form, "user"), disable);
-    return disable ? "Account disabled." : "Account enabled.";
+    return disable ? tr("Account disabled.") : tr("Account enabled.");
   });
 }
 
 export async function registerDeviceAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const plot = text(form, "plot");
     await registerDevice(db, actor, {
       id: text(form, "id"),
@@ -323,12 +355,13 @@ export async function registerDeviceAction(role: string, _s: ActionState, form: 
       variables: list(form, "variables"),
       origin: "device",
     });
-    return "Device registered.";
+    return tr("Device registered.");
   });
 }
 
 export async function addStationAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     const id = text(form, "id");
     await createStation(db, actor, {
       id,
@@ -345,12 +378,13 @@ export async function addStationAction(role: string, _s: ActionState, form: Form
       stepMinutes: 15,
       seed: now % 2147483647,
     });
-    return `Station ${id} added with ${String(planned)} messages planned.`;
+    return tr("Station {id} added with {count} messages planned.", { id, count: planned });
   });
 }
 
 export async function calibrationAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     await addCalibration(db, actor, {
       deviceId: text(form, "device"),
       variable: text(form, "variable"),
@@ -361,22 +395,28 @@ export async function calibrationAction(role: string, _s: ActionState, form: For
       performedAt: new Date(text(form, "performedAt")).toISOString(),
       validUntil: new Date(text(form, "validUntil")).toISOString(),
     });
-    return "Calibration recorded.";
+    return tr("Calibration recorded.");
   });
 }
 
 export async function retireDeviceAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     await retireDevice(db, actor, text(form, "device"));
-    return "Device retired.";
+    return tr("Device retired.");
   });
 }
 
 export async function purgeAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
     if (text(form, "confirm") !== "DELETE")
-      throw new DomainError("INVALID_INPUT", "Type DELETE to confirm.");
+      throw new DomainError("INVALID_INPUT", tr("Type DELETE to confirm."));
     const c = await purgeSimulated(db, actor);
-    return `Removed ${String(c.devices)} stations, ${String(c.messages)} messages and ${String(c.sandboxUnits)} sandbox units.`;
+    return tr("Removed {devices} stations, {messages} messages and {units} sandbox units.", {
+      devices: c.devices,
+      messages: c.messages,
+      units: c.sandboxUnits,
+    });
   });
 }

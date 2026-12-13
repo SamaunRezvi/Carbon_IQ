@@ -22,6 +22,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { read } from "@/lib/server/db";
+import { tx, type Tr } from "@/lib/messages/workspace";
+import { requestLocale } from "@/lib/server/locale";
+
 import { currentActor } from "@/lib/server/identity";
 import { isRole } from "@/lib/site-roles";
 import { acknowledgeAction, judgeAction } from "../actions";
@@ -32,31 +35,33 @@ interface Props {
   readonly params: Promise<{ role: string }>;
 }
 
-const REASON: Record<string, string> = {
-  malformed: "Malformed",
-  unknown_device: "Unknown station",
-  retired_device: "Retired station",
-  bad_signature: "Signature did not match",
-  duplicate: "Duplicate message",
-  replayed_sequence: "Sequence reused",
-  out_of_order: "Out of order",
-  future_timestamp: "Timed in the future",
-  backdated: "Older than the backlog window",
-  unknown_variable: "Variable not on the station",
-  wrong_unit: "Wrong unit",
-  out_of_range: "Physically impossible value",
-};
+const reasons = (tr: Tr): Record<string, string> => ({
+  malformed: tr("Malformed"),
+  unknown_device: tr("Unknown station"),
+  retired_device: tr("Retired station"),
+  bad_signature: tr("Signature did not match"),
+  duplicate: tr("Duplicate message"),
+  replayed_sequence: tr("Sequence reused"),
+  out_of_order: tr("Out of order"),
+  future_timestamp: tr("Timed in the future"),
+  backdated: tr("Older than the backlog window"),
+  unknown_variable: tr("Variable not on the station"),
+  wrong_unit: tr("Wrong unit"),
+  out_of_range: tr("Physically impossible value"),
+});
 
 /** A small line of the last two days. Flagged readings are drawn as dots. */
 function Trace({
   points,
   unit,
+  tr,
 }: {
+  readonly tr: Tr;
   readonly points: readonly SeriesPoint[];
   readonly unit: string;
 }) {
   if (points.length < 2)
-    return <p className="text-xs text-muted-foreground">Not enough readings yet.</p>;
+    return <p className="text-xs text-muted-foreground">{tr("Not enough readings yet.")}</p>;
   const w = 320;
   const h = 64;
   const values = points.map((p) => p.value);
@@ -73,7 +78,11 @@ function Trace({
         viewBox={`0 0 ${String(w)} ${String(h)}`}
         className="h-16 w-full max-w-sm"
         role="img"
-        aria-label={`Readings from ${fmt(min, 2)} to ${fmt(max, 2)} ${unit}`}
+        aria-label={tr("Readings from {min} to {max} {unit}", {
+          min: fmt(min, 2),
+          max: fmt(max, 2),
+          unit,
+        })}
       >
         <polyline
           fill="none"
@@ -89,7 +98,7 @@ function Trace({
           ))}
       </svg>
       <figcaption className="text-xs text-muted-foreground">
-        {fmt(min, 2)} to {fmt(max, 2)} {unit}, last 48 hours
+        {tr("{min} to {max} {unit}, last 48 hours", { min: fmt(min, 2), max: fmt(max, 2), unit })}
       </figcaption>
     </figure>
   );
@@ -98,6 +107,8 @@ function Trace({
 export default async function ReadingsPage({ params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
+  const tr = tx(await requestLocale());
+  const reason = reasons(tr);
   const outcome = await read(async (db) => {
     const devices = await listDevices(db);
     const traces = await Promise.all(
@@ -122,32 +133,42 @@ export default async function ReadingsPage({ params }: Props) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight">Stations and readings</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{tr("Stations and readings")}</h1>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatsCard label="Messages accepted" value={fmt(summary.accepted)} icon={Activity} />
-        <StatsCard label="Flagged for review" value={fmt(summary.flagged)} icon={AlertTriangle} />
-        <StatsCard label="Verified by an auditor" value={fmt(summary.verified)} icon={BadgeCheck} />
-        <StatsCard label="Refused at the door" value={fmt(rejected)} icon={Ban} />
+        <StatsCard label={tr("Messages accepted")} value={fmt(summary.accepted)} icon={Activity} />
+        <StatsCard
+          label={tr("Flagged for review")}
+          value={fmt(summary.flagged)}
+          icon={AlertTriangle}
+        />
+        <StatsCard
+          label={tr("Verified by an auditor")}
+          value={fmt(summary.verified)}
+          icon={BadgeCheck}
+        />
+        <StatsCard label={tr("Refused at the door")} value={fmt(rejected)} icon={Ban} />
       </div>
       <Section
-        title="Stations"
-        note="Each station signs every message with its own key. A message is refused if the signature, sequence or time does not hold, and flagged if a value jumps, sticks or lacks a valid calibration."
+        title={tr("Stations")}
+        note={tr(
+          "Each station signs every message with its own key. A message is refused if the signature, sequence or time does not hold, and flagged if a value jumps, sticks or lacks a valid calibration.",
+        )}
       >
         {devices.length === 0 ? (
-          <EmptyState title="No station registered">
-            An administrator registers stations with their public keys.
+          <EmptyState title={tr("No station registered")}>
+            {tr("An administrator registers stations with their public keys.")}
           </EmptyState>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Station</TableHead>
-                <TableHead>Where</TableHead>
-                <TableHead className="text-right">Messages</TableHead>
-                <TableHead className="text-right">Flagged</TableHead>
-                <TableHead>Last reading</TableHead>
-                <TableHead>Calibrated until</TableHead>
-                <TableHead>Trace</TableHead>
+                <TableHead>{tr("Station")}</TableHead>
+                <TableHead>{tr("Where")}</TableHead>
+                <TableHead className="text-right">{tr("Messages")}</TableHead>
+                <TableHead className="text-right">{tr("Flagged")}</TableHead>
+                <TableHead>{tr("Last reading")}</TableHead>
+                <TableHead>{tr("Calibrated until")}</TableHead>
+                <TableHead>{tr("Trace")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -160,7 +181,7 @@ export default async function ReadingsPage({ params }: Props) {
                       <br />
                       <span className="text-muted-foreground">
                         {d.label}
-                        {d.retired ? ", retired" : ""}
+                        {d.retired ? tr(", retired") : ""}
                       </span>
                     </TableCell>
                     <TableCell>
@@ -170,11 +191,13 @@ export default async function ReadingsPage({ params }: Props) {
                     <TableCell className="text-right">{fmt(d.messages)}</TableCell>
                     <TableCell className="text-right">{fmt(d.flagged)}</TableCell>
                     <TableCell>
-                      {d.lastSeen === null ? "Never" : d.lastSeen.replace("T", " ").slice(0, 16)}
+                      {d.lastSeen === null
+                        ? tr("Never")
+                        : d.lastSeen.replace("T", " ").slice(0, 16)}
                     </TableCell>
                     <TableCell>
                       {d.calibrationValidUntil === null
-                        ? "No record"
+                        ? tr("No record")
                         : day(d.calibrationValidUntil)}
                     </TableCell>
                     <TableCell className="min-w-64">
@@ -184,6 +207,7 @@ export default async function ReadingsPage({ params }: Props) {
                             {VARIABLES[trace.variable]?.label ?? trace.variable}
                           </p>
                           <Trace
+                            tr={tr}
                             points={trace.points}
                             unit={VARIABLES[trace.variable]?.unit ?? ""}
                           />
@@ -198,36 +222,40 @@ export default async function ReadingsPage({ params }: Props) {
         )}
       </Section>
       <Section
-        title="Refused messages"
-        note="Integrity failures are never stored as readings. They are counted here by reason."
+        title={tr("Refused messages")}
+        note={tr(
+          "Integrity failures are never stored as readings. They are counted here by reason.",
+        )}
       >
         {summary.rejected.length === 0 ? (
-          <p className="text-sm text-muted-foreground">None.</p>
+          <p className="text-sm text-muted-foreground">{tr("None.")}</p>
         ) : (
           <ul className="grid gap-1 text-sm sm:grid-cols-2">
             {summary.rejected.map((r) => (
               <li key={r.reason}>
-                {REASON[r.reason] ?? r.reason}: <b>{fmt(r.count)}</b>
+                {reason[r.reason] ?? r.reason}: <b>{fmt(r.count)}</b>
               </li>
             ))}
           </ul>
         )}
       </Section>
       <Section
-        title="Open alerts"
-        note="Critical alerts on a plot's stations stop its units from passing validation until they are closed."
+        title={tr("Open alerts")}
+        note={tr(
+          "Critical alerts on a plot's stations stop its units from passing validation until they are closed.",
+        )}
       >
         {alerts.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No open alerts.</p>
+          <p className="text-sm text-muted-foreground">{tr("No open alerts.")}</p>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Alert</TableHead>
-                <TableHead>Station</TableHead>
-                <TableHead>Severity</TableHead>
-                <TableHead>What</TableHead>
-                <TableHead>Raised</TableHead>
+                <TableHead>{tr("Alert")}</TableHead>
+                <TableHead>{tr("Station")}</TableHead>
+                <TableHead>{tr("Severity")}</TableHead>
+                <TableHead>{tr("What")}</TableHead>
+                <TableHead>{tr("Raised")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -235,7 +263,9 @@ export default async function ReadingsPage({ params }: Props) {
                 <TableRow key={a.id}>
                   <TableCell className="font-mono">#{a.id}</TableCell>
                   <TableCell className="font-mono">{a.deviceId}</TableCell>
-                  <TableCell>{a.severity}</TableCell>
+                  <TableCell>
+                    {{ critical: tr("critical"), warning: tr("warning") }[a.severity] ?? a.severity}
+                  </TableCell>
                   <TableCell className="whitespace-normal">
                     {a.kind.replaceAll("_", " ")}: {a.detail}
                   </TableCell>
@@ -246,31 +276,41 @@ export default async function ReadingsPage({ params }: Props) {
           </Table>
         )}
         {canAck && alerts.length > 0 && (
-          <ActionForm action={acknowledgeAction.bind(null, role)} submit="Close alert">
+          <ActionForm
+            working={tr("Saving")}
+            action={acknowledgeAction.bind(null, role)}
+            submit={tr("Close alert")}
+          >
             <FieldRow>
               <SelectField
                 name="alert"
-                label="Alert"
+                label={tr("Alert")}
                 options={alerts.map((a) => ({
                   value: a.id,
                   label: `#${a.id} ${a.deviceId} ${a.kind}`,
                 }))}
               />
-              <TextField name="note" label="What was checked" />
+              <TextField name="note" label={tr("What was checked")} />
             </FieldRow>
           </ActionForm>
         )}
       </Section>
       {canJudge && alerts.some((a) => a.messageId !== null) && (
         <Section
-          title="Verify a message"
-          note="After a site visit, mark a message as verified against your own reading, or disputed."
+          title={tr("Verify a message")}
+          note={tr(
+            "After a site visit, mark a message as verified against your own reading, or disputed.",
+          )}
         >
-          <ActionForm action={judgeAction.bind(null, role)} submit="Save verdict">
+          <ActionForm
+            working={tr("Saving")}
+            action={judgeAction.bind(null, role)}
+            submit={tr("Save verdict")}
+          >
             <FieldRow>
               <SelectField
                 name="message"
-                label="Flagged message"
+                label={tr("Flagged message")}
                 options={[
                   ...new Map(
                     alerts
@@ -279,7 +319,10 @@ export default async function ReadingsPage({ params }: Props) {
                         a.messageId ?? "",
                         {
                           value: a.messageId ?? "",
-                          label: `Message ${a.messageId ?? ""} from ${a.deviceId}`,
+                          label: tr("Message {id} from {device}", {
+                            id: a.messageId ?? "",
+                            device: a.deviceId,
+                          }),
                         },
                       ]),
                   ).values(),
@@ -287,10 +330,10 @@ export default async function ReadingsPage({ params }: Props) {
               />
               <SelectField
                 name="verdict"
-                label="Verdict"
+                label={tr("Verdict")}
                 options={[
-                  { value: "verified", label: "Verified" },
-                  { value: "disputed", label: "Disputed" },
+                  { value: "verified", label: tr("Verified") },
+                  { value: "disputed", label: tr("Disputed") },
                 ]}
               />
             </FieldRow>
@@ -298,7 +341,7 @@ export default async function ReadingsPage({ params }: Props) {
         </Section>
       )}
       {actor === null && (
-        <Notice>Alerts are closed by a signed-in auditor or administrator.</Notice>
+        <Notice>{tr("Alerts are closed by a signed-in auditor or administrator.")}</Notice>
       )}
     </div>
   );

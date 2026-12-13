@@ -9,6 +9,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { Locale } from "@/lib/i18n";
+import { tx } from "@/lib/messages/workspace";
 import { LedgerBadge, StateBadge } from "./state-badge";
 
 export const fmt = (v: number, digits = 0): string =>
@@ -24,22 +26,25 @@ export function UnitTable({
   units,
   role,
   empty,
+  locale = "en",
 }: {
+  readonly locale?: Locale;
   readonly units: readonly UnitSummary[];
   readonly role: string;
   readonly empty: string;
 }) {
-  if (units.length === 0) return <EmptyState title="No units">{empty}</EmptyState>;
+  const tr = tx(locale);
+  if (units.length === 0) return <EmptyState title={tr("No units")}>{empty}</EmptyState>;
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Unit</TableHead>
-          <TableHead>Plot</TableHead>
-          <TableHead>State</TableHead>
-          <TableHead className="text-right">Quantity</TableHead>
-          <TableHead>Ledger</TableHead>
-          <TableHead>Updated</TableHead>
+          <TableHead>{tr("Unit")}</TableHead>
+          <TableHead>{tr("Plot")}</TableHead>
+          <TableHead>{tr("State")}</TableHead>
+          <TableHead className="text-right">{tr("Quantity")}</TableHead>
+          <TableHead>{tr("Ledger")}</TableHead>
+          <TableHead>{tr("Updated")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -58,11 +63,11 @@ export function UnitTable({
               <span className="text-muted-foreground">{u.site}</span>
             </TableCell>
             <TableCell>
-              <StateBadge state={u.state} />
+              <StateBadge state={u.state} locale={locale} />
             </TableCell>
             <TableCell className="text-right">{quantityText(u)}</TableCell>
             <TableCell>
-              <LedgerBadge ledger={u.ledger} />
+              <LedgerBadge ledger={u.ledger} locale={locale} />
             </TableCell>
             <TableCell>{day(u.updatedAt)}</TableCell>
           </TableRow>

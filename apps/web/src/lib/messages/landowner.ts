@@ -1,4 +1,5 @@
 import type { UnitStatus } from "@carbon-iq/core";
+import { BN_WORDS } from "./workspace-bn";
 import type { Locale } from "@/lib/i18n";
 
 /** Words for the landowner workspace, in plain Bangla and English. */
@@ -364,6 +365,8 @@ export function plainError(locale: Locale, code: string, message: string): strin
         if (m !== null) return (text as (m: RegExpMatchArray) => string)(m);
       }
     }
+    const known = BN_WORDS[message];
+    if (known !== undefined) return known;
     const byCode = BY_CODE_BN[code];
     if (byCode !== undefined) return byCode;
     return `${BN.fallback} (${message})`;

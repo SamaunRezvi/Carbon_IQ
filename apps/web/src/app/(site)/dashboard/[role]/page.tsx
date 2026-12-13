@@ -26,6 +26,8 @@ import { percent, report, whole } from "@/lib/estimates";
 import { read } from "@/lib/server/db";
 import { currentActor } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
+import { roleName } from "@/lib/messages/shell";
+import { tx, type Tr } from "@/lib/messages/workspace";
 import { landownerText } from "@/lib/messages/landowner";
 import { sessionAccount } from "@/lib/server/session";
 import { isRole, ROLES, type RoleKey } from "@/lib/site-roles";
@@ -36,7 +38,7 @@ interface Props {
   readonly params: Promise<{ role: string }>;
 }
 
-function SiteTable({ sort }: { readonly sort: "coverage" | "name" }) {
+function SiteTable({ sort, tr }: { readonly sort: "coverage" | "name"; readonly tr: Tr }) {
   const rows = [...report.sites].sort((a, b) =>
     sort === "coverage" ? a.coverage - b.coverage : a.site.localeCompare(b.site),
   );
@@ -44,11 +46,11 @@ function SiteTable({ sort }: { readonly sort: "coverage" | "name" }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Site</TableHead>
-          <TableHead className="text-right">Plots</TableHead>
-          <TableHead className="text-right">Bound held</TableHead>
-          <TableHead className="text-right">Typical haircut</TableHead>
-          <TableHead>Basis</TableHead>
+          <TableHead>{tr("Site")}</TableHead>
+          <TableHead className="text-right">{tr("Plots")}</TableHead>
+          <TableHead className="text-right">{tr("Bound held")}</TableHead>
+          <TableHead className="text-right">{tr("Typical haircut")}</TableHead>
+          <TableHead>{tr("Basis")}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -68,7 +70,7 @@ function SiteTable({ sort }: { readonly sort: "coverage" | "name" }) {
   );
 }
 
-function Largest() {
+function Largest({ tr }: { readonly tr: Tr }) {
   const bySite = new Map<string, (typeof report.plots)[number]>();
   for (const p of [...report.plots].sort((a, b) => b.point - b.lower - (a.point - a.lower))) {
     if (!bySite.has(p.site)) bySite.set(p.site, p);
@@ -86,36 +88,49 @@ function Largest() {
             </Link>{" "}
             <span className="text-muted-foreground">{p.site}</span>
           </p>
-          <Split estimate={p.point} lower={p.lower} label={`Plot ${p.id}`} />
+          <Split
+            estimate={p.point}
+            lower={p.lower}
+            label={tr("Plot {id}", { id: p.id })}
+            keptAs={tr("creditable")}
+            withheldAs={tr("withheld")}
+          />
         </div>
       ))}
     </div>
   );
 }
 
-function Assistant({ question }: { readonly question: string }) {
+function Assistant({ question, tr }: { readonly question: string; readonly tr: Tr }) {
   const answer = ask(question, evidence);
   return (
     <Section
-      title="Assistant"
-      note="Every answer is a read-only lookup with a citation. It cannot issue, change or retire anything."
+      title={tr("Assistant")}
+      note={tr(
+        "Every answer is a read-only lookup with a citation. It cannot issue, change or retire anything.",
+      )}
     >
       <div className="space-y-2 rounded-lg bg-sidebar p-4 text-sidebar-foreground">
         <p className="text-sm font-medium text-sidebar-primary">{question}</p>
         <p>{answer.text}</p>
         <p className="text-xs text-sidebar-foreground/70">
-          {answer.citations.length > 0 ? `Cited: ${answer.citations.join(", ")}. ` : ""}
-          Rule-based answer, no language model connected yet.
+          {answer.citations.length > 0
+            ? tr("Cited: {list}.", { list: answer.citations.join(", ") }) + " "
+            : ""}
+          {tr("Rule-based answer, no language model connected yet. Answers are in English.")}
         </p>
       </div>
       <Button variant="outline" asChild className="w-fit">
-        <Link href={`/assistant?q=${encodeURIComponent(question)}`}>Ask your own question</Link>
+        <Link href={`/assistant?q=${encodeURIComponent(question)}`}>
+          {tr("Ask your own question")}
+        </Link>
       </Button>
     </Section>
   );
 }
 
 async function Body({ role }: { readonly role: RoleKey }) {
+  const tr = tx(await requestLocale());
   const outcome = await read(async (db) => ({ db, actor: await currentActor(db, role) }));
   const locale = await requestLocale();
   const signedIn = (await sessionAccount()) !== null;
@@ -143,34 +158,45 @@ async function Body({ role }: { readonly role: RoleKey }) {
 
   return (
     <>
-      {readOnly && <ReadOnlyNotice role={ROLES[role].label} signedIn={signedIn} />}
+      {readOnly && (
+        <ReadOnlyNotice role={roleName(locale, role, ROLES[role].label)} signedIn={signedIn} />
+      )}
       {role === "auditor" && (
         <div className="grid gap-6 xl:grid-cols-2">
           <Section
-            title="Review queue"
-            note={`Sites where the lower bound held for fewer than nine plots in ten when the site was left out of the model (${String(weak)} sites). Start here.`}
+            title={tr("Review queue")}
+            note={tr(
+              "Sites where the lower bound held for fewer than nine plots in ten when the site was left out of the model ({count} sites). Start here.",
+              { count: weak },
+            )}
           >
-            <SiteTable sort="coverage" />
+            <SiteTable tr={tr} sort="coverage" />
           </Section>
           <Section
-            title="Largest withheld"
-            note="Plots with the biggest gap between the estimate and what a credit could use."
+            title={tr("Largest withheld")}
+            note={tr(
+              "Plots with the biggest gap between the estimate and what a credit could use.",
+            )}
           >
-            <Largest />
+            <Largest tr={tr} />
           </Section>
         </div>
       )}
       {role === "regulator" && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatsCard label="Sites" value={String(report.overall.sites)} icon={MapIcon} />
+          <StatsCard label={tr("Sites")} value={String(report.overall.sites)} icon={MapIcon} />
           <StatsCard
-            label="Plots with a bound"
+            label={tr("Plots with a bound")}
             value={whole(report.overall.plots)}
             icon={Calculator}
           />
-          <StatsCard label="Bound held" value={percent(report.overall.coverage)} icon={Percent} />
           <StatsCard
-            label="Typical haircut"
+            label={tr("Bound held")}
+            value={percent(report.overall.coverage)}
+            icon={Percent}
+          />
+          <StatsCard
+            label={tr("Typical haircut")}
             value={percent(report.overall.medianHaircut)}
             icon={Percent}
           />
@@ -178,16 +204,18 @@ async function Body({ role }: { readonly role: RoleKey }) {
       )}
       {work}
       {role === "regulator" && (
-        <Section title="Reliability by site">
-          <SiteTable sort="name" />
+        <Section title={tr("Reliability by site")}>
+          <SiteTable tr={tr} sort="name" />
         </Section>
       )}
       {role === "buyer" && (
         <Section
-          title="Where units could come from"
-          note="Surveyed sites with a modelled bound. These are plots, not units, and none is for sale."
+          title={tr("Where units could come from")}
+          note={tr(
+            "Surveyed sites with a modelled bound. These are plots, not units, and none is for sale.",
+          )}
         >
-          <SiteTable sort="name" />
+          <SiteTable tr={tr} sort="name" />
         </Section>
       )}
       {role === "landowner" && (
@@ -212,9 +240,10 @@ export default async function RoleDashboard({ params }: Props) {
   const config = ROLES[role];
   const locale = await requestLocale();
   const t = landownerText(locale);
+  const tr = tx(locale);
 
   return (
-    <div lang={role === "landowner" ? locale : undefined} className="space-y-6">
+    <div lang={locale} className="space-y-6">
       {role === "landowner" ? (
         <div className="space-y-2">
           <h1 className="text-2xl font-bold tracking-tight">{t.title}</h1>
@@ -222,16 +251,18 @@ export default async function RoleDashboard({ params }: Props) {
         </div>
       ) : (
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight">{config.label}</h1>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {roleName(locale, role, config.label)}
+          </h1>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <BasisBadge basis="Measured" /> survey
-            <BasisBadge basis="Estimated" /> model
-            <BasisBadge basis="Simulated" /> simulator only
+            <BasisBadge basis="Measured" /> {tr("survey")}
+            <BasisBadge basis="Estimated" /> {tr("model")}
+            <BasisBadge basis="Simulated" /> {tr("simulator only")}
           </p>
         </div>
       )}
       <Body role={role} />
-      {role !== "landowner" && <Assistant question={config.question} />}
+      {role !== "landowner" && <Assistant tr={tr} question={config.question} />}
     </div>
   );
 }

@@ -37,6 +37,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { report } from "@/lib/estimates";
+import { ROLE_NAME } from "@/lib/messages/account";
+import { tx } from "@/lib/messages/workspace";
+import { requestLocale } from "@/lib/server/locale";
 import { ActionForm } from "./action-form";
 import { AreaField, FieldRow, SelectField, TextField } from "./fields";
 import { Notice, Section } from "./notices";
@@ -54,6 +57,8 @@ export async function AuditorWork({
   readonly db: Db;
   readonly actor: Actor | null;
 }) {
+  const locale = await requestLocale();
+  const tr = tx(locale);
   const [validated, checks, recals, sites, stats] = await Promise.all([
     listUnits(db, { state: "validated" }),
     listFieldChecks(db),
@@ -68,89 +73,114 @@ export async function AuditorWork({
   );
   const checkOptions = checks
     .filter((c) => c.unitCode === null)
-    .map((c) => ({ value: c.id, label: `#${c.id} ${c.plotCode} measured ${day(c.measuredOn)}` }));
+    .map((c) => ({
+      value: c.id,
+      label: tr("#{id} {plot} measured {date}", {
+        id: c.id,
+        plot: c.plotCode,
+        date: day(c.measuredOn),
+      }),
+    }));
   const canAct = actor !== null;
   return (
     <>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatsCard
-          label="Waiting for verification"
+          label={tr("Waiting for verification")}
           value={String(validated.length)}
           icon={BadgeCheck}
         />
         <StatsCard
-          label="Field checks recorded"
+          label={tr("Field checks recorded")}
           value={String(stats.fieldChecks)}
           icon={ClipboardList}
         />
-        <StatsCard label="Open station alerts" value={String(stats.openAlerts)} icon={Cpu} />
+        <StatsCard label={tr("Open station alerts")} value={String(stats.openAlerts)} icon={Cpu} />
         <StatsCard
-          label="Last recalibration"
-          value={stats.lastRecalibration === null ? "None" : day(stats.lastRecalibration)}
+          label={tr("Last recalibration")}
+          value={stats.lastRecalibration === null ? tr("None") : day(stats.lastRecalibration)}
           icon={ShieldCheck}
         />
       </div>
       <Section
-        title="Units waiting for verification"
-        note="Verify a unit against your own field check of its plot. The person who verifies cannot issue."
+        title={tr("Units waiting for verification")}
+        note={tr(
+          "Verify a unit against your own field check of its plot. The person who verifies cannot issue.",
+        )}
       >
         <UnitTable
+          locale={locale}
           units={validated}
           role="auditor"
-          empty="Nothing is waiting. Validated units appear here."
+          empty={tr("Nothing is waiting. Validated units appear here.")}
         />
         {canAct && validated.length > 0 && (
           <div className="grid gap-6 lg:grid-cols-2">
-            <ActionForm action={act.verifyUnitAction.bind(null, "auditor")} submit="Verify unit">
-              <SelectField name="unit" label="Unit" options={unitOptions(validated)} />
+            <ActionForm
+              working={tr("Saving")}
+              action={act.verifyUnitAction.bind(null, "auditor")}
+              submit={tr("Verify unit")}
+            >
+              <SelectField name="unit" label={tr("Unit")} options={unitOptions(validated)} />
               {checkOptions.length === 0 ? (
-                <Notice>Record a field check of the unit&apos;s plot first.</Notice>
+                <Notice>{tr("Record a field check of the unit's plot first.")}</Notice>
               ) : (
-                <SelectField name="check" label="Your field check" options={checkOptions} />
+                <SelectField name="check" label={tr("Your field check")} options={checkOptions} />
               )}
             </ActionForm>
             <ActionForm
+              working={tr("Saving")}
               action={act.rejectUnitAction.bind(null, "auditor")}
-              submit="Reject unit"
+              submit={tr("Reject unit")}
               variant="destructive"
             >
-              <SelectField name="unit" label="Unit" options={unitOptions(validated)} />
-              <TextField name="reason" label="Reason" />
+              <SelectField name="unit" label={tr("Unit")} options={unitOptions(validated)} />
+              <TextField name="reason" label={tr("Reason")} />
             </ActionForm>
           </div>
         )}
       </Section>
       <div className="grid gap-6 xl:grid-cols-2">
         <Section
-          title="Record a field check"
-          note="Your own measurement of a plot, as the stand structure index (sum of diameter squared times height over trees, cm2 m)."
+          title={tr("Record a field check")}
+          note={tr(
+            "Your own measurement of a plot, as the stand structure index (sum of diameter squared times height over trees, cm2 m).",
+          )}
         >
           {canAct ? (
             <ActionForm
+              working={tr("Saving")}
               action={act.fieldCheckAction.bind(null, "auditor")}
-              submit="Record field check"
+              submit={tr("Record field check")}
             >
               <FieldRow>
-                <TextField name="plot" label="Plot code" />
-                <TextField name="value" label="Measured index (cm2 m)" type="number" step="any" />
+                <TextField name="plot" label={tr("Plot code")} />
+                <TextField
+                  name="value"
+                  label={tr("Measured index (cm2 m)")}
+                  type="number"
+                  step="any"
+                />
               </FieldRow>
               <FieldRow>
                 <TextField
                   name="method"
-                  label="Method"
-                  hint="For example: diameter tape at 1.37 m, laser height"
+                  label={tr("Method")}
+                  hint={tr("For example: diameter tape at 1.37 m, laser height")}
                 />
-                <TextField name="measuredOn" label="Measured on" type="date" />
+                <TextField name="measuredOn" label={tr("Measured on")} type="date" />
               </FieldRow>
-              <TextField name="notes" label="Notes" required={false} />
+              <TextField name="notes" label={tr("Notes")} required={false} />
             </ActionForm>
           ) : (
-            <Notice>Field checks are recorded by a signed-in auditor.</Notice>
+            <Notice>{tr("Field checks are recorded by a signed-in auditor.")}</Notice>
           )}
         </Section>
         <Section
-          title="Where to measure next"
-          note="Stratified random choice by tidal position and age class at the sites where the bound held for fewer than nine plots in ten (FR-10). The draw changes daily and repeats within a day."
+          title={tr("Where to measure next")}
+          note={tr(
+            "Stratified random choice by tidal position and age class at the sites where the bound held for fewer than nine plots in ten (FR-10). The draw changes daily and repeats within a day.",
+          )}
         >
           {suggestions.map((s) => (
             <p key={s.site} className="text-sm">
@@ -161,34 +191,40 @@ export async function AuditorWork({
         </Section>
       </div>
       <Section
-        title="Recalibrate a site"
-        note="Uses the latest field check of each plot at the site. With fewer than 19 measured plots the bound can widen but never narrow (FR-09)."
+        title={tr("Recalibrate a site")}
+        note={tr(
+          "Uses the latest field check of each plot at the site. With fewer than 19 measured plots the bound can widen but never narrow (FR-09).",
+        )}
       >
         {canAct && (
-          <ActionForm action={act.recalibrateAction.bind(null, "auditor")} submit="Recalibrate">
+          <ActionForm
+            working={tr("Saving")}
+            action={act.recalibrateAction.bind(null, "auditor")}
+            submit={tr("Recalibrate")}
+          >
             <SelectField
               name="site"
-              label="Site"
+              label={tr("Site")}
               options={sites.map((s) => ({ value: s, label: s }))}
             />
           </ActionForm>
         )}
         {recals.length === 0 ? (
-          <EmptyState title="No recalibration yet">
-            Each run appears here with its before and after values.
+          <EmptyState title={tr("No recalibration yet")}>
+            {tr("Each run appears here with its before and after values.")}
           </EmptyState>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Site</TableHead>
-                <TableHead className="text-right">Plots</TableHead>
-                <TableHead className="text-right">Withheld before</TableHead>
-                <TableHead className="text-right">Withheld after</TableHead>
-                <TableHead className="text-right">Held before</TableHead>
-                <TableHead className="text-right">Held after</TableHead>
-                <TableHead>Ledger</TableHead>
-                <TableHead>When</TableHead>
+                <TableHead>{tr("Site")}</TableHead>
+                <TableHead className="text-right">{tr("Plots")}</TableHead>
+                <TableHead className="text-right">{tr("Withheld before")}</TableHead>
+                <TableHead className="text-right">{tr("Withheld after")}</TableHead>
+                <TableHead className="text-right">{tr("Held before")}</TableHead>
+                <TableHead className="text-right">{tr("Held after")}</TableHead>
+                <TableHead>{tr("Ledger")}</TableHead>
+                <TableHead>{tr("When")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -199,13 +235,13 @@ export async function AuditorWork({
                   <TableCell className="text-right">{pct(r.before.haircut)}</TableCell>
                   <TableCell className="text-right">{pct(r.after.haircut)}</TableCell>
                   <TableCell className="text-right">
-                    {r.before.coverage === null ? "n/a" : pct(r.before.coverage)}
+                    {r.before.coverage === null ? tr("n/a") : pct(r.before.coverage)}
                   </TableCell>
                   <TableCell className="text-right">
-                    {r.after.coverage === null ? "n/a" : pct(r.after.coverage)}
+                    {r.after.coverage === null ? tr("n/a") : pct(r.after.coverage)}
                   </TableCell>
                   <TableCell>
-                    <LedgerBadge ledger={r.ledger} />
+                    <LedgerBadge ledger={r.ledger} locale={locale} />
                   </TableCell>
                   <TableCell>{day(r.at)}</TableCell>
                 </TableRow>
@@ -214,19 +250,21 @@ export async function AuditorWork({
           </Table>
         )}
       </Section>
-      <Section title="Field checks">
+      <Section title={tr("Field checks")}>
         {checks.length === 0 ? (
-          <EmptyState title="No field checks">Recorded checks appear here.</EmptyState>
+          <EmptyState title={tr("No field checks")}>
+            {tr("Recorded checks appear here.")}
+          </EmptyState>
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Check</TableHead>
-                <TableHead>Plot</TableHead>
-                <TableHead className="text-right">Index</TableHead>
-                <TableHead>Method</TableHead>
-                <TableHead>By</TableHead>
-                <TableHead>Used for</TableHead>
+                <TableHead>{tr("Check")}</TableHead>
+                <TableHead>{tr("Plot")}</TableHead>
+                <TableHead className="text-right">{tr("Index")}</TableHead>
+                <TableHead>{tr("Method")}</TableHead>
+                <TableHead>{tr("By")}</TableHead>
+                <TableHead>{tr("Used for")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -260,6 +298,8 @@ export async function RegistryWork({
   readonly db: Db;
   readonly actor: Actor | null;
 }) {
+  const locale = await requestLocale();
+  const tr = tx(locale);
   const [verified, issued, all, main, sandbox] = await Promise.all([
     listUnits(db, { state: "verified" }),
     listUnits(db, { state: "issued" }),
@@ -273,99 +313,116 @@ export async function RegistryWork({
     <>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatsCard
-          label="Units issued"
+          label={tr("Units issued")}
           value={String(count("issued") + count("authorized"))}
           icon={Stamp}
         />
         <StatsCard
-          label="Verified, waiting to issue"
+          label={tr("Verified, waiting to issue")}
           value={String(verified.length)}
           icon={BadgeCheck}
         />
-        <StatsCard label="Retired" value={String(count("retired"))} icon={ScrollText} />
+        <StatsCard label={tr("Retired")} value={String(count("retired"))} icon={ScrollText} />
         <StatsCard
-          label="Main ledger"
-          value={main.verification.valid && main.batchesValid ? "Intact" : "Broken"}
+          label={tr("Main ledger")}
+          value={main.verification.valid && main.batchesValid ? tr("Intact") : tr("Broken")}
           icon={ShieldCheck}
         />
       </div>
       <Section
-        title="Verified units"
-        note="Issue needs granted consent from every party, a unit in tCO2e, and a different person from the verifier."
+        title={tr("Verified units")}
+        note={tr(
+          "Issue needs granted consent from every party, a unit in tCO2e, and a different person from the verifier.",
+        )}
       >
         <UnitTable
+          locale={locale}
           units={verified}
           role="registry"
-          empty="Units appear here after an auditor verifies them."
+          empty={tr("Units appear here after an auditor verifies them.")}
         />
         {canAct && verified.length > 0 && (
           <div className="grid gap-6 lg:grid-cols-2">
-            <ActionForm action={act.issueAction.bind(null, "registry")} submit="Issue unit">
-              <SelectField name="unit" label="Unit" options={unitOptions(verified)} />
+            <ActionForm
+              working={tr("Saving")}
+              action={act.issueAction.bind(null, "registry")}
+              submit={tr("Issue unit")}
+            >
+              <SelectField name="unit" label={tr("Unit")} options={unitOptions(verified)} />
             </ActionForm>
             <ActionForm
+              working={tr("Saving")}
               action={act.rejectUnitAction.bind(null, "registry")}
-              submit="Reject unit"
+              submit={tr("Reject unit")}
               variant="destructive"
             >
-              <SelectField name="unit" label="Unit" options={unitOptions(verified)} />
-              <TextField name="reason" label="Reason" />
+              <SelectField name="unit" label={tr("Unit")} options={unitOptions(verified)} />
+              <TextField name="reason" label={tr("Reason")} />
             </ActionForm>
           </div>
         )}
         {verified.some((u) => u.unit === "index") && (
           <Notice>
-            Units measured as a stand index cannot be issued. Issue opens once a cited carbon method
-            is loaded (FR-11).
+            {tr(
+              "Units measured as a stand index cannot be issued. Issue opens once a cited carbon method is loaded (FR-11).",
+            )}
           </Notice>
         )}
       </Section>
       {canAct && issued.length > 0 && (
         <Section
-          title="Retire a unit"
-          note="Retirement is final. Name who the reduction is claimed for."
+          title={tr("Retire a unit")}
+          note={tr("Retirement is final. Name who the reduction is claimed for.")}
         >
-          <ActionForm action={act.retireAction.bind(null, "registry")} submit="Retire unit">
+          <ActionForm
+            working={tr("Saving")}
+            action={act.retireAction.bind(null, "registry")}
+            submit={tr("Retire unit")}
+          >
             <FieldRow>
-              <SelectField name="unit" label="Unit" options={unitOptions(issued)} />
-              <TextField name="beneficiary" label="Retired on behalf of" />
+              <SelectField name="unit" label={tr("Unit")} options={unitOptions(issued)} />
+              <TextField name="beneficiary" label={tr("Retired on behalf of")} />
             </FieldRow>
           </ActionForm>
         </Section>
       )}
       <Section
-        title="Ledger checks"
-        note="Every hash and batch root recomputed from the stored entries just now."
+        title={tr("Ledger checks")}
+        note={tr("Every hash and batch root recomputed from the stored entries just now.")}
       >
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Ledger</TableHead>
-              <TableHead className="text-right">Entries</TableHead>
-              <TableHead className="text-right">Batches</TableHead>
-              <TableHead>Chain</TableHead>
-              <TableHead>Batch roots</TableHead>
-              <TableHead>File</TableHead>
+              <TableHead>{tr("Ledger")}</TableHead>
+              <TableHead className="text-right">{tr("Entries")}</TableHead>
+              <TableHead className="text-right">{tr("Batches")}</TableHead>
+              <TableHead>{tr("Chain")}</TableHead>
+              <TableHead>{tr("Batch roots")}</TableHead>
+              <TableHead>{tr("File")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {[main, sandbox].map((c) => (
               <TableRow key={c.ledger}>
                 <TableCell>
-                  <LedgerBadge ledger={c.ledger} />
+                  <LedgerBadge ledger={c.ledger} locale={locale} />
                 </TableCell>
                 <TableCell className="text-right">{c.entries}</TableCell>
                 <TableCell className="text-right">{c.batches}</TableCell>
                 <TableCell>
                   {c.verification.valid
-                    ? "Intact"
-                    : `Breaks at entry ${String(c.verification.index)} (${c.verification.reason})`}
+                    ? tr("Intact")
+                    : tr("Breaks at entry {index} ({reason})", {
+                        index: String(c.verification.index),
+                        reason: c.verification.reason,
+                      })}
                 </TableCell>
-                <TableCell>{c.batchesValid ? "Match" : "Mismatch"}</TableCell>
+                <TableCell>{c.batchesValid ? tr("Match") : tr("Mismatch")}</TableCell>
                 <TableCell>
                   <Button variant="outline" size="sm" asChild>
                     <a href={`/api/export/registry?ledger=${c.ledger}`}>
-                      <Download /> Registry file
+                      <Download />
+                      {tr("Registry file")}
                     </a>
                   </Button>
                 </TableCell>
@@ -375,25 +432,28 @@ export async function RegistryWork({
         </Table>
         {canAct && (
           <ActionForm
+            working={tr("Saving")}
             action={act.sealAction.bind(null, "registry")}
-            submit="Seal open entries into a batch"
+            submit={tr("Seal open entries into a batch")}
             variant="outline"
           >
             <SelectField
               name="ledger"
-              label="Ledger"
+              label={tr("Ledger")}
               options={
                 actor.isTest
-                  ? [{ value: "sandbox", label: "Sandbox" }]
-                  : [{ value: "main", label: "Main ledger" }]
+                  ? [{ value: "sandbox", label: tr("Sandbox") }]
+                  : [{ value: "main", label: tr("Main ledger") }]
               }
             />
           </ActionForm>
         )}
       </Section>
       <Section
-        title="Issuing rules"
-        note="One open unit per plot. No unit without recorded consent. The credited amount is the lower bound, never the estimate. The person who verifies a unit cannot issue it."
+        title={tr("Issuing rules")}
+        note={tr(
+          "One open unit per plot. No unit without recorded consent. The credited amount is the lower bound, never the estimate. The person who verifies a unit cannot issue it.",
+        )}
       >
         <></>
       </Section>
@@ -410,78 +470,91 @@ export async function RegulatorWork({
   readonly db: Db;
   readonly actor: Actor | null;
 }) {
+  const locale = await requestLocale();
+  const tr = tx(locale);
   const [issued, all] = await Promise.all([listUnits(db, { state: "issued" }), listUnits(db)]);
   return (
     <>
       <Section
-        title="Article 6 authorization"
-        note="Authorize an issued unit for international transfer and record the corresponding adjustment Bangladesh will apply. Units used at home need no authorization."
+        title={tr("Article 6 authorization")}
+        note={tr(
+          "Authorize an issued unit for international transfer and record the corresponding adjustment Bangladesh will apply. Units used at home need no authorization.",
+        )}
       >
         <Notice>
           <p>
-            Under the ministry&apos;s notification of 27 June 2024, the A6 DNA Governing Board
-            decides authorization and corresponding adjustments, its Technical Committee reviews
-            each request, and the DNA Secretariat at the Department of Environment issues the letter
-            of authorization. This page records the Board&apos;s decision; it does not make it.
+            {tr(
+              "Under the ministry's notification of 27 June 2024, the A6 DNA Governing Board decides authorization and corresponding adjustments, its Technical Committee reviews each request, and the DNA Secretariat at the Department of Environment issues the letter of authorization. This page records the Board's decision; it does not make it.",
+            )}
           </p>
           <p className="mt-2">
-            A mangrove unit cannot be authorized yet. Bangladesh&apos;s Standardized Crediting
-            Framework covers solar home systems only, its approved verifiers cover the energy sector
-            only, it admits activities started after 1 January 2021, and no mangrove methodology has
-            been adopted. Source:{" "}
+            {tr(
+              "A mangrove unit cannot be authorized yet. Bangladesh's Standardized Crediting Framework covers solar home systems only, its approved verifiers cover the energy sector only, it admits activities started after 1 January 2021, and no mangrove methodology has been adopted. Source:",
+            )}{" "}
             <a
               href="https://doe.gov.bd/pages/biographies/6922dd50933eb65569e1473e"
               className="underline underline-offset-2"
               target="_blank"
               rel="noreferrer"
             >
-              Department of Environment, Article 6 documents
+              {tr("Department of Environment, Article 6 documents")}
             </a>
-            , read 14 December 2026.
+            {tr(", read 14 December 2026.")}
           </p>
         </Notice>
-        <UnitTable units={issued} role="regulator" empty="Issued units appear here." />
+        <UnitTable
+          locale={locale}
+          units={issued}
+          role="regulator"
+          empty={tr("Issued units appear here.")}
+        />
         {actor !== null && issued.length > 0 && (
           <ActionForm
+            working={tr("Saving")}
             action={act.authorizeAction.bind(null, "regulator")}
-            submit="Record authorization"
+            submit={tr("Record authorization")}
           >
             <FieldRow>
-              <SelectField name="unit" label="Unit" options={unitOptions(issued)} />
-              <TextField name="letterRef" label="Letter of authorization reference" />
+              <SelectField name="unit" label={tr("Unit")} options={unitOptions(issued)} />
+              <TextField name="letterRef" label={tr("Letter of authorization reference")} />
             </FieldRow>
             <FieldRow>
-              <TextField name="acquiringParty" label="Acquiring party" />
+              <TextField name="acquiringParty" label={tr("Acquiring party")} />
               <SelectField
                 name="useType"
-                label="Authorized use"
+                label={tr("Authorized use")}
                 options={[
-                  { value: "ndc", label: "Towards another country's NDC" },
-                  { value: "oimp", label: "Other international mitigation purposes" },
+                  { value: "ndc", label: tr("Towards another country's NDC") },
+                  { value: "oimp", label: tr("Other international mitigation purposes") },
                 ]}
               />
             </FieldRow>
             <FieldRow>
               <SelectField
                 name="firstTransfer"
-                label="First transfer is defined as"
+                label={tr("First transfer is defined as")}
                 options={[
-                  { value: "authorization", label: "Authorization" },
-                  { value: "issuance", label: "Issuance" },
-                  { value: "use_or_cancellation", label: "Use or cancellation" },
+                  { value: "authorization", label: tr("Authorization") },
+                  { value: "issuance", label: tr("Issuance") },
+                  { value: "use_or_cancellation", label: tr("Use or cancellation") },
                 ]}
               />
               <TextField
                 name="adjustment"
-                label="Corresponding adjustment"
-                hint="Year and accounting method"
+                label={tr("Corresponding adjustment")}
+                hint={tr("Year and accounting method")}
               />
             </FieldRow>
           </ActionForm>
         )}
       </Section>
-      <Section title="All units">
-        <UnitTable units={all} role="regulator" empty="No unit has been proposed yet." />
+      <Section title={tr("All units")}>
+        <UnitTable
+          locale={locale}
+          units={all}
+          role="regulator"
+          empty={tr("No unit has been proposed yet.")}
+        />
       </Section>
     </>
   );
@@ -490,25 +563,34 @@ export async function RegulatorWork({
 // ---------- Buyer ----------
 
 export async function BuyerWork({ db, actor }: { readonly db: Db; readonly actor: Actor | null }) {
+  const locale = await requestLocale();
+  const tr = tx(locale);
   const available = [
     ...(await listUnits(db, { state: "issued" })),
     ...(await listUnits(db, { state: "authorized" })),
   ];
   return (
     <Section
-      title="Available units"
-      note="Each unit links to its plot, validation report and ledger history."
+      title={tr("Available units")}
+      note={tr("Each unit links to its plot, validation report and ledger history.")}
     >
       <UnitTable
+        locale={locale}
         units={available}
         role="buyer"
-        empty="No unit has been issued, so there is nothing to retire. Units appear here once issued."
+        empty={tr(
+          "No unit has been issued, so there is nothing to retire. Units appear here once issued.",
+        )}
       />
       {actor !== null && available.length > 0 && (
-        <ActionForm action={act.retireAction.bind(null, "buyer")} submit="Retire unit">
+        <ActionForm
+          working={tr("Saving")}
+          action={act.retireAction.bind(null, "buyer")}
+          submit={tr("Retire unit")}
+        >
           <FieldRow>
-            <SelectField name="unit" label="Unit" options={unitOptions(available)} />
-            <TextField name="beneficiary" label="Retired on behalf of" />
+            <SelectField name="unit" label={tr("Unit")} options={unitOptions(available)} />
+            <TextField name="beneficiary" label={tr("Retired on behalf of")} />
           </FieldRow>
         </ActionForm>
       )}
@@ -519,6 +601,8 @@ export async function BuyerWork({ db, actor }: { readonly db: Db; readonly actor
 // ---------- Administrator ----------
 
 export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor: Actor | null }) {
+  const locale = await requestLocale();
+  const tr = tx(locale);
   const [users, devices, sites, stats, waiting] = await Promise.all([
     listUsers(db),
     listDevices(db),
@@ -532,11 +616,11 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
   const shown = users.filter((u) => u.isTest === (actor?.isTest ?? false));
   const roleBoxes = (
     <fieldset className="space-y-1.5">
-      <legend className="text-sm font-medium">Roles</legend>
+      <legend className="text-sm font-medium">{tr("Roles")}</legend>
       <div className="flex flex-wrap gap-3">
         {CORE_ROLES.map((r) => (
           <label key={r} className="flex items-center gap-1.5 text-sm">
-            <input type="checkbox" name="roles" value={r} /> {r}
+            <input type="checkbox" name="roles" value={r} /> {ROLE_NAME[locale][r]}
           </label>
         ))}
       </div>
@@ -549,34 +633,36 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
   return (
     <>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatsCard label="Accounts" value={String(shown.length)} icon={Users} />
-        <StatsCard label="Stations" value={String(stats.devices)} icon={Cpu} />
+        <StatsCard label={tr("Accounts")} value={String(shown.length)} icon={Users} />
+        <StatsCard label={tr("Stations")} value={String(stats.devices)} icon={Cpu} />
         <StatsCard
-          label="Messages in 24 hours"
+          label={tr("Messages in 24 hours")}
           value={fmt(stats.messagesLastDay)}
           icon={ScrollText}
         />
-        <StatsCard label="Audit entries" value={fmt(stats.auditEntries)} icon={ShieldCheck} />
+        <StatsCard label={tr("Audit entries")} value={fmt(stats.auditEntries)} icon={ShieldCheck} />
       </div>
       {actor !== null && !actor.isTest && (
         <Section
-          title="Waiting to be checked"
-          note="People who signed in on their own and asked to be a landowner or a buyer. Check who they are (land papers or an NGO or Forest Department referral for landowners, a trade licence for buyers) before approving. A refusal needs a reason; the person sees it."
+          title={tr("Waiting to be checked")}
+          note={tr(
+            "People who signed in on their own and asked to be a landowner or a buyer. Check who they are (land papers or an NGO or Forest Department referral for landowners, a trade licence for buyers) before approving. A refusal needs a reason; the person sees it.",
+          )}
         >
           {waiting.length === 0 ? (
-            <EmptyState title="Nobody is waiting">
-              New requests appear here when someone asks for a role.
+            <EmptyState title={tr("Nobody is waiting")}>
+              {tr("New requests appear here when someone asks for a role.")}
             </EmptyState>
           ) : (
             <>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Asked to be</TableHead>
-                    <TableHead>What they wrote</TableHead>
-                    <TableHead>Asked on</TableHead>
+                    <TableHead>{tr("Name")}</TableHead>
+                    <TableHead>{tr("Email")}</TableHead>
+                    <TableHead>{tr("Asked to be")}</TableHead>
+                    <TableHead>{tr("What they wrote")}</TableHead>
+                    <TableHead>{tr("Asked on")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -584,7 +670,7 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
                     <TableRow key={r.userId}>
                       <TableCell>{r.name}</TableCell>
                       <TableCell>{r.email}</TableCell>
-                      <TableCell>{r.role}</TableCell>
+                      <TableCell>{ROLE_NAME[locale][r.role]}</TableCell>
                       <TableCell className="max-w-sm whitespace-normal">{r.note}</TableCell>
                       <TableCell>{day(r.requestedAt)}</TableCell>
                     </TableRow>
@@ -592,32 +678,33 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
                 </TableBody>
               </Table>
               <ActionForm
+                working={tr("Saving")}
                 action={act.decideAccessAction.bind(null, "admin")}
-                submit="Save decision"
+                submit={tr("Save decision")}
               >
                 <FieldRow>
                   <SelectField
                     name="request"
-                    label="Person"
+                    label={tr("Person")}
                     options={waiting.map((r) => ({
                       value: r.userId,
-                      label: `${r.name}, ${r.role}`,
+                      label: `${r.name}, ${ROLE_NAME[locale][r.role]}`,
                     }))}
                   />
                   <SelectField
                     name="decision"
-                    label="Decision"
+                    label={tr("Decision")}
                     options={[
-                      { value: "approved", label: "Approve" },
-                      { value: "rejected", label: "Refuse" },
+                      { value: "approved", label: tr("Approve") },
+                      { value: "rejected", label: tr("Refuse") },
                     ]}
                   />
                 </FieldRow>
                 <TextField
                   name="reason"
-                  label="Reason for refusing"
+                  label={tr("Reason for refusing")}
                   required={false}
-                  hint="Needed only to refuse. Write it plainly; the person reads it."
+                  hint={tr("Needed only to refuse. Write it plainly; the person reads it.")}
                 />
               </ActionForm>
             </>
@@ -625,17 +712,19 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
         </Section>
       )}
       <Section
-        title="Accounts"
-        note="The administrator manages accounts and stations and has no say over units. Make accounts for auditors, registry officers and regulators here; they then sign in with Google using the same email."
+        title={tr("Accounts")}
+        note={tr(
+          "The administrator manages accounts and stations and has no say over units. Make accounts for auditors, registry officers and regulators here; they then sign in with Google using the same email.",
+        )}
       >
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Roles</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Id</TableHead>
+              <TableHead>{tr("Name")}</TableHead>
+              <TableHead>{tr("Email")}</TableHead>
+              <TableHead>{tr("Roles")}</TableHead>
+              <TableHead>{tr("Status")}</TableHead>
+              <TableHead>{tr("Id")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -643,8 +732,8 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
               <TableRow key={u.id}>
                 <TableCell>{u.name}</TableCell>
                 <TableCell>{u.email}</TableCell>
-                <TableCell>{u.roles.join(", ")}</TableCell>
-                <TableCell>{u.disabled ? "Disabled" : "Active"}</TableCell>
+                <TableCell>{u.roles.map((r) => ROLE_NAME[locale][r]).join(", ")}</TableCell>
+                <TableCell>{u.disabled ? tr("Disabled") : tr("Active")}</TableCell>
                 <TableCell className="font-mono text-xs">{u.id.slice(0, 8)}</TableCell>
               </TableRow>
             ))}
@@ -652,67 +741,79 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
         </Table>
         {canAct && (
           <div className="grid gap-6 xl:grid-cols-2">
-            <ActionForm action={act.createUserAction.bind(null, "admin")} submit="Create account">
-              <TextField name="name" label="Full name" />
-              <TextField name="email" label="Email" type="email" />
+            <ActionForm
+              working={tr("Saving")}
+              action={act.createUserAction.bind(null, "admin")}
+              submit={tr("Create account")}
+            >
+              <TextField name="name" label={tr("Full name")} />
+              <TextField name="email" label={tr("Email")} type="email" />
               {roleBoxes}
             </ActionForm>
             <ActionForm
+              working={tr("Saving")}
               action={act.setRolesAction.bind(null, "admin")}
-              submit="Save roles"
+              submit={tr("Save roles")}
               variant="outline"
             >
               <SelectField
                 name="user"
-                label="Account"
+                label={tr("Account")}
                 options={shown.map((u) => ({ value: u.id, label: u.name }))}
               />
               {roleBoxes}
             </ActionForm>
             <ActionForm
+              working={tr("Saving")}
               action={act.issuePasswordAction.bind(null, "admin")}
-              submit="Give a temporary password"
+              submit={tr("Give a temporary password")}
               variant="outline"
             >
               <SelectField
                 name="user"
-                label="Account"
+                label={tr("Account")}
                 options={shown.map((u) => ({ value: u.id, label: u.name }))}
-                hint="For someone who signs in with an email and a password. It is shown once."
+                hint={tr(
+                  "For someone who signs in with an email and a password. It is shown once.",
+                )}
               />
             </ActionForm>
             <ActionForm
+              working={tr("Saving")}
               action={act.setDisabledAction.bind(null, "admin")}
-              submit="Apply"
+              submit={tr("Apply")}
               variant="outline"
             >
               <SelectField
                 name="user"
-                label="Account"
+                label={tr("Account")}
                 options={shown.map((u) => ({ value: u.id, label: u.name }))}
               />
               <SelectField
                 name="disable"
-                label="Change"
+                label={tr("Change")}
                 options={[
-                  { value: "true", label: "Disable" },
-                  { value: "false", label: "Enable" },
+                  { value: "true", label: tr("Disable") },
+                  { value: "false", label: tr("Enable") },
                 ]}
               />
             </ActionForm>
           </div>
         )}
       </Section>
-      <Section title="Stations" note={`Variables a station can report: ${variables}.`}>
+      <Section
+        title={tr("Stations")}
+        note={tr("Variables a station can report: {list}.", { list: variables })}
+      >
         {devices.length === 0 ? (
-          <EmptyState title="No station registered">
-            Register a station with its public key below.
+          <EmptyState title={tr("No station registered")}>
+            {tr("Register a station with its public key below.")}
           </EmptyState>
         ) : (
           <p className="text-sm">
-            {devices.length} stations. See{" "}
+            {tr("{count} stations. See", { count: devices.length })}{" "}
             <Link href="/dashboard/admin/readings" className="text-primary hover:underline">
-              stations and readings
+              {tr("stations and readings")}
             </Link>
             .
           </p>
@@ -720,40 +821,45 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
         {canAct && (
           <div className="grid gap-6 xl:grid-cols-2">
             <ActionForm
+              working={tr("Saving")}
               action={act.registerDeviceAction.bind(null, "admin")}
-              submit="Register station"
+              submit={tr("Register station")}
             >
               <FieldRow>
-                <TextField name="id" label="Station id" />
-                <TextField name="label" label="Label" />
+                <TextField name="id" label={tr("Station id")} />
+                <TextField name="label" label={tr("Label")} />
               </FieldRow>
               <FieldRow>
-                <SelectField name="site" label="Site" options={siteOptions} />
-                <TextField name="plot" label="Plot code" required={false} />
+                <SelectField name="site" label={tr("Site")} options={siteOptions} />
+                <TextField name="plot" label={tr("Plot code")} required={false} />
               </FieldRow>
               <TextField
                 name="variables"
-                label="Variables"
-                hint="Comma separated, for example: water_level, salinity"
+                label={tr("Variables")}
+                hint={tr("Comma separated, for example: water_level, salinity")}
               />
               <AreaField
                 name="publicKey"
-                label="Public key"
-                hint="Ed25519, SPKI DER in base64. The private key never leaves the station."
+                label={tr("Public key")}
+                hint={tr("Ed25519, SPKI DER in base64. The private key never leaves the station.")}
               />
             </ActionForm>
-            <ActionForm action={act.addStationAction.bind(null, "admin")} submit="Add feed station">
+            <ActionForm
+              working={tr("Saving")}
+              action={act.addStationAction.bind(null, "admin")}
+              submit={tr("Add feed station")}
+            >
               <FieldRow>
-                <TextField name="id" label="Station id" />
-                <TextField name="label" label="Label" />
+                <TextField name="id" label={tr("Station id")} />
+                <TextField name="label" label={tr("Label")} />
               </FieldRow>
               <FieldRow>
-                <SelectField name="site" label="Site" options={siteOptions} />
-                <TextField name="plot" label="Plot code" />
+                <SelectField name="site" label={tr("Site")} options={siteOptions} />
+                <TextField name="plot" label={tr("Plot code")} />
               </FieldRow>
               <TextField
                 name="variables"
-                label="Variables"
+                label={tr("Variables")}
                 defaultValue="water_level, salinity, water_temperature"
               />
             </ActionForm>
@@ -762,38 +868,52 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
         {canAct && devices.length > 0 && (
           <div className="grid gap-6 xl:grid-cols-2">
             <ActionForm
+              working={tr("Saving")}
               action={act.calibrationAction.bind(null, "admin")}
-              submit="Record calibration"
+              submit={tr("Record calibration")}
             >
               <FieldRow>
                 <SelectField
                   name="device"
-                  label="Station"
+                  label={tr("Station")}
                   options={devices.map((d) => ({ value: d.id, label: d.id }))}
                 />
-                <TextField name="variable" label="Variable" />
+                <TextField name="variable" label={tr("Variable")} />
               </FieldRow>
               <FieldRow>
-                <TextField name="offset" label="Offset" type="number" step="any" defaultValue="0" />
-                <TextField name="scale" label="Scale" type="number" step="any" defaultValue="1" />
+                <TextField
+                  name="offset"
+                  label={tr("Offset")}
+                  type="number"
+                  step="any"
+                  defaultValue="0"
+                />
+                <TextField
+                  name="scale"
+                  label={tr("Scale")}
+                  type="number"
+                  step="any"
+                  defaultValue="1"
+                />
               </FieldRow>
               <FieldRow>
-                <TextField name="reference" label="Reference instrument" />
-                <TextField name="certificate" label="Certificate" />
+                <TextField name="reference" label={tr("Reference instrument")} />
+                <TextField name="certificate" label={tr("Certificate")} />
               </FieldRow>
               <FieldRow>
-                <TextField name="performedAt" label="Done on" type="datetime-local" />
-                <TextField name="validUntil" label="Valid until" type="datetime-local" />
+                <TextField name="performedAt" label={tr("Done on")} type="datetime-local" />
+                <TextField name="validUntil" label={tr("Valid until")} type="datetime-local" />
               </FieldRow>
             </ActionForm>
             <ActionForm
+              working={tr("Saving")}
               action={act.retireDeviceAction.bind(null, "admin")}
-              submit="Retire station"
+              submit={tr("Retire station")}
               variant="destructive"
             >
               <SelectField
                 name="device"
-                label="Station"
+                label={tr("Station")}
                 options={devices
                   .filter((d) => !d.retired)
                   .map((d) => ({ value: d.id, label: d.id }))}
@@ -804,15 +924,18 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
       </Section>
       {canAct && (
         <Section
-          title="Clear feed and sandbox records"
-          note="Removes feed stations with their readings and alerts, and the whole sandbox ledger. The main ledger and the audit log are kept, and this run is written to the audit log."
+          title={tr("Clear feed and sandbox records")}
+          note={tr(
+            "Removes feed stations with their readings and alerts, and the whole sandbox ledger. The main ledger and the audit log are kept, and this run is written to the audit log.",
+          )}
         >
           <ActionForm
+            working={tr("Saving")}
             action={act.purgeAction.bind(null, "admin")}
-            submit="Clear records"
+            submit={tr("Clear records")}
             variant="destructive"
           >
-            <TextField name="confirm" label="Type DELETE to confirm" />
+            <TextField name="confirm" label={tr("Type DELETE to confirm")} />
           </ActionForm>
         </Section>
       )}

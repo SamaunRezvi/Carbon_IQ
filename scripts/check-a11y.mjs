@@ -30,6 +30,12 @@ const PAGES = [
   "/privacy",
   "/terms",
   "/dashboard/landowner",
+  "/dashboard/auditor",
+  "/dashboard/registry",
+  "/dashboard/regulator",
+  "/dashboard/buyer",
+  "/dashboard/admin",
+  "/dashboard/auditor/readings",
   "/dashboard/auditor/audit",
   "/dashboard/registry/report",
 ];

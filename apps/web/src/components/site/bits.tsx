@@ -33,12 +33,15 @@ export function Split({
   lower,
   label,
   keptAs = "creditable",
+  withheldAs = "withheld",
 }: {
   readonly estimate: number;
   readonly lower: number;
   readonly label: string;
   /** What the kept part is called; a plot nobody surveyed is never "creditable". */
   readonly keptAs?: string;
+  /** What the withheld part is called. */
+  readonly withheldAs?: string;
 }) {
   const kept = estimate === 0 ? 0 : Math.min(1, lower / estimate);
   return (
@@ -52,7 +55,7 @@ export function Split({
           <b className="text-foreground">{whole(lower)}</b> {keptAs} ({(kept * 100).toFixed(1)}%)
         </span>
         <span>
-          <b className="text-foreground">{whole(estimate - lower)}</b> withheld (
+          <b className="text-foreground">{whole(estimate - lower)}</b> {withheldAs} (
           {((1 - kept) * 100).toFixed(1)}%)
         </span>
       </figcaption>

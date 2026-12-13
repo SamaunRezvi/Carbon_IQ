@@ -1,5 +1,7 @@
 import type { UnitStatus } from "@carbon-iq/core";
 import { Badge } from "@/components/ui/badge";
+import type { Locale } from "@/lib/i18n";
+import { tx } from "@/lib/messages/workspace";
 
 const LABEL: Record<UnitStatus, string> = {
   proposed: "Proposed",
@@ -24,25 +26,34 @@ const TONE: Record<UnitStatus, string> = {
 export function StateBadge({
   state,
   label,
+  locale = "en",
 }: {
   readonly state: UnitStatus;
+  readonly locale?: Locale;
   /** A name in another language; the English name is used when it is left out. */
   readonly label?: string;
 }) {
   return (
     <Badge variant="outline" className={TONE[state]}>
-      {label ?? LABEL[state]}
+      {label ?? tx(locale)(LABEL[state])}
     </Badge>
   );
 }
 
-export function LedgerBadge({ ledger }: { readonly ledger: "main" | "sandbox" }) {
+export function LedgerBadge({
+  ledger,
+  locale = "en",
+}: {
+  readonly ledger: "main" | "sandbox";
+  readonly locale?: Locale;
+}) {
+  const tr = tx(locale);
   return (
     <Badge
       variant="outline"
       className={ledger === "main" ? "" : "border-dashed text-muted-foreground"}
     >
-      {ledger === "main" ? "Main ledger" : "Sandbox"}
+      {ledger === "main" ? tr("Main ledger") : tr("Sandbox")}
     </Badge>
   );
 }

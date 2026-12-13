@@ -15,6 +15,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { read } from "@/lib/server/db";
+import { tx } from "@/lib/messages/workspace";
+import { requestLocale } from "@/lib/server/locale";
+
 import { isRole } from "@/lib/site-roles";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +37,8 @@ interface ReportCheck {
 export default async function UnitPage({ params }: Props) {
   const { role, code } = await params;
   if (!isRole(role)) notFound();
+  const locale = await requestLocale();
+  const tr = tx(locale);
   const outcome = await read((db) => unitDetail(db, decodeURIComponent(code)));
   if (!outcome.ok) return <DatabaseNotice reason={outcome.reason} />;
   const unit = outcome.value;
@@ -47,62 +52,74 @@ export default async function UnitPage({ params }: Props) {
         <div>
           <p className="text-sm text-muted-foreground">
             <Link href={`/dashboard/${role}`} className="hover:underline">
-              Workspace
+              {tr("Workspace")}
             </Link>{" "}
             / Unit
           </p>
           <h1 className="font-mono text-2xl font-bold tracking-tight">{unit.code}</h1>
         </div>
         <div className="flex gap-2">
-          <StateBadge state={unit.state} />
-          <LedgerBadge ledger={unit.ledger} />
+          <StateBadge state={unit.state} locale={locale} />
+          <LedgerBadge ledger={unit.ledger} locale={locale} />
         </div>
       </div>
       <Section
-        title="Quantity"
-        note={`Plot ${unit.plotCode} at ${unit.site}${unit.projectCode === null ? "" : `, project ${unit.projectCode}`}. Consent on record: ${unit.consent.status}.`}
+        title={tr("Quantity")}
+        note={tr("Plot {plot} at {site}{project}. Consent on record: {consent}.", {
+          plot: unit.plotCode,
+          site: unit.site,
+          project:
+            unit.projectCode === null ? "" : tr(", project {code}", { code: unit.projectCode }),
+          consent: unit.consent.status,
+        })}
       >
         <p className="text-lg font-semibold">{quantityText(unit)}</p>
         {unit.point !== null && (
           <Split
             estimate={unit.point}
             lower={unit.quantity}
-            label={`Unit ${unit.code}`}
-            keptAs="in the unit"
+            label={tr("Unit {code}", { code: unit.code })}
+            keptAs={tr("in the unit")}
           />
         )}
         <p className="text-sm">
           <Link href={`/twin?plot=${unit.plotCode}`} className="text-primary hover:underline">
-            Open the plot in the twin
+            {tr("Open the plot in the twin")}
           </Link>
         </p>
       </Section>
       <Section
-        title="Validation report"
+        title={tr("Validation report")}
         note={
           latest === undefined
             ? undefined
-            : `Written ${day(latest.createdAt)}. SHA-256 ${latest.hash}`
+            : tr("Written {date}. SHA-256 {hash}", {
+                date: day(latest.createdAt),
+                hash: latest.hash,
+              })
         }
       >
         {checks.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No report.</p>
+          <p className="text-sm text-muted-foreground">{tr("No report.")}</p>
         ) : (
           <ul className="space-y-2">
             {checks.map((c) => (
               <li key={c.id} className="flex gap-2 text-sm">
                 {c.passed ? (
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-label="Passed" />
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                    aria-label={tr("Passed")}
+                  />
                 ) : (
                   <X
                     className="mt-0.5 h-4 w-4 shrink-0 text-destructive"
-                    aria-label="Did not pass"
+                    aria-label={tr("Did not pass")}
                   />
                 )}
                 <span>
                   <span className="font-medium">{c.title}</span>
                   {!c.blocking && (
-                    <span className="text-muted-foreground"> (recorded, not blocking)</span>
+                    <span className="text-muted-foreground"> ({tr("recorded, not blocking")})</span>
                   )}
                   <br />
                   <span className="text-muted-foreground">{c.detail}</span>
@@ -113,7 +130,7 @@ export default async function UnitPage({ params }: Props) {
         )}
       </Section>
       {unit.authorization !== null && (
-        <Section title="Article 6 authorization">
+        <Section title={tr("Article 6 authorization")}>
           <dl className="grid gap-2 text-sm sm:grid-cols-2">
             {Object.entries(unit.authorization).map(([k, v]) => (
               <div key={k}>
@@ -126,14 +143,17 @@ export default async function UnitPage({ params }: Props) {
           </dl>
         </Section>
       )}
-      <Section title="Ledger history" note="Each event is hash-chained to the one before it.">
+      <Section
+        title={tr("Ledger history")}
+        note={tr("Each event is hash-chained to the one before it.")}
+      >
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="text-right">Entry</TableHead>
-              <TableHead>Event</TableHead>
-              <TableHead>When</TableHead>
-              <TableHead>Hash</TableHead>
+              <TableHead className="text-right">{tr("Entry")}</TableHead>
+              <TableHead>{tr("Event")}</TableHead>
+              <TableHead>{tr("When")}</TableHead>
+              <TableHead>{tr("Hash")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

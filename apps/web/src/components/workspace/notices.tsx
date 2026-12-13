@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
-import { OUTCOME_TEXT } from "@/lib/server/db";
+import { tx } from "@/lib/messages/workspace";
+import type { OUTCOME_TEXT } from "@/lib/server/db";
+import { requestLocale } from "@/lib/server/locale";
 
 export function Notice({ children }: { readonly children: ReactNode }) {
   return (
@@ -13,37 +15,49 @@ export function Notice({ children }: { readonly children: ReactNode }) {
   );
 }
 
-export function DatabaseNotice({ reason }: { readonly reason: keyof typeof OUTCOME_TEXT }) {
+export async function DatabaseNotice({ reason }: { readonly reason: keyof typeof OUTCOME_TEXT }) {
+  const tr = tx(await requestLocale());
+  const text = {
+    missing: tr("No database is connected to this deployment."),
+    not_migrated: tr(
+      "The database is connected but its tables are not set up yet. They are created on the next deploy.",
+    ),
+    unreachable: tr("The database did not answer. Try again in a minute."),
+  } satisfies Record<keyof typeof OUTCOME_TEXT, string>;
   return (
     <Card className="p-6">
-      <Notice>{OUTCOME_TEXT[reason]}</Notice>
+      <Notice>{text[reason]}</Notice>
     </Card>
   );
 }
 
-export function ReadOnlyNotice({
+export async function ReadOnlyNotice({
   role,
   signedIn,
 }: {
   readonly role: string;
   readonly signedIn: boolean;
 }) {
+  const tr = tx(await requestLocale());
   return (
     <Notice>
       {signedIn ? (
         <>
-          Your account does not have the {role} role, so this workspace is read only.{" "}
+          {tr("Your account does not have the {role} role, so this workspace is read only.", {
+            role,
+          })}{" "}
           <Link href="/account" className="font-medium underline underline-offset-2">
-            See your account
+            {tr("See your account")}
           </Link>
           .
         </>
       ) : (
         <>
-          You are not signed in, so this workspace is read only. Every figure below comes from the
-          database.{" "}
+          {tr(
+            "You are not signed in, so this workspace is read only. Every figure below comes from the database.",
+          )}{" "}
           <Link href="/sign-in" className="font-medium underline underline-offset-2">
-            Sign in
+            {tr("Sign in")}
           </Link>
           .
         </>
