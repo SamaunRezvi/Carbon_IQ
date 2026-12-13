@@ -2,7 +2,7 @@ import { UNITS } from "./knowledge.js";
 import type { KnowledgeUnit } from "./types.js";
 
 const STOP = new Set(
-  "a an and are as at be by can do does for from has have how i in is it its of on or so that the their this to was what when where which who why with you your me my".split(
+  "a about also an and any are as at be by can could do does for from has have how i in is it its just more most of on one or other should so some that the their then there these this those to was what when where which who why will with would you your me my".split(
     " ",
   ),
 );
@@ -27,7 +27,7 @@ export interface Hit {
 /** At least this many distinct question words must appear in a unit before it counts as relevant. */
 export const MIN_MATCHES = 2;
 
-export function searchKnowledge(query: string, limit = 3): Hit[] {
+export function searchKnowledge(query: string, limit = 3, minMatches = MIN_MATCHES): Hit[] {
   const wanted = new Set(stems(query));
   const hits: Hit[] = [];
   for (const unit of UNITS) {
@@ -42,7 +42,7 @@ export function searchKnowledge(query: string, limit = 3): Hit[] {
         score += inTitle ? 2 : 1;
       }
     }
-    if (matched >= MIN_MATCHES) hits.push({ unit, score });
+    if (matched >= minMatches) hits.push({ unit, score });
   }
   return hits
     .sort((a, b) => b.score - a.score || a.unit.id.localeCompare(b.unit.id))

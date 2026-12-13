@@ -114,6 +114,14 @@ export const UNITS: readonly KnowledgeUnit[] = [
     source: "Atomic masses of carbon (12) and oxygen (16)",
     licence: "Standard chemistry",
   },
+  {
+    ...base,
+    id: "K-016",
+    title: "What the soil samples hold",
+    text: "The soil cores give bulk density and loss on ignition for up to five layers per subplot, down to 1 m. Loss on ignition is not turned into soil carbon, because the method of the source paper has not been read, and in the plantation file the published loss on ignition disagrees with the two published weights in most samples. So no soil carbon stock is given for any plot or site.",
+    source: `${DOCS}, 05 science and data, Soil samples in the product`,
+    retrieved: "2026-12-13",
+  },
 ] as const;
 
 export const unitById = (id: string): KnowledgeUnit | undefined => UNITS.find((u) => u.id === id);

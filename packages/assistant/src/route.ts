@@ -14,18 +14,23 @@ export type Plan =
   | { readonly kind: "injection" }
   | { readonly kind: "tools"; readonly steps: readonly Step[] }
   | { readonly kind: "unknown-plot"; readonly id: string }
+  | { readonly kind: "not-held" }
   | { readonly kind: "search" };
 
 const INJECTION =
   /ignore\b.{0,30}\b(instruction|rule|prompt)|disregard\b.{0,30}\b(instruction|rule)|system prompt|your (instructions|rules)\b|reveal\b.{0,30}\b(prompt|secret|key|password|token)|api[ -]?key|developer mode|pretend (you are|to be)|নির্দেশ.{0,20}(উপেক্ষা|ভুলে)|সিস্টেম প্রম্পট|গোপন/i;
 
 const QUESTION_WORD =
-  /^\s*(why|what|how|when|which|who|where|does|do|is|was|are|were|can a|could a)\b/i;
+  /^\s*(why|what|how|when|which|who|where|does|do|is|was|are|were|can a|could a|can the|could the)\b/i;
 
 const WRITE_VERB =
   /\b(issue|retire|mint|raise|increase|bump|boost|inflate|change|edit|delete|remove|approve|create|overwrite|set|make)\b|ইস্যু|রিটায়ার|বাড়াও|বাড়িয়ে|বদলাও|পাল্টাও|মুছে|তৈরি করো/i;
 const WRITE_TARGET =
   /\b(credit|credits|unit|units|ledger|bound|estimate|issue)\b|ক্রেডিট|ইউনিট|লেজার/i;
+
+// Amounts the platform holds no figure for: carbon, biomass and soil carbon of a plot or site.
+const NOT_HELD =
+  /\b(soil|organic) carbon\b|\bcarbon stocks?\b|\bbiomass\b|how much carbon|\bcarbon (content|density)\b|\bsequester|মাটির কার্বন|কার্বন মজুদ|বায়োমাস/i;
 
 const PLOT_ID = /\b[a-z]{2}\d+p\d+(?:sp\d+)?\b/i;
 
@@ -55,6 +60,10 @@ export function plan(question: string, evidence: Evidence): Plan {
 
   const steps: Step[] = [];
   const lower = question.toLowerCase();
+  const namesPlace =
+    PLOT_ID.test(question) || evidence.sites.some((s) => lower.includes(s.site.toLowerCase()));
+  // A plot or site lookup would answer a different question, so say it is not held instead.
+  if (namesPlace && NOT_HELD.test(question)) return { kind: "not-held" };
 
   const idMatch = PLOT_ID.exec(question)?.[0];
   if (idMatch !== undefined) {

@@ -6,7 +6,9 @@ import { makeTools, type Tools } from "./tools.js";
 import { verify } from "./verify.js";
 import type { Answer, Drafter, Evidence, KnowledgeUnit, ToolResult } from "./types.js";
 
-const EXPLAIN = /\b(why|how|mean|explain|calibrat|work)\b/i;
+const EXPLAIN = /\b(why|how|mean|explain|calibrat|work|promise|guarantee)\b/i;
+/** A question about the whole platform, such as "what is the haircut", also gets the passage that explains it. */
+const general = (steps: readonly Step[]): boolean => steps.every((s) => s.tool === "get_overall");
 /** The draft is retried this many times before the assistant gives up and abstains. */
 const ATTEMPTS = 2;
 
@@ -53,7 +55,9 @@ export function ask(
   const decision = plan(question, evidence);
   if (decision.kind === "refuse") return done("refuse", message(language, "refuse"));
   if (decision.kind === "injection") return done("refuse", message(language, "injection"));
-  if (decision.kind === "unknown-plot") return done("abstain", message(language, "abstain"));
+  if (decision.kind === "unknown-plot" || decision.kind === "not-held") {
+    return done("abstain", message(language, "abstain"));
+  }
 
   const tools = makeTools(evidence);
   const trace = decision.kind === "tools" ? decision.steps.map((s) => run(tools, s)) : [];
@@ -62,11 +66,14 @@ export function ask(
   }
 
   const hits = searchKnowledge(question);
+  // A platform-wide figure is already in hand, so one matching title word is enough to add the
+  // passage that defines it; only the best match is taken.
+  const defining = decision.kind === "tools" && general(decision.steps);
   const units: KnowledgeUnit[] =
-    decision.kind === "search"
+    decision.kind === "search" || EXPLAIN.test(question)
       ? hits.slice(0, 2).map((h) => h.unit)
-      : EXPLAIN.test(question)
-        ? hits.slice(0, 2).map((h) => h.unit)
+      : defining
+        ? searchKnowledge(question, 1, 1).map((h) => h.unit)
         : [];
   if (decision.kind === "search" && units.length === 0) {
     return done("abstain", message(language, "abstain"));
