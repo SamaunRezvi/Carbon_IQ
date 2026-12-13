@@ -60,27 +60,29 @@ const cell = (v: string | number | null): string => {
   return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 };
 
-/** Every stem of a plot with the file, row and field number it comes from, as CSV. */
-export function stemRecordsCsv(
+/** Columns of the stem record files. */
+export const STEM_RECORD_HEADER = [
+  "plot",
+  "tag",
+  "kind",
+  "species",
+  "dbh_cm",
+  "height_m",
+  "source_file",
+  "sheet_row",
+  "field_no",
+  "position",
+  "dataset",
+  "dataset_version",
+] as const;
+
+/** One row per stem of a plot, trees first, with the file, row and field number it comes from. */
+export function stemRecordRows(
   plotId: string,
   trees: readonly EvidenceStem[],
   saplings: readonly EvidenceStem[],
   source: EvidenceSource,
-): string {
-  const header = [
-    "plot",
-    "tag",
-    "kind",
-    "species",
-    "dbh_cm",
-    "height_m",
-    "source_file",
-    "sheet_row",
-    "field_no",
-    "position",
-    "dataset",
-    "dataset_version",
-  ];
+): (string | number | null)[][] {
   const rows = (list: readonly EvidenceStem[], kind: "tree" | "sapling") =>
     list.map((t, i) => [
       plotId,
@@ -96,9 +98,22 @@ export function stemRecordsCsv(
       source.url,
       source.version ?? null,
     ]);
-  return `${[header, ...rows(trees, "tree"), ...rows(saplings, "sapling")]
-    .map((r) => r.map(cell).join(","))
-    .join("\n")}\n`;
+  return [...rows(trees, "tree"), ...rows(saplings, "sapling")];
+}
+
+/** The header and the rows as CSV text. */
+export function toCsv(rows: readonly (readonly (string | number | null)[])[]): string {
+  return `${[STEM_RECORD_HEADER, ...rows].map((r) => r.map(cell).join(",")).join("\n")}\n`;
+}
+
+/** Every stem of a plot with the file, row and field number it comes from, as CSV. */
+export function stemRecordsCsv(
+  plotId: string,
+  trees: readonly EvidenceStem[],
+  saplings: readonly EvidenceStem[],
+  source: EvidenceSource,
+): string {
+  return toCsv(stemRecordRows(plotId, trees, saplings, source));
 }
 
 /** Where a stem's record is, in words. */

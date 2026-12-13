@@ -18,11 +18,11 @@ const TABS = [
 ] as const;
 
 interface Props {
-  readonly searchParams: Promise<{ plot?: string }>;
+  readonly searchParams: Promise<{ plot?: string; view?: string }>;
 }
 
 export default async function TwinPage({ searchParams }: Props) {
-  const { plot: asked } = await searchParams;
+  const { plot: asked, view } = await searchParams;
   const all = plots.features.map((f) => f.properties).filter((p) => treesOf(p.id).length > 0);
   const chosen = all.find((p) => p.id === asked) ?? all.find((p) => p.id === "WT5P1SP1") ?? all[0];
   if (chosen === undefined) return null;
@@ -101,6 +101,7 @@ export default async function TwinPage({ searchParams }: Props) {
         saplings={saplings}
         soil={soilOf(chosen.id)}
         history={standHistoryOf(chosen.id)}
+        startInEvidence={view === "evidence"}
         context={context}
         estimate={
           estimate === null

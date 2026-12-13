@@ -110,6 +110,8 @@ interface Props {
   readonly soil?: SoilData | null;
   /** The plot against its region's age curves; null for the reference plots, which have no age. */
   readonly history?: StandHistory | null;
+  /** Open in the evidence view, as links from the audit report do. */
+  readonly startInEvidence?: boolean;
 }
 
 /** Full screen as Safari names it, where the standard calls are missing. */
@@ -193,6 +195,7 @@ export function TwinWorkspace({
   estimate,
   source,
   userMade = false,
+  startInEvidence = false,
   soil,
   history,
 }: Props) {
@@ -217,7 +220,7 @@ export function TwinWorkspace({
   const scaleText = useRef<HTMLSpanElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [view, setView] = useState<View>("aerial");
-  const [evidence, setEvidence] = useState(false);
+  const [evidence, setEvidence] = useState(startInEvidence);
   const [saving, setSaving] = useState(false);
   const [hover, setHover] = useState<Picked | null>(null);
   const [selected, setSelected] = useState<Picked | null>(null);

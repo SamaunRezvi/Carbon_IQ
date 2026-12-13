@@ -6,10 +6,12 @@ import {
   platformStats,
   verifyAudit,
 } from "@carbon-iq/db";
+import { StemChart } from "@/components/evidence/StemChart";
 import { DatabaseNotice } from "@/components/workspace/notices";
 import { quantityText } from "@/components/workspace/tables";
 import { PrintButton } from "@/components/workspace/print-button";
 import { percent, report } from "@/lib/estimates";
+import { plotEvidence, type PlotEvidence } from "@/lib/plot-evidence";
 import { plots } from "@/lib/plots";
 import { read } from "@/lib/server/db";
 import { isRole } from "@/lib/site-roles";
@@ -36,6 +38,14 @@ export default async function AuditReport({ params }: Props) {
   const { stats, main, sandbox, audit, units, recals } = outcome.value;
   const generated = new Date().toISOString().replace("T", " ").slice(0, 16);
   const ok = (v: boolean) => (v ? "intact" : "broken");
+  // Every plot that backs a unit, in the order of the units table, with its stem records.
+  const backing = [...new Set(units.map((u) => u.plotCode))].map((code) => ({
+    code,
+    units: units.filter((u) => u.plotCode === code).map((u) => u.code),
+    evidence: plotEvidence(code),
+  }));
+  const csvFor = (codes: readonly string[]): string =>
+    `/api/export/evidence?${codes.map((c) => `plot=${encodeURIComponent(c)}`).join("&")}`;
 
   return (
     <article className="mx-auto max-w-4xl space-y-6 bg-background p-6 print:p-0">
@@ -148,6 +158,128 @@ export default async function AuditReport({ params }: Props) {
           .
         </p>
       </section>
+
+      <section className="space-y-4 print:break-before-page">
+        <h2 className="text-lg font-semibold">6. Plot evidence</h2>
+        <p>
+          The measured stems of every plot behind a unit above, each traced to its row in the
+          published files of {plots.source.title} ({plots.source.version}). Species, diameter at 1.3
+          m and height are as recorded in the field; nothing in this section is drawn or modelled.
+          Stem records as CSV:{" "}
+          {backing.length > 0 && (
+            <>
+              <a className="underline" href={csvFor(backing.map((b) => b.code))}>
+                these plots
+              </a>
+              ,{" "}
+            </>
+          )}
+          <a className="underline" href="/api/export/evidence">
+            the whole data set
+          </a>
+          .
+        </p>
+        {backing.length === 0 ? (
+          <p>No unit has been proposed, so no plot is listed here.</p>
+        ) : (
+          backing.map((b) => (
+            <PlotBlock key={b.code} code={b.code} units={b.units} evidence={b.evidence} />
+          ))
+        )}
+      </section>
     </article>
+  );
+}
+
+function PlotBlock({
+  code,
+  units,
+  evidence: e,
+}: {
+  readonly code: string;
+  readonly units: readonly string[];
+  readonly evidence: PlotEvidence | null;
+}) {
+  if (e === null) {
+    return (
+      <div className="space-y-1 border-t pt-3">
+        <h3 className="font-semibold">Plot {code}</h3>
+        <p className="text-sm">
+          Units {units.join(", ")}. This plot is not in the published survey files, so it has no
+          stem records here.
+        </p>
+      </div>
+    );
+  }
+  const stems = [
+    ...e.trees.map((t, i) => ({ ...t, tag: `T${String(i + 1)}` })),
+    ...e.saplings.map((t, i) => ({ ...t, tag: `S${String(i + 1)}` })),
+  ];
+  const fileOf = (kind: "tree" | "sapling"): string | undefined =>
+    (kind === "tree" ? e.trees : e.saplings)[0]?.record?.file;
+  const treeFile = fileOf("tree");
+  const saplingFile = fileOf("sapling");
+  return (
+    <div className="space-y-2 border-t pt-3">
+      <h3 className="font-semibold">
+        Plot <span className="font-mono">{e.id}</span>, {e.site}
+      </h3>
+      <p className="text-sm">
+        Units {units.join(", ")}. Surveyed {e.surveyedAt ?? "on a date not recorded"}
+        {e.ageYears === null
+          ? ", stand age not recorded"
+          : `, stand age ${String(e.ageYears)} years`}
+        , tidal position {e.position ?? "not recorded"}. {e.trees.length} trees measured in the 10 m
+        radius circle and {e.saplings.length} saplings in the 3 m circle.
+        {treeFile !== undefined && (
+          <>
+            {" "}
+            Tree rows are of <span className="break-all">{treeFile}</span>
+            {saplingFile !== undefined && (
+              <>
+                , sapling rows of <span className="break-all">{saplingFile}</span>
+              </>
+            )}
+            ; the header is row 1.
+          </>
+        )}
+      </p>
+      <StemChart plotId={e.id} stems={stems} />
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b text-left">
+            <th className="py-1">Tag</th>
+            <th className="py-1">Species</th>
+            <th className="py-1 text-right">Diameter (cm)</th>
+            <th className="py-1 text-right">Height (m)</th>
+            <th className="py-1 text-right">Row</th>
+            <th className="py-1 text-right">Field no.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stems.map((s) => (
+            <tr key={s.tag} className="border-b break-inside-avoid">
+              <td className="py-0.5 font-mono">{s.tag}</td>
+              <td className="py-0.5 italic">{s.species}</td>
+              <td className="py-0.5 text-right tabular-nums">{s.dbh}</td>
+              <td className="py-0.5 text-right tabular-nums">{s.height}</td>
+              <td className="py-0.5 text-right tabular-nums">{s.record?.row ?? "Not recorded"}</td>
+              <td className="py-0.5 text-right tabular-nums">{s.record?.fieldNo ?? ""}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="text-xs text-muted-foreground">
+        Evidence view of this plot in 3D (stems at measured size, positions drawn):{" "}
+        <a className="underline" href={`/twin?plot=${encodeURIComponent(e.id)}&view=evidence`}>
+          /twin?plot={e.id}&amp;view=evidence
+        </a>
+        . Records as CSV:{" "}
+        <a className="underline" href={`/api/export/evidence?plot=${encodeURIComponent(e.id)}`}>
+          /api/export/evidence?plot={e.id}
+        </a>
+        .
+      </p>
+    </div>
   );
 }
