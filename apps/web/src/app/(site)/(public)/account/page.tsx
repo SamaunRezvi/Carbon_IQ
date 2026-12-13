@@ -23,8 +23,10 @@ export default async function Account() {
   const db = database();
   const request = db === null ? null : await accessRequestOf(db, account.id);
   const waiting = request !== null && request.decision === null;
+  // Staff roles are made by an administrator, so those accounts never see the form.
+  const staff = account.roles.some((r) => r !== "landowner" && r !== "buyer");
   const canAsk =
-    !waiting && !(account.roles.includes("landowner") && account.roles.includes("buyer"));
+    !waiting && !staff && !(account.roles.includes("landowner") && account.roles.includes("buyer"));
 
   return (
     <div lang={locale} className="mx-auto flex max-w-xl flex-col gap-6 px-4 py-16">
