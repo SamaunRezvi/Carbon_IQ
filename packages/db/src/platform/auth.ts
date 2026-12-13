@@ -61,6 +61,22 @@ export async function signInWithGoogle(
       );
       if (byEmail?.other !== null && byEmail?.other !== undefined)
         return { kind: "linked_elsewhere" } as const;
+      if (byEmail !== undefined) {
+        // Google has shown the address is this person's. A password set on the account before
+        // that was set by someone who had not shown it, so it is removed.
+        const wasVerified = await first(
+          tx,
+          "SELECT 1 FROM app_user WHERE id::text = $1 AND email_verified_at IS NOT NULL",
+          [byEmail.id],
+        );
+        if (wasVerified === undefined) {
+          await tx.query("DELETE FROM user_password WHERE user_id::text = $1", [byEmail.id]);
+          await tx.query(
+            "UPDATE user_session SET ended_at = now() WHERE user_id::text = $1 AND ended_at IS NULL",
+            [byEmail.id],
+          );
+        }
+      }
       userId = byEmail?.id ?? (await newAccount(tx, email, claims.name, adminEmails));
       linked = true;
     }
@@ -75,6 +91,10 @@ export async function signInWithGoogle(
       await audit(tx, null, null, "user.admin_from_deployment", { type: "user", id: user.id });
       signedUser = (await findUser(tx, user.id)) ?? user;
     }
+    await tx.query(
+      "UPDATE app_user SET email_verified_at = coalesce(email_verified_at, now()) WHERE id::text = $1",
+      [user.id],
+    );
     if (linked) {
       await tx.query(
         "INSERT INTO user_identity (provider, subject, user_id, email) VALUES ('google', $1, $2, $3)",
@@ -100,7 +120,7 @@ async function newAccount(
   const admin = adminEmails.map(normal).includes(email);
   const created = await first<{ id: string }>(
     tx,
-    "INSERT INTO app_user (email, name, is_test) VALUES ($1, $2, false) RETURNING id::text AS id",
+    "INSERT INTO app_user (email, name, is_test, email_verified_at) VALUES ($1, $2, false, now()) RETURNING id::text AS id",
     [email, name.trim() === "" ? email : name.trim()],
   );
   const id = created?.id;
@@ -151,13 +171,18 @@ export async function sessionUser(
   if (row === undefined) return null;
   const user = await findUser(db, row.user_id);
   if (user === null || user.disabled || user.isTest) return null;
+  const mustChange = await first(
+    db,
+    "SELECT 1 FROM user_password WHERE user_id::text = $1 AND must_change",
+    [row.user_id],
+  );
   if (now.getTime() - new Date(row.last_seen_at).getTime() > SEEN_EVERY_MS) {
     await db.query("UPDATE user_session SET last_seen_at = $2 WHERE token_hash = $1", [
       hashToken(token),
       now.toISOString(),
     ]);
   }
-  return user;
+  return mustChange === undefined ? user : { ...user, mustChangePassword: true };
 }
 
 /** Ends a session. Ending an unknown or already ended session does nothing. */

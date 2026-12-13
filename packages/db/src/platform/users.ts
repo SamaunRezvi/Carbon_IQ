@@ -18,6 +18,8 @@ export interface UserRecord {
   readonly roles: readonly Role[];
   readonly isTest: boolean;
   readonly disabled: boolean;
+  /** Set on a signed-in session whose account has a temporary password still to be replaced. */
+  readonly mustChangePassword?: boolean;
 }
 
 const SELECT_USER = `SELECT u.id::text AS id, u.email, u.name, u.is_test, u.disabled_at,
