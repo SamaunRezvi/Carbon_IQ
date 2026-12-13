@@ -10,6 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { SoilProfile as Profile } from "@/lib/soil";
+import { shade } from "@/lib/soil-shade";
+import { SoilCore3D } from "./SoilCore3D";
 
 // The column is drawn to depth scale: 3 px per cm, 1 m deep.
 const PX_PER_CM = 3;
@@ -17,16 +19,6 @@ const DEPTH_CM = 100;
 const COLUMN_X = 34;
 const COLUMN_W = 64;
 const TOP = 8;
-
-// Light sand for loose soil to dark brown for dense soil, in equal steps of lightness.
-const LIGHT = [222, 200, 160] as const;
-const DARK = [92, 62, 38] as const;
-
-function shade(bulkDensity: number, [low, high]: readonly [number, number]): string {
-  const t = Math.min(1, Math.max(0, (bulkDensity - low) / (high - low)));
-  const mix = LIGHT.map((c, i) => Math.round(c + ((DARK[i] ?? c) - c) * t));
-  return `rgb(${mix.join(" ")})`;
-}
 
 const y = (cm: number): number => TOP + cm * PX_PER_CM;
 const fixed = (v: number, places: number): string => v.toFixed(places);
@@ -107,7 +99,7 @@ export function SoilProfile({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-[9rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-[9rem_minmax(0,1fr)] xl:grid-cols-[9rem_15rem_minmax(0,1fr)]">
         <figure className="flex flex-col items-center gap-2">
           <svg
             role="img"
@@ -196,7 +188,21 @@ export function SoilProfile({
           </figcaption>
         </figure>
 
-        <div className="min-w-0 space-y-3">
+        {soil.sampled > 0 && (
+          <SoilCore3D
+            layers={soil.layers.map((l) => ({
+              top: l.top,
+              bottom: l.bottom,
+              coredTop: l.coredTop,
+              coredBottom: l.coredBottom,
+              bulkDensity: l.sample?.bulkDensity ?? null,
+            }))}
+            bulkDensityRange={range}
+            label={`Soil core of plot ${plotId} in 3D: ${summary}.`}
+          />
+        )}
+
+        <div className="min-w-0 sm:col-span-2 xl:order-last xl:col-span-3">
           <Table>
             <TableHeader>
               <TableRow>
@@ -262,7 +268,9 @@ export function SoilProfile({
               ))}
             </TableBody>
           </Table>
+        </div>
 
+        <div className="min-w-0 space-y-3 sm:col-span-2 xl:col-span-1">
           <p className="text-sm text-muted-foreground">
             Organic carbon comes from the published loss on ignition through {paper.equation} of the
             source paper as printed, %OC = 0.1109 LOI&sup2; &minus; 0.4383 LOI + 0.3453, which the
