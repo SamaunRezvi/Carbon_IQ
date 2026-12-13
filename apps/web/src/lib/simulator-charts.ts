@@ -175,7 +175,14 @@ export function curve(
   const rates = points.map((p) => share(p.detected, p.injected));
   return {
     option: {
-      grid: { left: 56, right: 24, top: 36, bottom: 56, containLabel: true },
+      grid: {
+        left: 56,
+        right: 24,
+        top: 36,
+        bottom: 56,
+        outerBoundsMode: "same" as const,
+        outerBoundsContain: "axisLabel" as const,
+      },
       tooltip: { trigger: "axis" },
       legend: { top: 0 },
       xAxis: {

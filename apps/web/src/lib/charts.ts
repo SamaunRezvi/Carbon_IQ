@@ -28,7 +28,14 @@ const axisName = (name: string) => ({
   nameGap: 34,
   nameTextStyle: { color: MUTED },
 });
-const grid = { left: 64, right: 24, top: 36, bottom: 56, containLabel: true };
+const grid = {
+  left: 64,
+  right: 24,
+  top: 36,
+  bottom: 56,
+  outerBoundsMode: "same" as const,
+  outerBoundsContain: "axisLabel" as const,
+};
 const gridRotated = { ...grid, top: 48, bottom: 84 };
 const siteLabels = { interval: 0, rotate: 35 };
 const logAxis = (name: string, gap = 34) => ({

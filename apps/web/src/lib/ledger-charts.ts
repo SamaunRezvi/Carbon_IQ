@@ -5,7 +5,14 @@ const MUTED = "#56695e";
 const LINE = "#dfe5dc";
 const ACCENT = "#1f5a40";
 const WARN = "#b3261e";
-const grid = { left: 56, right: 24, top: 32, bottom: 48, containLabel: true };
+const grid = {
+  left: 56,
+  right: 24,
+  top: 32,
+  bottom: 48,
+  outerBoundsMode: "same" as const,
+  outerBoundsContain: "axisLabel" as const,
+};
 
 export const STATE_LABEL: Record<string, string> = {
   proposed: "Proposed",

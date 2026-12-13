@@ -51,7 +51,14 @@ export function emissionRanges(result: Result): Built {
   const labels = list.map((r) => r.label);
   return {
     option: {
-      grid: { left: 140, right: 32, top: 24, bottom: 56, containLabel: true },
+      grid: {
+        left: 140,
+        right: 32,
+        top: 24,
+        bottom: 56,
+        outerBoundsMode: "same" as const,
+        outerBoundsContain: "axisLabel" as const,
+      },
       tooltip: {
         trigger: "item",
         formatter: (p: { dataIndex: number }) => {
