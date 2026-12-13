@@ -9,6 +9,8 @@ import {
   ArrowUp,
   Bird,
   Box,
+  ChevronLeft,
+  ChevronRight,
   ChevronsDown,
   ChevronsUp,
   Crosshair,
@@ -55,6 +57,7 @@ import type { StemRecord } from "@/lib/trees";
 import { HEIGHT_SCALE, MIN_DRAWN_DIAMETER, recordText, stemRecordsCsv } from "@/lib/twin/evidence";
 import { evidenceImage, save } from "@/lib/twin/evidence-image";
 import { BLOCK_SOIL_CM, strataOf } from "@/lib/twin/ground-block";
+import { type RoundStop, surveyRound, whereText } from "@/lib/twin/field-walk";
 import { BELOW_GROUND_EXAGGERATION } from "@/lib/cross-section";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
@@ -231,6 +234,8 @@ export function TwinWorkspace({
   const needle = useRef<HTMLDivElement>(null);
   const scaleBar = useRef<HTMLDivElement>(null);
   const scaleText = useRef<HTMLSpanElement>(null);
+  const footWhere = useRef<HTMLParagraphElement>(null);
+  const footAway = useRef<HTMLSpanElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [view, setView] = useState<View>("aerial");
   const [evidence, setEvidence] = useState(startInEvidence);
@@ -250,6 +255,12 @@ export function TwinWorkspace({
       >,
   );
   const strata = useMemo(() => strataOf(soil), [soil]);
+  // The field walk's survey round: the plants in record order, and the one the visitor is at.
+  const round = useMemo(
+    () => surveyRound(trees.length, saplings.length),
+    [trees.length, saplings.length],
+  );
+  const [stop, setStop] = useState(0);
   /** Off in the scene whatever its switch says: in the evidence view, or under the block. */
   const forcedOff = (layer: Shown): boolean =>
     (evidence && OFF_IN_EVIDENCE.has(layer)) || (layer === "surroundings" && layers.block);
@@ -266,6 +277,16 @@ export function TwinWorkspace({
     if (scaleText.current !== null) {
       const text = `${String(metres)} m`;
       if (scaleText.current.textContent !== text) scaleText.current.textContent = text;
+    }
+    const where =
+      state.onFoot === null ? "" : whereText(state.onFoot.fromCentre, state.onFoot.rope);
+    if (footWhere.current !== null && footWhere.current.textContent !== where) {
+      footWhere.current.textContent = where;
+    }
+    const away =
+      state.onFoot?.toSelected == null ? "" : `${state.onFoot.toSelected.toFixed(1)} m to the bark`;
+    if (footAway.current !== null && footAway.current.textContent !== away) {
+      footAway.current.textContent = away;
     }
     const tag = tagRef.current;
     if (tag !== null) {
@@ -493,6 +514,18 @@ export function TwinWorkspace({
   const go = (v: View): void => {
     setView(v);
     twin.current?.view(v);
+  };
+  // A plant picked in the scene or the table becomes the current stop of the round.
+  const atStop = (() => {
+    if (selected === null || selected.kind === "context") return Math.min(stop, round.length - 1);
+    const i = round.findIndex((r) => r.kind === selected.kind && r.index === selected.index);
+    return i >= 0 ? i : Math.min(stop, round.length - 1);
+  })();
+  const walkTo = (i: number): void => {
+    const next = round[i];
+    if (next === undefined) return;
+    setStop(i);
+    twin.current?.locate(next.kind, next.index);
   };
   const locate = (kind: "tree" | "sapling", index: number): void => {
     twin.current?.locate(kind, index);
@@ -985,6 +1018,18 @@ export function TwinWorkspace({
               </div>
             )}
 
+            {view === "walk" && !playing && round.length > 0 && (
+              <SurveyRound
+                round={round}
+                at={atStop}
+                trees={trees}
+                saplings={saplings}
+                userMade={userMade}
+                onWalk={walkTo}
+                whereRef={footWhere}
+                awayRef={footAway}
+              />
+            )}
             {(view === "walk" || view === "fly") && !playing && (
               <>
                 <p className="pointer-events-none absolute bottom-14 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-center text-xs whitespace-nowrap text-white backdrop-blur [@media(pointer:coarse)]:hidden">
@@ -1554,5 +1599,101 @@ function TreeDetails({
         </div>
       )}
     </Card>
+  );
+}
+
+/** The field walk's survey round: walk from plant to plant in the order they were recorded. */
+function SurveyRound({
+  round,
+  at,
+  trees,
+  saplings,
+  userMade,
+  onWalk,
+  whereRef,
+  awayRef,
+}: {
+  readonly round: readonly RoundStop[];
+  readonly at: number;
+  readonly trees: readonly StemTree[];
+  readonly saplings: readonly StemTree[];
+  readonly userMade: boolean;
+  readonly onWalk: (i: number) => void;
+  readonly whereRef: React.RefObject<HTMLParagraphElement | null>;
+  readonly awayRef: React.RefObject<HTMLSpanElement | null>;
+}) {
+  const stop = round[at];
+  const plant =
+    stop === undefined ? undefined : (stop.kind === "tree" ? trees : saplings)[stop.index];
+  const record = plant?.record === undefined ? null : recordText(plant.record);
+  const local = plant === undefined ? null : localName(plant.species);
+  return (
+    <div className="absolute top-[6.25rem] right-16 left-3 rounded-lg border bg-background/95 p-3 text-xs shadow-lg backdrop-blur sm:top-12 sm:right-auto sm:w-72">
+      <div className="flex items-center justify-between gap-2">
+        <p className="font-semibold">Survey round</p>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="Walk to the previous plant"
+            disabled={at <= 0}
+            onClick={() => {
+              onWalk(at - 1);
+            }}
+            className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="tabular-nums">
+            {at + 1} of {round.length}
+          </span>
+          <button
+            type="button"
+            aria-label="Walk to the next plant"
+            disabled={at >= round.length - 1}
+            onClick={() => {
+              onWalk(at + 1);
+            }}
+            className="grid h-7 w-7 place-items-center rounded-md hover:bg-muted disabled:opacity-40"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+      {stop !== undefined && plant !== undefined && (
+        <>
+          <p className="mt-1.5">
+            <span className="mr-1.5 rounded bg-primary px-1.5 py-0.5 font-semibold text-primary-foreground">
+              {stop.tag}
+            </span>
+            <i>{plant.species}</i>
+            {local !== null && <span className="text-muted-foreground"> ({local})</span>}
+          </p>
+          <p className="mt-1 text-muted-foreground">
+            Diameter {plant.dbh} cm at 1.3 m, height {plant.height} m
+          </p>
+          {record !== null && (
+            <p className="mt-0.5 hidden break-words text-muted-foreground sm:block">{record}</p>
+          )}
+          <div className="mt-2 flex items-center justify-between gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              onClick={() => {
+                onWalk(at);
+              }}
+            >
+              <Footprints /> Walk to {stop.tag}
+            </Button>
+            <span ref={awayRef} className="text-muted-foreground tabular-nums" />
+          </div>
+        </>
+      )}
+      <p ref={whereRef} className="mt-1.5 text-muted-foreground" />
+      <p className="mt-1 hidden text-[11px] text-muted-foreground sm:block">
+        {userMade ? "Entered" : "Measured"}: species, diameter, height. Drawn: where the stems
+        stand.
+      </p>
+    </div>
   );
 }

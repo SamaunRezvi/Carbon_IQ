@@ -24,6 +24,7 @@ import { buildVillage } from "./village";
 import { treeBiomass } from "../biomass";
 import { EVIDENCE_BACKGROUND, MIN_DRAWN_DIAMETER, heightColour } from "./evidence";
 import { BLOCK_WALL_DEPTH, type Stratum, blockHalfWidth, wallBands } from "./ground-block";
+import { standSpot } from "./field-walk";
 
 export interface TwinTree {
   readonly species: string;
@@ -53,6 +54,15 @@ export interface FrameState {
   readonly metresPerPixel: number;
   /** Screen position of the selected plant's tag, or null when nothing is selected or in view. */
   readonly tag: { readonly x: number; readonly y: number } | null;
+  /**
+   * On foot: metres from the plot centre, the radius of the drawn plot rope, and metres to the
+   * bark of the selected plant (null with nothing selected). Null when not walking.
+   */
+  readonly onFoot: {
+    readonly fromCentre: number;
+    readonly rope: number;
+    readonly toSelected: number | null;
+  } | null;
 }
 
 export interface TwinOptions {
@@ -106,7 +116,7 @@ export interface Twin {
   /** Movement from the on-screen pad in walk and fly views. */
   drive(input: Partial<Drive>): void;
   view(name: View): void;
-  /** Select a plant of this plot and bring the camera to it. */
+  /** Select a plant of this plot and bring the camera to it; on foot, walk up to its stem. */
   locate(kind: "tree" | "sapling", index: number): void;
   clearSelection(): void;
   /** Move the camera closer (below 1) or further (above 1). */
@@ -1646,7 +1656,7 @@ ${shader.fragmentShader}`.replace(
     ruler.add(sprite);
     rulerParts.push(map, material);
   };
-  const measure = (p: Placed | null): void => {
+  const measure = (p: Placed | null, toward: THREE.Vector3 = camera.position): void => {
     ruler.clear();
     for (const part of rulerParts) part.dispose();
     rulerParts = [];
@@ -1657,7 +1667,7 @@ ${shader.fragmentShader}`.replace(
       radius: Math.max(p.tree.dbh / 200, 0.01),
     };
     // The staff stands on the side of the stem facing the viewer, clear of the bark.
-    const side = new THREE.Vector3().subVectors(camera.position, p.at).setY(0);
+    const side = new THREE.Vector3().subVectors(toward, p.at).setY(0);
     if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
     side.normalize().multiplyScalar(breast.radius + 0.35);
     const foot = p.at.clone().add(side);
@@ -1940,7 +1950,22 @@ ${shader.fragmentShader}`.replace(
         tag = { x: ((anchor.x + 1) / 2) * width, y: ((1 - anchor.y) / 2) * height };
       }
     }
-    options.onFrame({ north: northAngle, metresPerPixel: span / height, tag });
+    let onFoot: FrameState["onFoot"] = null;
+    if (explorer.active() === "walk") {
+      const p = camera.position;
+      onFoot = {
+        fromCentre: Math.hypot(p.x, p.z),
+        rope: ring,
+        toSelected:
+          selected === null
+            ? null
+            : Math.max(
+                0,
+                Math.hypot(p.x - selected.at.x, p.z - selected.at.z) - selected.tree.dbh / 200,
+              ),
+      };
+    }
+    options.onFrame({ north: northAngle, metresPerPixel: span / height, tag, onFoot });
   };
 
   // Drawn life over the plot, part of the drawn surroundings.
@@ -2314,6 +2339,23 @@ ${shader.fragmentShader}`.replace(
       );
       if (p === undefined) return;
       choose(p);
+      if (explorer.active() === "walk") {
+        // On foot, walk up to the stem as a surveyor would and look at its band at 1.3 m.
+        const stems = placed.map((q) => ({ x: q.at.x, z: q.at.z, r: q.tree.dbh / 200 + 0.35 }));
+        const spot = standSpot(
+          { x: p.at.x, z: p.at.z, radius: p.tree.dbh / 200 },
+          camera.position,
+          (x, z) =>
+            groundAt(x, z) >= water - 0.35 &&
+            stems.every((s) => Math.hypot(x - s.x, z - s.z) >= s.r),
+        );
+        const band = breastOf.get(p)?.at.clone() ?? new THREE.Vector3(p.at.x, p.at.y + 1.3, p.at.z);
+        // The staff stands a little round the stem, beside it as seen from the spot, not in front.
+        const round = Math.atan2(spot.z - p.at.z, spot.x - p.at.x) + 1.3;
+        measure(p, new THREE.Vector3(p.at.x + Math.cos(round), p.at.y, p.at.z + Math.sin(round)));
+        explorer.goTo(spot, band);
+        return;
+      }
       const target = new THREE.Vector3(p.at.x, p.at.y + p.tree.height * 0.45, p.at.z);
       const away = new THREE.Vector3().subVectors(camera.position, controls.target).setY(0);
       if (away.lengthSq() < 1e-6) away.copy(seaward).negate();

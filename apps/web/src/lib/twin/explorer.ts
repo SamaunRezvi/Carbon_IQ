@@ -16,6 +16,11 @@ export interface Explorer {
   active(): Roam | null;
   /** Movement from the on-screen pad; keys are read by the explorer itself. */
   setPad(drive: Partial<Drive>): void;
+  /**
+   * On foot: walk to a spot, then turn to look at a point. Steers round stems on the way; any
+   * key or pad input hands control back to the visitor.
+   */
+  goTo(spot: { readonly x: number; readonly z: number }, look: THREE.Vector3): void;
   update(delta: number): void;
   /** Where the camera is looking, for the compass and the scale bar. */
   forward(out: THREE.Vector3): THREE.Vector3;
@@ -40,6 +45,12 @@ interface Options {
 }
 
 const EYE = 1.6;
+/** A brisk walk for the survey round, slowing as the spot comes near. */
+const ROUND_SPEED = 2.2;
+
+/** The shortest turn from one heading to another, in radians. */
+const turn = (from: number, to: number): number =>
+  Math.atan2(Math.sin(to - from), Math.cos(to - from));
 const KEYS: Readonly<Record<string, keyof Omit<Drive, "run"> | "back" | "left" | "down">> = {
   KeyW: "forward",
   ArrowUp: "forward",
@@ -71,6 +82,14 @@ export function createExplorer(o: Options): Explorer {
   const wish = new THREE.Vector3();
   const ahead = new THREE.Vector3();
   const side = new THREE.Vector3();
+  let route: {
+    readonly x: number;
+    readonly z: number;
+    readonly look: THREE.Vector3;
+    /** Closest the walk has come, and for how long it has not come closer. */
+    best: number;
+    stalled: number;
+  } | null = null;
 
   const typing = (e: KeyboardEvent): boolean => {
     const t = e.target;
@@ -127,6 +146,7 @@ export function createExplorer(o: Options): Explorer {
       yaw = Math.atan2(-d.x, -d.z);
       pitch = next === "walk" ? 0 : THREE.MathUtils.clamp(Math.asin(d.y), -1.35, 1.35);
       velocity.set(0, 0, 0);
+      route = null;
       mode = next;
       if (next === "walk") {
         const p = o.camera.position;
@@ -135,6 +155,7 @@ export function createExplorer(o: Options): Explorer {
     },
     leave() {
       mode = null;
+      route = null;
       held.clear();
       pad = { forward: 0, right: 0, up: 0, run: false };
     },
@@ -143,6 +164,14 @@ export function createExplorer(o: Options): Explorer {
     },
     setPad(drive) {
       pad = { ...pad, ...drive };
+    },
+    goTo(spot, look) {
+      if (mode !== "walk") return;
+      route = { x: spot.x, z: spot.z, look: look.clone(), best: Infinity, stalled: 0 };
+      if (o.reducedMotion) {
+        o.camera.position.x = spot.x;
+        o.camera.position.z = spot.z;
+      }
     },
     forward(out) {
       return out.set(
@@ -167,6 +196,65 @@ export function createExplorer(o: Options): Explorer {
       if (mode === "fly") wish.y += u;
       if (wish.lengthSq() > 1) wish.normalize();
       wish.multiplyScalar(speed);
+      if (route !== null && (f !== 0 || r !== 0 || mode !== "walk")) route = null;
+      if (route !== null) {
+        const p = cam.position;
+        const dx = route.x - p.x;
+        const dz = route.z - p.z;
+        const d = Math.hypot(dx, dz);
+        const ease = Math.min(1, delta * 5);
+        if (d > 0.12) {
+          let hx = dx / d;
+          let hz = dz / d;
+          // Step aside from any stem standing on the line ahead.
+          for (const s of o.obstacles) {
+            const ox = s.x - p.x;
+            const oz = s.z - p.z;
+            const along = ox * hx + oz * hz;
+            if (along <= 0 || along > Math.min(d, 1.6)) continue;
+            const across = -ox * hz + oz * hx;
+            if (Math.abs(across) < s.r + 0.25) {
+              // Round the side away from the stem, along the left-hand normal or against it.
+              const away = across >= 0 ? -0.9 : 0.9;
+              const nx = -hz;
+              const nz = hx;
+              hx += nx * away;
+              hz += nz * away;
+            }
+          }
+          const h = Math.hypot(hx, hz) || 1;
+          hx /= h;
+          hz /= h;
+          wish.set(hx, 0, hz).multiplyScalar(Math.min(ROUND_SPEED, 0.5 + d));
+          yaw += turn(yaw, Math.atan2(-hx, -hz)) * ease;
+          pitch += (0 - pitch) * ease;
+          // Held up by water or a tangle of stems: step straight to the spot.
+          if (d < route.best - 0.05) {
+            route.best = d;
+            route.stalled = 0;
+          } else {
+            route.stalled += delta;
+            if (route.stalled > 1.6) {
+              p.x = route.x;
+              p.z = route.z;
+              velocity.set(0, 0, 0);
+            }
+          }
+        } else {
+          // At the spot: turn to the stem and look at its band.
+          wish.set(0, 0, 0);
+          const lx = route.look.x - p.x;
+          const lz = route.look.z - p.z;
+          const wantYaw = Math.atan2(-lx, -lz);
+          const wantPitch = Math.atan2(route.look.y - p.y, Math.hypot(lx, lz));
+          const dy = turn(yaw, wantYaw);
+          yaw += o.reducedMotion ? dy : dy * ease;
+          pitch += o.reducedMotion ? wantPitch - pitch : (wantPitch - pitch) * ease;
+          if (Math.abs(turn(yaw, wantYaw)) < 0.01 && Math.abs(wantPitch - pitch) < 0.01) {
+            route = null;
+          }
+        }
+      }
       // Ease into and out of motion rather than starting and stopping dead.
       velocity.lerp(wish, Math.min(1, delta * 7));
       const fromX = cam.position.x;
