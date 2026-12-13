@@ -43,6 +43,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { treeBiomass, EQUATIONS } from "@/lib/biomass";
 import { localName } from "@/lib/local-names";
 import type { SoilProfile as SoilData } from "@/lib/soil";
 import { cn } from "@/lib/utils";
@@ -52,6 +53,7 @@ import type { Placement } from "@/lib/twin/placement";
 import { MAP_SOURCES, hasSiteMap, sceneDates } from "@/lib/twin/site-map";
 import { mappedSettingOf, settingOf } from "./setting";
 import { storyOf, type Tongue } from "./story";
+import { BiomassPanel } from "./BiomassPanel";
 import { SoilProfile } from "./SoilProfile";
 import { useNarrator } from "./useNarrator";
 
@@ -153,7 +155,7 @@ const PAD = [
 const LAYERS: readonly { layer: Layer; label: string; icon: LucideIcon; start: boolean }[] = [
   { layer: "boundary", label: "Plot boundary", icon: Fence, start: true },
   { layer: "labels", label: "Tree labels", icon: Tag, start: true },
-  { layer: "structure", label: "Structure index colour", icon: Palette, start: false },
+  { layer: "biomass", label: "Biomass carbon colour", icon: Palette, start: false },
   { layer: "context", label: "Trees from other plots", icon: Trees, start: true },
   { layer: "surroundings", label: "Drawn surroundings", icon: Mountain, start: true },
 ];
@@ -161,6 +163,7 @@ const LAYERS: readonly { layer: Layer; label: string; icon: LucideIcon; start: b
 const STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100, 200];
 const whole = (v: number): string => Math.round(v).toLocaleString("en");
 const structureOf = (t: TwinTree): number => t.dbh * t.dbh * t.height;
+const carbonOf = (t: TwinTree): number => treeBiomass(t).carbon;
 const shortName = (p: Picked): string =>
   p.kind === "context" ? "Other plot" : `${p.kind === "tree" ? "T" : "S"}${String(p.index + 1)}`;
 
@@ -475,7 +478,7 @@ export function TwinWorkspace({
   };
 
   const own = [...trees, ...saplings];
-  const largest = Math.max(...own.map(structureOf), 1);
+  const largest = Math.max(...own.map(carbonOf), Number.MIN_VALUE);
   const species = new Map<string, number>();
   for (const t of own) species.set(t.species, (species.get(t.species) ?? 0) + 1);
   const ranked = [...species].sort((a, b) => b[1] - a[1]);
@@ -563,7 +566,7 @@ export function TwinWorkspace({
                 ),
               )}
             </ul>
-            {layers.structure && (
+            {layers.biomass && (
               <div className="space-y-1 px-1 pt-2">
                 <div
                   className="h-2.5 rounded-full"
@@ -573,12 +576,13 @@ export function TwinWorkspace({
                   }}
                 />
                 <p className="flex justify-between text-xs text-muted-foreground">
-                  <span>Smallest</span>
-                  <span>Largest in plot</span>
+                  <span>0 kg C</span>
+                  <span>{whole(largest)} kg C, largest in plot</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Crowns coloured by stem diameter squared times height. An index of tree size, not
-                  biomass or carbon.
+                  Crowns coloured by the estimated biomass carbon of each stem, above and below
+                  ground, with the equations of the source paper. Method and limits under Biomass
+                  and carbon.
                 </p>
               </div>
             )}
@@ -971,7 +975,7 @@ export function TwinWorkspace({
           ) : (
             <TreeDetails
               picked={selected}
-              share={structureOf(selected.tree) / largest}
+              share={carbonOf(selected.tree) / largest}
               plotId={plot.id}
               source={source}
               userMade={userMade}
@@ -1157,6 +1161,10 @@ export function TwinWorkspace({
         </Card>
       </div>
 
+      {!userMade && (
+        <BiomassPanel plotId={plot.id} trees={trees} saplings={saplings} source={source} />
+      )}
+
       {soil !== undefined && <SoilProfile plotId={plot.id} soil={soil} source={source} />}
 
       <Card id="records" className="scroll-mt-24 gap-3 p-5">
@@ -1247,6 +1255,7 @@ function TreeDetails({
   const { tree } = picked;
   const local = localName(tree.species);
   const own = picked.kind !== "context";
+  const biomass = treeBiomass(tree);
   return (
     <Card className="gap-4 p-5">
       <div className="flex items-start justify-between gap-2">
@@ -1272,10 +1281,19 @@ function TreeDetails({
         <Fact k="Stem diameter at 1.3 m" v={`${String(tree.dbh)} cm`} />
         <Fact k="Height" v={`${String(tree.height)} m`} />
         <Fact k="Structure value" v={whole(structureOf(tree))} />
-        {own && <Fact k="Of largest in plot" v={`${(share * 100).toFixed(0)}%`} />}
+        <Fact k="Above-ground biomass" v={`${biomass.agb.toFixed(1)} kg`} />
+        <Fact k="Root biomass" v={`${biomass.bgb.toFixed(1)} kg`} />
+        <Fact k="Carbon" v={`${biomass.carbon.toFixed(1)} kg C`} />
+        {own && <Fact k="Carbon, of largest in plot" v={`${(share * 100).toFixed(0)}%`} />}
       </dl>
+      <p className="text-xs text-muted-foreground">
+        Biomass by {EQUATIONS[biomass.equation].name} and Komiyama et al. (2008) for roots, as in
+        the source paper.
+        {biomass.outsideRange && " This stem lies outside the range the equation was fitted on."}
+      </p>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <BasisBadge basis={own && userMade ? "Entered" : "Measured"} /> species, diameter, height
+        <BasisBadge basis={own && userMade ? "Indicative" : "Estimated"} /> biomass and carbon
         <BasisBadge basis="Drawn" /> position and shape
       </div>
       <p className="text-xs text-muted-foreground">

@@ -21,6 +21,7 @@ import { fadeEdgeOn, shadeFoliage } from "./coverage";
 import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
 import { buildTree } from "./tree";
 import { buildVillage } from "./village";
+import { treeBiomass } from "../biomass";
 
 export interface TwinTree {
   readonly species: string;
@@ -31,7 +32,7 @@ export interface TwinTree {
 export type View = "aerial" | "ground" | "top" | "walk" | "fly";
 
 /** Parts of the scene that can be switched on and off. */
-export type Layer = "boundary" | "labels" | "context" | "structure" | "surroundings";
+export type Layer = "boundary" | "labels" | "context" | "biomass" | "surroundings";
 
 export type PlantKind = "tree" | "sapling" | "context";
 
@@ -1539,19 +1540,19 @@ ${shader.fragmentShader}`.replace(
     disposables.push(map, material);
   }
 
-  // Colour by each plant's share of the plot's largest structure value (diameter squared times
-  // height). This is the measured index, not biomass or carbon.
-  const structureOf = (t: TwinTree): number => t.dbh * t.dbh * t.height;
+  // Colour by each plant's estimated biomass carbon as a share of the largest in the plot, with
+  // the equations the source paper used for these plots.
+  const carbonOf = (t: TwinTree): number => treeBiomass(t).carbon;
   const largest = Math.max(
-    ...plants.filter((p) => p.placed.group !== "context").map((p) => structureOf(p.placed.tree)),
-    1,
+    ...plants.filter((p) => p.placed.group !== "context").map((p) => carbonOf(p.placed.tree)),
+    Number.MIN_VALUE,
   );
-  let structureOn = false;
+  let biomassOn = false;
   const paint = (): void => {
     for (const plant of plants) {
       if (plant.placed.group === "context") continue;
-      if (structureOn) {
-        const c = scaleColour(structureOf(plant.placed.tree) / largest);
+      if (biomassOn) {
+        const c = scaleColour(carbonOf(plant.placed.tree) / largest);
         plant.leaves.color.copy(c).lerp(new THREE.Color("#ffffff"), 0.1);
         plant.leaves.emissive.copy(c).multiplyScalar(0.45);
       } else {
@@ -2018,7 +2019,7 @@ ${shader.fragmentShader}`.replace(
   };
   loop();
 
-  const layers: Record<Exclude<Layer, "structure">, THREE.Object3D> = {
+  const layers: Record<Exclude<Layer, "biomass">, THREE.Object3D> = {
     boundary,
     labels,
     context: groups.context,
@@ -2027,8 +2028,8 @@ ${shader.fragmentShader}`.replace(
 
   return {
     setLayer(layer, on) {
-      if (layer === "structure") {
-        structureOn = on;
+      if (layer === "biomass") {
+        biomassOn = on;
         paint();
       } else {
         layers[layer].visible = on;
