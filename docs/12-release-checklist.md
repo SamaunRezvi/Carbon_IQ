@@ -67,4 +67,4 @@ Not covered by the automated check, still to do by hand:
 
 ## Open at this release
 
-Items that need the owner, with the reason, are listed in `05-science-and-data.md` (verification list) and `10-credit-pathway.md` (what is not possible yet). At 2026-12-14 these include the plot data of the national forest inventory (account approval pending), the original papers of the biomass equations, sign-in credentials, a real phone and GPU test of the 3D views, and a second reviewer for the assistant evaluation.
+Items that need the owner, with the reason, are listed in `05-science-and-data.md` (verification list) and `10-credit-pathway.md` (what is not possible yet). At 2026-12-14 these include the plot data of the national forest inventory (account approval pending), the full texts of the three biomass papers (coefficients are confirmed from abstracts and second sources), sign-in credentials, a real phone and GPU test of the 3D views, and a second reviewer for the assistant evaluation.
