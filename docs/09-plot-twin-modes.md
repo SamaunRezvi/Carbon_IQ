@@ -74,7 +74,8 @@ A scientific colour overlay by estimated biomass where a valid model exists, wit
 - Built: tree details give the stem's above-ground biomass, root biomass, carbon and the equation used, and flag an S. apetala stem outside its equation's fitted range.
 - Built: a Biomass and carbon panel under the twin gives trees and saplings per hectare (above ground, roots, carbon), carbon by species with the equation used, the spread across the equations of the paper's Table S1, the method with every parameter, the check against the paper's Table 1, and the limits. The plot estimate and lower bound stay beside it in Plot evidence, labelled as the structure index.
 - Method: the equations the source paper used for these plots (science and data plan, Biomass carbon estimate), labelled Estimated, or Indicative on a plot the visitor built. No prediction interval is published for them, so none is shown.
-- The colour scale must be colour-blind safe.
+- Built (December 2026): Stand structure, in the Biomass and carbon panel, after reference image 4. Tiles give stems per hectare, basal area, mean tree diameter and mean tree height. A table splits them by class (measured, per hectare, mean diameter and height, tallest, basal area), each class scaled from its own circle. Two charts count the stems measured by height (1 m bins) and by diameter at breast height (2 cm bins), trees and saplings side by side, with a table view and CSV for each. All are worked out directly from the measured stems; basal area is pi D squared over 4 per stem, added up. A button turns on the biomass carbon colour and brings the 3D stand into view from the drone.
+- The colour scale must be colour-blind safe. The Viridis crown colour and the chart colours (Okabe-Ito blue and orange) are; the chart pair was checked with a colour-vision validator.
 - Reference image 4: a dashboard of height and diameter histograms and totals beside a colour-coded 3D stand.
 
 ### 5. Underground ecosystem
