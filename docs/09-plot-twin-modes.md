@@ -1,6 +1,6 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), the biomass carbon overlay and panel (mode 4), a stand over time panel with the source paper's regional age curves (mode 6), and the evidence view with each stem traced to its row in the published files (mode 7). Still open: the cross-section in 3D with drawn roots, and redrawing the stand in 3D at other ages, each waiting on data listed under Open points.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), the biomass carbon overlay and panel (mode 4), a stand over time panel with the source paper's regional age curves (mode 6), the evidence view with each stem traced to its row in the published files (mode 7), and a cross-section of each plot with its soil layers and drawn roots (mode 5). Still open: redrawing the stand in 3D at other ages, waiting on data listed under Open points.
 
 ## Purpose
 
@@ -85,6 +85,7 @@ Above-ground biomass, below-ground biomass and soil carbon shown as layers.
 - Built: soil organic carbon per layer and to 1 m, estimated with equation 1 of the source paper from the published loss on ignition and labelled Estimated. Layers beyond the equation's fitted range, layers counted as zero and layers without an estimate are marked, and a "Limits of this estimate" list on the page states each limit (science and data plan, Soil organic carbon estimate).
 - Built: the core in 3D, in the open-faced gouge auger the paper describes, depth to scale and width widened, shaded by bulk density on the same scale as the column, with the cut parts hatched and missing layers outlined. It is drawn only when the view changes.
 - Drawn part: roots, below-ground biomass and any layer without a measurement. These are conceptual and labelled illustrative.
+- Built: a Cross-section panel under the twin of every surveyed plot. Above ground, the measured stems stand at their measured height and diameter, to scale in metres; their positions are drawn, as the survey records none (trees spread across the 10 m circle they were measured in, saplings across the 3 m circle, the same for every visit). Below ground, the soil layers of the plot's core run to 1 m, drawn 6 times deeper than they are so the layers can be read, each shaded by its bulk density on the soil column's scale; layers without a kept sample are pale. Roots are drawn from each stem (cable roots, sinkers, and breathing roots for keora and baen) and are not measured. Three figures sit above it and are not added up: above-ground carbon and root carbon from the biomass panel, and soil organic carbon to 1 m from the soil panel. A legend under the view gives each layer's bulk density and carbon. No water level is recorded for the plots, so none is drawn.
 - Reference image 5: a cross-section with crowns, water line, roots and cracked ground.
 
 ### 6. Temporal simulation
@@ -120,7 +121,7 @@ Decoration is switched off. Only measured objects, data labels, model inputs and
 1. Modes 3 and 7, because they carry the audit value.
 2. Modes 1 and 2, which refine what exists.
 3. Mode 4 with the structure index overlay, then biomass once a method is verified. Built with the source paper's equations.
-4. Mode 5.
+4. Mode 5. Built: soil layers, the core in 3D and the cross-section.
 5. Mode 6, last and with the limits above. Built with the paper's regional age curves; the 3D redraw at other ages is still open.
 
 This order is a proposal for the owner to confirm.
