@@ -1,6 +1,6 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), the biomass carbon overlay and panel (mode 4), a stand over time panel with the source paper's regional age curves (mode 6), the evidence view with each stem traced to its row in the published files (mode 7), and a cross-section of each plot with its soil layers and drawn roots (mode 5). Still open: redrawing the stand in 3D at other ages, waiting on data listed under Open points.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, a ground block that cuts the plot out with its soil layers on the walls (mode 1), walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), the biomass carbon overlay and panel (mode 4), a stand over time panel with the source paper's regional age curves (mode 6), the evidence view with each stem traced to its row in the published files (mode 7), and a cross-section of each plot with its soil layers and drawn roots (mode 5). Still open: redrawing the stand in 3D at other ages, waiting on data listed under Open points.
 
 ## Purpose
 
@@ -43,7 +43,7 @@ The whole plot seen from above. Rotate, zoom and pan to see how far the trees sp
 
 - Exists in a first form: the overview view, plot boundary tape and clear strip around the plot.
 - Pan is built: every view can move about the forest round the plot.
-- Still to do: a cut-away ground block under the plot (this links to mode 5).
+- Built (December 2026): the Ground block layer. It cuts the twin down to a square block round the plot, about 6 m beyond the plot rope on every side, on a plain background, and its walls show the soil under the drawn ground. On each wall the plot's soil core runs to 1 m, drawn 6 times deeper than it is (as in the cross-section), each layer at its depth and shaded by its measured bulk density on the soil column's scale; layers without a kept sample, and plots without a core, are pale and hatched. Where an edge runs below the water line the water shows in section. The surroundings, and trees from other plots that reach over the edge, are off while the block is on, and the block is off in the evidence view. The ground surface, the water and the edges are drawn; only the layer shading is measured.
 - Reference image 1: an isometric terrain block with layers cut away at the edge.
 
 ### 2. Field walk
