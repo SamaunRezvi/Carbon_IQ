@@ -1,4 +1,4 @@
-import { sessionUser, type UserRecord } from "@carbon-iq/db";
+import { sessionUser, startSession, type UserRecord } from "@carbon-iq/db";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { database } from "./db";
@@ -31,3 +31,14 @@ export const sessionAccount = cache(async (): Promise<UserRecord | null> => {
     throw error;
   }
 });
+
+/** Opens a session for a signed-in person and sets the cookie. Only where cookies may be set. */
+export async function openSession(user: UserRecord): Promise<void> {
+  const db = database();
+  if (db === null) throw new Error("No database.");
+  const session = await startSession(db, user);
+  (await cookies()).set(SESSION_COOKIE, session.token, {
+    ...cookieBase,
+    expires: session.expiresAt,
+  });
+}

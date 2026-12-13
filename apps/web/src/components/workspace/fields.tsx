@@ -13,14 +13,16 @@ export function TextField({
   hint,
   defaultValue,
   step,
+  autoComplete,
 }: {
   readonly name: string;
   readonly label: string;
-  readonly type?: "text" | "number" | "date" | "datetime-local" | "email";
+  readonly type?: "text" | "number" | "date" | "datetime-local" | "email" | "password";
   readonly required?: boolean;
   readonly hint?: string;
   readonly defaultValue?: string;
   readonly step?: string;
+  readonly autoComplete?: string;
 }) {
   const id = `f-${name}`;
   return (
@@ -33,6 +35,7 @@ export function TextField({
         required={required}
         defaultValue={defaultValue}
         step={step}
+        autoComplete={autoComplete}
         aria-describedby={hint === undefined ? undefined : `${id}-hint`}
       />
       {hint !== undefined && (

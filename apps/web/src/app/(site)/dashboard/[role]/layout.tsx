@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { LanguageSwitch } from "@/components/site/language-switch";
 import { DashboardSidebar } from "@/components/site/dashboard-sidebar";
@@ -18,6 +18,7 @@ export default async function DashboardLayout({ children, params }: Props) {
   if (!isRole(role)) notFound();
   const account = await sessionAccount();
   const locale = await requestLocale();
+  if (account?.mustChangePassword === true) redirect("/account");
   const mode =
     account?.roles.includes(role) === true
       ? "signed-in"

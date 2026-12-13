@@ -11,7 +11,7 @@ const EN = {
   whoSelf:
     "Landowners and buyers: after your first sign-in, tell us who you are. You can start work once an administrator has checked.",
   whoTrusted:
-    "Auditors, registry officers and regulators: an administrator opens your account first. Then sign in with the Google account of that email.",
+    "Auditors, registry officers and regulators: an administrator opens your account first. Then sign in with the Google account of that email, or with the temporary password the administrator gives you.",
   browse: "You can look at the map, the plots and the figures without signing in.",
   notConfigured: "Sign-in is not switched on for this site yet.",
   testTitle: "Open a workspace with a test identity",
@@ -67,7 +67,7 @@ const BN: typeof EN = {
   whoSelf:
     "জমির মালিক বা ক্রেতা: প্রথমবার ঢোকার পর বলুন আপনি কে। অ্যাডমিন যাচাই করলে কাজ শুরু করতে পারবেন।",
   whoTrusted:
-    "অডিটর, রেজিস্ট্রি অফিসার, রেগুলেটর: অ্যাডমিন আগে আপনার অ্যাকাউন্ট খুলে দেবেন। তারপর সেই ইমেইলের Google অ্যাকাউন্ট দিয়ে ঢুকুন।",
+    "অডিটর, রেজিস্ট্রি অফিসার, রেগুলেটর: অ্যাডমিন আগে আপনার অ্যাকাউন্ট খুলে দেবেন। তারপর সেই ইমেইলের Google অ্যাকাউন্ট দিয়ে, অথবা অ্যাডমিনের দেওয়া অস্থায়ী পাসওয়ার্ড দিয়ে ঢুকুন।",
   browse: "সাইন ইন না করেও ম্যাপ, প্লট আর হিসাব দেখা যায়।",
   notConfigured: "এই সাইটে এখনো সাইন ইন চালু হয়নি।",
   testTitle: "পরীক্ষার পরিচয় দিয়ে কাজের পাতা খুলুন",

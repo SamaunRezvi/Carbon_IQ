@@ -8,6 +8,7 @@ import {
   createStation,
   createUser,
   decideAccess,
+  issueTemporaryPassword,
   issueUnit,
   judgeMessage,
   planFeed,
@@ -269,6 +270,13 @@ export async function createUserAction(role: string, _s: ActionState, form: Form
       roles: rolesFrom(form),
     });
     return `Account for ${user.name} created.`;
+  });
+}
+
+export async function issuePasswordAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor) => {
+    const { password } = await issueTemporaryPassword(db, actor, text(form, "user"));
+    return `Temporary password: ${password}  Give it to the person in private. It works once to sign in, and they must choose their own password straight away. It is not shown again.`;
   });
 }
 

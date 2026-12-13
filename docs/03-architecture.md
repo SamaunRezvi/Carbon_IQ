@@ -115,7 +115,8 @@ One function decides who is acting: `currentActor` in `apps/web/src/lib/server/i
 - The first administrator comes from `ADMIN_EMAILS`: an address on that list becomes an administrator when it signs in, whether or not it signed in before.
 - A landowner or a buyer may sign in alone. The account starts with no role. The person says which of the two they are (`account_request`) and an administrator approves, or refuses with a reason the person reads. The role is given only on approval.
 - Consent and benefit share per plot on public pages are shown only to a signed-in account that holds at least one role, not to anyone who merely signed in.
-- Sign-in, sign-out, linking, requests and decisions are written to the audit log.
+- Anyone can also sign up and sign in with an email and a password. Only a salted scrypt hash is stored. Five wrong passwords in fifteen minutes lock that address for fifteen minutes. A password account starts with an unconfirmed address, which is trusted for nothing: it never becomes an administrator through `ADMIN_EMAILS`, and when Google later confirms the same address, any password set before that is removed. An administrator can hand out a temporary password (shown once, must be replaced at the first sign-in, and nothing else works until then). Confirming an address and choosing a new password by email links work only when `RESEND_API_KEY` and `MAIL_FROM` are set. Changing a password ends every session.
+- Sign-in, sign-out, linking, requests, decisions and password changes are written to the audit log.
 - The account pages, sign-in, the landowner workspace and the workspace frame (top bar and side menu) are in Bangla and English (`apps/web/src/lib/messages/`, cookie `c671_lang`, otherwise the browser's first language). Messages from the domain rules are shown in Bangla through `plainError`; an unknown one keeps its English sentence. Other pages are moved over one by one.
 
 ## Deployment

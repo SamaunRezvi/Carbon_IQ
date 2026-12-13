@@ -31,6 +31,7 @@ Environment variables (names only; values live in Vercel or a local `.env.local`
 - `CRON_SECRET`: protects the scheduled feed job.
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: the Google OAuth client used for sign-in. Without them the sign-in page says sign-in is not switched on.
 - `ADMIN_EMAILS`: comma-separated Google addresses that become administrators when they sign in.
+- `RESEND_API_KEY` and `MAIL_FROM`: optional. With both set, the site emails the link that confirms an address and the link that chooses a new password. Without them nothing is sent, the pages say so, and an administrator hands out a temporary password instead.
 - `AUTH_ORIGIN`: optional, the site address to build the Google return address from when the site is reached under more than one address.
 
 ## Documents

@@ -1,4 +1,4 @@
-import { accessRequestOf } from "@carbon-iq/db";
+import { accessRequestOf, emailVerified, hasPassword } from "@carbon-iq/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Clock, LogOut } from "lucide-react";
@@ -6,10 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LanguageSwitch } from "@/components/site/language-switch";
 import { ActionForm } from "@/components/workspace/action-form";
+import { TextField } from "@/components/workspace/fields";
 import { ROLE_NAME, accountText } from "@/lib/messages/account";
+import { passwordText } from "@/lib/messages/password";
 import { database } from "@/lib/server/db";
 import { requestLocale } from "@/lib/server/locale";
+import { mailConfigured } from "@/lib/server/mail";
 import { sessionAccount } from "@/lib/server/session";
+import { changePasswordAction, resendVerifyAction } from "../sign-in/actions";
 import { requestAccessAction, signOutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,8 +24,13 @@ export default async function Account() {
   if (account === null) redirect("/sign-in?next=/account");
   const locale = await requestLocale();
   const t = accountText(locale);
+  const p = passwordText(locale);
   const db = database();
   const request = db === null ? null : await accessRequestOf(db, account.id);
+  const [withPassword, confirmed] =
+    db === null
+      ? [false, false]
+      : await Promise.all([hasPassword(db, account.id), emailVerified(db, account.id)]);
   const waiting = request !== null && request.decision === null;
   // Staff roles are made by an administrator, so those accounts never see the form.
   const staff = account.roles.some((r) => r !== "landowner" && r !== "buyer");
@@ -40,6 +49,62 @@ export default async function Account() {
         </div>
         <LanguageSwitch locale={locale} back="/account" />
       </div>
+
+      {account.mustChangePassword === true && (
+        <div
+          role="alert"
+          className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900"
+        >
+          {p.mustChange}
+        </div>
+      )}
+
+      <Card className="gap-4 p-6">
+        <h2 className="text-lg font-semibold">{p.accountPassword}</h2>
+        <p className="text-sm text-muted-foreground">
+          {withPassword ? p.accountPasswordSet : p.accountPasswordNone}
+        </p>
+        <ActionForm
+          action={changePasswordAction}
+          submit={withPassword ? p.changeButton : p.addButton}
+          working={p.saving}
+        >
+          {withPassword && (
+            <TextField
+              name="current"
+              label={p.currentLabel}
+              type="password"
+              autoComplete="current-password"
+            />
+          )}
+          <TextField
+            name="password"
+            label={p.newLabel}
+            type="password"
+            autoComplete="new-password"
+            hint={p.passwordHint}
+          />
+          <TextField
+            name="confirm"
+            label={p.confirmLabel}
+            type="password"
+            autoComplete="new-password"
+          />
+        </ActionForm>
+        <div className="space-y-2 border-t pt-4 text-sm">
+          <p className={confirmed ? "text-emerald-700" : "text-muted-foreground"}>
+            {confirmed ? p.emailOk : p.emailNot}
+          </p>
+          {!confirmed && mailConfigured() && (
+            <ActionForm
+              action={resendVerifyAction}
+              submit={p.resend}
+              working={p.sending}
+              variant="outline"
+            />
+          )}
+        </div>
+      </Card>
 
       <Card className="gap-4 p-6">
         <h2 className="text-lg font-semibold">{t.yourRole}</h2>

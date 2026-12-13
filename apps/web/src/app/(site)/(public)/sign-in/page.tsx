@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CircleAlert, Info } from "lucide-react";
+import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ActionForm } from "@/components/workspace/action-form";
+import { TextField } from "@/components/workspace/fields";
+import { passwordText } from "@/lib/messages/password";
 import { GoogleButton } from "@/components/site/google-button";
 import { LanguageSwitch } from "@/components/site/language-switch";
 import { isLocale } from "@/lib/i18n";
@@ -11,34 +14,40 @@ import { googleConfig, safeNext } from "@/lib/server/google";
 import { testRolesEnabled } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
 import { sessionAccount } from "@/lib/server/session";
+import { passwordSignInAction } from "./actions";
 import { ROLE_KEYS, ROLES } from "@/lib/site-roles";
 
 export const dynamic = "force-dynamic";
 
 interface Props {
-  readonly searchParams: Promise<{ mode?: string; error?: string; next?: string; lang?: string }>;
+  readonly searchParams: Promise<{
+    mode?: string;
+    error?: string;
+    next?: string;
+    lang?: string;
+    notice?: string;
+  }>;
 }
 
 export default async function SignIn({ searchParams }: Props) {
-  const { mode, error, next, lang } = await searchParams;
+  const { mode, error, next, lang, notice } = await searchParams;
+  if (mode === "up") redirect("/sign-up");
   if ((await sessionAccount()) !== null) redirect("/account");
   const locale = isLocale(lang) ? lang : await requestLocale();
   const t = accountText(locale);
+  const p = passwordText(locale);
   const ready = googleConfig() !== null;
   const testing = testRolesEnabled();
   const start = `/api/auth/google?next=${encodeURIComponent(safeNext(next))}`;
-  const here = `/sign-in${mode === "up" ? "?mode=up" : ""}`;
 
   return (
     <div lang={locale} className="mx-auto flex max-w-md flex-col gap-6 px-4 py-16">
       <div className="flex justify-end">
-        <LanguageSwitch locale={locale} back={here} />
+        <LanguageSwitch locale={locale} back="/sign-in" />
       </div>
       <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {mode === "up" ? t.signUpTitle : t.signInTitle}
-        </h1>
-        <p className="mt-2 text-muted-foreground">{t.signInLead}</p>
+        <h1 className="text-3xl font-bold tracking-tight">{t.signInTitle}</h1>
+        <p className="mt-2 text-muted-foreground">{p.signInLead}</p>
       </div>
 
       {isSignInError(error) && (
@@ -51,21 +60,53 @@ export default async function SignIn({ searchParams }: Props) {
         </div>
       )}
 
+      {notice === "password" || notice === "reset" ? (
+        <div
+          role="status"
+          className="rounded-lg bg-secondary p-3 text-sm text-secondary-foreground"
+        >
+          {notice === "reset" ? p.noticeReset : p.noticePassword}
+        </div>
+      ) : null}
+
       <Card className="gap-4 p-6">
+        <ActionForm action={passwordSignInAction} submit={p.signInButton} working={p.signingIn}>
+          <input type="hidden" name="next" value={safeNext(next)} />
+          <TextField name="email" label={p.emailLabel} type="email" autoComplete="username" />
+          <TextField
+            name="password"
+            label={p.passwordLabel}
+            type="password"
+            autoComplete="current-password"
+          />
+        </ActionForm>
+        <p className="text-sm">
+          <Link
+            href="/forgot-password"
+            className="font-medium text-primary underline underline-offset-2"
+          >
+            {p.forgotLink}
+          </Link>
+        </p>
         {ready ? (
-          <GoogleButton href={start} label={t.google} />
-        ) : (
-          <div className="flex gap-2 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <p>{t.notConfigured}</p>
-          </div>
-        )}
+          <>
+            <p className="text-center text-sm text-muted-foreground">{p.or}</p>
+            <GoogleButton href={start} label={t.google} />
+          </>
+        ) : null}
         <div className="space-y-2 text-sm text-muted-foreground">
           <h2 className="font-medium text-foreground">{t.whoTitle}</h2>
           <p>{t.whoSelf}</p>
           <p>{t.whoTrusted}</p>
         </div>
       </Card>
+
+      <p className="text-center text-sm text-muted-foreground">
+        {p.newHere}{" "}
+        <Link href="/sign-up" className="font-medium text-primary underline underline-offset-2">
+          {p.createLink}
+        </Link>
+      </p>
 
       {testing && (
         <Card className="gap-4 p-6">

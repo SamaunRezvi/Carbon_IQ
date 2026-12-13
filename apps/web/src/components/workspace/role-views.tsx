@@ -651,7 +651,7 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
           </TableBody>
         </Table>
         {canAct && (
-          <div className="grid gap-6 xl:grid-cols-3">
+          <div className="grid gap-6 xl:grid-cols-2">
             <ActionForm action={act.createUserAction.bind(null, "admin")} submit="Create account">
               <TextField name="name" label="Full name" />
               <TextField name="email" label="Email" type="email" />
@@ -668,6 +668,18 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
                 options={shown.map((u) => ({ value: u.id, label: u.name }))}
               />
               {roleBoxes}
+            </ActionForm>
+            <ActionForm
+              action={act.issuePasswordAction.bind(null, "admin")}
+              submit="Give a temporary password"
+              variant="outline"
+            >
+              <SelectField
+                name="user"
+                label="Account"
+                options={shown.map((u) => ({ value: u.id, label: u.name }))}
+                hint="For someone who signs in with an email and a password. It is shown once."
+              />
             </ActionForm>
             <ActionForm
               action={act.setDisabledAction.bind(null, "admin")}

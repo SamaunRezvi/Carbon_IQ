@@ -85,7 +85,7 @@ export function Navbar() {
                   </Link>
                 </Button>
                 <Button asChild>
-                  <Link href="/sign-in?mode=up" lang={me.locale}>
+                  <Link href="/sign-up" lang={me.locale}>
                     {words.signUp}
                   </Link>
                 </Button>
@@ -136,7 +136,7 @@ export function Navbar() {
                         </Link>
                       </Button>
                       <Button asChild>
-                        <Link href="/sign-in?mode=up" lang={me.locale}>
+                        <Link href="/sign-up" lang={me.locale}>
                           {words.signUp}
                         </Link>
                       </Button>

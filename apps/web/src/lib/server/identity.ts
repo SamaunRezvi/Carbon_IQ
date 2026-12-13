@@ -29,7 +29,9 @@ export async function mayReadPrivate(): Promise<boolean> {
  */
 export async function currentActor(db: Db, role: Role): Promise<Actor | null> {
   const account = await sessionAccount();
-  if (account?.roles.includes(role) === true) return actorOf(account);
+  // A temporary password has to be replaced before the account may do anything.
+  if (account?.mustChangePassword !== true && account?.roles.includes(role) === true)
+    return actorOf(account);
   if (testRolesEnabled()) return actorOf(await testUser(db, role));
   return null;
 }
