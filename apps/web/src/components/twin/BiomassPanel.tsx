@@ -195,8 +195,8 @@ export function BiomassPanel({
           </li>
           {saplings.length === 0 && (
             <li>
-              No saplings of this plot are in the published files. For the Sundarbans reference
-              plots the paper reports sapling carbon that the files do not hold.
+              No saplings are recorded under this plot&apos;s id in the published files, so its
+              sapling carbon is shown as 0.
             </li>
           )}
           <li>

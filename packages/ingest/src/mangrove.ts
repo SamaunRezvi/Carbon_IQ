@@ -104,13 +104,16 @@ export function collectTrees(rows: readonly Row[], keep: ReadonlySet<string>): M
   return byPlot;
 }
 
-/** Measured saplings of the listed subplots. The sapling sheets name columns `id` and `ht`. */
+/**
+ * Measured saplings of the listed subplots. The plantation sapling sheet names its columns `id`
+ * and `ht`; the reference sheet uses `plot_id` and `height`, like the tree sheets.
+ */
 export function collectSaplings(
   rows: readonly Row[],
   keep: ReadonlySet<string>,
 ): Map<string, Tree[]> {
   return collectTrees(
-    rows.map((row) => ({ ...row, plot_id: row.id, height: row.ht })),
+    rows.map((row) => ({ ...row, plot_id: row.id ?? row.plot_id, height: row.ht ?? row.height })),
     keep,
   );
 }

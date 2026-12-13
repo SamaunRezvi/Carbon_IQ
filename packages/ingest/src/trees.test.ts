@@ -46,4 +46,12 @@ describe("saplings", () => {
     expect(file.species).toEqual(["Sp one", "Sp three", "Sp two"]);
     expect(file.saplings.A).toEqual([[1, 1.2, 2.1]]);
   });
+
+  it("also reads a sapling sheet named like the tree sheets", () => {
+    const saplings = collectSaplings(
+      [{ plot_id: "A", species_name: "Sp one", dbh: 3.4, height: 2.6 }],
+      new Set(["A"]),
+    );
+    expect(saplings.get("A")).toEqual([{ species: "Sp one", dbh: 3.4, height: 2.6 }]);
+  });
 });

@@ -93,5 +93,10 @@ describe("per hectare", () => {
       expect(Math.abs(mean(got?.trees ?? []) - trees) / trees).toBeLessThan(0.1);
       expect(Math.abs(mean(got?.saplings ?? []) - saplings) / saplings).toBeLessThan(0.15);
     }
+    // Sundarbans reference saplings: 21.2 in Table 1. Their sheet names its columns like the
+    // tree sheets, and they were missing until the import read both namings.
+    const reference = byRegion.get("N")?.saplings ?? [];
+    expect(reference).toHaveLength(45);
+    expect(Math.abs(mean(reference) - 21.2) / 21.2).toBeLessThan(0.15);
   });
 });
