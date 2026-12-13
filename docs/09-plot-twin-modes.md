@@ -1,6 +1,6 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, and a build-your-own-plot page (`/twin/build`). Still open: cross-section, underground layers and timeline, each waiting on data listed under Open points.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot (mode 5). Still open: the cross-section in 3D, below-ground biomass and soil carbon, and the timeline, each waiting on data listed under Open points.
 
 ## Purpose
 
@@ -80,6 +80,7 @@ A scientific colour overlay by estimated biomass where a valid model exists, wit
 Above-ground biomass, below-ground biomass and soil carbon shown as layers.
 
 - Real part: bulk density and loss on ignition per layer, imported for 238 mapped subplots (plantation and reference). The number of layers differs by subplot, from one to five; see the soil section of the science and data plan.
+- Built: a Soil layers panel under the twin. A column drawn to depth scale shades each layer by its measured bulk density (one scale for every plot) and hatches the part the core was cut from; layers without a kept sample are dashed. A table gives bulk density, the published loss on ignition and the figure worked out from the two weights, marks where they differ, and lists the rows of the plot that were set aside at import. It says that it does not show soil carbon, roots or below-ground biomass.
 - Drawn part: roots, below-ground biomass and any layer without a measurement. These are conceptual and labelled illustrative.
 - Reference image 5: a cross-section with crowns, water line, roots and cracked ground.
 
