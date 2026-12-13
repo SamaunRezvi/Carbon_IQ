@@ -157,7 +157,7 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
   const textures: THREE.Texture[] = [];
   const materials: THREE.Material[] = [];
   const keep = <T extends THREE.Texture>(t: T, tile?: number): T => {
-    const c = (tile === undefined ? t : t.clone());
+    const c = tile === undefined ? t : t.clone();
     if (tile !== undefined) {
       c.wrapS = THREE.RepeatWrapping;
       c.wrapT = THREE.RepeatWrapping;
