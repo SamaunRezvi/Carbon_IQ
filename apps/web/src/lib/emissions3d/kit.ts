@@ -81,6 +81,8 @@ export function createKit(assets: KilnAssets, sharp: number): Kit {
     map: painted(ashTexture(41), ASH_TILE),
     normalMap: groundNormal,
     normalScale: new THREE.Vector2(0.6, 0.6),
+    // Coal ash and soot over the kiln top: greyer and darker than the yard round it.
+    color: new THREE.Color(0.66, 0.64, 0.62),
     roughness: 0.97,
   });
   const earth = new THREE.MeshStandardMaterial({

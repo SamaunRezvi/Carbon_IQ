@@ -52,12 +52,16 @@ export function box(
   return metreUV(g);
 }
 
-/** Joins pieces into one geometry, dropping the pieces. */
-export function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+/** Joins pieces into one geometry, dropping the pieces; extra attributes named in keep stay. */
+export function merge(
+  parts: THREE.BufferGeometry[],
+  keep: readonly string[] = [],
+): THREE.BufferGeometry {
   const clean = parts.map((g) => (g.index === null ? g : g.toNonIndexed()));
+  const kept = new Set(["position", "normal", "uv", "color", ...keep]);
   for (const g of clean) {
     for (const name of Object.keys(g.attributes)) {
-      if (name !== "position" && name !== "normal" && name !== "uv" && name !== "color") {
+      if (!kept.has(name)) {
         g.deleteAttribute(name);
       }
     }
