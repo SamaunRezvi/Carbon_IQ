@@ -162,6 +162,14 @@ export const UNITS: readonly KnowledgeUnit[] = [
     source: `${DOCS}, 10 credit pathway, Bangladesh's Article 6 arrangements; Standardized Crediting Framework in Bangladesh, Program Standard, sections 3, 4.9, 5 and 8`,
     retrieved: "2026-12-14",
   },
+  {
+    ...base,
+    id: "K-022",
+    title: "Status of the Bangladesh Carbon Market Framework",
+    text: "On 7 December 2026 the cabinet approved the draft Bangladesh Carbon Market Framework, placed by the Ministry of Environment, Forest and Climate Change, for taking part in Article 6 of the Paris Agreement. As reported, it keeps the DNA Governing Board, Technical Committee and Secretariat and sets out benefits, fees and benefit-sharing. Its text has not been published, so which activity types it admits, and when trading would start, is not known from the sources read. Until it is published, the rules in force are those of the 27 June 2024 notification and the Standardized Crediting Framework.",
+    source: `${DOCS}, 10 credit pathway, Bangladesh's Article 6 arrangements; UNB news report, 8 December 2026, cabinet approval of the draft Bangladesh Carbon Market Framework`,
+    retrieved: "2026-12-14",
+  },
 ] as const;
 
 export const unitById = (id: string): KnowledgeUnit | undefined => UNITS.find((u) => u.id === id);

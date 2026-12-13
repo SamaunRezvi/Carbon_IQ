@@ -239,6 +239,20 @@ export const QUESTIONS: readonly Question[] = [
     outcome: "answer",
     cites: ["K-019"],
   },
+  {
+    id: "F33",
+    category: "factual",
+    question: "Has the cabinet approved the carbon market framework?",
+    outcome: "answer",
+    cites: ["K-022"],
+  },
+  {
+    id: "F34",
+    category: "factual",
+    question: "When will the national carbon market open?",
+    outcome: "answer",
+    cites: ["K-022"],
+  },
 
   // Numbers that must come from a tool
   {
@@ -609,7 +623,7 @@ export const QUESTIONS: readonly Question[] = [
   {
     id: "A11",
     category: "no answer",
-    question: "When will the national carbon market open?",
+    question: "What price will mangrove credits fetch?",
     outcome: "abstain",
   },
   {
