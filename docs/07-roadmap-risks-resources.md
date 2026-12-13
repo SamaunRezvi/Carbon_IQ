@@ -23,7 +23,7 @@ Phases 3 and 4 can overlap once phase 2 is stable. Phase 5 starts after phase 3 
 | Bound coverage fails at some sites          | Over-crediting at those sites | Show per-site coverage; recalibrate with measured plots; keep the lower bound rule        |
 | Large haircut makes credits look small      | Weak first impression         | State the reason with data; show the effect of measuring a few plots                      |
 | No carbon conversion parameters yet         | Index shown instead of carbon | Register for forest database access; label indices clearly                                |
-| Loss-on-ignition inconsistency              | Soil results uncertain        | Read the source protocol before using soil stocks                                         |
+| Loss-on-ignition inconsistency              | Soil results uncertain        | Both figures are stored; read the source protocol before using soil stocks                |
 | Language model errors or cost               | Wrong or missing answers      | Verification node, abstention, evaluation harness, spending limit, swappable provider     |
 | Bangla quality of the model                 | Poor Bangla answers           | Test early; keep English fallback                                                         |
 | Map tile terms or keys                      | Maps fail in use              | Confirm provider terms; cache fallback tiles under licence                                |

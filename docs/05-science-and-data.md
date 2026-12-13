@@ -57,6 +57,17 @@ A check on the extraction showed values were sensible (Sentinel-2 NDVI 0.42 to 0
 - The organic matter column in the plantation file does not follow the same formula as in the reference file; recomputed on the reference basis the plantation stocks fall by about 40 percent. The sign of the conclusion holds, the magnitude does not. The protocol in the source paper must be read before use.
 - These are organic matter figures, not carbon. No conversion factor has been applied.
 
+### Soil samples in the product
+
+The two soil files are imported as published (`packages/ingest/src/soil.ts`), checked against the Figshare checksums, and stored in the `soil_sample` table, one row per subplot and layer. The layers are 0-10, 10-30, 30-50, 50-75 and 75-100 cm; each core was cut from the middle of its layer (for example 15-25 cm for the 10-30 cm layer), as the files record.
+
+- Kept: 897 samples on 238 mapped subplots (723 plantation, 174 Sundarbans). Not every subplot has all five layers: 86 have five, 47 four, 73 three, 28 two and 4 one.
+- Set aside, each with its reason in `apps/web/src/data/soil.json`: 13 rows whose sample id names a different subplot than their own transect, plot and subplot columns, 1 row whose depth columns name two layers, and 81 samples of subplots that have no plot on the map (no tree with coordinates, or one of the three misplaced subplots).
+- Recovered: in the plantation file Excel stored the layer "10-30" as the date October 1930. Reading the date back as month and year gives "10-30" exactly; any other stored date is refused.
+- Kept with a note: one id with a stray character, five rows whose `depth_no.` disagrees with the id, field layer and cored depth, and one row with a wrong `depth_interval`.
+- Loss on ignition: the published percentage is stored as given, and the database also works it out from the two weights (`loi_from_weights`). They agree in all 174 reference samples but in only 66 of 723 plantation samples; in the rest the published figure is about 1.5 to 1.9 times the weight-based one. Neither is converted to carbon until the source protocol has been read.
+- Bulk density is stored in g cm-3. The files give no unit; the values (0.45 to 2.09) only fit g cm-3.
+
 ### Kushtia agricultural soil
 
 - Organic matter 1.2 to 2.7 percent. Correlation of organic matter with moisture in the top layer was about -0.06, so moisture does not predict organic matter in this data.
@@ -84,4 +95,4 @@ A check on the extraction showed values were sensible (Sentinel-2 NDVI 0.42 to 0
 
 Scripts and outputs live in a local research folder that is not part of the repository. Each figure above comes from a script with a fixed seed. When modelling code is written for the product, it will be rebuilt in the repository from the method described here, and the figures will be reproduced from it.
 
-The product figures are produced with `packages/ingest` (`npm run export:plots -w @carbon-iq/ingest -- <data folder> apps/web/src/data/plots.json apps/web/src/data/trees.json`) and then `python -m carbon_iq_model.report apps/web/src/data/plots.json apps/web/src/data/estimates.json` in `services/model`. The plot, tree and estimate files are committed so the web app builds without the raw data.
+The product figures are produced with `packages/ingest` (`npm run export:plots -w @carbon-iq/ingest -- <data folder> apps/web/src/data/plots.json apps/web/src/data/trees.json apps/web/src/data/soil.json`) and then `python -m carbon_iq_model.report apps/web/src/data/plots.json apps/web/src/data/estimates.json` in `services/model`. The plot, tree, soil and estimate files are committed so the web app builds without the raw data. The database seed (`npm run seed -w @carbon-iq/db`) loads the survey from these files and then the soil samples onto the same plots.

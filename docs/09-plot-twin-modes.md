@@ -79,7 +79,7 @@ A scientific colour overlay by estimated biomass where a valid model exists, wit
 
 Above-ground biomass, below-ground biomass and soil carbon shown as layers.
 
-- Real part: the source dataset has soil bulk density and loss on ignition for the plantation sites. Which soil measurements exist per plot has to be checked before they are shown for a plot.
+- Real part: bulk density and loss on ignition per layer, imported for 238 mapped subplots (plantation and reference). The number of layers differs by subplot, from one to five; see the soil section of the science and data plan.
 - Drawn part: roots, below-ground biomass and any layer without a measurement. These are conceptual and labelled illustrative.
 - Reference image 5: a cross-section with crowns, water line, roots and cracked ground.
 
@@ -116,7 +116,7 @@ This order is a proposal for the owner to confirm.
 
 - Choice and source check of the allometric method for mode 4.
 - Record and source identifiers per tree in the import (mode 3).
-- Soil data available per plot (mode 5).
+- Soil data per plot (mode 5): imported and checked. The plantation loss on ignition is not used for carbon until the source protocol is read.
 - Source for a growth model, or a plan for repeat measurement (mode 6).
 - The seven reference images were supplied by the owner. Their licences are not known, so they are not stored in the repository. Local copies are in `assets/reference-images/`.
 
