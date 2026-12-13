@@ -1,6 +1,6 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5). Still open: the cross-section in 3D, below-ground biomass, and the timeline, each waiting on data listed under Open points.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), and the biomass carbon overlay and panel (mode 4). Still open: the cross-section in 3D with drawn roots, and the timeline, each waiting on data listed under Open points.
 
 ## Purpose
 
@@ -69,9 +69,10 @@ Clicking a tree shows its species, stem diameter, height, survey record and meas
 A scientific colour overlay by estimated biomass where a valid model exists, with the plot estimate and lower bound side by side.
 
 - Exists: the plot estimate, lower bound and share withheld.
-- Limit: the dataset gives diameter and height. Biomass per tree needs a published allometric equation for each species or for mixed mangroves, with its parameters and uncertainty. None is loaded, and requirement FR-11 allows a conversion to carbon only with a cited method.
-- Until a method is chosen and checked against its source, the overlay colours each tree by its share of the stand structure index (diameter squared times height) and says so: an index, not carbon.
-- Once a method is loaded, colour by biomass and show the method, parameters and interval.
+- Built: the Biomass carbon colour layer colours each crown by the stem's estimated biomass carbon (above and below ground) on the Viridis scale, with the largest stem of the plot in kg C on the legend. It replaced the structure index colour.
+- Built: tree details give the stem's above-ground biomass, root biomass, carbon and the equation used, and flag an S. apetala stem outside its equation's fitted range.
+- Built: a Biomass and carbon panel under the twin gives trees and saplings per hectare (above ground, roots, carbon), carbon by species with the equation used, the spread across the equations of the paper's Table S1, the method with every parameter, the check against the paper's Table 1, and the limits. The plot estimate and lower bound stay beside it in Plot evidence, labelled as the structure index.
+- Method: the equations the source paper used for these plots (science and data plan, Biomass carbon estimate), labelled Estimated, or Indicative on a plot the visitor built. No prediction interval is published for them, so none is shown.
 - The colour scale must be colour-blind safe.
 - Reference image 4: a dashboard of height and diameter histograms and totals beside a colour-coded 3D stand.
 
@@ -109,7 +110,7 @@ Decoration is switched off. Only measured objects, data labels, model inputs and
 
 1. Modes 3 and 7, because they carry the audit value.
 2. Modes 1 and 2, which refine what exists.
-3. Mode 4 with the structure index overlay, then biomass once a method is verified.
+3. Mode 4 with the structure index overlay, then biomass once a method is verified. Built with the source paper's equations.
 4. Mode 5.
 5. Mode 6, last and with the limits above.
 
@@ -117,7 +118,7 @@ This order is a proposal for the owner to confirm.
 
 ## Open points
 
-- Choice and source check of the allometric method for mode 4.
+- Allometry for mode 4: the source paper's equations are in use; checking them against their original publications, and species wood densities, is still open.
 - Record and source identifiers per tree in the import (mode 3).
 - Soil data per plot (mode 5): imported, checked and turned into a soil carbon estimate. Open: why Central and West do not reproduce the paper's figures, and why the plantation weights disagree with the published loss on ignition.
 - Source for a growth model, or a plan for repeat measurement (mode 6).

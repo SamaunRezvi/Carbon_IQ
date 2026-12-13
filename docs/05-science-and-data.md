@@ -82,7 +82,21 @@ Source: Uddin, Abdul Aziz and Lovelock (2023), Importance of mangrove plantation
 - Below about 2.87% the printed equation gives less than zero (84 samples). Those layers count as zero, which is low: the lab measured about 0.5 to 1% carbon at that level.
 - Where the equation gives more carbon than the organic matter lost on ignition (2 samples, above about 12.7%), the layer gets no estimate.
 - The estimate is labelled Estimated, per plot only. No site or regional soil carbon figure is published by the product, and no soil carbon enters a credit.
-- The Supporting Information also lists the allometric equations the paper used for trees (Table S1: Mahmood et al. 2019 for planted Sonneratia apetala, Chave et al. 2005 for other species, Komiyama et al. 2008 for roots) and the carbon fractions (0.50 for stems, 0.39 for roots, Kauffman and Donato 2012). These are not used yet; they are a lead for mode 4 of the plot twin.
+- The Supporting Information also lists the allometric equations the paper used for trees; they are now used for biomass carbon (next section).
+
+### Biomass carbon estimate
+
+Source: the same paper, section 2.3 and Supporting Table S1. The equations are taken as the paper reports them; they have not yet been checked against the original publications.
+
+- Above-ground biomass per stem in kg: Mahmood et al. (2019) for planted Sonneratia apetala, ln(AGB) = -1.7608 + 2.0077 ln(D) + 0.2981 ln(H), fitted for D 3 to 43 cm and H 3 to 26 m; the Chave et al. (2005) mangrove model for every other species, AGB = rho exp(-1.349 + 1.980 ln(D) + 0.207 ln(D)^2 - 0.0281 ln(D)^3). D is diameter at breast height in cm, H height in m.
+- Root biomass per stem: Komiyama et al. (2008), BGB = 0.199 rho^0.899 D^2.22.
+- Wood density: one site average, rho = 0.752 g cm-3, for every species, as in the paper (Kauffman and Donato 2012).
+- Carbon: 0.50 of above-ground and 0.39 of root biomass (Kauffman and Donato 2012).
+- Area: trees (diameter 10 cm and up) were measured in a 10 m radius circle and saplings in a 3 m radius circle; each is scaled to a hectare from its own circle.
+- Check against the paper's Table 1 (Mg C ha-1, mean over subplots): plantation trees 35.9, 42.2 and 71.9 for the East, Central and West coasts against 33.4, 41.9 and 68.8; saplings 15.7, 10.6 and 9.1 against 17.9, 10.9 and 8. Sundarbans reference trees 37.7 against 42.2. The published files hold no saplings for the reference plots, though the paper reports 21.2 Mg C ha-1 for them. A test keeps the plantation figures within 10% (trees) and 15% (saplings) of the paper.
+- Range: the paper gives no prediction interval for the equations. The product shows the spread across the equations of Table S1 that fit the data (Chave mangrove, Komiyama, Chave with height, and Mahmood for S. apetala), labelled as such and not as a confidence interval. The Sundarbans multi-species equation is left out because it needs each species' wood density.
+- S. apetala stems outside the fitted range are still worked out with the equation and are counted on the page.
+- Not included: dead wood, litter and soil (soil is the section above). The biomass figure does not feed the structure index estimate, its lower bound or any credit.
 
 ### Kushtia agricultural soil
 
@@ -91,7 +105,7 @@ Source: Uddin, Abdul Aziz and Lovelock (2023), Importance of mangrove plantation
 
 ## Limits
 
-- The target is a stand index, not carbon. Converting to carbon needs species allometry and wood density (Bangladesh Forest Information System, registration required) and a stated carbon fraction.
+- The target is a stand index, not carbon. The plot twin shows a separate biomass carbon figure per plot with the source paper's equations, but it does not feed the estimate or credits. A creditable conversion still needs the equations checked against their original publications and species wood densities (Bangladesh Forest Information System, registration required).
 - Plantation data (known age) is not the same as natural forest or smallholder farms without records.
 - Eight plantation sites, one reference site, one agricultural area of limited extent.
 - Coverage guarantees are marginal. They do not hold at every site.
@@ -100,8 +114,8 @@ Source: Uddin, Abdul Aziz and Lovelock (2023), Importance of mangrove plantation
 
 ## Verification list before any external claim
 
-1. Read the source paper for the loss-on-ignition protocol and plot sizes.
-2. Obtain allometric equations and wood densities and compute biomass and carbon with cited parameters.
+1. Read the source paper for the loss-on-ignition protocol and plot sizes. Done on 2026-12-13 (see the soil and biomass sections).
+2. Obtain allometric equations and wood densities and compute biomass and carbon with cited parameters. Partly done: biomass carbon is computed with the paper's equations as it reports them. Still open: checking them against Mahmood et al. (2019), Chave et al. (2005) and Komiyama et al. (2008), and species wood densities.
 3. Obtain Bangladesh Forest Inventory 2019 plots for a larger and independent check.
 4. Check emission factors for the emission simulator against the IPCC guidelines and Bangladesh specific sources. Done for the factors in use, see the emission simulator part of the simulation document. A Bangladesh calorific value for kiln coal was not used: the reports disagree (6,135 and 7,192 kcal/kg) and do not say whether the values are gross or net.
 5. Read the full text of the draft national carbon market framework and the national designated authority documents.

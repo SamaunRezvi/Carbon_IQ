@@ -61,7 +61,7 @@ Under the Article 6.2 guidance (decision 2/CMA.3), a participating Party authori
 
 ## What is not possible yet, and why
 
-- Issue. The model's quantity is a stand structure index, not carbon (FR-11). A unit in tCO2e needs a carbon method loaded with its citation: allometric equations, wood densities per species, the carbon fraction and the root to shoot treatment. The `conversion_method` table exists; the parameters will be loaded only after they are checked against the original publications. Until then units can be proposed, validated, verified and rejected, and issue is refused with the reason shown.
+- Issue. The model's quantity is a stand structure index, not carbon (FR-11). A unit in tCO2e needs a carbon method loaded with its citation: allometric equations, wood densities per species, the carbon fraction and the root to shoot treatment. The `conversion_method` table exists; the parameters will be loaded only after they are checked against the original publications. The plot twin already shows biomass carbon with the equations as the source paper reports them, but that figure is not loaded as a conversion method and cannot issue a unit. Until then units can be proposed, validated, verified and rejected, and issue is refused with the reason shown.
 - Real accounts. Identity comes from one function, `currentActor`. Today it returns a test identity where those are switched on, and nobody elsewhere, so production is read only. Sign-in replaces the inside of that function.
 
 ## Exports (FR-27)
