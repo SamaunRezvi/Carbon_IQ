@@ -189,6 +189,12 @@ export function BiomassPanel({
             68.8 in the paper&apos;s Table 1, and sapling carbon of 15.7, 10.6 and 9.1 against 17.9,
             10.9 and 8.
           </li>
+          <li>
+            Second source: the same three equations, with the same units (D in cm, rho in g cm-3,
+            biomass in kg), are used by the Bangladesh Forest Inventory (Forest Department and FAO):
+            Estimation Procedures v4, Table 7, and its 2019 analysis R script. They have not yet
+            been checked against the original papers.
+          </li>
         </ul>
       </details>
       <details className="text-sm text-muted-foreground">
@@ -200,6 +206,11 @@ export function BiomassPanel({
             is left out because it needs each species&apos; own wood density.
           </li>
           <li>One wood density for every species, as in the paper.</li>
+          <li>
+            The Bangladesh Forest Inventory makes two other choices: each species&apos; own wood
+            density, and 0.50 carbon in roots instead of 0.39. Its figures are therefore not
+            directly comparable with these.
+          </li>
           <li>
             {outside === 0
               ? "Every S. apetala stem here lies inside the range its equation was fitted on."
