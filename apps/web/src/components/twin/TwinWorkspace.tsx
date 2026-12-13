@@ -61,6 +61,7 @@ import { MAP_SOURCES, hasSiteMap, sceneDates } from "@/lib/twin/site-map";
 import { mappedSettingOf, settingOf } from "./setting";
 import { storyOf, type Tongue } from "./story";
 import { BiomassPanel } from "./BiomassPanel";
+import { CrossSection } from "./CrossSection";
 import { SoilProfile } from "./SoilProfile";
 import { TimelinePanel } from "./TimelinePanel";
 import { useNarrator } from "./useNarrator";
@@ -1311,6 +1312,10 @@ export function TwinWorkspace({
 
       {!userMade && (
         <BiomassPanel plotId={plot.id} trees={trees} saplings={saplings} source={source} />
+      )}
+
+      {!userMade && (
+        <CrossSection plotId={plot.id} trees={trees} saplings={saplings} soil={soil ?? null} />
       )}
 
       {soil !== undefined && <SoilProfile plotId={plot.id} soil={soil} source={source} />}
