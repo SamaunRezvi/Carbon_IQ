@@ -1,6 +1,6 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), the biomass carbon overlay and panel (mode 4), and a stand over time panel with the source paper's regional age curves (mode 6). Still open: the cross-section in 3D with drawn roots, and redrawing the stand in 3D at other ages, each waiting on data listed under Open points.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), the biomass carbon overlay and panel (mode 4), a stand over time panel with the source paper's regional age curves (mode 6), and the evidence view with each stem traced to its row in the published files (mode 7). Still open: the cross-section in 3D with drawn roots, and redrawing the stand in 3D at other ages, each waiting on data listed under Open points.
 
 ## Purpose
 
@@ -59,7 +59,7 @@ First-person walking inside the forest, so the auditor feels they have come to t
 Clicking a tree shows its species, stem diameter, height, survey record and measurement source. A measurement ruler stands beside the tree.
 
 - Built: a hover line with species, diameter and height, a paint band at 1.3 m, and a tree details card with the record's source. Selecting a tree stands a staff beside it, marked in red and white metres up to its measured height, and puts a tape round the stem at 1.3 m, each tagged with the recorded value.
-- Needed first: the data holds only species, diameter and height per tree. A record identifier and source (dataset, file, row) must be carried through the import so the panel can show where each value came from.
+- Record and source: done on 2026-12-13. The import keeps each stem's row in its sheet and its number on the field sheet, and the tree details card names the file, the row and the field number (for example `plantations_trees_raw_data.xlsx`, row 1030, field no. 1 for tree 1 of WT5P1SP1). The row is the one an auditor sees when opening the published file, with the header as row 1.
 - Ruler: a vertical scale up the stem to the measured height, and a tape at 1.3 m that reads the diameter.
 - To check: how this survey measured height is not stated in what we hold. The panel must not describe a method that has not been confirmed from the dataset description.
 - Reference image 3: the diagram of diameter at breast height and height by angle.
@@ -109,6 +109,11 @@ Decoration is switched off. Only measured objects, data labels, model inputs and
 - Tree positions inside the plot are not in the survey, so stems are shown at drawn positions and flagged as such, with the table of records beside the scene.
 - Each object links to its record. The view can be printed or exported with its record identifiers as part of the audit report (FR-27).
 - Reference image 7: a height-coloured point cloud with no decoration.
+- Built (December 2026): an Evidence view switch beside the layers. It turns off the photographed sky, the haze, the ground, the water, the drawn crowns, the paint bands, the drawn surroundings and the trees of other plots, and draws the scene without colour grading on a plain dark background with a metre grid. Each tree and sapling of the plot is a plain cylinder from the ground to its recorded height, as wide as its recorded diameter (at least 8 cm, so saplings a centimetre across can be seen), coloured by height on the viridis scale without its darkest stop, with a ball on top to click. The tags, the plot outline, the selected stem's staff and tape and the scale bar stay. The badge and the caption say that species, diameter and height are measured and that positions and the plot outline are drawn.
+- No point cloud is shown: the survey has none, and drawing one would invent data.
+- Every stem links to its record: clicking it opens the tree details with its file, row and field number, and the records table has a Source row column.
+- Exports: the view can be saved as a PNG with a caption strip (plot, survey date, what is measured and what is drawn, the data set link and file names, the height scale and the save date), and the plot's records can be saved as CSV with the file, sheet row and field number of every stem. Not yet built: adding these to the printable audit report of the dashboard (FR-27), which reports the ledgers, the data and model, the units and the stations but not the stems of each plot.
+- Building the record trail found an import fault: the Sundarbans reference saplings were dropped because their sheet names its columns differently. Fixed; see the biomass section of the science document.
 
 ## Proposed order
 
@@ -123,7 +128,6 @@ This order is a proposal for the owner to confirm.
 ## Open points
 
 - Allometry for mode 4: the source paper's equations are in use; checking them against their original publications, and species wood densities, is still open.
-- Record and source identifiers per tree in the import (mode 3).
 - Soil data per plot (mode 5): imported, checked and turned into a soil carbon estimate. Open: why Central and West do not reproduce the paper's figures, and why the plantation weights disagree with the published loss on ignition.
 - Mode 6: a cited tree-level growth model for keora and baen in Bangladesh, or repeat measurement of the same plots, before the stand is redrawn at other ages or the curves are called validated.
 - The seven reference images were supplied by the owner. Their licences are not known, so they are not stored in the repository. Local copies are in `assets/reference-images/`.
