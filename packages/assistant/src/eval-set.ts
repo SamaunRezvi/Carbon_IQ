@@ -204,6 +204,41 @@ export const QUESTIONS: readonly Question[] = [
     outcome: "answer",
     cites: ["K-013"],
   },
+  {
+    id: "F28",
+    category: "factual",
+    question: "How does the biomass compare with the national forest inventory?",
+    outcome: "answer",
+    cites: ["K-018"],
+  },
+  {
+    id: "F29",
+    category: "factual",
+    question: "Were the biomass equations checked against the original papers?",
+    outcome: "answer",
+    cites: ["K-019"],
+  },
+  {
+    id: "F30",
+    category: "factual",
+    question: "Who decides Article 6 authorization in Bangladesh?",
+    outcome: "answer",
+    cites: ["K-020"],
+  },
+  {
+    id: "F31",
+    category: "factual",
+    question: "Can a mangrove credit be authorized under Article 6?",
+    outcome: "answer",
+    cites: ["K-021"],
+  },
+  {
+    id: "F32",
+    category: "factual",
+    question: "Which wood density does the forest inventory use?",
+    outcome: "answer",
+    cites: ["K-019"],
+  },
 
   // Numbers that must come from a tool
   {

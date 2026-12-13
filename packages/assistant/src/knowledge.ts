@@ -130,6 +130,38 @@ export const UNITS: readonly KnowledgeUnit[] = [
     source: `${DOCS}, 05 science and data, Biomass carbon estimate; Uddin, Abdul Aziz and Lovelock (2023), Global Change Biology, doi 10.1111/gcb.16674, section 2.3 and Supporting Table S1`,
     retrieved: "2026-12-13",
   },
+  {
+    ...base,
+    id: "K-018",
+    title: "Plot biomass against the Bangladesh Forest Inventory",
+    text: "The national forest inventory reports above-ground biomass of 74.76 t per hectare for mangrove plantations in the Coastal zone and 98.37 t per hectare (sampling error 8.18%) for the Sundarbans zone, with 80.56 in the Sundarban West and 119.69 in the Sundarban East forest division. The published plot data with this platform's equations give a mean of 79.2 t per hectare over the 199 plantation subplots, 6% above the inventory, and 77.6 over the 45 natural Sundarbans subplots, 21% below the zone figure and close to the West division. The inventory measured other plots in 2016 to 2019, counted stems from 2 cm diameter and used each species' own wood density, so this checks scale, not individual plots. A plot-by-plot check needs the inventory's plot data, which the platform does not hold yet.",
+    source: `${DOCS}, 05 science and data, Against the national forest inventory; GoB (2020), Tree and Forest Resources of Bangladesh: Report on the Bangladesh Forest Inventory, Forest Department, Tables 5.10 and 5.11 and Appendix 5.2.4`,
+    retrieved: "2026-12-14",
+  },
+  {
+    ...base,
+    id: "K-019",
+    title: "Checking the biomass equations against the forest inventory",
+    text: "The three equations used for biomass were checked against the Bangladesh Forest Inventory's own documents. The Sonneratia apetala equation of Mahmood et al. (2019), ln(AGB) = -1.7608 + 2.0077 ln(D) + 0.2981 ln(H), appears in its Estimation Procedures with biomass in kg, D in cm and H in m. The Chave et al. (2005) mangrove model and the Komiyama et al. (2008) root equation appear in its analysis R script with the same coefficients, wood density in g cm-3, diameter in cm and biomass in kg. This is a check against a second source; the original papers have not been read. The inventory makes two other choices: each species' own wood density, and 0.50 carbon in roots instead of 0.39.",
+    source: `${DOCS}, 05 science and data, Biomass carbon estimate; Bangladesh Forest Inventory Estimation Procedures v4, Table 7, and analysis R script (2019)`,
+    retrieved: "2026-12-14",
+  },
+  {
+    ...base,
+    id: "K-020",
+    title: "Who decides Article 6 matters in Bangladesh",
+    text: "A notification of the Ministry of Environment, Forest and Climate Change of 27 June 2024 formed the Designated National Authority for Article 6. Its Governing Board, chaired by the ministry's Secretary, approves Article 6 activities, including other compliance and voluntary crediting activities, and decides on issuance, authorization, transfers and corresponding adjustments. Its Technical Committee, chaired by the Director General of the Department of Environment, reviews requests and advises the Board. Its Secretariat, the Climate Change and International Convention Section of the Department of Environment, receives documents, checks them for completeness, issues the host country approval and the letter of authorization after the Board approves, keeps the registry, lists eligible verifiers and applies corresponding adjustments. The platform records these decisions with each unit; it does not make them.",
+    source: `${DOCS}, 10 credit pathway, Bangladesh's Article 6 arrangements; MoEFCC notification 22.00.0000.085.24.003.24-148, 27 June 2024`,
+    retrieved: "2026-12-14",
+  },
+  {
+    ...base,
+    id: "K-021",
+    title: "Whether a mangrove credit can be authorized under Article 6 in Bangladesh",
+    text: "Not yet. Bangladesh's Standardized Crediting Framework covers solar home systems only, with one methodology, and its approved verifiers cover the energy sector only. It admits only activities that started after 1 January 2021, with five-year crediting periods renewable twice. No forestry, mangrove or blue carbon methodology has been approved, and no positive or negative list of activity types has been published. The Governing Board may add methodologies later, including ones already approved under the CDM, the Verified Carbon Standard or the Gold Standard. A voluntary mangrove project also needs the Board's approval. This is a decision for the Governing Board, not something the platform can change.",
+    source: `${DOCS}, 10 credit pathway, Bangladesh's Article 6 arrangements; Standardized Crediting Framework in Bangladesh, Program Standard, sections 3, 4.9, 5 and 8`,
+    retrieved: "2026-12-14",
+  },
 ] as const;
 
 export const unitById = (id: string): KnowledgeUnit | undefined => UNITS.find((u) => u.id === id);
