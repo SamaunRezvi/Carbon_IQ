@@ -195,8 +195,12 @@ export function BiomassPanel({
           <li>
             Second source: the same three equations, with the same units (D in cm, rho in g cm-3,
             biomass in kg), are used by the Bangladesh Forest Inventory (Forest Department and FAO):
-            Estimation Procedures v4, Table 7, and its 2019 analysis R script. They have not yet
-            been checked against the original papers.
+            Estimation Procedures v4, Table 7, and its 2019 analysis R script. The Mahmood et al.
+            (2019) abstract gives the same S. apetala equation, and Kauffman and Donato (2012), the
+            protocol the paper followed, prints the Chave and Komiyama equations with the same
+            coefficients and units (pages 22 and 26), the 0.39 root carbon default (page 26) and the
+            0.752 site average wood density (Table 5). The full texts of the three papers have not
+            been read.
           </li>
         </ul>
       </details>

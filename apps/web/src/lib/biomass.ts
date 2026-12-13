@@ -11,9 +11,9 @@ export const BIOMASS_PAPER = {
   url: "https://doi.org/10.1111/gcb.16674",
 } as const;
 
-/** Site average wood density in g cm-3 the paper used for every species (Kauffman and Donato 2012). */
+/** Site average wood density in g cm-3 the paper used for every species (Kauffman and Donato 2012, Table 5). */
 export const WOOD_DENSITY = 0.752;
-/** Share of biomass that is carbon: stems 0.50, roots 0.39 (Kauffman and Donato 2012). */
+/** Share of biomass that is carbon: stems 0.50, roots 0.39 (Kauffman and Donato 2012, pages 21 and 26). */
 export const CARBON_FRACTION = { stem: 0.5, root: 0.39 } as const;
 /** Radius in m of the circle trees (diameter 10 cm and up) and saplings were measured in. */
 export const PLOT_RADIUS = { tree: 10, sapling: 3 } as const;
