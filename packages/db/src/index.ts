@@ -2,6 +2,7 @@ export { fromPool } from "./db.js";
 export type { Db, Queryable, Rows } from "./db.js";
 export * from "./platform/context.js";
 export * from "./platform/users.js";
+export * from "./platform/auth.js";
 export * from "./platform/seed.js";
 export * from "./platform/soil.js";
 export * from "./platform/ledger.js";
