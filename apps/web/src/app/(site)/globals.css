@@ -195,6 +195,12 @@
   }
 }
 
+/* Unlayered so it wins over the map library's own rule; credit links need an underline. */
+.maplibregl-ctrl.maplibregl-ctrl-attrib a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Progress line of the plot story. */
 @keyframes story-fill {
   from {

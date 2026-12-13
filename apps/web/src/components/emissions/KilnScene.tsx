@@ -198,7 +198,7 @@ export function KilnScene({
           aria-label={`Drawn three-dimensional view of a ${KILN_LABEL[kiln].toLowerCase()} in a brickfield. Drag to turn it, scroll or pinch to zoom.`}
         />
         {status !== "ready" && (
-          <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-white">
+          <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-neutral-900">
             {status === "failed"
               ? "The 3D view could not start in this browser. The figures below do not depend on it."
               : "Building the kiln"}

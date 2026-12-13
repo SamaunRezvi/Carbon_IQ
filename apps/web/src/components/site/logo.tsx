@@ -18,11 +18,7 @@ export function Logo({
 }) {
   const light = tone === "light";
   return (
-    <Link
-      href="/"
-      aria-label={`${NAME}, ${TAGLINE}`}
-      className={cn("group flex items-center gap-3", className)}
-    >
+    <Link href="/" className={cn("group flex items-center gap-3", className)}>
       <Image
         src="/brand/emblem.webp"
         alt=""
@@ -48,6 +44,7 @@ export function Logo({
             aria-hidden
             className="mx-[0.12em] h-[0.24em] w-[0.24em] rounded-full bg-[#c8102e] shadow-[0_0_0_1px_rgba(200,16,46,0.25)]"
           />
+          <span className="sr-only">·</span>
           71
         </span>
         <span

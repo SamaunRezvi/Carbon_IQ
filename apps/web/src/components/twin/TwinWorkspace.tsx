@@ -987,7 +987,8 @@ export function TwinWorkspace({
                         key={code}
                         type="button"
                         aria-pressed={lang === code}
-                        aria-label={`Tell the story in ${name}`}
+                        aria-label={`${label}, tell the story in ${name}`}
+                        lang={code}
                         onClick={() => {
                           setLang(code);
                         }}

@@ -61,7 +61,6 @@ export function DashboardTopbar({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label="Switch role"
               className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="text-right">
@@ -69,6 +68,7 @@ export function DashboardTopbar({
                   {mode === "test" ? "Acting as" : "Viewing as"}
                 </p>
                 <p className="max-w-48 truncate text-sm font-medium">{ROLES[role].label}</p>
+                <span className="sr-only">, switch role</span>
               </div>
               <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </button>

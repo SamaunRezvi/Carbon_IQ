@@ -222,7 +222,7 @@ export function PaddyScene({
           aria-label={`Drawn three-dimensional view of a rice field, ${WATER_LABEL[water].toLowerCase()}, on day ${String(day)} of ${String(season)}. Drag to turn it, scroll or pinch to zoom.`}
         />
         {status !== "ready" && (
-          <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-white">
+          <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-neutral-900">
             {status === "failed"
               ? "The 3D view could not start in this browser. The figures below do not depend on it."
               : "Planting the field"}
