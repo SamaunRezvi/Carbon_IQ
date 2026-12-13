@@ -2,7 +2,7 @@
 
 An auditor-first platform for evidence-backed, conservative carbon credits in Bangladesh. Every credit can be traced from the displayed figure to its raw records, method, uncertainty interval and ledger entry.
 
-Status: working platform. Survey data, estimates with bounds, the plot twin, the map, the attack simulator, the emission simulator (cited factors, Tier 1, 95% intervals), the assistant, the credit workflow with its ledgers, station readings, the role workspaces and the analytics page (ledger, consent, benefit shares and stations read from the database) run on the live site. Issuing carbon units waits for a cited carbon method (see the credit pathway). The emission simulator draws the brick kiln, the rice paddy and the factory boiler in 3D. The published soil samples (bulk density and loss on ignition per layer) are in the database but not shown yet. Sign-in comes last.
+Status: working platform. Survey data, estimates with bounds, the plot twin, the map, the attack simulator, the emission simulator (cited factors, Tier 1, 95% intervals), the assistant, the credit workflow with its ledgers, station readings, the role workspaces and the analytics page (ledger, consent, benefit shares and stations read from the database) run on the live site. Issuing carbon units waits for a cited carbon method (see the credit pathway). The emission simulator draws the brick kiln, the rice paddy and the factory boiler in 3D. The published soil samples (bulk density and loss on ignition per layer) are in the database, and each surveyed plot's twin shows its soil layers, the core in 3D and a soil organic carbon estimate from the source paper's equation. Sign-in comes last.
 
 ## Run it
 

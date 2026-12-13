@@ -1,6 +1,6 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot (mode 5). Still open: the cross-section in 3D, below-ground biomass and soil carbon, and the timeline, each waiting on data listed under Open points.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5). Still open: the cross-section in 3D, below-ground biomass, and the timeline, each waiting on data listed under Open points.
 
 ## Purpose
 
@@ -80,7 +80,9 @@ A scientific colour overlay by estimated biomass where a valid model exists, wit
 Above-ground biomass, below-ground biomass and soil carbon shown as layers.
 
 - Real part: bulk density and loss on ignition per layer, imported for 238 mapped subplots (plantation and reference). The number of layers differs by subplot, from one to five; see the soil section of the science and data plan.
-- Built: a Soil layers panel under the twin. A column drawn to depth scale shades each layer by its measured bulk density (one scale for every plot) and hatches the part the core was cut from; layers without a kept sample are dashed. A table gives bulk density, the published loss on ignition and the figure worked out from the two weights, marks where they differ, and lists the rows of the plot that were set aside at import. It says that it does not show soil carbon, roots or below-ground biomass.
+- Built: a Soil layers panel under the twin. A column drawn to depth scale shades each layer by its measured bulk density (one scale for every plot) and hatches the part the core was cut from; layers without a kept sample are dashed. A table gives bulk density, the published loss on ignition and the figure worked out from the two weights, marks where they differ, and lists the rows of the plot that were set aside at import.
+- Built: soil organic carbon per layer and to 1 m, estimated with equation 1 of the source paper from the published loss on ignition and labelled Estimated. Layers beyond the equation's fitted range, layers counted as zero and layers without an estimate are marked, and a "Limits of this estimate" list on the page states each limit (science and data plan, Soil organic carbon estimate).
+- Built: the core in 3D, in the open-faced gouge auger the paper describes, depth to scale and width widened, shaded by bulk density on the same scale as the column, with the cut parts hatched and missing layers outlined. It is drawn only when the view changes.
 - Drawn part: roots, below-ground biomass and any layer without a measurement. These are conceptual and labelled illustrative.
 - Reference image 5: a cross-section with crowns, water line, roots and cracked ground.
 
@@ -117,7 +119,7 @@ This order is a proposal for the owner to confirm.
 
 - Choice and source check of the allometric method for mode 4.
 - Record and source identifiers per tree in the import (mode 3).
-- Soil data per plot (mode 5): imported and checked. The plantation loss on ignition is not used for carbon until the source protocol is read.
+- Soil data per plot (mode 5): imported, checked and turned into a soil carbon estimate. Open: why Central and West do not reproduce the paper's figures, and why the plantation weights disagree with the published loss on ignition.
 - Source for a growth model, or a plan for repeat measurement (mode 6).
 - The seven reference images were supplied by the owner. Their licences are not known, so they are not stored in the repository. Local copies are in `assets/reference-images/`.
 

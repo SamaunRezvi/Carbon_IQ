@@ -65,8 +65,24 @@ The two soil files are imported as published (`packages/ingest/src/soil.ts`), ch
 - Set aside, each with its reason in `apps/web/src/data/soil.json`: 13 rows whose sample id names a different subplot than their own transect, plot and subplot columns, 1 row whose depth columns name two layers, and 81 samples of subplots that have no plot on the map (no tree with coordinates, or one of the three misplaced subplots).
 - Recovered: in the plantation file Excel stored the layer "10-30" as the date October 1930. Reading the date back as month and year gives "10-30" exactly; any other stored date is refused.
 - Kept with a note: one id with a stray character, five rows whose `depth_no.` disagrees with the id, field layer and cored depth, and one row with a wrong `depth_interval`.
-- Loss on ignition: the published percentage is stored as given, and the database also works it out from the two weights (`loi_from_weights`). They agree in all 174 reference samples but in only 66 of 723 plantation samples; in the rest the published figure is about 1.5 to 1.9 times the weight-based one. Neither is converted to carbon until the source protocol has been read.
+- Loss on ignition: the published percentage is stored as given, and the database also works it out from the two weights (`loi_from_weights`). They agree in all 174 reference samples but in only 66 of 723 plantation samples; in the rest the published figure is about 1.5 to 1.9 times the weight-based one. The paper does not explain the difference. The published figure is the one used for carbon (see below).
 - Bulk density is stored in g cm-3. The files give no unit; the values (0.45 to 2.09) only fit g cm-3.
+
+### Soil organic carbon estimate
+
+Source: Uddin, Abdul Aziz and Lovelock (2023), Importance of mangrove plantations for climate change mitigation in Bangladesh, Global Change Biology 29: 3331-3346, doi 10.1111/gcb.16674 (CC BY 4.0), sections 2.2 and 2.3, and its Supporting Information (Appendix S1). Read on 2026-12-13.
+
+- Sampling, as the paper describes it: uncompressed cores taken near the centre of each subplot with a 1 m open-faced gouge auger, a subsample from the middle of each of the five layers, oven dried at 60 C to constant mass, ground and sieved at 2 mm. Bulk density is dry mass over sample volume. Loss on ignition at 550 C (Dean 1974).
+- Organic carbon: equation 1 of the paper, %OC = 0.1109 LOI^2 - 0.4383 LOI + 0.3453 (R2 0.72), fitted to 100 samples from these plots that were also run on an elemental analyser at the University of Hawaii at Hilo.
+- Stock per layer: bulk density times the layer's depth interval times %OC, in Mg C ha-1; summed over the five layers to 1 m, as in the paper. The product gives a 1 m figure only when all five layers have an estimate (85 subplots); otherwise it gives the sum of the layers it has and their depth.
+- Which loss on ignition: through equation 1, the published figure gives the paper's Table 1 soil carbon for the East coast (121.8 against 123.2 Mg C ha-1, layer means over all kept samples) and comes close for the Sundarbans reference (330.1 over all samples, 297.9 over the 15 complete cores, against 305.7). The figure from the weights gives plantation stocks of 4 to 19 Mg C ha-1, under a fifth of the paper's. So the published figure is used.
+- Not reproduced: Central (67.6 against 99.3) and West (128.2 against 166.9) come out lower than the paper. The reason is not known; the regional grouping or the way the paper averaged plots may differ.
+- Equation constant: the caption of Supporting Figure S2 gives the constant as 1.0873, not 0.3453, and the curve drawn in that figure matches 1.0873 (about 0.65% carbon at 2% loss on ignition). With 1.0873 every region comes out 50 to 60% above the paper's Table 1. The printed 0.3453 is used because it reproduces the paper's own stocks; the difference (0.74 percentage points of carbon in every layer) is stated on the page.
+- Fitted range: the samples behind the equation run from 1.2% to 6.8% loss on ignition. 275 of the 897 kept samples lie above that (103 of the 174 reference samples). The paper applies the equation to them too, and so does the product; each such layer is marked "beyond fit".
+- Below about 2.87% the printed equation gives less than zero (84 samples). Those layers count as zero, which is low: the lab measured about 0.5 to 1% carbon at that level.
+- Where the equation gives more carbon than the organic matter lost on ignition (2 samples, above about 12.7%), the layer gets no estimate.
+- The estimate is labelled Estimated, per plot only. No site or regional soil carbon figure is published by the product, and no soil carbon enters a credit.
+- The Supporting Information also lists the allometric equations the paper used for trees (Table S1: Mahmood et al. 2019 for planted Sonneratia apetala, Chave et al. 2005 for other species, Komiyama et al. 2008 for roots) and the carbon fractions (0.50 for stems, 0.39 for roots, Kauffman and Donato 2012). These are not used yet; they are a lead for mode 4 of the plot twin.
 
 ### Kushtia agricultural soil
 
