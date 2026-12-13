@@ -258,6 +258,8 @@ export function buildCountry(o: CountryOptions): World {
     const z = Math.sin(angle) * d;
     const radius = between(r, 24, 38);
     if (Math.abs(z - roadZ(x)) < radius + 22) continue;
+    // The camera stands on the +z side; no homestead right under it.
+    if (z > 0 && d < o.keepClear + 160) continue;
     if (homes.some((h) => Math.hypot(h.x - x, h.y - z) < h.z + radius + 50)) continue;
     homes.push(new THREE.Vector4(x, z, radius, 0));
     const pa = between(r, 0, Math.PI * 2);
@@ -508,6 +510,9 @@ export function buildCountry(o: CountryOptions): World {
     if (inPond(x, z, 2) || !village.clear(x, z)) return;
     if (kind !== "tall" && onRoad(x, z, 0)) return;
     if (Math.hypot(x, z) < o.keepClear) return;
+    // Every view looks in from the +z side; trees there, near the site, would stand right in
+    // front of the camera, so that foreground is left open.
+    if (z > 0 && Math.hypot(x, z) < o.keepClear + 90) return;
     const spot = { x, z, y: raise(x, z), kind, size: s };
     (Math.hypot(x, z) < near ? nearTrees : farTrees).push(spot);
   };
