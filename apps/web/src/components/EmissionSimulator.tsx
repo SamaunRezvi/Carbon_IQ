@@ -44,6 +44,7 @@ import {
 import { between, emissionRanges, rowKey, SOURCE_LABEL, tonnes } from "@/lib/emission-charts";
 import { Chart, type Picked } from "./Chart";
 import { KilnScene } from "./emissions/KilnScene";
+import { PaddyScene } from "./emissions/PaddyScene";
 
 const SELECT = "h-9 w-full rounded-lg border bg-background px-2 text-sm";
 
@@ -228,6 +229,11 @@ export function EmissionSimulator() {
 
   const change = result === null ? null : result.net.point - start.net.point;
   const kilnTonnes = result?.sources.find((s) => s.key === "kiln")?.co2e.point ?? 0;
+  const paddyTonnes = result?.sources.find((s) => s.key === "paddy")?.co2e.point ?? 0;
+  const positive = (v: string): number => {
+    const x = Number(v);
+    return Number.isFinite(x) && x > 0 ? x : 0;
+  };
   const bricks = Number(form.bricks);
 
   return (
@@ -456,6 +462,18 @@ export function EmissionSimulator() {
           kiln={form.kiln}
           bricks={Number.isFinite(bricks) && bricks > 0 ? bricks : 0}
           tonnes={kilnTonnes}
+        />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Rice Paddy in 3D</h2>
+        <PaddyScene
+          hectares={positive(form.hectares)}
+          days={positive(form.days)}
+          water={form.water}
+          amendment={form.amendment}
+          amendmentTonnes={positive(form.amendmentTonnes)}
+          tonnes={paddyTonnes}
         />
       </section>
 
