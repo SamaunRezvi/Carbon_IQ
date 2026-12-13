@@ -42,5 +42,27 @@ export const fixture: Evidence = {
       retrievedAt: "2026-01-01",
     },
   ],
+  soil: [
+    {
+      id: "WT1P3SP1",
+      layers: 5,
+      estimated: 5,
+      total: 101.25,
+      kept: 101.25,
+      keptDepth: 100,
+      beyondFit: 1,
+      floored: 0,
+    },
+    {
+      id: "SB2P1SP1",
+      layers: 3,
+      estimated: 3,
+      total: null,
+      kept: 44.5,
+      keptDepth: 50,
+      beyondFit: 0,
+      floored: 1,
+    },
+  ],
   ledger: () => ({ entries: 4, valid: true }),
 };

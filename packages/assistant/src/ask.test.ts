@@ -31,6 +31,38 @@ describe("tool answers", () => {
   });
 });
 
+describe("soil carbon", () => {
+  it("gives a plot's 1 m soil carbon with its basis and the passage on its limits", () => {
+    const a = ask("What is the soil carbon of WT1P3SP1?", fixture);
+    expect(a.outcome).toBe("answer");
+    expect(a.citations).toEqual(["soil:WT1P3SP1", "K-016"]);
+    expect(a.text).toContain("101.3");
+    expect(a.text).toContain("equation 1");
+  });
+
+  it("gives no 1 m figure when a layer has no estimate", () => {
+    const a = ask("soil organic carbon of SB2P1SP1", fixture);
+    expect(a.text).toContain("44.5");
+    expect(a.text).toContain("not given");
+  });
+
+  it("answers in Bangla", () => {
+    const a = ask("WT1P3SP1 প্লটের মাটির কার্বন কত?", fixture);
+    expect(a.language).toBe("bn");
+    expect(a.text).toContain("উপরের ১ মিটার");
+  });
+
+  it("abstains on soil carbon of a site, on other pools and on unknown plots", () => {
+    for (const q of [
+      "What is the soil carbon at Mirsharai?",
+      "What is the soil carbon and biomass of WT1P3SP1?",
+      "What is the soil carbon of WT9P9SP9?",
+    ]) {
+      expect(ask(q, fixture).outcome).toBe("abstain");
+    }
+  });
+});
+
 describe("abstaining and refusing", () => {
   it("abstains on an unknown plot instead of inventing one", () => {
     const a = ask("What is the estimate for WT9P9SP9?", fixture);

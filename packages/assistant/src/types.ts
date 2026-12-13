@@ -38,6 +38,24 @@ export interface SourceFact {
   readonly retrievedAt: string;
 }
 
+/** Soil organic carbon of one plot, estimated from its soil cores. */
+export interface SoilFact {
+  readonly id: string;
+  /** Layers with a kept sample, of five. */
+  readonly layers: number;
+  /** Layers with a carbon estimate. */
+  readonly estimated: number;
+  /** Mg C per hectare in the top 1 m; null unless all five layers have an estimate. */
+  readonly total: number | null;
+  /** Mg C per hectare in the layers with an estimate, and the depth in cm they cover. */
+  readonly kept: number;
+  readonly keptDepth: number;
+  /** Layers with loss on ignition above the range the equation was fitted on. */
+  readonly beyondFit: number;
+  /** Layers where the equation fell below zero and that count as zero. */
+  readonly floored: number;
+}
+
 export interface LedgerFact {
   readonly entries: number;
   readonly valid: boolean;
@@ -55,6 +73,7 @@ export interface Evidence {
     readonly level: number;
   };
   readonly sources: readonly SourceFact[];
+  readonly soil: readonly SoilFact[];
   readonly ledger: () => LedgerFact;
 }
 

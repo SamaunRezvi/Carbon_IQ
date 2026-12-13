@@ -117,9 +117,9 @@ export const UNITS: readonly KnowledgeUnit[] = [
   {
     ...base,
     id: "K-016",
-    title: "What the soil samples hold",
-    text: "The soil cores give bulk density and loss on ignition for up to five layers per subplot, down to 1 m. Loss on ignition is not turned into soil carbon, because the method of the source paper has not been read, and in the plantation file the published loss on ignition disagrees with the two published weights in most samples. So no soil carbon stock is given for any plot or site.",
-    source: `${DOCS}, 05 science and data, Soil samples in the product`,
+    title: "How soil carbon is estimated from the soil samples",
+    text: "The soil cores give bulk density and loss on ignition for up to five layers per subplot, down to 1 m. Soil organic carbon is estimated from the published loss on ignition with equation 1 of Uddin, Abdul Aziz and Lovelock (2023), %OC = 0.1109 LOI squared minus 0.4383 LOI plus 0.3453, and each layer holds bulk density times its depth times %OC. A 1 m figure is given only when all five layers have an estimate. The equation was fitted on loss on ignition from 1.2% to 6.8%, and many layers lie above that. Below about 2.87% it gives less than zero, so those layers count as zero. Where it gives more carbon than the organic matter itself, the layer gets no estimate. The curve in the paper's Figure S2 has a constant of 1.0873 instead of 0.3453. The figure is given per plot only: no site or regional soil carbon is given.",
+    source: `${DOCS}, 05 science and data, Soil samples in the product; Uddin, Abdul Aziz and Lovelock (2023), Global Change Biology, doi 10.1111/gcb.16674`,
     retrieved: "2026-12-13",
   },
 ] as const;

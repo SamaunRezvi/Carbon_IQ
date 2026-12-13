@@ -1,6 +1,7 @@
 import { detectLanguage, message } from "./language.js";
 import { templateDrafter } from "./draft.js";
 import { plan, type Step } from "./route.js";
+import { unitById } from "./knowledge.js";
 import { searchKnowledge } from "./search.js";
 import { makeTools, type Tools } from "./tools.js";
 import { verify } from "./verify.js";
@@ -9,6 +10,8 @@ import type { Answer, Drafter, Evidence, KnowledgeUnit, ToolResult } from "./typ
 const EXPLAIN = /\b(why|how|mean|explain|calibrat|work|promise|guarantee)\b/i;
 /** A question about the whole platform, such as "what is the haircut", also gets the passage that explains it. */
 const general = (steps: readonly Step[]): boolean => steps.every((s) => s.tool === "get_overall");
+/** The passage on how soil carbon is estimated and where the estimate is weak. */
+const SOIL_UNIT = "K-016";
 /** The draft is retried this many times before the assistant gives up and abstains. */
 const ATTEMPTS = 2;
 
@@ -18,6 +21,8 @@ function run(tools: Tools, step: Step): ToolResult {
       return tools.get_plot(step.id);
     case "get_estimate":
       return tools.get_estimate(step.id);
+    case "get_soil":
+      return tools.get_soil(step.id);
     case "get_calibration":
       return tools.get_calibration(step.site);
     case "get_overall":
@@ -69,12 +74,17 @@ export function ask(
   // A platform-wide figure is already in hand, so one matching title word is enough to add the
   // passage that defines it; only the best match is taken.
   const defining = decision.kind === "tools" && general(decision.steps);
+  // A soil carbon figure always comes with the passage that sets out its limits.
+  const soilLimits = decision.kind === "tools" && decision.steps.some((s) => s.tool === "get_soil");
+  const limits = soilLimits ? unitById(SOIL_UNIT) : undefined;
   const units: KnowledgeUnit[] =
-    decision.kind === "search" || EXPLAIN.test(question)
-      ? hits.slice(0, 2).map((h) => h.unit)
-      : defining
-        ? searchKnowledge(question, 1, 1).map((h) => h.unit)
-        : [];
+    limits !== undefined
+      ? [limits]
+      : decision.kind === "search" || EXPLAIN.test(question)
+        ? hits.slice(0, 2).map((h) => h.unit)
+        : defining
+          ? searchKnowledge(question, 1, 1).map((h) => h.unit)
+          : [];
   if (decision.kind === "search" && units.length === 0) {
     return done("abstain", message(language, "abstain"));
   }

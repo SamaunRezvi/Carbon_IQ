@@ -85,6 +85,38 @@ export function makeTools(evidence: Evidence) {
       };
     },
 
+    get_soil(id: string): ToolResult {
+      const soil = evidence.soil.find((s) => s.id.toLowerCase() === id.toLowerCase());
+      const cite = `soil:${id.toUpperCase()}`;
+      if (soil === undefined || soil.estimated === 0) return fail("get_soil", { id }, cite);
+      const facts = [{ label: "Soil layers kept", value: `${String(soil.layers)} of 5` }];
+      if (soil.total !== null) {
+        facts.push({
+          label: "Soil organic carbon, top 1 m (Mg C/ha)",
+          value: soil.total.toFixed(1),
+        });
+      } else {
+        facts.push(
+          {
+            label: "Soil organic carbon in layers with an estimate (Mg C/ha)",
+            value: soil.kept.toFixed(1),
+          },
+          { label: "Depth those layers cover (cm)", value: String(soil.keptDepth) },
+          { label: "Top 1 m", value: "not given, a layer has no estimate" },
+        );
+      }
+      facts.push(
+        { label: "Layers beyond the fitted range", value: String(soil.beyondFit) },
+        { label: "Layers counted as zero", value: String(soil.floored) },
+        {
+          label: "Basis",
+          value:
+            "Estimated from the published loss on ignition with equation 1 of Uddin, Abdul Aziz and Lovelock (2023)",
+        },
+      );
+      return { tool: "get_soil", args: { id }, ok: true, cite: `soil:${soil.id}`, facts };
+    },
+
     verify_ledger(): ToolResult {
       const ledger = evidence.ledger();
       return {

@@ -24,12 +24,22 @@ const LABELS_BN: Record<string, string> = {
   Link: "লিংক",
   Retrieved: "সংগ্রহের তারিখ",
   Factor: "গুণক",
+  "Soil layers kept": "রাখা মাটির স্তর",
+  "Soil organic carbon, top 1 m (Mg C/ha)": "মাটির জৈব কার্বন, উপরের ১ মিটার (Mg C/ha)",
+  "Soil organic carbon in layers with an estimate (Mg C/ha)":
+    "অনুমান থাকা স্তরগুলোর মাটির জৈব কার্বন (Mg C/ha)",
+  "Depth those layers cover (cm)": "ওই স্তরগুলোর গভীরতা (cm)",
+  "Top 1 m": "উপরের ১ মিটার",
+  "Layers beyond the fitted range": "সমীকরণের সীমার বাইরের স্তর",
+  "Layers counted as zero": "শূন্য ধরা স্তর",
+  Basis: "ভিত্তি",
 };
 
 const HEADINGS: Record<Language, Record<string, string>> = {
   en: {
     get_plot: "Plot record",
     get_estimate: "Estimate for this plot",
+    get_soil: "Soil carbon estimate",
     get_calibration: "Site reliability",
     get_overall: "Overall reliability",
     verify_ledger: "Ledger check",
@@ -39,6 +49,7 @@ const HEADINGS: Record<Language, Record<string, string>> = {
   bn: {
     get_plot: "প্লটের রেকর্ড",
     get_estimate: "এই প্লটের অনুমান",
+    get_soil: "মাটির কার্বনের অনুমান",
     get_calibration: "সাইটের নির্ভরযোগ্যতা",
     get_overall: "সামগ্রিক নির্ভরযোগ্যতা",
     verify_ledger: "লেজার যাচাই",

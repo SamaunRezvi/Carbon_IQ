@@ -2,6 +2,7 @@ import type { Evidence } from "@carbon-iq/assistant";
 import { report } from "./estimates";
 import { plots } from "./plots";
 import { sandbox } from "./sandbox";
+import { soilCarbonByPlot } from "./soil";
 
 const estimates = new Map(report.plots.map((p) => [p.id, p]));
 
@@ -38,6 +39,16 @@ export const evidence: Evidence = {
       retrievedAt: plots.source.retrievedAt,
     },
   ],
+  soil: soilCarbonByPlot().map(({ id, layers, carbon }) => ({
+    id,
+    layers,
+    estimated: carbon.estimated,
+    total: carbon.total,
+    kept: carbon.kept,
+    keptDepth: carbon.keptDepth,
+    beyondFit: carbon.beyondFit,
+    floored: carbon.floored,
+  })),
   // The only ledger in the app today is the demonstration one, so that is what gets checked.
   ledger: () => {
     const demo = sandbox(null);
