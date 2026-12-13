@@ -125,3 +125,9 @@ export function sizeText(size: Size): string {
   if (size.feet === null) return "drawn";
   return `${size.feet.toLocaleString("en")} ft (${size.metres.toFixed(1)} m)`;
 }
+
+/** Tonnes of fuel a year from the energy burned and the fuel's net calorific value (GJ a tonne). */
+export function fuelTonnes(gigajoules: number, gjPerTonne: number): number {
+  if (!Number.isFinite(gigajoules) || !Number.isFinite(gjPerTonne) || gjPerTonne <= 0) return 0;
+  return Math.max(0, gigajoules / gjPerTonne);
+}

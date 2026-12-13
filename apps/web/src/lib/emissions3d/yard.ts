@@ -83,7 +83,7 @@ function pugMill(
 }
 
 /** A rigid truck of the kind that hauls bricks from the kilns: cab, painted wooden body, wheels. */
-function truck(
+export function truck(
   x: number,
   z: number,
   turn: number,

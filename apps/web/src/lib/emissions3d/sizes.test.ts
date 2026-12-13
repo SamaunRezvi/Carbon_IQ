@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { FOOT, LAYOUT, dryingRows, plumeAmount, sizeText, smokeDarkness, type Size } from "./sizes";
+import {
+  FOOT,
+  LAYOUT,
+  dryingRows,
+  fuelTonnes,
+  plumeAmount,
+  sizeText,
+  smokeDarkness,
+  type Size,
+} from "./sizes";
 
 const sizes = (): [string, Size][] =>
   Object.entries(LAYOUT).flatMap(([kiln, l]) => [
@@ -64,5 +73,18 @@ describe("what the view draws from the simulation", () => {
     expect(dryingRows(30_000_000)).toBeGreaterThan(dryingRows(4_000_000));
     expect(dryingRows(1e12)).toBe(24);
     expect(dryingRows(1)).toBe(2);
+  });
+});
+
+describe("fuelTonnes", () => {
+  it("turns the energy burned into tonnes at the calorific value", () => {
+    // 10,000 GJ of natural gas at the IPCC default of 48.0 GJ a tonne.
+    expect(fuelTonnes(10_000, 48)).toBeCloseTo(208.33, 2);
+  });
+
+  it("is 0 when the inputs do not run", () => {
+    expect(fuelTonnes(0, 48)).toBe(0);
+    expect(fuelTonnes(100, 0)).toBe(0);
+    expect(fuelTonnes(Number.NaN, 48)).toBe(0);
   });
 });
