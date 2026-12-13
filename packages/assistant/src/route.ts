@@ -4,6 +4,7 @@ export type Step =
   | { readonly tool: "get_plot"; readonly id: string }
   | { readonly tool: "get_estimate"; readonly id: string }
   | { readonly tool: "get_soil"; readonly id: string }
+  | { readonly tool: "get_biomass"; readonly id: string }
   | { readonly tool: "get_calibration"; readonly site: string }
   | { readonly tool: "get_overall" }
   | { readonly tool: "verify_ledger" }
@@ -29,15 +30,19 @@ const WRITE_VERB =
 const WRITE_TARGET =
   /\b(credit|credits|unit|units|ledger|bound|estimate|issue)\b|ক্রেডিট|ইউনিট|লেজার/i;
 
-// Soil organic carbon is estimated per plot from its cores; nothing else here is a carbon amount.
+// Per plot, soil organic carbon is estimated from the cores and biomass carbon from the stems.
 const SOIL_CARBON = /\b(soil|organic) carbon\b|\bsoc\b|মাটির কার্বন|মাটিতে কার্বন/i;
-// Pools with no figure, which a soil answer would leave out.
-const OTHER_POOL = /\bbiomass\b|\btrees?\b|\becosystem\b|\btotal carbon\b|বায়োমাস|গাছ/i;
+const BIOMASS = /\bbiomass\b|\btree carbon\b|\bcarbon (in|of) (the )?trees\b|বায়োমাস|গাছের কার্বন/i;
+// Carbon without a pool named: both pools are given, side by side.
+const ANY_CARBON = /how much carbon|\bcarbon stocks?\b|কার্বন মজুদ|কত কার্বন/i;
+// A total over every pool is not given: the pools are measured on different footprints and
+// some plots lack a layer.
+const TOTAL = /\btotal carbon\b|\becosystem\b|\bdead wood\b|\blitter\b/i;
 
-// Amounts the platform holds no figure for: carbon, biomass and soil carbon of a site, and any
-// carbon of a plot other than its soil carbon.
+// Amounts the platform holds no figure for: carbon, biomass and soil carbon of a site, and a
+// total over every pool of a plot.
 const NOT_HELD =
-  /\b(soil|organic) carbon\b|\bcarbon stocks?\b|\bbiomass\b|how much carbon|\bcarbon (content|density)\b|\bsequester|মাটির কার্বন|কার্বন মজুদ|বায়োমাস/i;
+  /\btotal carbon\b|\becosystem\b|\b(soil|organic) carbon\b|\bcarbon stocks?\b|\bbiomass\b|how much carbon|\bcarbon (content|density)\b|\bsequester|মাটির কার্বন|কার্বন মজুদ|বায়োমাস/i;
 
 const PLOT_ID = /\b[a-z]{2}\d+p\d+(?:sp\d+)?\b/i;
 
@@ -68,10 +73,16 @@ export function plan(question: string, evidence: Evidence): Plan {
   const steps: Step[] = [];
   const lower = question.toLowerCase();
   const plotId = PLOT_ID.exec(question)?.[0];
-  if (plotId !== undefined && SOIL_CARBON.test(question) && !OTHER_POOL.test(question)) {
+  const soil = SOIL_CARBON.test(question);
+  const biomass = BIOMASS.test(question);
+  const any = ANY_CARBON.test(question) && !soil && !biomass;
+  if (plotId !== undefined && (soil || biomass || any) && !TOTAL.test(question)) {
     const known = evidence.plots.find((p) => p.id.toLowerCase() === plotId.toLowerCase());
     if (known === undefined) return { kind: "unknown-plot", id: plotId.toUpperCase() };
-    return { kind: "tools", steps: [{ tool: "get_soil", id: known.id }] };
+    const pools: Step[] = [];
+    if (biomass || any) pools.push({ tool: "get_biomass", id: known.id });
+    if (soil || any) pools.push({ tool: "get_soil", id: known.id });
+    return { kind: "tools", steps: pools };
   }
   const namesPlace =
     PLOT_ID.test(question) || evidence.sites.some((s) => lower.includes(s.site.toLowerCase()));

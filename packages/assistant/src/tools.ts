@@ -117,6 +117,38 @@ export function makeTools(evidence: Evidence) {
       return { tool: "get_soil", args: { id }, ok: true, cite: `soil:${soil.id}`, facts };
     },
 
+    get_biomass(id: string): ToolResult {
+      const b = evidence.biomass.find((s) => s.id.toLowerCase() === id.toLowerCase());
+      const cite = `biomass:${id.toUpperCase()}`;
+      if (b === undefined || b.trees + b.saplings === 0) return fail("get_biomass", { id }, cite);
+      return {
+        tool: "get_biomass",
+        args: { id },
+        ok: true,
+        cite: `biomass:${b.id}`,
+        facts: [
+          {
+            label: "Stems measured",
+            value: `${String(b.trees)} trees, ${String(b.saplings)} saplings`,
+          },
+          { label: "Above-ground biomass (Mg/ha)", value: b.agb.toFixed(1) },
+          { label: "Root biomass (Mg/ha)", value: b.bgb.toFixed(1) },
+          { label: "Biomass carbon, trees (Mg C/ha)", value: b.treeCarbon.toFixed(1) },
+          { label: "Biomass carbon, saplings (Mg C/ha)", value: b.saplingCarbon.toFixed(1) },
+          { label: "Biomass carbon, trees and saplings (Mg C/ha)", value: b.carbon.toFixed(1) },
+          {
+            label: "Range across the equations of the paper (Mg C/ha)",
+            value: `${b.spread[0].toFixed(1)} to ${b.spread[1].toFixed(1)}`,
+          },
+          {
+            label: "Basis",
+            value:
+              "Estimated with the equations Uddin, Abdul Aziz and Lovelock (2023) used: Mahmood et al. (2019) for Sonneratia apetala, Chave et al. (2005) for other species, Komiyama et al. (2008) for roots",
+          },
+        ],
+      };
+    },
+
     verify_ledger(): ToolResult {
       const ledger = evidence.ledger();
       return {

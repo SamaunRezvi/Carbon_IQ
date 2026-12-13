@@ -64,5 +64,18 @@ export const fixture: Evidence = {
       floored: 1,
     },
   ],
+  biomass: [
+    {
+      id: "WT1P3SP1",
+      trees: 8,
+      saplings: 4,
+      agb: 150.4,
+      bgb: 80.2,
+      treeCarbon: 95.15,
+      saplingCarbon: 6.2,
+      carbon: 101.35,
+      spread: [90.1, 140.6],
+    },
+  ],
   ledger: () => ({ entries: 4, valid: true }),
 };

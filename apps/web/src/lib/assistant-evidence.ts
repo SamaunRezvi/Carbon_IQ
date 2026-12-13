@@ -1,8 +1,10 @@
 import type { Evidence } from "@carbon-iq/assistant";
 import { report } from "./estimates";
 import { plots } from "./plots";
+import { plotBiomass } from "./biomass";
 import { sandbox } from "./sandbox";
 import { soilCarbonByPlot } from "./soil";
+import { saplingsOf, treesOf } from "./trees";
 
 const estimates = new Map(report.plots.map((p) => [p.id, p]));
 
@@ -49,6 +51,22 @@ export const evidence: Evidence = {
     beyondFit: carbon.beyondFit,
     floored: carbon.floored,
   })),
+  biomass: plots.features.map(({ properties: { id } }) => {
+    const trees = treesOf(id);
+    const saplings = saplingsOf(id);
+    const b = plotBiomass(trees, saplings);
+    return {
+      id,
+      trees: trees.length,
+      saplings: saplings.length,
+      agb: b.trees.agb + b.saplings.agb,
+      bgb: b.trees.bgb + b.saplings.bgb,
+      treeCarbon: b.trees.carbon,
+      saplingCarbon: b.saplings.carbon,
+      carbon: b.carbon,
+      spread: b.spread,
+    };
+  }),
   // The only ledger in the app today is the demonstration one, so that is what gets checked.
   ledger: () => {
     const demo = sandbox(null);

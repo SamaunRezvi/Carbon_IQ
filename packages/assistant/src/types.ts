@@ -56,6 +56,22 @@ export interface SoilFact {
   readonly floored: number;
 }
 
+/** Biomass and biomass carbon of one plot's measured stems, per hectare. */
+export interface BiomassFact {
+  readonly id: string;
+  readonly trees: number;
+  readonly saplings: number;
+  /** Mg per hectare, trees and saplings together. */
+  readonly agb: number;
+  readonly bgb: number;
+  /** Mg C per hectare. */
+  readonly treeCarbon: number;
+  readonly saplingCarbon: number;
+  readonly carbon: number;
+  /** Lowest and highest Mg C per hectare across the equations of the paper's Table S1. */
+  readonly spread: readonly [number, number];
+}
+
 export interface LedgerFact {
   readonly entries: number;
   readonly valid: boolean;
@@ -74,6 +90,7 @@ export interface Evidence {
   };
   readonly sources: readonly SourceFact[];
   readonly soil: readonly SoilFact[];
+  readonly biomass: readonly BiomassFact[];
   readonly ledger: () => LedgerFact;
 }
 

@@ -52,14 +52,38 @@ describe("soil carbon", () => {
     expect(a.text).toContain("উপরের ১ মিটার");
   });
 
-  it("abstains on soil carbon of a site, on other pools and on unknown plots", () => {
+  it("abstains on soil carbon of a site, on a total over pools and on unknown plots", () => {
     for (const q of [
       "What is the soil carbon at Mirsharai?",
-      "What is the soil carbon and biomass of WT1P3SP1?",
+      "What is the total ecosystem carbon of WT1P3SP1?",
       "What is the soil carbon of WT9P9SP9?",
     ]) {
       expect(ask(q, fixture).outcome).toBe("abstain");
     }
+  });
+});
+
+describe("biomass carbon", () => {
+  it("gives a plot's biomass carbon with its basis and the passage on its limits", () => {
+    const a = ask("What is the biomass of WT1P3SP1?", fixture);
+    expect(a.outcome).toBe("answer");
+    expect(a.citations).toEqual(["biomass:WT1P3SP1", "K-017"]);
+    expect(a.text).toContain("101.3");
+    expect(a.text).toContain("90.1 to 140.6");
+  });
+
+  it("gives both pools side by side when no pool is named, and no total", () => {
+    const a = ask("How much carbon does WT1P3SP1 hold?", fixture);
+    expect(a.citations).toEqual(["biomass:WT1P3SP1", "soil:WT1P3SP1", "K-017", "K-016"]);
+    expect(a.text).not.toContain("202.6");
+  });
+
+  it("answers in Bangla", () => {
+    expect(ask("WT1P3SP1 প্লটের বায়োমাস কত?", fixture).text).toContain("বায়োমাস কার্বন");
+  });
+
+  it("abstains on biomass of a site", () => {
+    expect(ask("What is the biomass at Mirsharai?", fixture).outcome).toBe("abstain");
   });
 });
 

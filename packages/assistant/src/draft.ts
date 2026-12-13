@@ -33,6 +33,14 @@ const LABELS_BN: Record<string, string> = {
   "Layers beyond the fitted range": "সমীকরণের সীমার বাইরের স্তর",
   "Layers counted as zero": "শূন্য ধরা স্তর",
   Basis: "ভিত্তি",
+  "Stems measured": "মাপা গাছ",
+  "Above-ground biomass (Mg/ha)": "মাটির উপরের বায়োমাস (Mg/ha)",
+  "Root biomass (Mg/ha)": "শিকড়ের বায়োমাস (Mg/ha)",
+  "Biomass carbon, trees (Mg C/ha)": "বায়োমাস কার্বন, গাছ (Mg C/ha)",
+  "Biomass carbon, saplings (Mg C/ha)": "বায়োমাস কার্বন, চারা (Mg C/ha)",
+  "Biomass carbon, trees and saplings (Mg C/ha)": "বায়োমাস কার্বন, গাছ ও চারা মিলে (Mg C/ha)",
+  "Range across the equations of the paper (Mg C/ha)":
+    "গবেষণাপত্রের সমীকরণগুলোর মধ্যে পরিসর (Mg C/ha)",
 };
 
 const HEADINGS: Record<Language, Record<string, string>> = {
@@ -40,6 +48,7 @@ const HEADINGS: Record<Language, Record<string, string>> = {
     get_plot: "Plot record",
     get_estimate: "Estimate for this plot",
     get_soil: "Soil carbon estimate",
+    get_biomass: "Biomass carbon estimate",
     get_calibration: "Site reliability",
     get_overall: "Overall reliability",
     verify_ledger: "Ledger check",
@@ -50,6 +59,7 @@ const HEADINGS: Record<Language, Record<string, string>> = {
     get_plot: "প্লটের রেকর্ড",
     get_estimate: "এই প্লটের অনুমান",
     get_soil: "মাটির কার্বনের অনুমান",
+    get_biomass: "বায়োমাস কার্বনের অনুমান",
     get_calibration: "সাইটের নির্ভরযোগ্যতা",
     get_overall: "সামগ্রিক নির্ভরযোগ্যতা",
     verify_ledger: "লেজার যাচাই",

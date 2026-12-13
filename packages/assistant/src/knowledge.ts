@@ -26,7 +26,7 @@ export const UNITS: readonly KnowledgeUnit[] = [
     ...base,
     id: "K-003",
     title: "The target is a structure index, not carbon",
-    text: "The modelled quantity is a stand structure index: the sum of diameter squared times height over measured trees, in cm2 m. It describes tree size and is not a carbon amount. Turning it into carbon needs species allometry, wood density and a stated carbon fraction, which are not applied yet.",
+    text: "The modelled quantity is a stand structure index: the sum of diameter squared times height over measured trees, in cm2 m. It describes tree size and is not a carbon amount. Turning it into carbon needs species allometry, wood density and a stated carbon fraction, which are not applied to the modelled estimate or its lower bound. The plot twin gives a separate biomass carbon figure per plot with the source paper's equations (K-017).",
     source: `${DOCS}, 05 science and data, Limits`,
   },
   {
@@ -118,8 +118,16 @@ export const UNITS: readonly KnowledgeUnit[] = [
     ...base,
     id: "K-016",
     title: "How soil carbon is estimated from the soil samples",
-    text: "The soil cores give bulk density and loss on ignition for up to five layers per subplot, down to 1 m. Soil organic carbon is estimated from the published loss on ignition with equation 1 of Uddin, Abdul Aziz and Lovelock (2023), %OC = 0.1109 LOI squared minus 0.4383 LOI plus 0.3453, and each layer holds bulk density times its depth times %OC. A 1 m figure is given only when all five layers have an estimate. The equation was fitted on loss on ignition from 1.2% to 6.8%, and many layers lie above that. Below about 2.87% it gives less than zero, so those layers count as zero. Where it gives more carbon than the organic matter itself, the layer gets no estimate. The curve in the paper's Figure S2 has a constant of 1.0873 instead of 0.3453. The figure is given per plot only: no site or regional soil carbon is given.",
+    text: "The soil cores give bulk density and loss on ignition for up to five layers per subplot, down to 1 m. Soil organic carbon is estimated from the published loss on ignition with equation 1 of Uddin, Abdul Aziz and Lovelock (2023), %OC = 0.1109 LOI squared minus 0.4383 LOI plus 0.3453, and each layer holds bulk density times its depth times %OC. A 1 m figure is given only when all five layers have an estimate. The equation was fitted on loss on ignition from 1.2% to 6.8%, and about a third of the layers lie above that. Below about 2.87% it gives less than zero, so those layers count as zero. Where it gives more carbon than the organic matter itself, the layer gets no estimate. The curve in the paper's Figure S2 has a constant of 1.0873 instead of 0.3453. The figure is given per plot only: no site or regional soil carbon is given.",
     source: `${DOCS}, 05 science and data, Soil samples in the product; Uddin, Abdul Aziz and Lovelock (2023), Global Change Biology, doi 10.1111/gcb.16674`,
+    retrieved: "2026-12-13",
+  },
+  {
+    ...base,
+    id: "K-017",
+    title: "How biomass carbon is estimated from the measured trees",
+    text: "Each stem's above-ground biomass comes from the equations Uddin, Abdul Aziz and Lovelock (2023) used for these plots: Mahmood et al. (2019) for planted Sonneratia apetala and the Chave et al. (2005) mangrove model for every other species, with one wood density of 0.752 g cm-3 for all species. Root biomass uses Komiyama et al. (2008). Carbon is 0.50 of above-ground and 0.39 of root biomass. Trees were measured in a 10 m circle and saplings in a 3 m circle, and each is scaled to a hectare from its own circle. With these equations the published files come within 10% of the paper's plantation tree carbon. The paper gives no prediction interval for the equations; the range shown compares the equations of its Table S1 that fit the data, which is not a confidence interval. Dead wood, litter and soil are not included, and no biomass figure enters a credit. The figure is given per plot only.",
+    source: `${DOCS}, 05 science and data, Biomass carbon estimate; Uddin, Abdul Aziz and Lovelock (2023), Global Change Biology, doi 10.1111/gcb.16674, section 2.3 and Supporting Table S1`,
     retrieved: "2026-12-13",
   },
 ] as const;
