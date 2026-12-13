@@ -8,6 +8,7 @@ import {
   ArrowRight,
   ArrowUp,
   Bird,
+  Box,
   ChevronsDown,
   ChevronsUp,
   Crosshair,
@@ -53,6 +54,8 @@ import type { StandHistory } from "@/lib/stand-history";
 import type { StemRecord } from "@/lib/trees";
 import { HEIGHT_SCALE, MIN_DRAWN_DIAMETER, recordText, stemRecordsCsv } from "@/lib/twin/evidence";
 import { evidenceImage, save } from "@/lib/twin/evidence-image";
+import { BLOCK_SOIL_CM, strataOf } from "@/lib/twin/ground-block";
+import { BELOW_GROUND_EXAGGERATION } from "@/lib/cross-section";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
 import { lookOf } from "@/lib/twin/look";
@@ -95,8 +98,16 @@ export interface Source {
 /** A measured stem, with where it is in the published sheet when that is known. */
 type StemTree = TwinTree & { readonly record?: StemRecord };
 
+/** What the Layers card switches: the scene's layers and the ground block. */
+type Shown = Layer | "block";
+
 /** Layers that are decoration or not of this plot, and so off in the evidence view. */
-const OFF_IN_EVIDENCE: ReadonlySet<Layer> = new Set(["surroundings", "context", "biomass"]);
+const OFF_IN_EVIDENCE: ReadonlySet<Shown> = new Set([
+  "surroundings",
+  "context",
+  "biomass",
+  "block",
+]);
 
 interface Props {
   readonly plot: PlotFacts;
@@ -173,12 +184,13 @@ const PAD = [
   },
 ] as const;
 
-const LAYERS: readonly { layer: Layer; label: string; icon: LucideIcon; start: boolean }[] = [
+const LAYERS: readonly { layer: Shown; label: string; icon: LucideIcon; start: boolean }[] = [
   { layer: "boundary", label: "Plot boundary", icon: Fence, start: true },
   { layer: "labels", label: "Tree labels", icon: Tag, start: true },
   { layer: "biomass", label: "Biomass carbon colour", icon: Palette, start: false },
   { layer: "context", label: "Trees from other plots", icon: Trees, start: true },
   { layer: "surroundings", label: "Drawn surroundings", icon: Mountain, start: true },
+  { layer: "block", label: "Ground block", icon: Box, start: false },
 ];
 
 const STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100, 200];
@@ -230,13 +242,17 @@ export function TwinWorkspace({
   // fills the window above the page instead.
   const [filling, setFilling] = useState(false);
   const full = native || filling;
-  const [layers, setLayers] = useState<Record<Layer, boolean>>(
+  const [layers, setLayers] = useState<Record<Shown, boolean>>(
     () =>
       Object.fromEntries(LAYERS.map((l) => [l.layer, l.start])) as unknown as Record<
-        Layer,
+        Shown,
         boolean
       >,
   );
+  const strata = useMemo(() => strataOf(soil), [soil]);
+  /** Off in the scene whatever its switch says: in the evidence view, or under the block. */
+  const forcedOff = (layer: Shown): boolean =>
+    (evidence && OFF_IN_EVIDENCE.has(layer)) || (layer === "surroundings" && layers.block);
 
   // Written straight to the DOM: this runs every frame and must not re-render the page.
   const onFrame = useCallback((state: FrameState) => {
@@ -326,8 +342,11 @@ export function TwinWorkspace({
 
   useEffect(() => {
     if (status !== "ready") return;
-    for (const l of LAYERS) twin.current?.setLayer(l.layer, layers[l.layer]);
-  }, [layers, status]);
+    for (const { layer } of LAYERS) {
+      if (layer === "block") twin.current?.setBlock(layers.block, strata);
+      else twin.current?.setLayer(layer, layers[layer]);
+    }
+  }, [layers, strata, status]);
 
   useEffect(() => {
     if (status !== "ready") return;
@@ -663,15 +682,15 @@ export function TwinWorkspace({
             <ul className="space-y-1">
               {LAYERS.filter((l) => l.layer !== "context" || context.length > 0).map(
                 ({ layer, label, icon: Icon }) => {
-                  // Shown as it is in the scene: these layers are off in the evidence view.
-                  const on = layers[layer] && !(evidence && OFF_IN_EVIDENCE.has(layer));
+                  // Shown as it is in the scene.
+                  const on = layers[layer] && !forcedOff(layer);
                   return (
                     <li key={layer}>
                       <button
                         type="button"
                         role="switch"
                         aria-checked={on}
-                        disabled={!ready || (evidence && OFF_IN_EVIDENCE.has(layer))}
+                        disabled={!ready || forcedOff(layer)}
                         onClick={() => {
                           setLayers((s) => ({ ...s, [layer]: !s[layer] }));
                         }}
@@ -701,9 +720,37 @@ export function TwinWorkspace({
             </ul>
             {evidence && (
               <p className="px-1 text-xs text-muted-foreground">
-                The setting, trees from other plots and the biomass colour are off in the evidence
-                view.
+                The setting, trees from other plots, the biomass colour and the ground block are off
+                in the evidence view.
               </p>
+            )}
+            {layers.block && !evidence && (
+              <div className="space-y-1.5 px-1 pt-2 text-xs text-muted-foreground">
+                {strata.length > 0 ? (
+                  <p>
+                    The walls show this plot&apos;s soil core to {BLOCK_SOIL_CM / 100} m, drawn{" "}
+                    {BELOW_GROUND_EXAGGERATION} times deeper than it is. Each layer is shaded by its
+                    measured bulk density on the scale of the soil column; hatched layers have no
+                    kept sample. Layers are under Soil layers below.
+                  </p>
+                ) : (
+                  <p>
+                    {userMade ? "A plot you build has" : "This plot has"} no soil core in the
+                    published files, so the walls are plain and hatched, {BLOCK_SOIL_CM / 100} m
+                    drawn {BELOW_GROUND_EXAGGERATION} times deeper.
+                  </p>
+                )}
+                <p>
+                  The ground surface and the water are drawn, as everywhere in the twin. The
+                  surroundings, and trees from other plots that reach over the edge, are off while
+                  the block is on.
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {strata.length > 0 && <BasisBadge basis="Measured" />}
+                  {strata.length > 0 && "bulk density"}
+                  <BasisBadge basis="Drawn" /> ground, water, block edges
+                </div>
+              </div>
             )}
             {layers.biomass && !evidence && (
               <div className="space-y-1 px-1 pt-2">

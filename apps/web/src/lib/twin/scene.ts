@@ -23,6 +23,7 @@ import { buildTree } from "./tree";
 import { buildVillage } from "./village";
 import { treeBiomass } from "../biomass";
 import { EVIDENCE_BACKGROUND, MIN_DRAWN_DIAMETER, heightColour } from "./evidence";
+import { BLOCK_WALL_DEPTH, type Stratum, blockHalfWidth, wallBands } from "./ground-block";
 
 export interface TwinTree {
   readonly species: string;
@@ -95,6 +96,11 @@ export interface Twin {
    * height and diameter and coloured by height. Positions stay as drawn.
    */
   setEvidence(on: boolean): void;
+  /**
+   * Ground block: the scene cut to a square round the plot, its walls showing the plot's soil
+   * layers to 1 m, drawn deeper as in the cross-section. Off in the evidence view.
+   */
+  setBlock(on: boolean, strata: readonly Stratum[]): void;
   /** The current view as a PNG data URL. */
   capture(): string;
   /** Movement from the on-screen pad in walk and fly views. */
@@ -523,6 +529,9 @@ export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
   const water = waterLevel();
   const layout = rng(hashString(options.plotId));
   const ring = SPACING * Math.sqrt(options.trees.length + 0.6) + 2.2;
+  const blockHalf = blockHalfWidth(ring);
+  /** Whether the scene is cut to the ground block now; see applyScene. */
+  let blockCut = false;
   const tallest = Math.max(...options.trees.map((t) => t.height), 6);
   const distance = Math.max(ring * 2.4, tallest * 1.3);
   // The sun over the viewer's shoulder and to one side: crowns lit, stems and roots modelled.
@@ -1080,6 +1089,9 @@ ${shader.fragmentShader}`.replace(
   const marks: { at: THREE.Vector3; radius: number }[] = [];
   // Where each plant's stem passes 1.3 m, for the measuring tape on the selected plant.
   const breastOf = new Map<Placed, { at: THREE.Vector3; radius: number }>();
+  // Trees from other plots that reach over the edge of the ground block: the cut would leave
+  // scraps of their crowns hanging in the air, so they are left out while the block is on.
+  const overEdge: THREE.Object3D[] = [];
   for (const p of placed) {
     const form = formOf(p.tree.species);
     const built = buildTree(form, p.tree.height, p.tree.dbh, p.seed, p.detail, groundAt, p.at);
@@ -1171,6 +1183,11 @@ ${shader.fragmentShader}`.replace(
     }
 
     groups[p.group].add(holder);
+    if (p.group === "context") {
+      const reach = new THREE.Box3().setFromObject(holder);
+      const out = Math.max(-reach.min.x, reach.max.x, -reach.min.z, reach.max.z);
+      if (out > blockHalf) overEdge.push(holder);
+    }
     if (built.breast !== null) {
       const breast = { at: built.breast.at.clone().add(p.at), radius: built.breast.radius };
       breastOf.set(p, breast);
@@ -1704,12 +1721,14 @@ ${shader.fragmentShader}`.replace(
   controls.panSpeed = 1.4;
   controls.keyPanSpeed = 25;
   controls.listenToKeyEvents(renderer.domElement);
+  // In the ground block the orbit's centre stays over the block.
+  let roam = ROAM;
   /** Keeps the orbit's centre inside the drawn forest and the camera above the ground. */
   const stayInside = (): void => {
     const t = controls.target;
     const flat = Math.hypot(t.x, t.z);
-    if (flat > ROAM) {
-      const k = ROAM / flat;
+    if (flat > roam) {
+      const k = roam / flat;
       camera.position.x -= t.x * (1 - k);
       camera.position.z -= t.z * (1 - k);
       t.x *= k;
@@ -1792,8 +1811,9 @@ ${shader.fragmentShader}`.replace(
       // High and to one side, looking down across the plot at about 30 degrees.
       // A tall narrow screen needs the drone further back to keep the whole plot in frame.
       const narrow = camera.aspect < 1 ? Math.pow(1 / camera.aspect, 0.8) : 1;
-      // Far enough back that the setting beyond the plot (sea, creek or embankment) is in view.
-      const reach = Math.max(ring * 2.7, tallest * 1.75) * narrow;
+      // Far enough back that the setting beyond the plot (sea, creek or embankment) is in view,
+      // or, in the ground block, the whole block and its walls.
+      const reach = (blockCut ? blockHalf * 3.1 : Math.max(ring * 2.7, tallest * 1.75)) * narrow;
       const pitch = THREE.MathUtils.degToRad(33);
       const lookY = tallest * 0.24;
       to = new THREE.Vector3(
@@ -2014,6 +2034,153 @@ ${shader.fragmentShader}`.replace(
     groups.focus,
     groups.sapling,
   ];
+  // Ground block: global clipping planes cut everything to a square round the plot, and walls
+  // along its edges show the plot's soil core to 1 m, each layer at its depth below the drawn
+  // ground and shaded by its measured bulk density. The ground surface stays as drawn.
+  let blockOn = false;
+  const blockActive = (): boolean => blockOn && !evidenceOn;
+  const block = new THREE.Group();
+  block.visible = false;
+  scene.add(block);
+  const blockPlanes = [
+    new THREE.Plane(new THREE.Vector3(1, 0, 0), blockHalf),
+    new THREE.Plane(new THREE.Vector3(-1, 0, 0), blockHalf),
+    new THREE.Plane(new THREE.Vector3(0, 0, 1), blockHalf),
+    new THREE.Plane(new THREE.Vector3(0, 0, -1), blockHalf),
+  ];
+  // The Water shader cannot be clipped, so in the block it lies on a plane the block's size.
+  const seaWater = waterMesh.geometry;
+  const blockWater = new THREE.PlaneGeometry(blockHalf * 2, blockHalf * 2);
+  const blockBackground = new THREE.Color("#d9dfe2");
+  const wallTexture = new THREE.CanvasTexture(document.createElement("canvas"));
+  wallTexture.colorSpace = THREE.SRGBColorSpace;
+  wallTexture.wrapS = THREE.RepeatWrapping;
+  wallTexture.anisotropy = sharp;
+  const wallMaterial = new THREE.MeshStandardMaterial({
+    map: wallTexture,
+    roughness: 1,
+    side: THREE.DoubleSide,
+  });
+  const cutWaterMaterial = new THREE.MeshStandardMaterial({
+    color: look.waterColour,
+    roughness: 0.3,
+    transparent: true,
+    opacity: 0.72,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  {
+    // Each wall a strip that follows the ground along the edge, sampled every half metre, and in
+    // front of it the water in section wherever the edge runs below the water line.
+    const inset = blockHalf - 0.002;
+    const steps = Math.ceil((blockHalf * 2) / 0.5);
+    const soil: number[] = [];
+    const soilUv: number[] = [];
+    const wet: number[] = [];
+    const corners: [number, number][] = [
+      [-inset, -inset],
+      [inset, -inset],
+      [inset, inset],
+      [-inset, inset],
+      [-inset, -inset],
+    ];
+    for (let side = 0; side < 4; side += 1) {
+      const [ax, az] = corners[side] ?? [0, 0];
+      const [bx, bz] = corners[side + 1] ?? [0, 0];
+      for (let i = 0; i < steps; i += 1) {
+        const point = (k: number): [number, number, number] => {
+          const t = k / steps;
+          const x = ax + (bx - ax) * t;
+          const z = az + (bz - az) * t;
+          return [x, z, groundAt(x, z)];
+        };
+        const [x0, z0, g0] = point(i);
+        const [x1, z1, g1] = point(i + 1);
+        // Metres along the wall, so the hatching keeps one size.
+        const u0 = ((side * steps + i) * 0.5) / 4;
+        const u1 = u0 + 0.5 / 4;
+        soil.push(
+          ...[x0, g0 + 0.03, z0, x0, g0 - BLOCK_WALL_DEPTH, z0, x1, g1 + 0.03, z1],
+          ...[x1, g1 + 0.03, z1, x0, g0 - BLOCK_WALL_DEPTH, z0, x1, g1 - BLOCK_WALL_DEPTH, z1],
+        );
+        soilUv.push(u0, 1, u0, 0, u1, 1, u1, 1, u0, 0, u1, 0);
+        const w0 = Math.max(g0, water);
+        const w1 = Math.max(g1, water);
+        if (w0 > g0 + 0.005 || w1 > g1 + 0.005) {
+          wet.push(
+            ...[x0, w0, z0, x0, g0, z0, x1, w1, z1],
+            ...[x1, w1, z1, x0, g0, z0, x1, g1, z1],
+          );
+        }
+      }
+    }
+    const walls = new THREE.BufferGeometry();
+    walls.setAttribute("position", new THREE.Float32BufferAttribute(soil, 3));
+    walls.setAttribute("uv", new THREE.Float32BufferAttribute(soilUv, 2));
+    walls.computeVertexNormals();
+    block.add(new THREE.Mesh(walls, wallMaterial));
+    disposables.push(walls, blockWater, wallTexture, wallMaterial, cutWaterMaterial);
+    if (wet.length > 0) {
+      const cut = new THREE.BufferGeometry();
+      cut.setAttribute("position", new THREE.Float32BufferAttribute(wet, 3));
+      cut.computeVertexNormals();
+      const cutWater = new THREE.Mesh(cut, cutWaterMaterial);
+      cutWater.renderOrder = 3;
+      block.add(cutWater);
+      disposables.push(cut);
+    }
+  }
+  /** Paints the walls: one band per layer, a line between layers, hatching where none was kept. */
+  const paintWalls = (strata: readonly Stratum[]): void => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 64;
+    canvas.height = 512;
+    const g = canvas.getContext("2d");
+    if (g === null) return;
+    for (const band of wallBands(strata)) {
+      const top = band.from * canvas.height;
+      const bottom = band.to * canvas.height;
+      g.fillStyle = band.colour;
+      g.fillRect(0, top, canvas.width, bottom - top);
+      if (!band.kept) {
+        g.save();
+        g.beginPath();
+        g.rect(0, top, canvas.width, bottom - top);
+        g.clip();
+        g.strokeStyle = "rgba(70,60,50,0.28)";
+        g.lineWidth = 2;
+        for (let d = -canvas.width; d < canvas.height; d += 16) {
+          g.beginPath();
+          g.moveTo(0, top + d);
+          g.lineTo(canvas.width, top + d + canvas.width);
+          g.stroke();
+        }
+        g.restore();
+      }
+      g.fillStyle = "rgba(55,40,28,0.7)";
+      g.fillRect(0, bottom - 2, canvas.width, 2);
+    }
+    wallTexture.image = canvas;
+    wallTexture.needsUpdate = true;
+  };
+
+  const applyScene = (): void => {
+    const cut = blockActive();
+    blockCut = cut;
+    evidence.visible = evidenceOn;
+    for (const part of decoration) part.visible = !evidenceOn;
+    farGround.visible = !evidenceOn && !cut;
+    block.visible = cut;
+    for (const tree of overEdge) tree.visible = !cut;
+    renderer.clippingPlanes = cut ? blockPlanes : [];
+    waterMesh.geometry = cut ? blockWater : seaWater;
+    scene.background = evidenceOn ? plainBackground : cut ? blockBackground : assets.sky;
+    scene.fog = evidenceOn || cut ? null : haze;
+    roam = cut ? blockHalf : ROAM;
+    applyLayer("surroundings");
+    applyLayer("context");
+  };
+
   // Unlit stems need no grading; the evidence view is drawn straight to the screen.
   const draw = (): void => {
     if (evidenceOn) renderer.render(scene, camera);
@@ -2105,7 +2272,10 @@ ${shader.fragmentShader}`.replace(
   const hiddenInEvidence = (layer: Exclude<Layer, "biomass">): boolean =>
     layer === "surroundings" || layer === "context";
   const applyLayer = (layer: Exclude<Layer, "biomass">): void => {
-    layers[layer].visible = shown[layer] && !(evidenceOn && hiddenInEvidence(layer));
+    layers[layer].visible =
+      shown[layer] &&
+      !(evidenceOn && hiddenInEvidence(layer)) &&
+      !(layer === "surroundings" && blockCut);
     if (layer === "surroundings") weather.uCloud.value = layers.surroundings.visible ? 1 : 0;
   };
 
@@ -2121,12 +2291,15 @@ ${shader.fragmentShader}`.replace(
     },
     setEvidence(on) {
       evidenceOn = on;
-      evidence.visible = on;
-      for (const part of decoration) part.visible = !on;
-      scene.background = on ? plainBackground : assets.sky;
-      scene.fog = on ? null : haze;
-      applyLayer("surroundings");
-      applyLayer("context");
+      applyScene();
+    },
+    setBlock(on, strata) {
+      if (on) paintWalls(strata);
+      if (on === blockOn) return;
+      blockOn = on;
+      applyScene();
+      // Bring the whole block into view, unless the visitor is walking or flying.
+      if (blockCut && explorer.active() === null) placeView("aerial", true);
     },
     capture() {
       draw();
