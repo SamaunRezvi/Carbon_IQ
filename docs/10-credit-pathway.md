@@ -61,7 +61,7 @@ Under the Article 6.2 guidance (decision 2/CMA.3), a participating Party authori
 
 ## Bangladesh's Article 6 arrangements
 
-Read on 2026-12-14 from the documents on the Department of Environment's Article 6 page (doe.gov.bd): the DNA notification of the Ministry of Environment, Forest and Climate Change (memo 22.00.0000.085.24.003.24-148, 27 June 2024), the Article 6 Readiness Roadmap for Bangladesh, the Standardized Crediting Framework (SCF) Program Standard, and the DNA's grid emission factor letter of 23 January 2025. The full text of the national carbon market framework pre-launched in November 2025 is not published there and has not been read.
+Read on 2026-12-14 from the documents on the Department of Environment's Article 6 page (doe.gov.bd): the DNA notification of the Ministry of Environment, Forest and Climate Change (memo 22.00.0000.085.24.003.24-148, 27 June 2024), the Article 6 Readiness Roadmap for Bangladesh, the Standardized Crediting Framework (SCF) Program Standard, and the DNA's grid emission factor letter of 23 January 2025. The full text of the national carbon market framework pre-launched in November 2025 is not published there and has not been read. On 7 December 2026 the cabinet approved the draft Bangladesh Carbon Market Framework (UNB news report, 8 December 2026), with the same three bodies and provisions on benefits, fees and benefit-sharing; its text has not been published, so which activity types it admits is not known.
 
 Who does what under the notification:
 
