@@ -107,7 +107,16 @@ Added for the workflow (migration 0003):
 
 ## Identity
 
-One function decides who is acting: `currentActor` in `apps/web/src/lib/server/identity.ts`. Until sign-in exists it returns a test identity when `ENABLE_TEST_ROLES` is "true" on a non-production deployment, and nobody otherwise, so production is read only. Every write checks the actor's permission on the server and is written to the audit log in the same transaction.
+One function decides who is acting: `currentActor` in `apps/web/src/lib/server/identity.ts`. It returns the signed-in account when that account holds the workspace's role, otherwise a test identity when `ENABLE_TEST_ROLES` is "true" on a non-production deployment, otherwise nobody, so the workspace is read only. Sign-in is Google OpenID Connect (authorization code flow with PKCE, state and nonce) in `apps/web/src/app/(site)/api/auth/google`. A session is a random token in a `__Host-` cookie (HttpOnly, Secure, SameSite Lax); only its hash is stored (`user_session`), for 14 days, and the account is checked on every request, so disabling an account ends its access at once. A Google account is tied to a platform account by Google's stable subject id (`user_identity`), not by the address. Test identities cannot be signed into. Every write checks the actor's permission on the server and is written to the audit log in the same transaction.
+
+### Who can sign in
+
+- Auditors, registry officers, regulators and administrators are made only by an administrator, in the administrator workspace; nobody can ask for these roles. The administrator then signs in with the Google account of the same email, which links the two.
+- The first administrator comes from `ADMIN_EMAILS`: an address on that list becomes an administrator when it signs in, whether or not it signed in before.
+- A landowner or a buyer may sign in alone. The account starts with no role. The person says which of the two they are (`account_request`) and an administrator approves, or refuses with a reason the person reads. The role is given only on approval.
+- Consent and benefit share per plot on public pages are shown only to a signed-in account that holds at least one role, not to anyone who merely signed in.
+- Sign-in, sign-out, linking, requests and decisions are written to the audit log.
+- The account pages and sign-in are in Bangla and English (`apps/web/src/lib/messages/account.ts`, cookie `c671_lang`, otherwise the browser's first language). Other pages are moved over one by one.
 
 ## Deployment
 

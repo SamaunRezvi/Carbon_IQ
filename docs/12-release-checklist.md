@@ -22,12 +22,15 @@ Run from a clean checkout of `main`, at the repository root unless a step says o
 
 Names only; values live in the hosting provider's secret store and never in the repository.
 
-| Variable            | Production                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`      | Set to the production database.                                                                      |
-| `CRON_SECRET`       | Must be set by the owner before scheduled jobs are relied on.                                        |
-| `ENABLE_TEST_ROLES` | Must not be `true`. The code also refuses test roles on a production deployment, whatever the value. |
-| `VERCEL_*`          | Set by the host.                                                                                     |
+| Variable                                   | Production                                                                                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                             | Set to the production database.                                                                                                |
+| `CRON_SECRET`                              | Must be set by the owner before scheduled jobs are relied on.                                                                  |
+| `ENABLE_TEST_ROLES`                        | Must not be `true`. The code also refuses test roles on a production deployment, whatever the value.                           |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The Google OAuth client for sign-in, set by the owner. Without them nobody can sign in and every workspace stays read only.    |
+| `ADMIN_EMAILS`                             | The owner's Google address, so the first administrator exists. Further administrators are made in the administrator workspace. |
+| `AUTH_ORIGIN`                              | Optional. Set it only if the site is reached under more than one address.                                                      |
+| `VERCEL_*`                                 | Set by the host.                                                                                                               |
 
 Tests that need a database run against a local copy (`LOCAL_DB_PORT`), never against production.
 

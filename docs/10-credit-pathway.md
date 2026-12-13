@@ -96,7 +96,7 @@ The platform keeps the authority's decisions with each unit (above); it does not
 
 - Issue. The model's quantity is a stand structure index, not carbon (FR-11). A unit in tCO2e needs a carbon method loaded with its citation: allometric equations, wood densities per species, the carbon fraction and the root to shoot treatment. The `conversion_method` table exists; the parameters will be loaded only after they are checked against the original publications. The plot twin already shows biomass carbon with the equations as the source paper reports them, but that figure is not loaded as a conversion method and cannot issue a unit. Until then units can be proposed, validated, verified and rejected, and issue is refused with the reason shown.
 - Article 6 authorization of a mangrove unit. Bangladesh's crediting framework has no methodology for mangroves yet and admits only activities started after 1 January 2021 (see Bangladesh's Article 6 arrangements). This needs a decision by the A6 DNA Governing Board, not code.
-- Real accounts. Identity comes from one function, `currentActor`. Today it returns a test identity where those are switched on, and nobody elsewhere, so production is read only. Sign-in replaces the inside of that function.
+- Real accounts in use. Google sign-in is built (see `03-architecture.md`, Identity), but it needs the owner to create the Google OAuth client and set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `ADMIN_EMAILS` on the host. Until then production is read only. Even then no unit can be issued: that needs the conversion method and, for authorization, the Governing Board.
 
 ## Exports (FR-27)
 
