@@ -18,3 +18,13 @@ ground.webp, ground-normal.webp, ground-rough.webp
   Sources (1k JPG): diff 9857f2e20a04c93172134e0f670a029b,
   nor_gl ab31e4c10be64474d48b5fac58788c82, rough c53ede21e943ae23d82bf94f04c998df
   The normal and roughness maps were resized to 512 px.
+
+cracked.webp, cracked-normal.webp
+  Mud Cracked Dry Riverbed 002, Dario Barresi and Dimitrios Savva
+  https://polyhaven.com/a/mud_cracked_dry_riverbed_002
+  Sources (1k JPG): diff a7b38524333f22970dd2481115ddd50b,
+  nor_gl 29674c48445126aebae2f2d5e4ea0e7f
+  The normal map was resized to 512 px.
+
+The rice paddy view also uses the wet mud of the plot twin (public/twin/mud*.webp, Brown Mud
+02, listed in public/twin/CREDITS.txt).
