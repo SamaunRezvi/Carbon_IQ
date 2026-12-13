@@ -46,6 +46,7 @@ import {
 import { treeBiomass, EQUATIONS } from "@/lib/biomass";
 import { localName } from "@/lib/local-names";
 import type { SoilProfile as SoilData } from "@/lib/soil";
+import type { StandHistory } from "@/lib/stand-history";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
 import { lookOf } from "@/lib/twin/look";
@@ -55,6 +56,7 @@ import { mappedSettingOf, settingOf } from "./setting";
 import { storyOf, type Tongue } from "./story";
 import { BiomassPanel } from "./BiomassPanel";
 import { SoilProfile } from "./SoilProfile";
+import { TimelinePanel } from "./TimelinePanel";
 import { useNarrator } from "./useNarrator";
 
 export interface PlotFacts {
@@ -92,6 +94,8 @@ interface Props {
   readonly userMade?: boolean;
   /** The plot's soil cores; left out for plots without published soil files. */
   readonly soil?: SoilData | null;
+  /** The plot against its region's age curves; null for the reference plots, which have no age. */
+  readonly history?: StandHistory | null;
 }
 
 /** Full screen as Safari names it, where the standard calls are missing. */
@@ -176,6 +180,7 @@ export function TwinWorkspace({
   source,
   userMade = false,
   soil,
+  history,
 }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -1166,6 +1171,19 @@ export function TwinWorkspace({
       )}
 
       {soil !== undefined && <SoilProfile plotId={plot.id} soil={soil} source={source} />}
+
+      {!userMade && history !== undefined && history !== null && (
+        <TimelinePanel plotId={plot.id} history={history} />
+      )}
+      {!userMade && history === null && (
+        <Card id="timeline" className="scroll-mt-24 gap-1 p-5">
+          <h2 className="font-semibold">Stand over time</h2>
+          <p className="text-sm text-muted-foreground">
+            {plot.id} is a natural Sundarbans reference plot with no planting age, so it has no age
+            curve. The timeline is shown for the plantation plots.
+          </p>
+        </Card>
+      )}
 
       <Card id="records" className="scroll-mt-24 gap-3 p-5">
         <h2 className="font-semibold">

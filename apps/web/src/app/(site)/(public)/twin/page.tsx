@@ -5,6 +5,7 @@ import { TwinWorkspace } from "@/components/twin/TwinWorkspace";
 import { report } from "@/lib/estimates";
 import { locationOf, plots } from "@/lib/plots";
 import { soilOf } from "@/lib/soil";
+import { standHistoryOf } from "@/lib/stand-history";
 import { saplingsOf, treesOf } from "@/lib/trees";
 
 const CONTEXT_LIMIT = 90;
@@ -99,6 +100,7 @@ export default async function TwinPage({ searchParams }: Props) {
         trees={trees}
         saplings={saplings}
         soil={soilOf(chosen.id)}
+        history={standHistoryOf(chosen.id)}
         context={context}
         estimate={
           estimate === null
