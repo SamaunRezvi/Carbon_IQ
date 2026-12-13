@@ -21,10 +21,17 @@ const TONE: Record<UnitStatus, string> = {
   rejected: "border-red-200 bg-red-50 text-red-700",
 };
 
-export function StateBadge({ state }: { readonly state: UnitStatus }) {
+export function StateBadge({
+  state,
+  label,
+}: {
+  readonly state: UnitStatus;
+  /** A name in another language; the English name is used when it is left out. */
+  readonly label?: string;
+}) {
   return (
     <Badge variant="outline" className={TONE[state]}>
-      {LABEL[state]}
+      {label ?? LABEL[state]}
     </Badge>
   );
 }

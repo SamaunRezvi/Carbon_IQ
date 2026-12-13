@@ -9,7 +9,6 @@ import {
   AdminWork,
   AuditorWork,
   BuyerWork,
-  LandownerWork,
   RegistryWork,
   RegulatorWork,
 } from "@/components/workspace/role-views";
@@ -21,10 +20,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { LandownerWork } from "@/components/workspace/landowner-view";
 import { evidence } from "@/lib/assistant-evidence";
 import { percent, report, whole } from "@/lib/estimates";
 import { read } from "@/lib/server/db";
 import { currentActor } from "@/lib/server/identity";
+import { requestLocale } from "@/lib/server/locale";
+import { landownerText } from "@/lib/messages/landowner";
 import { sessionAccount } from "@/lib/server/session";
 import { isRole, ROLES, type RoleKey } from "@/lib/site-roles";
 
@@ -115,13 +117,15 @@ function Assistant({ question }: { readonly question: string }) {
 
 async function Body({ role }: { readonly role: RoleKey }) {
   const outcome = await read(async (db) => ({ db, actor: await currentActor(db, role) }));
+  const locale = await requestLocale();
+  const signedIn = (await sessionAccount()) !== null;
   const weak = report.sites.filter((s) => s.coverage < 0.9).length;
   const work = (() => {
     if (!outcome.ok) return <DatabaseNotice reason={outcome.reason} />;
     const { db, actor } = outcome.value;
     switch (role) {
       case "landowner":
-        return <LandownerWork db={db} actor={actor} />;
+        return <LandownerWork db={db} actor={actor} locale={locale} signedIn={signedIn} />;
       case "auditor":
         return <AuditorWork db={db} actor={actor} />;
       case "registry":
@@ -134,13 +138,12 @@ async function Body({ role }: { readonly role: RoleKey }) {
         return <AdminWork db={db} actor={actor} />;
     }
   })();
-  const readOnly = outcome.ok && outcome.value.actor === null;
+  // The landowner page explains this itself, in the visitor's language.
+  const readOnly = outcome.ok && outcome.value.actor === null && role !== "landowner";
 
   return (
     <>
-      {readOnly && (
-        <ReadOnlyNotice role={ROLES[role].label} signedIn={(await sessionAccount()) !== null} />
-      )}
+      {readOnly && <ReadOnlyNotice role={ROLES[role].label} signedIn={signedIn} />}
       {role === "auditor" && (
         <div className="grid gap-6 xl:grid-cols-2">
           <Section
@@ -189,12 +192,12 @@ async function Body({ role }: { readonly role: RoleKey }) {
       )}
       {role === "landowner" && (
         <Section
-          title="What you provide"
-          note="Three things, each checked by a different person: the plot boundary, written consent from everyone with a claim to the land, and how the benefit is shared."
+          title={landownerText(locale).provideTitle}
+          note={landownerText(locale).provideNote}
         >
           <Button variant="outline" asChild className="w-fit">
             <Link href="/map">
-              <MapIcon /> See surveyed plots on the map
+              <MapIcon /> {landownerText(locale).mapLink}
             </Link>
           </Button>
         </Section>
@@ -207,19 +210,28 @@ export default async function RoleDashboard({ params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
   const config = ROLES[role];
+  const locale = await requestLocale();
+  const t = landownerText(locale);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">{config.label}</h1>
-        <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <BasisBadge basis="Measured" /> survey
-          <BasisBadge basis="Estimated" /> model
-          <BasisBadge basis="Simulated" /> simulator only
-        </p>
-      </div>
+    <div lang={role === "landowner" ? locale : undefined} className="space-y-6">
+      {role === "landowner" ? (
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold tracking-tight">{t.title}</h1>
+          <p className="max-w-3xl text-muted-foreground">{t.lead}</p>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h1 className="text-2xl font-bold tracking-tight">{config.label}</h1>
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <BasisBadge basis="Measured" /> survey
+            <BasisBadge basis="Estimated" /> model
+            <BasisBadge basis="Simulated" /> simulator only
+          </p>
+        </div>
+      )}
       <Body role={role} />
-      <Assistant question={config.question} />
+      {role !== "landowner" && <Assistant question={config.question} />}
     </div>
   );
 }

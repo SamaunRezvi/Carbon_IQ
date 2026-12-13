@@ -116,7 +116,7 @@ One function decides who is acting: `currentActor` in `apps/web/src/lib/server/i
 - A landowner or a buyer may sign in alone. The account starts with no role. The person says which of the two they are (`account_request`) and an administrator approves, or refuses with a reason the person reads. The role is given only on approval.
 - Consent and benefit share per plot on public pages are shown only to a signed-in account that holds at least one role, not to anyone who merely signed in.
 - Sign-in, sign-out, linking, requests and decisions are written to the audit log.
-- The account pages and sign-in are in Bangla and English (`apps/web/src/lib/messages/account.ts`, cookie `c671_lang`, otherwise the browser's first language). Other pages are moved over one by one.
+- The account pages, sign-in, the landowner workspace and the workspace frame (top bar and side menu) are in Bangla and English (`apps/web/src/lib/messages/`, cookie `c671_lang`, otherwise the browser's first language). Messages from the domain rules are shown in Bangla through `plainError`; an unknown one keeps its English sentence. Other pages are moved over one by one.
 
 ## Deployment
 

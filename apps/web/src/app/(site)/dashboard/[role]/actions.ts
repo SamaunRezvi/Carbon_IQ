@@ -33,31 +33,34 @@ import { revalidatePath } from "next/cache";
 import type { ActionState } from "@/lib/action-state";
 import { database } from "@/lib/server/db";
 import { currentActor } from "@/lib/server/identity";
+import { requestLocale } from "@/lib/server/locale";
+import type { Locale } from "@/lib/i18n";
+import { landownerText, plainError } from "@/lib/messages/landowner";
 
 const fail = (message: string): ActionState => ({ ok: false, message });
 
 async function act(
   role: string,
-  run: (db: Db, actor: Actor) => Promise<string>,
+  run: (db: Db, actor: Actor, locale: Locale) => Promise<string>,
 ): Promise<ActionState> {
+  const locale = await requestLocale();
+  const t = landownerText(locale);
   const db = database();
-  if (db === null) return fail("No database is connected to this deployment.");
-  if (!isRole(role)) return fail("Unknown workspace.");
+  if (db === null) return fail(t.noDatabase);
+  if (!isRole(role)) return fail(t.unknownWorkspace);
   try {
     const actor = await currentActor(db, role);
-    if (actor === null)
-      return fail(
-        "You are not signed in with an account that has this role, so nothing was changed.",
-      );
-    const message = await run(db, actor);
+    if (actor === null) return fail(t.notAllowed);
+    const message = await run(db, actor, locale);
     revalidatePath(`/dashboard/${role}`, "layout");
     return { ok: true, message };
   } catch (error) {
     if (error instanceof DomainError || (error as Error).name === "DomainError") {
-      return fail((error as Error).message);
+      const e = error as DomainError;
+      return fail(plainError(locale, e.code, e.message));
     }
     console.error("Workspace action failed", error);
-    return fail("The server could not complete this. Nothing was saved.");
+    return fail(t.serverFailed);
   }
 }
 
@@ -65,6 +68,10 @@ const text = (form: FormData, key: string): string => {
   const value = form.get(key);
   return typeof value === "string" ? value.trim() : "";
 };
+
+/** Farmers may type Bangla digits, so they are turned into the digits the parser reads. */
+const latinDigits = (value: string): string =>
+  value.replace(/[\u09E6-\u09EF]/g, (d) => String(d.charCodeAt(0) - 0x09e6));
 
 const num = (form: FormData, key: string): number => {
   const raw = text(form, key);
@@ -80,20 +87,28 @@ const list = (form: FormData, key: string): string[] =>
 
 // ---------- Landowner ----------
 
+/** The plot picker sends "project:plot" in one field, so the person chooses once. */
+const target = (form: FormData): { projectCode: string; plotCode: string } => {
+  const [projectCode = "", plotCode = ""] = text(form, "target").split(":");
+  return { projectCode, plotCode };
+};
+
 export async function registerProjectAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const t = landownerText(locale);
     const { code } = await registerProject(db, actor, {
       name: text(form, "name"),
       plotCodes: list(form, "plots"),
     });
-    return `Project ${code} registered.`;
+    return `${t.projectRegistered} ${code}`;
   });
 }
 
 export async function recordConsentAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const t = landownerText(locale);
     // One recipient per line, "Name: 0.6" or "Name: 60%".
-    const allocations = text(form, "recipients")
+    const allocations = latinDigits(text(form, "recipients"))
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line !== "")
@@ -107,8 +122,7 @@ export async function recordConsentAction(role: string, _s: ActionState, form: F
     const partyRole = text(form, "partyRole");
     const status = text(form, "status");
     await recordConsent(db, actor, {
-      projectCode: text(form, "project"),
-      plotCode: text(form, "plot"),
+      ...target(form),
       partyName: text(form, "partyName"),
       partyRole:
         partyRole === "co_owner" || partyRole === "tenant" || partyRole === "community"
@@ -119,26 +133,25 @@ export async function recordConsentAction(role: string, _s: ActionState, form: F
       documentText: text(form, "documentText"),
       allocations,
     });
-    return "Consent recorded.";
+    return t.consentSaved;
   });
 }
 
 export async function proposeUnitAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
-    const unit = await proposeUnit(db, actor, {
-      projectCode: text(form, "project"),
-      plotCode: text(form, "plot"),
-    });
+  return act(role, async (db, actor, locale) => {
+    const t = landownerText(locale);
+    const unit = await proposeUnit(db, actor, target(form));
     return unit.validated
-      ? `Unit ${unit.code} proposed and validated.`
-      : `Unit ${unit.code} proposed. The validation report did not pass; open the unit to see why.`;
+      ? `${t.unit} ${unit.code} ${t.unitAskedPassed}`
+      : `${t.unit} ${unit.code} ${t.unitAskedFailed}`;
   });
 }
 
 export async function revalidateUnitAction(role: string, _s: ActionState, form: FormData) {
-  return act(role, async (db, actor) => {
+  return act(role, async (db, actor, locale) => {
+    const t = landownerText(locale);
     const r = await revalidateUnit(db, actor, text(form, "unit"));
-    return r.validated ? "Validated." : "The report still does not pass.";
+    return r.validated ? t.recheckPassed : t.recheckFailed;
   });
 }
 
