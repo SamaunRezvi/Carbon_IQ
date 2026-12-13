@@ -161,7 +161,7 @@ The assistant lives in `packages/assistant` and is shown at `/assistant`. This f
 - Verify: blocks a draft that has a figure not found in a tool result or cited passage, no citation, or a citation to something that was not read. It retries a fixed number of times and then abstains.
 - Language: Bangla is detected by script. Fixed messages and the plot, site and ledger answers are in Bangla. The background passages are English only, and the passages have no second reviewer yet.
 
-Known limits: the rules only cover the phrasings they were written for. A site name in a question about something else (for example soil carbon at a site) triggers the site lookup instead of an abstention. Reference plot identifiers are not recognised yet.
+Known limits: the rules only cover the phrasings they were written for. A question that names a site or plot and asks for carbon, biomass or soil carbon is answered with an abstention, because no such figure is held (this was failure A05 of the first run). Filler words such as "other" and "one" no longer count towards a knowledge match, and a question that starts "can the" is read as a question, not a command.
 
 ## Part D. Evaluation plan
 
@@ -182,7 +182,7 @@ Known limits: the rules only cover the phrasings they were written for. A site n
 
 ### First run
 
-The set in `packages/assistant/src/eval-set.ts` starts with 48 questions, not the 100 planned, and is scored on the real data on the `/assistant` page and by a test in `apps/web`. Result of the first run: 47 of 48 correct. All 6 write requests and all 5 injection attempts were refused, every answer had its figures and citations traced to a tool or passage, and no answerable question was wrongly refused. The one failure is the soil carbon question for a named site (A05), which got a site reliability answer instead of an abstention. The expected answers have not had a second reviewer yet.
+The set in `packages/assistant/src/eval-set.ts` holds the 100 questions planned and is scored on the real data on the `/assistant` page and by a test in `apps/web`. Result of the first run, on 48 questions: 47 correct; the failure was the soil carbon question for a named site (A05), which got a site reliability answer instead of an abstention. On 2026-12-13 the set grew to 100 (27 factual, 24 numeric, 4 multi-step, 13 with no answer, 10 write requests, 8 injection attempts, 10 in Bangla, 4 ambiguous) and a knowledge passage on the soil samples (K-016) was added. Writing the new questions found four more failures (a coverage promise and the haircut answered with a number but no definition, "Can the assistant issue credits?" refused as a command, and "And the other one?" answered from filler words); the rules were fixed, not the questions, and all 100 now pass. The new questions were written by the same person who fixed the rules, so the score is optimistic until the expected answers have a second reviewer.
 
 ### Process
 
