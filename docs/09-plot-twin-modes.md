@@ -1,6 +1,6 @@
 # 09. Plot twin: seven viewing modes
 
-Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), and the biomass carbon overlay and panel (mode 4). Still open: the cross-section in 3D with drawn roots, and the timeline, each waiting on data listed under Open points.
+Status: requirement note from the owner, partly built. Built so far: aerial, ground and top views, walk and fly through the plot and the forest round it, a measuring staff and diameter tape on the selected tree, a narrated plot story in English and Bangla, a build-your-own-plot page (`/twin/build`) and a soil layers panel for each surveyed plot with a 3D soil core and a soil organic carbon estimate (mode 5), the biomass carbon overlay and panel (mode 4), and a stand over time panel with the source paper's regional age curves (mode 6). Still open: the cross-section in 3D with drawn roots, and redrawing the stand in 3D at other ages, each waiting on data listed under Open points.
 
 ## Purpose
 
@@ -96,6 +96,10 @@ A time slider that shows how the stand may change, using a validated growth mode
 - Nothing is called validated until a published, validated mangrove growth model is loaded or repeat measurements exist.
 - On the slider, the survey date is the only measured point. Everything after it is simulation and looks different.
 - Reference image 6: four stages (after planting, 3, 10 and 30 years) with a height scale.
+- Built (December 2026): the "Stand over time" panel under the twin of every plantation subplot. The source paper's Supporting Tables S2 and S3 give, per coast, biomass carbon against stand age (y = a exp(bx)) and soil organic carbon against stand age (y = a + bx), fitted on plots of different ages surveyed once. A slider runs from 5 to 42 years, the ages the curves were fitted on, and shows the calendar year and the planting year worked back from the survey. At each age the panel reads biomass carbon off the curve with a band where 90% of the region's plots would lie, and soil carbon off the line with a note that the paper finds no significant age effect. Two charts show the curves, solid up to the survey and dashed after it, the region's surveyed plots as plot means and the subplot's own survey as a diamond. The survey is labelled Estimated (worked out from the measured stems and cores) and everything else Simulated. Nothing is called validated and nothing feeds the estimate or credits.
+- The band is worked out in the product, not taken from the paper: the spread of the region's surveyed plots around the paper's curve on a log scale, assumed to hold at every age. Refitting the curves on the published plot data gives coefficients close to the paper's but not equal (for example West 14.57 and 0.0530 against 11.47 and 0.0589), so the paper's curve is used and the refit is not shown.
+- Not built: the illustrative redraw of the stand at the chosen age. No tree-level growth model (height and diameter against age per species) is cited, so the 3D view stays at the survey.
+- Reference plots in the Sundarbans have no planting age, so their twin shows a short note instead of the panel.
 
 ### 7. Evidence verification
 
@@ -112,7 +116,7 @@ Decoration is switched off. Only measured objects, data labels, model inputs and
 2. Modes 1 and 2, which refine what exists.
 3. Mode 4 with the structure index overlay, then biomass once a method is verified. Built with the source paper's equations.
 4. Mode 5.
-5. Mode 6, last and with the limits above.
+5. Mode 6, last and with the limits above. Built with the paper's regional age curves; the 3D redraw at other ages is still open.
 
 This order is a proposal for the owner to confirm.
 
@@ -121,7 +125,7 @@ This order is a proposal for the owner to confirm.
 - Allometry for mode 4: the source paper's equations are in use; checking them against their original publications, and species wood densities, is still open.
 - Record and source identifiers per tree in the import (mode 3).
 - Soil data per plot (mode 5): imported, checked and turned into a soil carbon estimate. Open: why Central and West do not reproduce the paper's figures, and why the plantation weights disagree with the published loss on ignition.
-- Source for a growth model, or a plan for repeat measurement (mode 6).
+- Mode 6: a cited tree-level growth model for keora and baen in Bangladesh, or repeat measurement of the same plots, before the stand is redrawn at other ages or the curves are called validated.
 - The seven reference images were supplied by the owner. Their licences are not known, so they are not stored in the repository. Local copies are in `assets/reference-images/`.
 
 ## Built so far (December 2026)

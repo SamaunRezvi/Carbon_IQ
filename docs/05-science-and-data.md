@@ -98,6 +98,18 @@ Source: the same paper, section 2.3 and Supporting Table S1. The equations are t
 - S. apetala stems outside the fitted range are still worked out with the equation and are counted on the page.
 - Not included: dead wood, litter and soil (soil is the section above). The biomass figure does not feed the structure index estimate, its lower bound or any credit.
 
+### Carbon against stand age (plot twin mode 6)
+
+Source: the same paper, Supporting Tables S2 and S3, taken as printed.
+
+- Biomass carbon (Mg C ha-1) against stand age x in years, y = a exp(bx): East 26.32 and 0.0233 (R2 0.42, p 0.00014), Central 22.23 and 0.0319 (R2 0.79, p 0.000029), West 11.47 and 0.0589 (R2 0.79, p 0.00015).
+- Soil organic carbon to 1 m against stand age, y = a + bx: East 102.4 and 0.9991 (R2 0.04, p 0.47), Central 71.5 and 1.1086 (R2 0.16, p 0.13), West 115.5 and 1.682 (R2 0.14, p 0.24). None of the soil slopes is significant.
+- The curves come from a chronosequence: plots of different ages, each surveyed once in 2020. They describe a coast, not a plot, and say nothing certain about how one plot will grow.
+- Ages shown: 5 to 42 years. The surveyed plantations are 10 to 42 years old; the paper caps its own projections at the 40 year level.
+- Band: the standard deviation of log(observed / curve) over the coast's surveyed plots (plot means of the subplots, two degrees of freedom taken), times 1.645 either side of the curve. It is a product choice, not from the paper, and assumes the scatter is the same at every age.
+- Refit check: fitting log(biomass) on age over the published plot means gives West 14.57 and 0.0530 (25 plots), East 23.03 and 0.0289 (20 plots), Central 21.47 and 0.0323 (24 plots), close to but not equal to the paper. A test checks that at least 80% of each coast's plots fall inside the band.
+- The soil points on the chart use the soil estimate above, which does not reproduce the paper's Central and West soil figures; they sit below the paper's line on those coasts.
+
 ### Kushtia agricultural soil
 
 - Organic matter 1.2 to 2.7 percent. Correlation of organic matter with moisture in the top layer was about -0.06, so moisture does not predict organic matter in this data.
