@@ -16,6 +16,8 @@ Status: draft for owner approval. No calendar dates yet. Phases are ordered by d
 
 Phases 3 and 4 can overlap once phase 2 is stable. Phase 5 starts after phase 3 because it depends on the same records.
 
+Phase 6 so far (2026-12-14): the accessibility pass and the release checklist are in `12-release-checklist.md`, and the training walkthrough, which is also the script for the recorded fallback, is in `13-training-walkthrough.md`. The recording itself is still to be made.
+
 ## Risks
 
 | Risk                                        | Effect                        | Response                                                                                  |
