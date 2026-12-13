@@ -44,6 +44,7 @@ import {
 import { between, emissionRanges, rowKey, SOURCE_LABEL, tonnes } from "@/lib/emission-charts";
 import { Chart, type Picked } from "./Chart";
 import { KilnScene } from "./emissions/KilnScene";
+import { BoilerScene } from "./emissions/BoilerScene";
 import { PaddyScene } from "./emissions/PaddyScene";
 
 const SELECT = "h-9 w-full rounded-lg border bg-background px-2 text-sm";
@@ -230,6 +231,7 @@ export function EmissionSimulator() {
   const change = result === null ? null : result.net.point - start.net.point;
   const kilnTonnes = result?.sources.find((s) => s.key === "kiln")?.co2e.point ?? 0;
   const paddyTonnes = result?.sources.find((s) => s.key === "paddy")?.co2e.point ?? 0;
+  const boilerTonnes = result?.sources.find((s) => s.key === "boiler")?.co2e.point ?? 0;
   const positive = (v: string): number => {
     const x = Number(v);
     return Number.isFinite(x) && x > 0 ? x : 0;
@@ -474,6 +476,15 @@ export function EmissionSimulator() {
           amendment={form.amendment}
           amendmentTonnes={positive(form.amendmentTonnes)}
           tonnes={paddyTonnes}
+        />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Factory Boiler in 3D</h2>
+        <BoilerScene
+          fuel={form.fuel}
+          gigajoules={positive(form.gigajoules)}
+          tonnes={boilerTonnes}
         />
       </section>
 
