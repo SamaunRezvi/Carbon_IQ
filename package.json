@@ -17,11 +17,13 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check:style": "node scripts/check-style.mjs"
+    "check:style": "node scripts/check-style.mjs",
+    "check:a11y": "node scripts/check-a11y.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
+    "axe-core": "^4.14.1",
     "eslint": "^10.16.0",
     "geotiff": "^3.0.5",
     "prettier": "^3.10.2",
