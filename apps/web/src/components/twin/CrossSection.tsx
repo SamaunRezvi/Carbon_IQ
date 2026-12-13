@@ -197,8 +197,8 @@ export function CrossSection({
         <summary className="cursor-pointer">What is measured and what is drawn</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>
-            Measured: each stem&apos;s height and diameter at 1.3 m, and the bulk density of each
-            soil layer kept from the core. Stems thinner than 6 cm are drawn 6 cm wide.
+            Measured: each stem&apos;s height and diameter at breast height, and the bulk density of
+            each soil layer kept from the core. Stems thinner than 6 cm are drawn 6 cm wide.
           </li>
           <li>
             Drawn: where the stems stand (the survey has no positions; trees are spread across the

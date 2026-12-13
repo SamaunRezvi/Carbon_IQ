@@ -171,13 +171,13 @@ export function storyOf(p: StoryInput): Chapter[] {
       seconds: 9,
       en: {
         title: `Tree ${String(n)}, the largest here`,
-        text: `${named(big.species)}: ${String(big.dbh)} cm across at 1.3 m and ${String(big.height)} m tall. The yellow band marks the height where the diameter is taken.`,
-        say: `Tree ${String(n)} is the largest here, a ${spoken(big.species)}, ${String(big.dbh)} centimetres across and ${String(big.height)} metres tall. The yellow band marks where the diameter is measured, one point three metres above the ground.`,
+        text: `${named(big.species)}: ${String(big.dbh)} cm across at breast height and ${String(big.height)} m tall. The yellow band marks breast height, where the diameter is taken.`,
+        say: `Tree ${String(n)} is the largest here, a ${spoken(big.species)}, ${String(big.dbh)} centimetres across and ${String(big.height)} metres tall. The yellow band marks breast height, where the diameter is measured.`,
       },
       bn: {
         title: `${countBn(n)} নম্বর গাছ, এখানকার সবচেয়ে বড়`,
-        text: `${namedBn(big.species)}: মাটি থেকে ১.৩ মিটার উঁচুতে কাণ্ডের ব্যাস ${numBn(big.dbh)} সেন্টিমিটার, আর গাছটি ${numBn(big.height)} মিটার লম্বা। হলুদ দাগটি দেখায় কোথায় ব্যাস মাপা হয়।`,
-        say: `${countBn(n)} নম্বর গাছটি এখানকার সবচেয়ে বড়, একটি ${namedBn(big.species)} গাছ। কাণ্ডের ব্যাস ${numBn(big.dbh)} সেন্টিমিটার, আর উচ্চতা ${numBn(big.height)} মিটার। হলুদ দাগটি দেখায়, মাটি থেকে এক দশমিক তিন মিটার উঁচুতে ব্যাস মাপা হয়।`,
+        text: `${namedBn(big.species)}: বুক সমান উচ্চতায় কাণ্ডের ব্যাস ${numBn(big.dbh)} সেন্টিমিটার, আর গাছটি ${numBn(big.height)} মিটার লম্বা। হলুদ দাগটি দেখায় কোথায় ব্যাস মাপা হয়।`,
+        say: `${countBn(n)} নম্বর গাছটি এখানকার সবচেয়ে বড়, একটি ${namedBn(big.species)} গাছ। কাণ্ডের ব্যাস ${numBn(big.dbh)} সেন্টিমিটার, আর উচ্চতা ${numBn(big.height)} মিটার। হলুদ দাগটি দেখায় বুক সমান উচ্চতা, যেখানে ব্যাস মাপা হয়।`,
       },
     });
   }

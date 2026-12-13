@@ -13,6 +13,7 @@ import {
   ChevronRight,
   ChevronsDown,
   ChevronsUp,
+  CircleCheck,
   Crosshair,
   FileDown,
   Footprints,
@@ -29,6 +30,7 @@ import {
   ScanLine,
   ShieldCheck,
   Tag,
+  TriangleAlert,
   Trees,
   Volume2,
   VolumeX,
@@ -58,6 +60,8 @@ import { HEIGHT_SCALE, MIN_DRAWN_DIAMETER, recordText, stemRecordsCsv } from "@/
 import { evidenceImage, save } from "@/lib/twin/evidence-image";
 import { BLOCK_SOIL_CM, strataOf } from "@/lib/twin/ground-block";
 import { type RoundStop, surveyRound, whereText } from "@/lib/twin/field-walk";
+import { SURVEY_METHOD, flagged, methodLines, stemChecks } from "@/lib/stem-inspection";
+import { StemDiagram } from "./StemDiagram";
 import { BELOW_GROUND_EXAGGERATION } from "@/lib/cross-section";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
@@ -562,6 +566,9 @@ export function TwinWorkspace({
   const own = [...trees, ...saplings];
   const largest = Math.max(...own.map(carbonOf), Number.MIN_VALUE);
   const tallest = Math.max(...own.map((t) => t.height), 0);
+  const flaggedCount =
+    trees.filter((t) => flagged("tree", t)).length +
+    saplings.filter((t) => flagged("sapling", t)).length;
   const files = [trees[0]?.record?.file, saplings[0]?.record?.file].filter(
     (f): f is string => f !== undefined,
   );
@@ -574,7 +581,7 @@ export function TwinWorkspace({
       shot,
       [
         `Plot ${plot.id}, ${plot.site}: evidence view of the plot twin`,
-        `${measured}${plot.surveyedAt === null || userMade ? "" : ` in the survey of ${plot.surveyedAt}`}: species, diameter at 1.3 m and height of ${String(trees.length)} trees and ${String(saplings.length)} saplings.`,
+        `${measured}${plot.surveyedAt === null || userMade ? "" : ` in the survey of ${plot.surveyedAt}`}: species, diameter at breast height and height of ${String(trees.length)} trees and ${String(saplings.length)} saplings.`,
         `Drawn: stem positions and the plot outline. Stems under ${String(MIN_DRAWN_DIAMETER * 100)} cm across are drawn ${String(MIN_DRAWN_DIAMETER * 100)} cm wide.`,
         userMade
           ? "Source: entered on this device; not a field survey."
@@ -1429,6 +1436,14 @@ export function TwinWorkspace({
         <h2 className="font-semibold">
           Tree records ({trees.length} trees, {saplings.length} saplings)
         </h2>
+        {!userMade && flaggedCount > 0 && (
+          <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            {flaggedCount === 1 ? "One stem falls" : `${String(flaggedCount)} stems fall`} outside
+            the size classes of the source paper. They are kept as published and marked; the tree
+            details say why.
+          </p>
+        )}
         {files.length > 0 && (
           <p className="text-sm text-muted-foreground">
             Source row: the row of each stem in{" "}
@@ -1463,7 +1478,16 @@ export function TwinWorkspace({
               const active = selected?.kind === kind && selected.index === i;
               return (
                 <TableRow key={tag} id={tag} className={cn(active && "bg-accent/40")}>
-                  <TableCell className="font-mono">{tag}</TableCell>
+                  <TableCell className="font-mono whitespace-nowrap">
+                    {tag}
+                    {!userMade && flagged(kind, t) && (
+                      <TriangleAlert
+                        role="img"
+                        aria-label="Outside the paper's size classes"
+                        className="ml-1 inline h-3.5 w-3.5 text-amber-600"
+                      />
+                    )}
+                  </TableCell>
                   <TableCell>
                     <i>{t.species}</i>
                   </TableCell>
@@ -1555,7 +1579,7 @@ function TreeDetails({
         </button>
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm">
-        <Fact k="Stem diameter at 1.3 m" v={`${String(tree.dbh)} cm`} />
+        <Fact k="Diameter at breast height" v={`${String(tree.dbh)} cm`} />
         <Fact k="Height" v={`${String(tree.height)} m`} />
         <Fact k="Structure value" v={whole(structureOf(tree))} />
         <Fact k="Above-ground biomass" v={`${biomass.agb.toFixed(1)} kg`} />
@@ -1573,6 +1597,39 @@ function TreeDetails({
         <BasisBadge basis={own && userMade ? "Indicative" : "Estimated"} /> biomass and carbon
         <BasisBadge basis="Drawn" /> position and shape
       </div>
+      <section className="space-y-2 border-t pt-3">
+        <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          Inspection
+        </h3>
+        <StemDiagram dbh={tree.dbh} height={tree.height} tag={shortName(picked)} />
+        {!(own && userMade) && (
+          <>
+            <ul className="space-y-1.5 text-xs">
+              {stemChecks(picked.kind === "sapling" ? "sapling" : "tree", tree).map((c) => (
+                <li key={c.label} className="flex items-start gap-1.5">
+                  {c.ok ? (
+                    <CircleCheck className="mt-px h-3.5 w-3.5 shrink-0 text-primary" />
+                  ) : (
+                    <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0 text-amber-600" />
+                  )}
+                  <span>
+                    <span className="font-medium">{c.label}:</span> {c.note}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <details className="text-xs text-muted-foreground">
+              <summary className="cursor-pointer">How it was measured</summary>
+              <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                {methodLines(picked.kind === "sapling" ? "sapling" : "tree").map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p className="mt-1.5">Source: {SURVEY_METHOD.cite}.</p>
+            </details>
+          </>
+        )}
+      </section>
       <p className="text-xs text-muted-foreground">
         Source: {own && userMade ? "entered by you" : source.title}
         {record !== undefined && (
@@ -1669,7 +1726,7 @@ function SurveyRound({
             {local !== null && <span className="text-muted-foreground"> ({local})</span>}
           </p>
           <p className="mt-1 text-muted-foreground">
-            Diameter {plant.dbh} cm at 1.3 m, height {plant.height} m
+            Diameter {plant.dbh} cm at breast height, height {plant.height} m
           </p>
           {record !== null && (
             <p className="mt-0.5 hidden break-words text-muted-foreground sm:block">{record}</p>
