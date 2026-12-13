@@ -25,6 +25,7 @@ import { evidence } from "@/lib/assistant-evidence";
 import { percent, report, whole } from "@/lib/estimates";
 import { read } from "@/lib/server/db";
 import { currentActor } from "@/lib/server/identity";
+import { sessionAccount } from "@/lib/server/session";
 import { isRole, ROLES, type RoleKey } from "@/lib/site-roles";
 
 export const dynamic = "force-dynamic";
@@ -137,7 +138,9 @@ async function Body({ role }: { readonly role: RoleKey }) {
 
   return (
     <>
-      {readOnly && <ReadOnlyNotice />}
+      {readOnly && (
+        <ReadOnlyNotice role={ROLES[role].label} signedIn={(await sessionAccount()) !== null} />
+      )}
       {role === "auditor" && (
         <div className="grid gap-6 xl:grid-cols-2">
           <Section

@@ -1,8 +1,9 @@
 import { actorOf, testUser, type Actor, type Db } from "@carbon-iq/db";
 import type { Role } from "@carbon-iq/core";
+import { sessionAccount } from "./session";
 
 /**
- * Test identities let each role be tried before accounts exist. They are on only when
+ * Test identities let each role be tried without a real account. They are on only when
  * ENABLE_TEST_ROLES is "true", and never on a Vercel production deployment, whatever the
  * variable says. Everything a test identity does goes to the sandbox ledger.
  */
@@ -12,20 +13,23 @@ export function testRolesEnabled(): boolean {
 }
 
 /**
- * Whether the person reading a public page is signed in. Consent and benefit share per plot
- * are shown only then. There are no accounts yet, so the answer is no until sign-in is built
- * and checks the session here. Test identities do not count: they act in workspaces only.
+ * Whether the reader may see consent and benefit share per plot on public pages: only a
+ * signed-in account that an administrator has given a role. Signing in alone is not enough,
+ * because anyone can sign in. Test identities do not count: they act in workspaces only.
  */
-export function signedIn(): boolean {
-  return false;
+export async function mayReadPrivate(): Promise<boolean> {
+  const account = await sessionAccount();
+  return (account?.roles.length ?? 0) > 0;
 }
 
 /**
- * The person acting in a workspace. This is the single place identity is decided: today it is
- * a test identity or nobody; when accounts arrive it becomes the signed-in user, checked
- * against the workspace role.
+ * The person acting in a workspace. This is the single place identity is decided: the
+ * signed-in account when it holds the workspace's role, otherwise a test identity where those
+ * are switched on, otherwise nobody, and the workspace is read only.
  */
 export async function currentActor(db: Db, role: Role): Promise<Actor | null> {
+  const account = await sessionAccount();
+  if (account?.roles.includes(role) === true) return actorOf(account);
   if (testRolesEnabled()) return actorOf(await testUser(db, role));
   return null;
 }

@@ -13,12 +13,15 @@ export function ActionForm({
   children,
   variant = "default",
   disabled = false,
+  working = "Working",
 }: {
   readonly action: (state: ActionState, data: FormData) => Promise<ActionState>;
   readonly submit: string;
   readonly children?: ReactNode;
   readonly variant?: "default" | "outline" | "destructive";
   readonly disabled?: boolean;
+  /** What the button says while the form is being sent. */
+  readonly working?: string;
 }) {
   const [state, run, pending] = useActionState(action, IDLE);
   return (
@@ -26,7 +29,7 @@ export function ActionForm({
       {children}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant={variant} disabled={pending || disabled}>
-          {pending ? "Working" : submit}
+          {pending ? working : submit}
         </Button>
         <p
           role="status"

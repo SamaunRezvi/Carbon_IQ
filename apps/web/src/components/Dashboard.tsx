@@ -863,7 +863,9 @@ function LedgerSection({
   const chain = chainStatus(overview);
   const granted = overview.consent.find((c) => c.status === "granted")?.count ?? 0;
   const byPlot =
-    onConsent === undefined ? " Which plot holds which consent is shown after signing in." : "";
+    onConsent === undefined
+      ? " Which plot holds which consent is shown to signed-in people whose role an administrator has switched on."
+      : "";
 
   return (
     <div className="space-y-6">

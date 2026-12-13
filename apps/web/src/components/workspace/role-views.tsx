@@ -12,6 +12,8 @@ import {
   siteNames,
   suggestPlots,
   checkLedger,
+  waitingRequests,
+  type AccessRequest,
   type Actor,
   type Db,
 } from "@carbon-iq/db";
@@ -730,11 +732,14 @@ export async function BuyerWork({ db, actor }: { readonly db: Db; readonly actor
 // ---------- Administrator ----------
 
 export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor: Actor | null }) {
-  const [users, devices, sites, stats] = await Promise.all([
+  const [users, devices, sites, stats, waiting] = await Promise.all([
     listUsers(db),
     listDevices(db),
     siteNames(db),
     platformStats(db),
+    actor === null || actor.isTest
+      ? Promise.resolve<AccessRequest[]>([])
+      : waitingRequests(db, actor),
   ]);
   const canAct = actor !== null;
   const shown = users.filter((u) => u.isTest === (actor?.isTest ?? false));
@@ -766,9 +771,75 @@ export async function AdminWork({ db, actor }: { readonly db: Db; readonly actor
         />
         <StatsCard label="Audit entries" value={fmt(stats.auditEntries)} icon={ShieldCheck} />
       </div>
+      {actor !== null && !actor.isTest && (
+        <Section
+          title="Waiting to be checked"
+          note="People who signed in on their own and asked to be a landowner or a buyer. Check who they are (land papers or an NGO or Forest Department referral for landowners, a trade licence for buyers) before approving. A refusal needs a reason; the person sees it."
+        >
+          {waiting.length === 0 ? (
+            <EmptyState title="Nobody is waiting">
+              New requests appear here when someone asks for a role.
+            </EmptyState>
+          ) : (
+            <>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Asked to be</TableHead>
+                    <TableHead>What they wrote</TableHead>
+                    <TableHead>Asked on</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {waiting.map((r) => (
+                    <TableRow key={r.userId}>
+                      <TableCell>{r.name}</TableCell>
+                      <TableCell>{r.email}</TableCell>
+                      <TableCell>{r.role}</TableCell>
+                      <TableCell className="max-w-sm whitespace-normal">{r.note}</TableCell>
+                      <TableCell>{day(r.requestedAt)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <ActionForm
+                action={act.decideAccessAction.bind(null, "admin")}
+                submit="Save decision"
+              >
+                <FieldRow>
+                  <SelectField
+                    name="request"
+                    label="Person"
+                    options={waiting.map((r) => ({
+                      value: r.userId,
+                      label: `${r.name}, ${r.role}`,
+                    }))}
+                  />
+                  <SelectField
+                    name="decision"
+                    label="Decision"
+                    options={[
+                      { value: "approved", label: "Approve" },
+                      { value: "rejected", label: "Refuse" },
+                    ]}
+                  />
+                </FieldRow>
+                <TextField
+                  name="reason"
+                  label="Reason for refusing"
+                  required={false}
+                  hint="Needed only to refuse. Write it plainly; the person reads it."
+                />
+              </ActionForm>
+            </>
+          )}
+        </Section>
+      )}
       <Section
         title="Accounts"
-        note="The administrator manages accounts and stations and has no say over units."
+        note="The administrator manages accounts and stations and has no say over units. Make accounts for auditors, registry officers and regulators here; they then sign in with Google using the same email."
       >
         <Table>
           <TableHeader>

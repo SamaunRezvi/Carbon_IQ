@@ -24,6 +24,7 @@ const PAGES = [
   "/ledger",
   "/assistant",
   "/sign-in",
+  "/sign-in?lang=bn&error=disabled",
   "/dashboard/landowner",
   "/dashboard/auditor/audit",
   "/dashboard/registry/report",

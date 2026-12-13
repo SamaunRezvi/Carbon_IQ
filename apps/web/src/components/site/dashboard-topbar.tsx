@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronDown, Menu } from "lucide-react";
+import { ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
+import { signOutAction } from "@/app/(site)/(public)/account/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,10 +21,13 @@ import { ROLE_KEYS, ROLES, type RoleKey } from "@/lib/site-roles";
 export function DashboardTopbar({
   role,
   mode,
+  name,
 }: {
   readonly role: RoleKey;
-  /** Test identities on, or read only until accounts exist. */
-  readonly mode: "test" | "read-only";
+  /** Signed in with this role, a test identity, or read only. */
+  readonly mode: "signed-in" | "test" | "read-only";
+  /** The signed-in person, whatever the workspace. */
+  readonly name: string | null;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -55,7 +59,7 @@ export function DashboardTopbar({
 
       <div className="flex min-w-0 items-center gap-2">
         <Badge variant="outline" className="hidden sm:inline-flex">
-          {mode === "test" ? "Test identity" : "Read only"}
+          {mode === "signed-in" ? "Signed in" : mode === "test" ? "Test identity" : "Read only"}
         </Badge>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -65,7 +69,7 @@ export function DashboardTopbar({
             >
               <div className="text-right">
                 <p className="text-xs text-muted-foreground">
-                  {mode === "test" ? "Acting as" : "Viewing as"}
+                  {mode === "read-only" ? "Viewing as" : "Acting as"}
                 </p>
                 <p className="max-w-48 truncate text-sm font-medium">{ROLES[role].label}</p>
                 <span className="sr-only">, switch role</span>
@@ -81,6 +85,32 @@ export function DashboardTopbar({
                 <Link href={`/dashboard/${key}`}>{ROLES[key].label}</Link>
               </DropdownMenuItem>
             ))}
+            <DropdownMenuSeparator />
+            {name === null ? (
+              <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
+                <Link href={`/sign-in?next=/dashboard/${role}`}>
+                  <UserRound aria-hidden="true" /> Sign in
+                </Link>
+              </DropdownMenuItem>
+            ) : (
+              <>
+                <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
+                  {name}
+                </DropdownMenuLabel>
+                <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
+                  <Link href="/account">
+                    <UserRound aria-hidden="true" /> My account
+                  </Link>
+                </DropdownMenuItem>
+                <form action={signOutAction}>
+                  <DropdownMenuItem asChild className="min-h-10 w-full cursor-pointer">
+                    <button type="submit">
+                      <LogOut aria-hidden="true" /> Sign out
+                    </button>
+                  </DropdownMenuItem>
+                </form>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -15,9 +15,40 @@ const NAV_LINKS = [
   { href: "/assistant", label: "Assistant" },
 ] as const;
 
+const WORDS = {
+  en: { signIn: "Sign in", signUp: "Sign up", account: "My account" },
+  bn: { signIn: "সাইন ইন", signUp: "অ্যাকাউন্ট খুলুন", account: "আমার অ্যাকাউন্ট" },
+} as const;
+
+interface Me {
+  readonly name: string | null;
+  readonly locale: "bn" | "en";
+}
+
+/** Asks who is signed in, so the page itself can stay the same for everyone. */
+function useMe(): Me {
+  const [me, setMe] = useState<Me>({ name: null, locale: "en" });
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/auth/me", { signal: controller.signal })
+      .then((r) => (r.ok ? (r.json() as Promise<Me>) : null))
+      .then((m) => {
+        if (m !== null) setMe(m);
+      })
+      .catch(() => undefined);
+    return () => {
+      controller.abort();
+    };
+  }, []);
+  return me;
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const me = useMe();
+  const words = WORDS[me.locale];
+  const signedIn = me.name !== null;
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -40,12 +71,26 @@ export function Navbar() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="hidden items-center gap-3 md:flex">
-            <Button variant="ghost" asChild>
-              <Link href="/sign-in">Sign in</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/sign-in?mode=up">Sign up</Link>
-            </Button>
+            {signedIn ? (
+              <Button asChild>
+                <Link href="/account" lang={me.locale}>
+                  {words.account}
+                </Link>
+              </Button>
+            ) : (
+              <>
+                <Button variant="ghost" asChild>
+                  <Link href="/sign-in" lang={me.locale}>
+                    {words.signIn}
+                  </Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/sign-in?mode=up" lang={me.locale}>
+                    {words.signUp}
+                  </Link>
+                </Button>
+              </>
+            )}
           </div>
 
           <Sheet open={open} onOpenChange={setOpen}>
@@ -77,12 +122,26 @@ export function Navbar() {
                   ))}
                 </nav>
                 <div className="flex flex-col gap-3 border-t pt-6">
-                  <Button variant="outline" asChild>
-                    <Link href="/sign-in">Sign in</Link>
-                  </Button>
-                  <Button asChild>
-                    <Link href="/sign-in?mode=up">Sign up</Link>
-                  </Button>
+                  {signedIn ? (
+                    <Button asChild>
+                      <Link href="/account" lang={me.locale}>
+                        {words.account}
+                      </Link>
+                    </Button>
+                  ) : (
+                    <>
+                      <Button variant="outline" asChild>
+                        <Link href="/sign-in" lang={me.locale}>
+                          {words.signIn}
+                        </Link>
+                      </Button>
+                      <Button asChild>
+                        <Link href="/sign-in?mode=up" lang={me.locale}>
+                          {words.signUp}
+                        </Link>
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             </SheetContent>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
@@ -20,11 +21,33 @@ export function DatabaseNotice({ reason }: { readonly reason: keyof typeof OUTCO
   );
 }
 
-export function ReadOnlyNotice() {
+export function ReadOnlyNotice({
+  role,
+  signedIn,
+}: {
+  readonly role: string;
+  readonly signedIn: boolean;
+}) {
   return (
     <Notice>
-      Accounts are not switched on in this deployment, so this workspace is read only. Every figure
-      below comes from the database.
+      {signedIn ? (
+        <>
+          Your account does not have the {role} role, so this workspace is read only.{" "}
+          <Link href="/account" className="font-medium underline underline-offset-2">
+            See your account
+          </Link>
+          .
+        </>
+      ) : (
+        <>
+          You are not signed in, so this workspace is read only. Every figure below comes from the
+          database.{" "}
+          <Link href="/sign-in" className="font-medium underline underline-offset-2">
+            Sign in
+          </Link>
+          .
+        </>
+      )}
     </Notice>
   );
 }

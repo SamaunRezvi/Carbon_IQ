@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { DashboardSidebar } from "@/components/site/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/site/dashboard-topbar";
 import { testRolesEnabled } from "@/lib/server/identity";
+import { sessionAccount } from "@/lib/server/session";
 import { isRole } from "@/lib/site-roles";
 
 interface Props {
@@ -13,6 +14,13 @@ interface Props {
 export default async function DashboardLayout({ children, params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
+  const account = await sessionAccount();
+  const mode =
+    account?.roles.includes(role) === true
+      ? "signed-in"
+      : testRolesEnabled()
+        ? "test"
+        : "read-only";
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -20,7 +28,7 @@ export default async function DashboardLayout({ children, params }: Props) {
         <DashboardSidebar role={role} />
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <DashboardTopbar role={role} mode={testRolesEnabled() ? "test" : "read-only"} />
+        <DashboardTopbar role={role} mode={mode} name={account?.name ?? null} />
         <main
           id="main"
           tabIndex={-1}

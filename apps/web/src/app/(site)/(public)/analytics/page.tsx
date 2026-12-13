@@ -11,7 +11,7 @@ import { report } from "@/lib/estimates";
 import { DRAWS, measurementValue } from "@/lib/measurement-value";
 import { deployedVersion, runOf } from "@/lib/server/assistant-runs";
 import { OUTCOME_TEXT, read } from "@/lib/server/db";
-import { signedIn } from "@/lib/server/identity";
+import { mayReadPrivate } from "@/lib/server/identity";
 import { simRecords } from "@/lib/sim-records";
 
 export const metadata: Metadata = { title: "Analytics" };
@@ -60,7 +60,7 @@ export default async function AnalyticsPage() {
     }),
   ]);
   // Consent per plot is dropped here, on the server, so it never reaches a visitor's browser.
-  const consentByPlot = signedIn();
+  const consentByPlot = await mayReadPrivate();
   const ledger: LedgerPanel = outcome.ok
     ? {
         ok: true,

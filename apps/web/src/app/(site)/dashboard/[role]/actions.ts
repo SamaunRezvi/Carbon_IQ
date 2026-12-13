@@ -7,6 +7,7 @@ import {
   authorizeUnit,
   createStation,
   createUser,
+  decideAccess,
   issueUnit,
   judgeMessage,
   planFeed,
@@ -45,7 +46,9 @@ async function act(
   try {
     const actor = await currentActor(db, role);
     if (actor === null)
-      return fail("Accounts are not switched on here, so nothing can be changed.");
+      return fail(
+        "You are not signed in with an account that has this role, so nothing was changed.",
+      );
     const message = await run(db, actor);
     revalidatePath(`/dashboard/${role}`, "layout");
     return { ok: true, message };
@@ -253,6 +256,22 @@ export async function createUserAction(role: string, _s: ActionState, form: Form
       roles: rolesFrom(form),
     });
     return `Account for ${user.name} created.`;
+  });
+}
+
+export async function decideAccessAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor) => {
+    const decision = text(form, "decision") === "approved" ? "approved" : "rejected";
+    const saved = await decideAccess(
+      db,
+      actor,
+      text(form, "request"),
+      decision,
+      text(form, "reason"),
+    );
+    return decision === "approved"
+      ? `${saved.name} can now act as ${saved.role}.`
+      : `Request from ${saved.name} refused.`;
   });
 }
 
