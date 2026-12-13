@@ -100,6 +100,16 @@ Source: the same paper, section 2.3 and Supporting Table S1. The equations are t
 - Second source: the Bangladesh Forest Inventory (Forest Department and FAO) uses the same three equations with the same units (D in cm, rho in g cm-3, biomass in kg): Estimation Procedures v4, Table 7 (S. apetala: biomass in kg, R2 0.9744, 61 trees, DBH 4 to 45 cm), and its 2019 analysis R script for the Chave mangrove and Komiyama root equations. Its own S. apetala carbon equation, ln(CAGB) = -2.5035 + 2.0042 ln(D) + 0.3188 ln(H), gives about half of the biomass equation, in line with the 0.50 used here. The inventory gives DBH 4 to 45 cm for S. apetala where the paper's Table S1 gives 3 to 43; the page keeps the paper's range. The inventory differs in two choices: each species' own wood density, and 0.50 carbon in roots. The original papers are behind publisher logins and have not been read; the Komiyama (2005) and Chave height equations used only for the spread are not in the inventory documents.
 - Not included: dead wood, litter and soil (soil is the section above). The biomass figure does not feed the structure index estimate, its lower bound or any credit.
 
+### Against the national forest inventory (plot twin mode 4)
+
+Source: GoB (2020), Tree and Forest Resources of Bangladesh: Report on the Bangladesh Forest Inventory, Forest Department, Ministry of Environment, Forest and Climate Change, ISBN 978-984-34-7255-7. Figures are quoted as printed, with table and page.
+
+- Above-ground biomass, t ha-1: Mangrove Plantation in the Coastal zone 74.76 (Table 5.11, p. 118); Sundarbans zone 98.37, sampling error plus or minus 8.18% (Table 5.10, p. 118); Sundarban West Forest Division 80.56 and Sundarban East Forest Division 119.69 (Appendix 5.2.4, p. 141).
+- The plot data with this page's equations give a mean of 79.2 over all 199 plantation subplots and 77.6 over the 45 Sundarbans reference subplots (trees and saplings). A test recomputes both from the data and keeps the plantation mean within 10% of the inventory's mangrove plantation figure.
+- The plantation mean is 6% above the inventory figure. The reference mean is 21% below the Sundarbans zone figure and close to the Sundarban West division.
+- Not comparable plot by plot: the inventory measured other plots in 2016 to 2019, counted stems from 2 cm diameter, used each species' own wood density, and estimated root carbon at 0.50. No standard error is shown for the data set means, because subplots are nested in plots and a simple standard error would understate the spread.
+- For the zone level, the inventory also reports carbon in above-ground biomass of 21.79 (Coastal) and 49.28 (Sundarbans) t C ha-1 and in roots of 4.15 and 33.03 (Table 5.14, p. 125). The Coastal zone covers all land in the zone, not only plantations, so it is not used for the comparison.
+
 ### Carbon against stand age (plot twin mode 6)
 
 Source: the same paper, Supporting Tables S2 and S3, taken as printed.
