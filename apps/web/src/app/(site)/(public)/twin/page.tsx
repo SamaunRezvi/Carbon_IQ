@@ -111,6 +111,7 @@ export default async function TwinPage({ searchParams }: Props) {
           title: plots.source.title,
           attribution: plots.source.attribution,
           licence: plots.source.licence,
+          version: plots.source.version,
           url: plots.source.url,
         }}
       />

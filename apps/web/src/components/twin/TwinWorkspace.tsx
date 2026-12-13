@@ -11,7 +11,9 @@ import {
   ChevronsDown,
   ChevronsUp,
   Crosshair,
+  FileDown,
   Footprints,
+  ImageDown,
   Maximize,
   Minimize,
   Mountain,
@@ -22,6 +24,7 @@ import {
   Square,
   RotateCcw,
   ScanLine,
+  ShieldCheck,
   Tag,
   Trees,
   Volume2,
@@ -47,6 +50,9 @@ import { treeBiomass, EQUATIONS } from "@/lib/biomass";
 import { localName } from "@/lib/local-names";
 import type { SoilProfile as SoilData } from "@/lib/soil";
 import type { StandHistory } from "@/lib/stand-history";
+import type { StemRecord } from "@/lib/trees";
+import { HEIGHT_SCALE, MIN_DRAWN_DIAMETER, recordText, stemRecordsCsv } from "@/lib/twin/evidence";
+import { evidenceImage, save } from "@/lib/twin/evidence-image";
 import { cn } from "@/lib/utils";
 import type { FrameState, Layer, Picked, Twin, TwinTree, View } from "@/lib/twin/scene";
 import { lookOf } from "@/lib/twin/look";
@@ -81,12 +87,20 @@ export interface Source {
   readonly attribution: string;
   readonly licence: string;
   readonly url: string;
+  /** Version of the published data set the records come from. */
+  readonly version?: string;
 }
+
+/** A measured stem, with where it is in the published sheet when that is known. */
+type StemTree = TwinTree & { readonly record?: StemRecord };
+
+/** Layers that are decoration or not of this plot, and so off in the evidence view. */
+const OFF_IN_EVIDENCE: ReadonlySet<Layer> = new Set(["surroundings", "context", "biomass"]);
 
 interface Props {
   readonly plot: PlotFacts;
-  readonly trees: readonly TwinTree[];
-  readonly saplings: readonly TwinTree[];
+  readonly trees: readonly StemTree[];
+  readonly saplings: readonly StemTree[];
   readonly context: readonly TwinTree[];
   readonly estimate: Estimate | null;
   readonly source: Source;
@@ -203,6 +217,8 @@ export function TwinWorkspace({
   const scaleText = useRef<HTMLSpanElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [view, setView] = useState<View>("aerial");
+  const [evidence, setEvidence] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [hover, setHover] = useState<Picked | null>(null);
   const [selected, setSelected] = useState<Picked | null>(null);
   const [native, setNative] = useState(false);
@@ -308,6 +324,11 @@ export function TwinWorkspace({
     if (status !== "ready") return;
     for (const l of LAYERS) twin.current?.setLayer(l.layer, layers[l.layer]);
   }, [layers, status]);
+
+  useEffect(() => {
+    if (status !== "ready") return;
+    twin.current?.setEvidence(evidence);
+  }, [evidence, status]);
 
   useEffect(() => {
     const change = (): void => {
@@ -484,6 +505,40 @@ export function TwinWorkspace({
 
   const own = [...trees, ...saplings];
   const largest = Math.max(...own.map(carbonOf), Number.MIN_VALUE);
+  const tallest = Math.max(...own.map((t) => t.height), 0);
+  const files = [trees[0]?.record?.file, saplings[0]?.record?.file].filter(
+    (f): f is string => f !== undefined,
+  );
+  const measured = userMade ? "Entered" : "Measured";
+  const saveImage = (): void => {
+    const shot = twin.current?.capture();
+    if (shot === undefined) return;
+    setSaving(true);
+    evidenceImage(
+      shot,
+      [
+        `Plot ${plot.id}, ${plot.site}: evidence view of the plot twin`,
+        `${measured}${plot.surveyedAt === null || userMade ? "" : ` in the survey of ${plot.surveyedAt}`}: species, diameter at 1.3 m and height of ${String(trees.length)} trees and ${String(saplings.length)} saplings.`,
+        `Drawn: stem positions and the plot outline. Stems under ${String(MIN_DRAWN_DIAMETER * 100)} cm across are drawn ${String(MIN_DRAWN_DIAMETER * 100)} cm wide.`,
+        userMade
+          ? "Source: entered on this device; not a field survey."
+          : `Source: ${source.title}, ${source.url}${files.length > 0 ? `; rows of ${files.join(" and ")}` : ""}.`,
+        `Saved ${new Date().toISOString().slice(0, 10)}.`,
+      ],
+      tallest,
+    )
+      .then((blob) => {
+        if (blob !== null) save(blob, `evidence-${plot.id}.png`);
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        setSaving(false);
+      });
+  };
+  const saveRecords = (): void => {
+    const csv = stemRecordsCsv(plot.id, trees, saplings, source);
+    save(new Blob([csv], { type: "text/csv;charset=utf-8" }), `records-${plot.id}.csv`);
+  };
   const species = new Map<string, number>();
   for (const t of own) species.set(t.species, (species.get(t.species) ?? 0) + 1);
   const ranked = [...species].sort((a, b) => b[1] - a[1]);
@@ -534,44 +589,119 @@ export function TwinWorkspace({
 
           <Card className="gap-2 p-4">
             <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              Evidence
+            </h2>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={evidence}
+              disabled={!ready}
+              onClick={() => {
+                setEvidence((on) => !on);
+              }}
+              className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="flex-1">Evidence view</span>
+              <span
+                aria-hidden
+                className={cn(
+                  "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+                  evidence ? "bg-primary" : "bg-muted-foreground/30",
+                )}
+              >
+                <span
+                  className={cn(
+                    "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all",
+                    evidence ? "left-4.5" : "left-0.5",
+                  )}
+                />
+              </span>
+            </button>
+            {evidence && (
+              <div className="space-y-2 px-1">
+                <div
+                  className="h-2.5 rounded-full"
+                  style={{ background: `linear-gradient(90deg, ${HEIGHT_SCALE.join(", ")})` }}
+                />
+                <p className="flex justify-between text-xs text-muted-foreground">
+                  <span>0 m</span>
+                  <span>{tallest.toFixed(1)} m, tallest stem</span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Only this plot&apos;s stems, each from the ground to its{" "}
+                  {userMade ? "entered" : "measured"} height and as wide as its diameter (at least{" "}
+                  {MIN_DRAWN_DIAMETER * 100} cm, so saplings show), coloured by height. Crowns,
+                  ground, water and the setting are off.
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                  <BasisBadge basis={userMade ? "Entered" : "Measured"} /> species, diameter, height
+                  <BasisBadge basis="Drawn" /> positions, plot outline
+                </div>
+              </div>
+            )}
+            <div className="grid gap-2 px-1 pt-1">
+              {evidence && (
+                <Button variant="outline" size="sm" disabled={!ready || saving} onClick={saveImage}>
+                  <ImageDown /> {saving ? "Saving the view" : "Save the view as an image"}
+                </Button>
+              )}
+              <Button variant="outline" size="sm" onClick={saveRecords}>
+                <FileDown /> Records with sources (CSV)
+              </Button>
+            </div>
+          </Card>
+
+          <Card className="gap-2 p-4">
+            <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
               Layers
             </h2>
             <ul className="space-y-1">
               {LAYERS.filter((l) => l.layer !== "context" || context.length > 0).map(
-                ({ layer, label, icon: Icon }) => (
-                  <li key={layer}>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={layers[layer]}
-                      disabled={!ready}
-                      onClick={() => {
-                        setLayers((s) => ({ ...s, [layer]: !s[layer] }));
-                      }}
-                      className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
-                    >
-                      <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                      <span className="flex-1">{label}</span>
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "relative h-5 w-9 shrink-0 rounded-full transition-colors",
-                          layers[layer] ? "bg-primary" : "bg-muted-foreground/30",
-                        )}
+                ({ layer, label, icon: Icon }) => {
+                  // Shown as it is in the scene: these layers are off in the evidence view.
+                  const on = layers[layer] && !(evidence && OFF_IN_EVIDENCE.has(layer));
+                  return (
+                    <li key={layer}>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={on}
+                        disabled={!ready || (evidence && OFF_IN_EVIDENCE.has(layer))}
+                        onClick={() => {
+                          setLayers((s) => ({ ...s, [layer]: !s[layer] }));
+                        }}
+                        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
                       >
+                        <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <span className="flex-1">{label}</span>
                         <span
+                          aria-hidden
                           className={cn(
-                            "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all",
-                            layers[layer] ? "left-4.5" : "left-0.5",
+                            "relative h-5 w-9 shrink-0 rounded-full transition-colors",
+                            on ? "bg-primary" : "bg-muted-foreground/30",
                           )}
-                        />
-                      </span>
-                    </button>
-                  </li>
-                ),
+                        >
+                          <span
+                            className={cn(
+                              "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all",
+                              on ? "left-4.5" : "left-0.5",
+                            )}
+                          />
+                        </span>
+                      </button>
+                    </li>
+                  );
+                },
               )}
             </ul>
-            {layers.biomass && (
+            {evidence && (
+              <p className="px-1 text-xs text-muted-foreground">
+                The setting, trees from other plots and the biomass colour are off in the evidence
+                view.
+              </p>
+            )}
+            {layers.biomass && !evidence && (
               <div className="space-y-1 px-1 pt-2">
                 <div
                   className="h-2.5 rounded-full"
@@ -599,7 +729,8 @@ export function TwinWorkspace({
           <div
             ref={frame}
             className={cn(
-              "relative overflow-hidden rounded-xl border bg-[#9aa3a8] shadow-sm",
+              "relative overflow-hidden rounded-xl border shadow-sm",
+              evidence ? "bg-[#1b211e]" : "bg-[#9aa3a8]",
               filling
                 ? "fixed inset-0 z-[100] h-[100dvh] rounded-none border-0"
                 : native
@@ -631,7 +762,7 @@ export function TwinWorkspace({
                   variant="outline"
                   className="border-white/40 bg-black/45 text-white backdrop-blur"
                 >
-                  Illustrative scene
+                  {evidence ? "Evidence view" : "Illustrative scene"}
                 </Badge>
               </div>
 
@@ -742,7 +873,7 @@ export function TwinWorkspace({
               </div>
             </div>
 
-            {ready && !playing && (
+            {ready && !playing && !evidence && (
               <div className="absolute top-14 left-3 flex flex-col items-start gap-1 sm:top-3 sm:left-1/2 sm:-translate-x-1/2 sm:items-center">
                 <div className="flex items-center gap-1 rounded-full bg-black/55 p-1 text-white shadow-lg backdrop-blur">
                   <button
@@ -953,9 +1084,11 @@ export function TwinWorkspace({
                 : `${hover.name}: ${hover.tree.species}, ${String(hover.tree.dbh)} cm, ${String(hover.tree.height)} m`}
             </span>
             <span>
-              {userMade
-                ? "Conceptual visualization. Sizes are your entries, positions are drawn."
-                : "Conceptual visualization. Measurements are real, positions are drawn."}
+              {evidence
+                ? `Evidence view. ${measured}: species, diameter, height. Drawn: positions and the plot outline.`
+                : userMade
+                  ? "Conceptual visualization. Sizes are your entries, positions are drawn."
+                  : "Conceptual visualization. Measurements are real, positions are drawn."}
             </span>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -980,6 +1113,13 @@ export function TwinWorkspace({
           ) : (
             <TreeDetails
               picked={selected}
+              record={
+                selected.kind === "tree"
+                  ? trees[selected.index]?.record
+                  : selected.kind === "sapling"
+                    ? saplings[selected.index]?.record
+                    : undefined
+              }
               share={carbonOf(selected.tree) / largest}
               plotId={plot.id}
               source={source}
@@ -1189,6 +1329,13 @@ export function TwinWorkspace({
         <h2 className="font-semibold">
           Tree records ({trees.length} trees, {saplings.length} saplings)
         </h2>
+        {files.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            Source row: the row of each stem in{" "}
+            <span className="break-all">{files.join(" and ")}</span> of the published data set (the
+            header is row 1), with the stem&apos;s number on the field sheet.
+          </p>
+        )}
         <Table>
           <TableHeader>
             <TableRow>
@@ -1197,6 +1344,9 @@ export function TwinWorkspace({
               <TableHead className="hidden sm:table-cell">Local name</TableHead>
               <TableHead className="text-right">Diameter (cm)</TableHead>
               <TableHead className="text-right">Height (m)</TableHead>
+              {files.length > 0 && (
+                <TableHead className="hidden text-right md:table-cell">Source row</TableHead>
+              )}
               <TableHead className="text-right">
                 <span className="sr-only">Locate</span>
               </TableHead>
@@ -1222,6 +1372,13 @@ export function TwinWorkspace({
                   </TableCell>
                   <TableCell className="text-right">{t.dbh}</TableCell>
                   <TableCell className="text-right">{t.height}</TableCell>
+                  {files.length > 0 && (
+                    <TableCell className="hidden text-right text-muted-foreground tabular-nums md:table-cell">
+                      {t.record === undefined
+                        ? "Not recorded"
+                        : `${String(t.record.row)}${t.record.fieldNo === null ? "" : `, no. ${String(t.record.fieldNo)}`}`}
+                    </TableCell>
+                  )}
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"
@@ -1255,6 +1412,7 @@ function Fact({ k, v }: { readonly k: string; readonly v: string }) {
 
 function TreeDetails({
   picked,
+  record,
   share,
   plotId,
   source,
@@ -1263,6 +1421,7 @@ function TreeDetails({
   onLocate,
 }: {
   readonly picked: Picked;
+  readonly record: StemRecord | undefined;
   readonly share: number;
   readonly plotId: string;
   readonly source: Source;
@@ -1316,6 +1475,14 @@ function TreeDetails({
       </div>
       <p className="text-xs text-muted-foreground">
         Source: {own && userMade ? "entered by you" : source.title}
+        {record !== undefined && (
+          <>
+            ; record <span className="break-all">{record.file}</span>
+            <span className="whitespace-nowrap">
+              {recordText(record)?.slice(record.file.length)}
+            </span>
+          </>
+        )}
       </p>
       {own && (
         <div className="flex gap-2">

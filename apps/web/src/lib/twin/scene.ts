@@ -22,6 +22,7 @@ import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
 import { buildTree } from "./tree";
 import { buildVillage } from "./village";
 import { treeBiomass } from "../biomass";
+import { EVIDENCE_BACKGROUND, MIN_DRAWN_DIAMETER, heightColour } from "./evidence";
 
 export interface TwinTree {
   readonly species: string;
@@ -89,6 +90,13 @@ export interface Twin {
   /** Hand the camera to the story (true) or back to the viewer (false). */
   setCinema(on: boolean): void;
   setLayer(layer: Layer, on: boolean): void;
+  /**
+   * Evidence view: decoration off, each measured stem of the plot drawn plainly at its recorded
+   * height and diameter and coloured by height. Positions stay as drawn.
+   */
+  setEvidence(on: boolean): void;
+  /** The current view as a PNG data URL. */
+  capture(): string;
   /** Movement from the on-screen pad in walk and fly views. */
   drive(input: Partial<Drive>): void;
   view(name: View): void;
@@ -1950,6 +1958,68 @@ ${shader.fragmentShader}`.replace(
       if (s.visible) shown.push({ x: projected.x, y: projected.y });
     }
   };
+  // Evidence view: each measured stem of this plot as a plain cylinder from the ground to its
+  // recorded height, as wide as its recorded diameter (never under MIN_DRAWN_DIAMETER, so
+  // saplings show), coloured by height, with a ball on top to point at. A metre grid replaces
+  // the ground. Unlit colours, so what is seen is the colour of the scale.
+  let evidenceOn = false;
+  const evidence = new THREE.Group();
+  evidence.visible = false;
+  scene.add(evidence);
+  const evidenceStems = new THREE.Group();
+  evidence.add(evidenceStems);
+  const ownPlants = placed.filter((p) => p.group !== "context");
+  const highest = Math.max(...ownPlants.map((p) => p.tree.height), 1);
+  const stemGeometry = new THREE.CylinderGeometry(1, 1, 1, 16);
+  stemGeometry.translate(0, 0.5, 0);
+  const tipGeometry = new THREE.SphereGeometry(1, 16, 10);
+  disposables.push(stemGeometry, tipGeometry);
+  for (const p of ownPlants) {
+    const material = new THREE.MeshBasicMaterial({
+      color: heightColour(p.tree.height / highest),
+      toneMapped: false,
+    });
+    disposables.push(material);
+    const radius = Math.max(p.tree.dbh / 100, MIN_DRAWN_DIAMETER) / 2;
+    const stem = new THREE.Mesh(stemGeometry, material);
+    stem.position.copy(p.at);
+    stem.scale.set(radius, p.tree.height, radius);
+    const tip = new THREE.Mesh(tipGeometry, material);
+    tip.position.set(p.at.x, p.at.y + p.tree.height, p.at.z);
+    tip.scale.setScalar(p.group === "focus" ? 0.22 : 0.12);
+    evidenceStems.add(stem, tip);
+    pickable.set(stem, p);
+    pickable.set(tip, p);
+  }
+  const gridSpan = Math.ceil((ring + 4) / 5) * 10;
+  const gridLevel = groundAt(0, 0) + 0.01;
+  for (const [cells, colour] of [
+    [gridSpan, "#3a4540"],
+    [gridSpan / 5, "#66756d"],
+  ] as const) {
+    const grid = new THREE.GridHelper(gridSpan, cells, colour, colour);
+    grid.position.y = gridLevel;
+    for (const m of [grid.material].flat()) m.toneMapped = false;
+    evidence.add(grid);
+    disposables.push(grid.geometry, ...[grid.material].flat());
+  }
+  const plainBackground = new THREE.Color(EVIDENCE_BACKGROUND);
+  // Hidden in the evidence view: the photographed ground, the water, the drawn crowns and the
+  // paint bands.
+  const decoration: THREE.Object3D[] = [
+    ground,
+    farGround,
+    waterMesh,
+    bands,
+    groups.focus,
+    groups.sapling,
+  ];
+  // Unlit stems need no grading; the evidence view is drawn straight to the screen.
+  const draw = (): void => {
+    if (evidenceOn) renderer.render(scene, camera);
+    else post.render(now);
+  };
+
   const timer = new THREE.Timer();
   const waterTime = waterMesh.material.uniforms.time;
   let frame = 0;
@@ -2013,7 +2083,7 @@ ${shader.fragmentShader}`.replace(
       camera.updateProjectionMatrix();
     }
     declutter();
-    post.render(now);
+    draw();
     report();
     frame = requestAnimationFrame(loop);
   };
@@ -2025,6 +2095,19 @@ ${shader.fragmentShader}`.replace(
     context: groups.context,
     surroundings,
   };
+  const shown: Record<Exclude<Layer, "biomass">, boolean> = {
+    boundary: true,
+    labels: true,
+    context: true,
+    surroundings: true,
+  };
+  /** Layers that are decoration or not of this plot, kept off in the evidence view. */
+  const hiddenInEvidence = (layer: Exclude<Layer, "biomass">): boolean =>
+    layer === "surroundings" || layer === "context";
+  const applyLayer = (layer: Exclude<Layer, "biomass">): void => {
+    layers[layer].visible = shown[layer] && !(evidenceOn && hiddenInEvidence(layer));
+    if (layer === "surroundings") weather.uCloud.value = layers.surroundings.visible ? 1 : 0;
+  };
 
   return {
     setLayer(layer, on) {
@@ -2032,9 +2115,22 @@ ${shader.fragmentShader}`.replace(
         biomassOn = on;
         paint();
       } else {
-        layers[layer].visible = on;
-        if (layer === "surroundings") weather.uCloud.value = on ? 1 : 0;
+        shown[layer] = on;
+        applyLayer(layer);
       }
+    },
+    setEvidence(on) {
+      evidenceOn = on;
+      evidence.visible = on;
+      for (const part of decoration) part.visible = !on;
+      scene.background = on ? plainBackground : assets.sky;
+      scene.fog = on ? null : haze;
+      applyLayer("surroundings");
+      applyLayer("context");
+    },
+    capture() {
+      draw();
+      return renderer.domElement.toDataURL("image/png");
     },
     view(name) {
       placeView(name, true);
