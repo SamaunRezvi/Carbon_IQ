@@ -3,6 +3,7 @@ export type { Db, Queryable, Rows } from "./db.js";
 export * from "./platform/context.js";
 export * from "./platform/users.js";
 export * from "./platform/seed.js";
+export * from "./platform/soil.js";
 export * from "./platform/ledger.js";
 export * from "./platform/credits.js";
 export * from "./platform/fieldwork.js";

@@ -5,6 +5,7 @@ import { migrate } from "./migrate.js";
 import { httpSender, runFeeder } from "./platform/feeder.js";
 import { purgeSimulated } from "./platform/purge.js";
 import { seedSurvey, type SeedInput, type SeedPlot } from "./platform/seed.js";
+import { seedSoil, type SoilSeedInput } from "./platform/soil.js";
 
 const DATA = new URL("../../../apps/web/src/data/", import.meta.url);
 
@@ -64,6 +65,12 @@ try {
       result.skipped
         ? "Survey already loaded."
         : `Loaded ${String(result.plots)} plots and ${String(result.estimates)} estimates.`,
+    );
+    const soil = await seedSoil(db, await readJson<SoilSeedInput>("soil.json"));
+    console.log(
+      soil.skipped
+        ? "Soil samples already loaded."
+        : `Loaded ${String(soil.samples)} soil samples (${String(soil.unmatched)} without a plot).`,
     );
   } else if (command === "feed") {
     const endpoint = args[0];
