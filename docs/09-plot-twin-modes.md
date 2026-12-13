@@ -50,8 +50,8 @@ The whole plot seen from above. Rotate, zoom and pan to see how far the trees sp
 
 First-person walking inside the forest, so the auditor feels they have come to the plot for the survey.
 
-- Exists in a first form: a fixed standing view at the plot edge.
-- Needed: movement by keyboard or touch, eye height about 1.6 m, ground following, trees as obstacles, limited to the plot and a margin, the ranging pole and the paint bands visible.
+- Built: walking at an eye height of 1.6 m that follows the ground, by keys, drag and an on-screen pad, stopped by stems and by deep water, with the ranging pole and the paint bands at 1.3 m in view. Walking reaches the forest round the plot as well, up to 240 m (see Moving about the whole forest below), not only the plot and a margin.
+- Built (December 2026): the survey round. In the Walk view a panel goes through the plot's plants in the order of the published sheet, trees first and then saplings. Next and back walk the visitor on foot to each stem, stepping round other stems, and stop 1.3 m from the bark facing the tape at 1.3 m, with the staff standing beside the stem. The panel gives the species, the diameter and height, the file, row and field number, how far it is to the bark, and whether the visitor is inside the drawn plot rope. Choosing a plant in the records table while walking walks to it instead of flying. The stems' positions are drawn, so the distances are within the drawn plot, not the field.
 - Reference image 2: a photograph of a person walking between mangrove roots.
 
 ### 3. Scientific inspection
