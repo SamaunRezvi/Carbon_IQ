@@ -628,6 +628,29 @@ export async function RegulatorWork({
         title="Article 6 authorization"
         note="Authorize an issued unit for international transfer and record the corresponding adjustment Bangladesh will apply. Units used at home need no authorization."
       >
+        <Notice>
+          <p>
+            Under the ministry&apos;s notification of 27 June 2024, the A6 DNA Governing Board
+            decides authorization and corresponding adjustments, its Technical Committee reviews
+            each request, and the DNA Secretariat at the Department of Environment issues the letter
+            of authorization. This page records the Board&apos;s decision; it does not make it.
+          </p>
+          <p className="mt-2">
+            A mangrove unit cannot be authorized yet. Bangladesh&apos;s Standardized Crediting
+            Framework covers solar home systems only, its approved verifiers cover the energy sector
+            only, it admits activities started after 1 January 2021, and no mangrove methodology has
+            been adopted. Source:{" "}
+            <a
+              href="https://doe.gov.bd/pages/biographies/6922dd50933eb65569e1473e"
+              className="underline underline-offset-2"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Department of Environment, Article 6 documents
+            </a>
+            , read 14 December 2026.
+          </p>
+        </Notice>
         <UnitTable units={issued} role="regulator" empty="Issued units appear here." />
         {actor !== null && issued.length > 0 && (
           <ActionForm

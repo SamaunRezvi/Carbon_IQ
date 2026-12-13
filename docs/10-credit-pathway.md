@@ -90,7 +90,7 @@ What this means for mangrove units today:
 - No positive or negative list of activity types has been published; the roadmap describes both as options.
 - The notification also covers voluntary carbon market activities, so a voluntary mangrove project in Bangladesh would also need the Board's approval.
 
-The platform keeps the authority's decisions with each unit (above); it does not decide eligibility. The grid emission factor (0.61 tCO2/MWh for 2019-20, 0.62 for 2020-21 and 2021-22, from the First Biennial Update Report 2023) is not used anywhere in the platform yet.
+The platform keeps the authority's decisions with each unit (above); it does not decide eligibility. The regulator workspace shows a short form of this, with a link to the Department of Environment's Article 6 page, above the authorization form. The grid emission factor (0.61 tCO2/MWh for 2019-20, 0.62 for 2020-21 and 2021-22, from the First Biennial Update Report 2023) is not used anywhere in the platform yet.
 
 ## What is not possible yet, and why
 
