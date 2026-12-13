@@ -1,0 +1,73 @@
+import { BasisBadge } from "@/components/site/bits";
+import { Table, TableBody, TableCell, TableHead, TableRow } from "@/components/ui/table";
+import { DATASET_AGB, FOREST_INVENTORY, INVENTORY_AGB, standKind } from "@/lib/forest-inventory";
+
+const one = (v: number): string => v.toFixed(1);
+
+/** This plot's above-ground biomass next to the data set mean and the national inventory. */
+export function InventoryCheck({ plotId, agb }: { readonly plotId: string; readonly agb: number }) {
+  const kind = standKind(plotId);
+  const dataset = DATASET_AGB[kind];
+  const stands = kind === "reference" ? "Sundarbans reference" : "plantation";
+
+  return (
+    <section aria-labelledby="inventory-check" className="space-y-2 rounded-md border p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="inventory-check" className="text-sm font-semibold">
+          Against the national forest inventory
+        </h3>
+        <span className="flex items-center gap-2 text-xs text-muted-foreground">
+          <BasisBadge basis="Estimated" /> every row
+        </span>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Above-ground biomass of trees and saplings, Mg ha-1 (the same as t ha-1).
+      </p>
+      <Table className="max-w-2xl text-sm">
+        <TableBody>
+          <TableRow>
+            <TableHead scope="row" className="h-auto py-2 font-normal whitespace-normal">
+              This plot, {plotId}
+            </TableHead>
+            <TableCell className="text-right font-semibold tabular-nums">{one(agb)}</TableCell>
+          </TableRow>
+          <TableRow>
+            <TableHead scope="row" className="h-auto py-2 font-normal whitespace-normal">
+              Mean of all {dataset.subplots} {stands} subplots in this data set
+            </TableHead>
+            <TableCell className="text-right tabular-nums">{one(dataset.mean)}</TableCell>
+          </TableRow>
+          {INVENTORY_AGB[kind].map((f) => (
+            <TableRow key={f.label}>
+              <TableHead scope="row" className="h-auto py-2 font-normal whitespace-normal">
+                {FOREST_INVENTORY.short}, {f.label}{" "}
+                <span className="text-xs text-muted-foreground">({f.where})</span>
+              </TableHead>
+              <TableCell className="text-right tabular-nums">
+                {f.agb.toFixed(2)}
+                {f.error === undefined ? "" : ` (±${String(f.error)}%)`}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <p className="max-w-3xl text-xs text-muted-foreground">
+        {kind === "plantation"
+          ? "The plantation mean lies within 10% of the inventory's figure for mangrove plantations."
+          : "The reference mean is lower than the inventory's Sundarbans zone figure and close to its Sundarban West division."}{" "}
+        The inventory measured other plots in 2016 to 2019, counted stems from 2 cm diameter, and
+        used each species&apos; own wood density, so this checks scale, not individual plots. A
+        plot-by-plot check needs the inventory&apos;s plot data, which are not yet in hand. Source:{" "}
+        <a
+          href={FOREST_INVENTORY.url}
+          className="underline underline-offset-2"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {FOREST_INVENTORY.citation}
+        </a>
+        .
+      </p>
+    </section>
+  );
+}

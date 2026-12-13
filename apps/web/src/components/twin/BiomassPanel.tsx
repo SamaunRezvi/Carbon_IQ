@@ -1,6 +1,7 @@
 import { Leaf } from "lucide-react";
 import { BasisBadge } from "@/components/site/bits";
 import { Card } from "@/components/ui/card";
+import { InventoryCheck } from "./InventoryCheck";
 import { StandStructure } from "./StandStructure";
 import {
   Table,
@@ -116,6 +117,8 @@ export function BiomassPanel({
         <Stand label="Trees" stand={plot.trees} radius={PLOT_RADIUS.tree} />
         <Stand label="Saplings" stand={plot.saplings} radius={PLOT_RADIUS.sapling} />
       </div>
+
+      <InventoryCheck plotId={plotId} agb={plot.trees.agb + plot.saplings.agb} />
 
       <StandStructure
         plotId={plotId}
