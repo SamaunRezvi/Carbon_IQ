@@ -349,7 +349,7 @@ export async function AuditorWork({
                 <TextField
                   name="method"
                   label="Method"
-                  hint="For example: diameter tape at 1.3 m, laser height"
+                  hint="For example: diameter tape at 1.37 m, laser height"
                 />
                 <TextField name="measuredOn" label="Measured on" type="date" />
               </FieldRow>

@@ -163,9 +163,9 @@ export default async function AuditReport({ params }: Props) {
         <h2 className="text-lg font-semibold">6. Plot evidence</h2>
         <p>
           The measured stems of every plot behind a unit above, each traced to its row in the
-          published files of {plots.source.title} ({plots.source.version}). Species, diameter at 1.3
-          m and height are as recorded in the field; nothing in this section is drawn or modelled.
-          Stem records as CSV:{" "}
+          published files of {plots.source.title} ({plots.source.version}). Species, diameter at
+          breast height and height are as recorded in the field; nothing in this section is drawn or
+          modelled. Stem records as CSV:{" "}
           {backing.length > 0 && (
             <>
               <a className="underline" href={csvFor(backing.map((b) => b.code))}>

@@ -22,6 +22,7 @@ import { fallenLeaf, leafSpray, pole, waterNormals } from "./textures";
 import { buildTree } from "./tree";
 import { buildVillage } from "./village";
 import { treeBiomass } from "../biomass";
+import { BREAST_HEIGHT } from "../breast-height";
 import { EVIDENCE_BACKGROUND, MIN_DRAWN_DIAMETER, heightColour } from "./evidence";
 import { BLOCK_WALL_DEPTH, type Stratum, blockHalfWidth, wallBands } from "./ground-block";
 import { standSpot } from "./field-walk";
@@ -1097,7 +1098,7 @@ ${shader.fragmentShader}`.replace(
   const markLevel = Math.max(water + 0.9, 0.6);
 
   const marks: { at: THREE.Vector3; radius: number }[] = [];
-  // Where each plant's stem passes 1.3 m, for the measuring tape on the selected plant.
+  // Where each plant's stem passes breast height, for the measuring tape on the selected plant.
   const breastOf = new Map<Placed, { at: THREE.Vector3; radius: number }>();
   // Trees from other plots that reach over the edge of the ground block: the cut would leave
   // scraps of their crowns hanging in the air, so they are left out while the block is on.
@@ -1476,7 +1477,7 @@ ${shader.fragmentShader}`.replace(
   surroundings.add(litter, holes);
   disposables.push(litterTex, flat, litterMaterial, holeGeometry, holeMaterial);
 
-  // Field marks, drawn: each measured tree carries a paint band at 1.3 m, where its diameter is
+  // Field marks, drawn: each measured tree carries a paint band at breast height, where its diameter is
   // taken, and the plot is fenced with orange flagging tape on stakes, as survey crews do.
   const bandGeometry = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true);
   const bandMaterial = new THREE.MeshStandardMaterial({ color: "#e9c440", roughness: 0.55 });
@@ -1629,7 +1630,7 @@ ${shader.fragmentShader}`.replace(
   });
 
   // The selected plant's record drawn to scale beside it: a staff in red and white metres up to
-  // its measured height, and a yellow tape round the stem at 1.3 m, where its diameter was taken.
+  // its measured height, and a yellow tape round the stem at breast height, where its diameter was taken.
   // The values on both come from the record; only the stem they stand by is drawn.
   const ruler = new THREE.Group();
   ruler.visible = false;
@@ -1663,7 +1664,7 @@ ${shader.fragmentShader}`.replace(
     ruler.visible = p !== null;
     if (p === null) return;
     const breast = breastOf.get(p) ?? {
-      at: p.at.clone().add(new THREE.Vector3(0, 1.3, 0)),
+      at: p.at.clone().add(new THREE.Vector3(0, BREAST_HEIGHT, 0)),
       radius: Math.max(p.tree.dbh / 200, 0.01),
     };
     // The staff stands on the side of the stem facing the viewer, clear of the bark.
@@ -2340,7 +2341,7 @@ ${shader.fragmentShader}`.replace(
       if (p === undefined) return;
       choose(p);
       if (explorer.active() === "walk") {
-        // On foot, walk up to the stem as a surveyor would and look at its band at 1.3 m.
+        // On foot, walk up to the stem as a surveyor would and look at its band at breast height.
         const stems = placed.map((q) => ({ x: q.at.x, z: q.at.z, r: q.tree.dbh / 200 + 0.35 }));
         const spot = standSpot(
           { x: p.at.x, z: p.at.z, radius: p.tree.dbh / 200 },
@@ -2349,7 +2350,8 @@ ${shader.fragmentShader}`.replace(
             groundAt(x, z) >= water - 0.35 &&
             stems.every((s) => Math.hypot(x - s.x, z - s.z) >= s.r),
         );
-        const band = breastOf.get(p)?.at.clone() ?? new THREE.Vector3(p.at.x, p.at.y + 1.3, p.at.z);
+        const band =
+          breastOf.get(p)?.at.clone() ?? new THREE.Vector3(p.at.x, p.at.y + BREAST_HEIGHT, p.at.z);
         // The staff stands a little round the stem, beside it as seen from the spot, not in front.
         const round = Math.atan2(spot.z - p.at.z, spot.x - p.at.x) + 1.3;
         measure(p, new THREE.Vector3(p.at.x + Math.cos(round), p.at.y, p.at.z + Math.sin(round)));
@@ -2401,7 +2403,7 @@ ${shader.fragmentShader}`.replace(
         if (p === undefined) return;
         choose(p);
         const out = Math.atan2(p.at.z, p.at.x) + 0.6;
-        const band = new THREE.Vector3(p.at.x, p.at.y + 1.3, p.at.z);
+        const band = new THREE.Vector3(p.at.x, p.at.y + BREAST_HEIGHT, p.at.z);
         const look = (a: number, d: number, h: number): THREE.Vector3 =>
           new THREE.Vector3(p.at.x + Math.cos(a) * d, p.at.y + h, p.at.z + Math.sin(a) * d);
         // Up close at breast height, then circling a little and tilting up the stem.

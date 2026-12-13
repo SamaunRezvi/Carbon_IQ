@@ -3,6 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Form, RootKind } from "./species";
 import { fbm } from "./noise";
 import { between, rng } from "./random";
+import { BREAST_HEIGHT } from "../breast-height";
 
 export interface Built {
   /** Stem and branches as one mesh. */
@@ -13,7 +14,7 @@ export interface Built {
   readonly roots: Matrix4[];
   /** Plank buttresses at the stem base. */
   readonly buttresses: Matrix4[];
-  /** Where the stem is at breast height (1.3 m), the height the diameter is measured at. */
+  /** Where the stem is at breast height (1.37 m), the height the diameter is measured at. */
   readonly breast: { readonly at: Vector3; readonly radius: number } | null;
 }
 
@@ -379,7 +380,7 @@ export function buildTree(
     p.dispose();
   });
   let breast: Built["breast"] = null;
-  const tb = (1.3 + 0.3) / (height + 0.3);
+  const tb = (BREAST_HEIGHT + 0.3) / (height + 0.3);
   if (tb < 1) {
     const f = tb * steps;
     const i0 = Math.floor(f);

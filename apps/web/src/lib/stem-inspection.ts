@@ -24,7 +24,7 @@ export function methodLines(kind: "tree" | "sapling"): string[] {
       ? `Trees, stems with a diameter at breast height of ${String(m.treeMinDbh)} cm or more, were recorded in a ${String(m.treeRadius)} m radius plot.`
       : `Saplings, stems under ${String(m.treeMinDbh)} cm in diameter and taller than ${String(m.saplingMinHeight)} m, were recorded in a ${String(m.saplingRadius)} m radius plot.`,
     `Diameter was taken at breast height; the plots were measured from ${m.period}, following ${m.protocol}.`,
-    "The paper and the data set do not say at what height on the stem breast height was taken, or how height was measured. The twin draws the band and the tape at 1.3 m.",
+    "The paper and the data set do not say at what height on the stem breast height was taken, or how height was measured. The protocol the paper followed takes diameter at 1.37 m above the ground (Kauffman and Donato 2012, pages 12 and 21), and the twin draws the band and the tape there.",
   ];
 }
 

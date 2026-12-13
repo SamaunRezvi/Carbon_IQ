@@ -1,6 +1,8 @@
+import { BREAST_HEIGHT } from "@/lib/breast-height";
+
 /**
  * One stem drawn side on: its recorded height to scale, its diameter as a band, and the line at
- * 1.3 m where the twin draws breast height. The stem is widened so its diameter shows.
+ * breast height (1.37 m) where the diameter is taken. The stem is widened so its diameter shows.
  */
 export function StemDiagram({
   dbh,
@@ -17,7 +19,7 @@ export function StemDiagram({
   const y = (m: number): number => ground - (m / top) * span;
   const stemX = 74;
   const half = Math.min(Math.max(dbh * 0.32, 2.5), 13);
-  const breast = y(1.3);
+  const breast = y(BREAST_HEIGHT);
   const crown = y(height);
   return (
     <svg
@@ -46,9 +48,9 @@ export function StemDiagram({
         strokeDasharray="4 3"
       />
       <text x="20" y={breast - 3} fontSize="9" fill="currentColor" fillOpacity="0.7">
-        1.3 m
+        {BREAST_HEIGHT} m
       </text>
-      {height > 1.3 && (
+      {height > BREAST_HEIGHT && (
         <rect
           x={stemX - half - 2}
           y={breast - 2.5}

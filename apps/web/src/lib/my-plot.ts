@@ -5,7 +5,7 @@ export const POSITIONS: readonly Position[] = ["Seaside", "Middle", "Landward"];
 
 export interface Plant {
   readonly species: string;
-  /** Diameter at 1.3 m in cm. */
+  /** Diameter at breast height (1.37 m) in cm. */
   readonly dbh: number;
   /** Height in m. */
   readonly height: number;

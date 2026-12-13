@@ -6,6 +6,7 @@ import { MangroveTreeIcon, SeedlingIcon } from "@/components/site/plant-icons";
 import { BasisBadge, Split } from "@/components/site/bits";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { BREAST_HEIGHT } from "@/lib/breast-height";
 import { localName } from "@/lib/local-names";
 import {
   LIMITS,
@@ -580,8 +581,8 @@ export function PlotBuilder({
               </div>
             )}
             <p className="text-xs text-muted-foreground">
-              Diameter is measured across the stem at 1.3 m above the ground. Up to {LIMITS.plants}{" "}
-              plants. Your plot is saved in this browser only.
+              Diameter is measured across the stem at {BREAST_HEIGHT} m above the ground. Up to{" "}
+              {LIMITS.plants} plants. Your plot is saved in this browser only.
             </p>
           </div>
         </Card>
