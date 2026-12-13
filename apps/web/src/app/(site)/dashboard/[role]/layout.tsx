@@ -21,7 +21,13 @@ export default async function DashboardLayout({ children, params }: Props) {
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">
         <DashboardTopbar role={role} mode={testRolesEnabled() ? "test" : "read-only"} />
-        <main className="min-w-0 flex-1 bg-muted/30 p-4 sm:p-6">{children}</main>
+        <main
+          id="main"
+          tabIndex={-1}
+          className="min-w-0 flex-1 bg-muted/30 p-4 outline-none sm:p-6"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

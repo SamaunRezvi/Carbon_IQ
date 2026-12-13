@@ -7,7 +7,9 @@ export default function PublicLayout({ children }: { readonly children: ReactNod
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="flex-1">{children}</main>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </main>
       <Footer />
       <ChatLauncher />
     </div>

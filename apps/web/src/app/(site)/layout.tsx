@@ -11,7 +11,15 @@ export const metadata: Metadata = {
 export default function SiteLayout({ children }: { readonly children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <a
+          href="#main"
+          className="fixed top-3 left-3 z-[100] -translate-y-[200%] rounded-md bg-background px-4 py-2 text-sm font-medium text-foreground shadow transition-transform focus:translate-y-0 focus:ring-2 focus:ring-ring focus:outline-none motion-reduce:transition-none"
+        >
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }
