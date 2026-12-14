@@ -18,7 +18,7 @@ export function TextField({
 }: {
   readonly name: string;
   readonly label: string;
-  /** Something small on the label line, at the far end, such as a help link. */
+  /** A small link under the field, at the right end, such as a help link. */
   readonly aside?: ReactNode;
   readonly type?: "text" | "number" | "date" | "datetime-local" | "email" | "password";
   readonly required?: boolean;
@@ -30,10 +30,7 @@ export function TextField({
   const id = `f-${name}`;
   return (
     <div className="space-y-1.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <Label htmlFor={id}>{label}</Label>
-        {aside}
-      </div>
+      <Label htmlFor={id}>{label}</Label>
       <Input
         id={id}
         name={name}
@@ -44,6 +41,7 @@ export function TextField({
         autoComplete={autoComplete}
         aria-describedby={hint === undefined ? undefined : `${id}-hint`}
       />
+      {aside !== undefined && <div className="flex justify-end pt-0.5">{aside}</div>}
       {hint !== undefined && (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}
