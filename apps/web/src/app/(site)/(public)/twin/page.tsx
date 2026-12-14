@@ -7,21 +7,25 @@ import { locationOf, plots } from "@/lib/plots";
 import { soilOf } from "@/lib/soil";
 import { standHistoryOf } from "@/lib/stand-history";
 import { saplingsOf, treesOf } from "@/lib/trees";
+import { tx, type Tr } from "@/lib/messages/workspace";
+import { requestLocale } from "@/lib/server/locale";
 
 const CONTEXT_LIMIT = 90;
 
-const TABS = [
-  { href: "/map", label: "Map", icon: Map },
-  { href: "/twin", label: "Plot twin", icon: Box },
-  { href: "/estimates", label: "Estimates", icon: ScrollText },
-  { href: "/assistant", label: "Assistant", icon: Bot },
-] as const;
+const tabs = (tr: Tr) =>
+  [
+    { href: "/map", label: tr("Map"), icon: Map },
+    { href: "/twin", label: tr("Plot twin"), icon: Box },
+    { href: "/estimates", label: tr("Estimates"), icon: ScrollText },
+    { href: "/assistant", label: tr("Assistant"), icon: Bot },
+  ] as const;
 
 interface Props {
   readonly searchParams: Promise<{ plot?: string; view?: string }>;
 }
 
 export default async function TwinPage({ searchParams }: Props) {
+  const tr = tx(await requestLocale());
   const { plot: asked, view } = await searchParams;
   const all = plots.features.map((f) => f.properties).filter((p) => treesOf(p.id).length > 0);
   const chosen = all.find((p) => p.id === asked) ?? all.find((p) => p.id === "WT5P1SP1") ?? all[0];
@@ -40,13 +44,13 @@ export default async function TwinPage({ searchParams }: Props) {
     <div className="mx-auto max-w-[96rem] px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
       <nav
         className="mb-4 flex items-center gap-1 text-sm text-muted-foreground"
-        aria-label="Breadcrumb"
+        aria-label={tr("Breadcrumb")}
       >
         <Link href="/" className="hover:text-primary">
-          Home
+          {tr("Home")}
         </Link>
         <ChevronRight className="h-4 w-4" />
-        <span>Plot twin</span>
+        <span>{tr("Plot twin")}</span>
         <ChevronRight className="h-4 w-4" />
         <span className="font-mono text-foreground">{chosen.id}</span>
       </nav>
@@ -54,11 +58,13 @@ export default async function TwinPage({ searchParams }: Props) {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-medium text-accent-foreground/70">{chosen.site}</p>
-          <h1 className="text-3xl font-bold tracking-tight">Plot {chosen.id}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {tr("Plot {id}", { id: chosen.id })}
+          </h1>
         </div>
         <form method="get" className="flex flex-wrap items-center gap-2">
           <label className="text-sm text-muted-foreground" htmlFor="plot">
-            Plot
+            {tr("Plot")}
           </label>
           <select
             id="plot"
@@ -78,10 +84,11 @@ export default async function TwinPage({ searchParams }: Props) {
               </optgroup>
             ))}
           </select>
-          <Button type="submit">Show</Button>
+          <Button type="submit">{tr("Show")}</Button>
           <Button variant="outline" asChild>
             <Link href="/twin/build">
-              <PencilLine /> Build your own plot
+              <PencilLine />
+              {tr("Build your own plot")}
             </Link>
           </Button>
         </form>
@@ -118,10 +125,10 @@ export default async function TwinPage({ searchParams }: Props) {
       />
 
       <nav
-        aria-label="Sections"
+        aria-label={tr("Sections")}
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t bg-background/95 backdrop-blur lg:hidden"
       >
-        {TABS.map(({ href, label, icon: Icon }) => (
+        {tabs(tr).map(({ href, label, icon: Icon }) => (
           <Link
             key={href}
             href={href}

@@ -2,7 +2,10 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { tx } from "./workspace";
+import { PUBLIC_BN } from "./public-bn";
 import { BN_WORDS } from "./workspace-bn";
+
+const ALL: Record<string, string> = { ...PUBLIC_BN, ...BN_WORDS };
 
 const SRC = join(__dirname, "..", "..");
 
@@ -21,14 +24,14 @@ describe("workspace words", () => {
       const text = readFileSync(file, "utf8");
       for (const m of text.matchAll(/\btr\(\s*"((?:[^"\\]|\\.)*)"/g)) {
         const english = JSON.parse(`"${m[1] ?? ""}"`) as string;
-        if (!(english in BN_WORDS)) missing.add(english);
+        if (!(english in ALL)) missing.add(english);
       }
     }
     expect([...missing]).toEqual([]);
   });
 
   it("keeps the placeholders of the English sentence in the Bangla one", () => {
-    for (const [english, bangla] of Object.entries(BN_WORDS)) {
+    for (const [english, bangla] of Object.entries(ALL)) {
       const names = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join(",");
       expect(names(bangla), english).toBe(names(english));
     }

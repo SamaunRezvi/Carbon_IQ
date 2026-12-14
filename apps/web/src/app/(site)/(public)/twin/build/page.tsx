@@ -8,6 +8,8 @@ import type { Stand } from "@/lib/my-plot";
 import { locationOf, plots } from "@/lib/plots";
 import { saplingsOf, treesOf } from "@/lib/trees";
 import data from "@/data/trees.json";
+import { tx } from "@/lib/messages/workspace";
+import { requestLocale } from "@/lib/server/locale";
 
 export const metadata: Metadata = {
   title: "Build your own plot",
@@ -17,7 +19,8 @@ export const metadata: Metadata = {
 
 const CONTEXT_LIMIT = 90;
 
-export default function BuildPage() {
+export default async function BuildPage() {
+  const tr = tx(await requestLocale());
   const estimates = new Map(report.plots.map((p) => [p.id, p]));
   const surveyed = plots.features.map((f) => f.properties);
 
@@ -66,24 +69,24 @@ export default function BuildPage() {
     <div className="mx-auto max-w-[96rem] px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
       <nav
         className="mb-4 flex items-center gap-1 text-sm text-muted-foreground"
-        aria-label="Breadcrumb"
+        aria-label={tr("Breadcrumb")}
       >
         <Link href="/" className="hover:text-primary">
-          Home
+          {tr("Home")}
         </Link>
         <ChevronRight className="h-4 w-4" />
         <Link href="/twin" className="hover:text-primary">
-          Plot twin
+          {tr("Plot twin")}
         </Link>
         <ChevronRight className="h-4 w-4" />
-        <span className="text-foreground">Build your own</span>
+        <span className="text-foreground">{tr("Build your own")}</span>
       </nav>
       <div className="mb-6 max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-tight">Build your own plot</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{tr("Build your own plot")}</h1>
         <p className="mt-2 text-muted-foreground">
-          Describe a mangrove stand and the trees in it. You get the structure index of your trees,
-          an indicative figure read off the surveyed stands nearest to yours, and a 3D twin with its
-          own spoken story. Nothing made here is creditable: a credit needs a field survey.
+          {tr(
+            "Describe a mangrove stand and the trees in it. You get the structure index of your trees, an indicative figure read off the surveyed stands nearest to yours, and a 3D twin with its own spoken story. Nothing made here is creditable: a credit needs a field survey.",
+          )}
         </p>
       </div>
       <PlotBuilder

@@ -1,5 +1,12 @@
 import type { Locale } from "@/lib/i18n";
+import { PUBLIC_BN } from "./public-bn";
 import { BN_WORDS } from "./workspace-bn";
+
+const WORDS: Readonly<Record<string, string>> = { ...PUBLIC_BN, ...BN_WORDS };
+
+export function bangla(english: string): string | undefined {
+  return WORDS[english];
+}
 
 /**
  * Turns an English sentence into the visitor's language. The English sentence is the key, so the
@@ -10,7 +17,7 @@ export type Tr = (english: string, values?: Readonly<Record<string, string | num
 
 export function tx(locale: Locale): Tr {
   return (english, values) => {
-    const text = locale === "bn" ? (BN_WORDS[english] ?? english) : english;
+    const text = locale === "bn" ? (WORDS[english] ?? english) : english;
     if (values === undefined) return text;
     return text.replace(/\{(\w+)\}/g, (whole, key: string) => String(values[key] ?? whole));
   };
