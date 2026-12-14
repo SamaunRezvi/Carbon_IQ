@@ -14,6 +14,8 @@ export type Permission =
   | "unit.issue"
   | "unit.authorize"
   | "unit.retire"
+  | "unit.buy"
+  | "sale.confirm"
   | "reading.verify"
   | "alert.acknowledge"
   | "device.manage"
@@ -31,7 +33,7 @@ export type Permission =
  * authorizes transfers. The administrator runs the system but has no say over units.
  */
 export const GRANTS: Readonly<Record<Role, readonly Permission[]>> = {
-  landowner: ["project.register", "consent.record", "unit.propose"],
+  landowner: ["project.register", "consent.record", "unit.propose", "sale.confirm"],
   auditor: [
     "field.measure",
     "site.recalibrate",
@@ -52,7 +54,7 @@ export const GRANTS: Readonly<Record<Role, readonly Permission[]>> = {
     "audit.read",
   ],
   regulator: ["unit.authorize", "export.audit", "export.registry", "audit.read"],
-  buyer: ["unit.retire"],
+  buyer: ["unit.retire", "unit.buy"],
   admin: [
     "device.manage",
     "method.load",

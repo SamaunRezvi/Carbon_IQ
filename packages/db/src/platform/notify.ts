@@ -13,6 +13,11 @@ export type NoticeKind =
   | "unit.authorized"
   | "unit.retired"
   | "unit.rejected"
+  | "loop.submitted"
+  | "sale.listed"
+  | "sale.paid"
+  | "sale.confirmed"
+  | "sale.declined"
   | "alert.critical";
 
 export type NoticeParams = Readonly<Record<string, string>>;

@@ -14,6 +14,7 @@ export * from "./platform/fieldwork.js";
 export * from "./platform/readings.js";
 export * from "./platform/feeder.js";
 export * from "./platform/purge.js";
+export * from "./platform/loop.js";
 export * from "./platform/reports.js";
 export * from "./platform/workspace.js";
 export * from "./platform/assistant.js";

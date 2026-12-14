@@ -256,9 +256,13 @@ async function consentState(
   return { status: "granted", consentId: latest.id };
 }
 
+/** What a prototype unit's quantity rests on. Shown wherever the unit is shown. */
+export const PROTOTYPE_BASIS =
+  "Prototype basis, indicative: carbon of the measured trees and saplings from the equations of the source paper, as CO2e per hectare, at the site's lower bound. Not an approved carbon method.";
+
 // ---------- Units ----------
 
-interface UnitRow {
+export interface UnitRow {
   id: string;
   code: string;
   ledger: LedgerKind;
@@ -270,7 +274,7 @@ interface UnitRow {
   project_id: string | null;
 }
 
-async function unitByCode(q: Queryable, code: string): Promise<UnitRow> {
+export async function unitByCode(q: Queryable, code: string): Promise<UnitRow> {
   return must<UnitRow>(
     q,
     `SELECT c.id::text AS id, c.code, c.ledger, c.plot_id::text AS plot_id, p.code AS plot_code,
@@ -285,7 +289,7 @@ async function unitByCode(q: Queryable, code: string): Promise<UnitRow> {
  * Tells the project's owner about a unit, unless the owner is the one who acted. Sandbox units
  * belong to test identities only and tell nobody.
  */
-async function tellOwner(
+export async function tellOwner(
   tx: Queryable,
   unit: { readonly project_id: string | null; readonly ledger: LedgerKind },
   notice: Notice,
@@ -300,7 +304,7 @@ async function tellOwner(
   if (row !== undefined) await notifyUser(tx, row.owner_id, notice, actorId);
 }
 
-async function setState(
+export async function setState(
   tx: Queryable,
   unitId: string,
   state: UnitStatus,
@@ -331,7 +335,15 @@ async function openCriticalAlerts(q: Queryable, plotId: string): Promise<number>
 export async function proposeUnit(
   db: Db,
   actor: Actor,
-  input: { readonly projectCode: string; readonly plotCode: string },
+  input: {
+    readonly projectCode: string;
+    readonly plotCode: string;
+    /**
+     * Prototype basis: tonnes of CO2e the plot's carbon works out to. The unit is then counted in
+     * tCO2e, at the site's lower bound, and marked as a prototype. Without it the unit is an index.
+     */
+    readonly prototypeTonnes?: number;
+  },
 ): Promise<{ code: string; ledger: LedgerKind; validated: boolean; reportHash: string }> {
   const role = authorize(actor, "unit.propose");
   return db.transaction(async (tx) => {
@@ -361,7 +373,10 @@ export async function proposeUnit(
         `Plot ${plot.code} has no estimate.`,
       );
       const bound = await siteQuantile(tx, plot.site_id, ledger);
-      const lower = estimate.point * Math.exp(-bound.quantile);
+      const prototype = (input.prototypeTonnes ?? 0) > 0;
+      const point = prototype ? (input.prototypeTonnes ?? 0) : estimate.point;
+      const quantityUnit = prototype ? "tCO2e" : "index";
+      const lower = point * Math.exp(-bound.quantile);
       const count = await first<{ n: number }>(
         tx,
         "SELECT count(*)::int AS n FROM credit_unit WHERE ledger = $1",
@@ -372,14 +387,14 @@ export async function proposeUnit(
       const proposed = proposeEvent(states, {
         unitId: code,
         plotId: plot.code,
-        estimate: { point: estimate.point, lower, level: estimate.level, unit: "index" },
+        estimate: { point, lower, level: estimate.level, unit: quantityUnit },
         estimateRef: `estimate:${estimate.id}`,
       });
       const row = await first<{ id: string }>(
         tx,
         `INSERT INTO credit_unit (plot_id, origin, estimate_id, state, quantity, unit, code, ledger, project_id,
-                                  point, level, proposed_by)
-         VALUES ($1, 'published_dataset', $2, 'proposed', $3, 'index', $4, $5, $6, $7, $8, $9)
+                                  point, level, proposed_by, prototype)
+         VALUES ($1, 'published_dataset', $2, 'proposed', $3, $10, $4, $5, $6, $7, $8, $9, $11)
          RETURNING id::text AS id`,
         [
           plot.id,
@@ -388,9 +403,11 @@ export async function proposeUnit(
           code,
           ledger,
           project.id,
-          estimate.point,
+          point,
           estimate.level,
           actor.id,
+          quantityUnit,
+          prototype,
         ],
       );
       const unitId = row?.id ?? "";
@@ -408,11 +425,11 @@ export async function proposeUnit(
         plotCode: plot.code,
         site: plot.site,
         source: source ?? null,
-        estimate: { point: estimate.point, lower, level: estimate.level },
+        estimate: { point, lower, level: estimate.level },
         quantity: proposed.type === "unit.proposed" ? proposed.quantity : Number.NaN,
-        quantityUnit: "index",
+        quantityUnit,
         expectedQuantity: lower,
-        methodCitation: null,
+        methodCitation: prototype ? PROTOTYPE_BASIS : null,
         siteCoverage: bound.coverage,
         siteRecalibrated: bound.recalibrated,
         openCriticalAlerts: await openCriticalAlerts(tx, plot.id),
@@ -637,11 +654,11 @@ export async function issueUnit(db: Db, actor: Actor, unitCode: string): Promise
     if (unit.ledger === "main")
       await notifyRole(
         tx,
-        "regulator",
+        "buyer",
         {
-          kind: "unit.to_authorize",
-          params: { code: unit.code },
-          link: `/dashboard/regulator/units/${unit.code}`,
+          kind: "sale.listed",
+          params: { code: unit.code, plot: unit.plot_code },
+          link: "/dashboard/buyer",
         },
         actor.id,
       );
