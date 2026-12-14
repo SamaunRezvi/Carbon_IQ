@@ -32,7 +32,7 @@ export function DashboardTopbar({
   const label = (key: RoleKey): string => roleName(locale, key, ROLES[key].label);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b bg-background px-4 sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background px-4 sm:px-6">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild className="lg:hidden">
           <Button variant="ghost" size="icon" aria-label={t.openMenu}>
@@ -54,13 +54,13 @@ export function DashboardTopbar({
         </SheetContent>
       </Sheet>
 
-      <div className="hidden text-sm font-medium text-muted-foreground lg:block">
+      <div className="hidden min-w-0 flex-1 truncate text-sm font-medium text-muted-foreground 2xl:block">
         {label(role)} ({t.workspace})
       </div>
 
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2">
         {languageSwitch}
-        <Badge variant="outline" className="hidden sm:inline-flex">
+        <Badge variant="outline" className="hidden 2xl:inline-flex">
           {mode === "signed-in" ? t.signedIn : mode === "test" ? t.testIdentity : t.readOnly}
         </Badge>
         {userArea ?? (

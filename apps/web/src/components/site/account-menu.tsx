@@ -58,10 +58,10 @@ export function AccountMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex min-h-11 items-center gap-3 rounded-lg px-1.5 py-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-1.5 py-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
           {showName && (
-            <div className="hidden text-right md:block">
+            <div className="hidden text-right xl:block">
               <p className="max-w-40 truncate text-sm font-medium">{name}</p>
               {roleLabel !== null && (
                 <Badge variant="secondary" className="mt-0.5 max-w-40 truncate">
@@ -72,7 +72,9 @@ export function AccountMenu({
           )}
           <UserAvatar name={name} photo={photo} />
           <span className="sr-only">{name}</span>
-          {showName && <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
+          {showName && (
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          )}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-1.5rem)]" sideOffset={8}>
