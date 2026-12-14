@@ -54,7 +54,7 @@ export function AccountMenu({
   readonly words: MenuWords;
 }) {
   return (
-    <DropdownMenu>
+    <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"

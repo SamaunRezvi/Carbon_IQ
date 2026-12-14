@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { NavProgress } from "@/components/site/nav-progress";
 import { LocaleProvider } from "@/components/i18n/tr-provider";
 import { tx } from "@/lib/messages/workspace";
 import { requestLocale } from "@/lib/server/locale";
@@ -25,6 +26,9 @@ export default async function SiteLayout({ children }: { readonly children: Reac
         >
           {tr("Skip to content")}
         </a>
+        <Suspense fallback={null}>
+          <NavProgress />
+        </Suspense>
         <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>

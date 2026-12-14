@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { OverviewExtra } from "@/components/workspace/overview-extra";
 import { OverviewCharts } from "@/components/workspace/overview-charts";
 import { LandownerWork } from "@/components/workspace/landowner-view";
 import { evidence } from "@/lib/assistant-evidence";
@@ -169,6 +170,7 @@ async function Body({ role }: { readonly role: RoleKey }) {
         <ReadOnlyNotice role={roleName(locale, role, ROLES[role].label)} signedIn={signedIn} />
       )}
       <OverviewCharts role={role} overview={overview} tr={tr} />
+      <OverviewExtra />
       {role === "auditor" && (
         <div className="grid gap-6 xl:grid-cols-2">
           <Section

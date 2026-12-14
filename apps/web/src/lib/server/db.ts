@@ -10,7 +10,7 @@ export function database(): Db | null {
   cached =
     url === undefined || url === ""
       ? null
-      : fromPool(new pg.Pool({ connectionString: url, max: 3, idleTimeoutMillis: 10_000 }));
+      : fromPool(new pg.Pool({ connectionString: url, max: 5, idleTimeoutMillis: 60_000 }));
   return cached;
 }
 

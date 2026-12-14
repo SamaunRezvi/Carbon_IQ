@@ -294,6 +294,10 @@ export function byAge(visible: readonly DashPlot[], picked: string | null = null
   };
 }
 
+function compact(v: number): string {
+  return Math.abs(v) >= 1000 ? `${String(Math.round(v / 100) / 10)}k` : String(Math.round(v));
+}
+
 export function heat(
   visible: readonly DashPlot[],
   chosen: { readonly site: string; readonly position: string } | null = null,
@@ -325,7 +329,7 @@ export function heat(
         bottom: 0,
         itemHeight: 140,
         inRange: { color: ["#e6efe4", "#1f5a40"] },
-        formatter: (v: number) => `${String(Math.round(v / 1000))}k`,
+        formatter: (v: number) => compact(v),
       },
       series: [
         {
@@ -339,7 +343,7 @@ export function heat(
           })),
           label: {
             show: true,
-            formatter: (p: { data: number[] }) => `${String(Math.round((p.data[2] ?? 0) / 1000))}k`,
+            formatter: (p: { data: number[] }) => compact(p.data[2] ?? 0),
           },
         },
       ],

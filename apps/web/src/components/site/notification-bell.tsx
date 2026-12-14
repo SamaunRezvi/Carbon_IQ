@@ -85,7 +85,7 @@ export function NotificationBell({
   };
 
   return (
-    <DropdownMenu onOpenChange={(isOpen) => isOpen && void call()}>
+    <DropdownMenu modal={false} onOpenChange={(isOpen) => isOpen && void call()}>
       <DropdownMenuTrigger asChild>
         <button
           type="button"

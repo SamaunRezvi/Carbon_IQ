@@ -15,6 +15,7 @@ export const OVERVIEW_BN: Readonly<Record<string, string>> = {
   "held back": "আটকে রাখা",
   "Real plots from the field survey. The green part is what we count. The tan part is held back to be safe, because an estimate is never exact.":
     "মাঠ জরিপের আসল প্লট। সবুজ অংশ আমরা হিসাবে ধরি। হালকা বাদামি অংশ নিরাপদ থাকতে আটকে রাখা হয়, কারণ কোনো অনুমানই নিখুঁত নয়।",
+  "More charts": "আরও চার্ট",
   "What a credit could use, by site": "এলাকা অনুযায়ী ক্রেডিটে যা ধরা যায়",
   "Average estimate per plot, split into the lower bound a credit counts and the part withheld because it is uncertain.":
     "প্লট প্রতি গড় অনুমান, দুই ভাগে: ক্রেডিটে যে নিম্নসীমা ধরা হয়, আর অনিশ্চিত বলে যে অংশ আটকে রাখা হয়।",

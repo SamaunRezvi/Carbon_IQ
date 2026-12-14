@@ -1,7 +1,7 @@
 import { notifyRole, notifyUser } from "./notify.js";
 import { createHash, randomBytes } from "node:crypto";
 import type { Db, Queryable } from "../db.js";
-import { DomainError } from "@carbon-iq/core";
+import { DomainError, isRole } from "@carbon-iq/core";
 import { audit, authorize, first, type Actor } from "./context.js";
 import { actorOf, findUser, type UserRecord } from "./users.js";
 
@@ -165,27 +165,45 @@ export async function sessionUser(
   now: Date = new Date(),
 ): Promise<UserRecord | null> {
   if (token === "") return null;
-  const row = await first<{ user_id: string; last_seen_at: Date }>(
+  // One round trip: the session, the account, its roles and the password flag together.
+  const row = await first<{
+    id: string;
+    email: string;
+    name: string;
+    is_test: boolean;
+    disabled_at: Date | null;
+    roles: string[] | null;
+    last_seen_at: Date;
+    must_change: boolean;
+  }>(
     db,
-    `SELECT user_id::text AS user_id, last_seen_at FROM user_session
-      WHERE token_hash = $1 AND ended_at IS NULL AND expires_at > $2`,
+    `SELECT u.id::text AS id, u.email, u.name, u.is_test, u.disabled_at,
+            array_remove(array_agg(r.role::text ORDER BY r.role), NULL) AS roles,
+            s.last_seen_at,
+            EXISTS (SELECT 1 FROM user_password p WHERE p.user_id = u.id AND p.must_change) AS must_change
+       FROM user_session s
+       JOIN app_user u ON u.id = s.user_id
+       LEFT JOIN user_role r ON r.user_id = u.id
+      WHERE s.token_hash = $1 AND s.ended_at IS NULL AND s.expires_at > $2
+      GROUP BY u.id, s.last_seen_at`,
     [hashToken(token), now.toISOString()],
   );
-  if (row === undefined) return null;
-  const user = await findUser(db, row.user_id);
-  if (user === null || user.disabled || user.isTest) return null;
-  const mustChange = await first(
-    db,
-    "SELECT 1 FROM user_password WHERE user_id::text = $1 AND must_change",
-    [row.user_id],
-  );
+  if (row?.disabled_at !== null || row.is_test) return null;
   if (now.getTime() - new Date(row.last_seen_at).getTime() > SEEN_EVERY_MS) {
     await db.query("UPDATE user_session SET last_seen_at = $2 WHERE token_hash = $1", [
       hashToken(token),
       now.toISOString(),
     ]);
   }
-  return mustChange === undefined ? user : { ...user, mustChangePassword: true };
+  const user: UserRecord = {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    roles: (row.roles ?? []).filter(isRole),
+    isTest: row.is_test,
+    disabled: false,
+  };
+  return row.must_change ? { ...user, mustChangePassword: true } : user;
 }
 
 /** Ends a session. Ending an unknown or already ended session does nothing. */
