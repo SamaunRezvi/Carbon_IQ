@@ -13,7 +13,7 @@ import {
   ScrollText,
   ShieldCheck,
   Stamp,
-  Trees,
+  Box,
   Users,
 } from "lucide-react";
 import { BasisBadge, Split, StatsCard } from "@/components/site/bits";
@@ -34,7 +34,7 @@ const modules = (tr: Tr) =>
       href: "/twin",
       label: tr("Plot twin"),
       desc: tr("Walk through a surveyed plot in 3D"),
-      icon: Trees,
+      icon: Box,
     },
     { href: "/map", label: tr("Map"), desc: tr("See where the plots are"), icon: MapIcon },
     {

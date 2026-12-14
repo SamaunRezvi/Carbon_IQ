@@ -9,7 +9,7 @@ import {
   ScrollText,
   Factory,
   FlaskConical,
-  Trees,
+  Box,
   UserPen,
   type LucideIcon,
 } from "lucide-react";
@@ -41,7 +41,7 @@ const overview = (role: RoleKey): NavItem => ({
   label: "Overview",
   icon: LayoutDashboard,
 });
-const twin: NavItem = { href: "/twin", label: "Plot twin", icon: Trees };
+const twin: NavItem = { href: "/twin", label: "Plot twin", icon: Box };
 const map: NavItem = { href: "/map", label: "Map", icon: MapIcon };
 const estimates: NavItem = { href: "/estimates", label: "Estimates", icon: Calculator };
 const assistant: NavItem = { href: "/assistant", label: "Assistant", icon: Bot };

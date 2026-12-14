@@ -16,6 +16,12 @@ export const OVERVIEW_BN: Readonly<Record<string, string>> = {
   "Real plots from the field survey. The green part is what we count. The tan part is held back to be safe, because an estimate is never exact.":
     "মাঠ জরিপের আসল প্লট। সবুজ অংশ আমরা হিসাবে ধরি। হালকা বাদামি অংশ নিরাপদ থাকতে আটকে রাখা হয়, কারণ কোনো অনুমানই নিখুঁত নয়।",
   "More charts": "আরও চার্ট",
+  "Share kept": "ধরা অংশ",
+  "Number of plots": "প্লটের সংখ্যা",
+  "Age range": "বয়সের পরিসর",
+  "Tidal positions": "জোয়ারের অবস্থান",
+  "Each block is a group of surveyed plots, with the plot count. Point at a block to see its site and position. Larger blocks mean more evidence.":
+    "প্রতিটি ব্লক জরিপ করা প্লটের একটি দল, ভেতরে প্লটের সংখ্যা। ব্লকের ওপর কার্সার নিলে এলাকা ও অবস্থান দেখা যাবে। বড় ব্লক মানে বেশি প্রমাণ।",
   "What a credit could use, by site": "এলাকা অনুযায়ী ক্রেডিটে যা ধরা যায়",
   "Average estimate per plot, split into the lower bound a credit counts and the part withheld because it is uncertain.":
     "প্লট প্রতি গড় অনুমান, দুই ভাগে: ক্রেডিটে যে নিম্নসীমা ধরা হয়, আর অনিশ্চিত বলে যে অংশ আটকে রাখা হয়।",

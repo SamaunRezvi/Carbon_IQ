@@ -32,7 +32,7 @@ export function OverviewExtra() {
       <Chart
         title={tr("Plots by site and position")}
         description={tr(
-          "Each block is a group of surveyed plots, with the plot count. Land is landward, Mid is middle, Sea is seaside. Larger blocks mean more evidence.",
+          "Each block is a group of surveyed plots, with the plot count. Point at a block to see its site and position. Larger blocks mean more evidence.",
         )}
         source={FIELD_SOURCE}
         option={tiles.option}

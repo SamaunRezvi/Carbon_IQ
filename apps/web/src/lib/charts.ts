@@ -315,8 +315,8 @@ export function heat(
     option: {
       grid: { ...grid, left: 96, bottom: 64 },
       tooltip: {
-        formatter: (p: { data: [number, number, number] }) =>
-          `${sites[p.data[1]] ?? ""}, ${POSITIONS[p.data[0]] ?? ""}<br/>Median index ${fmt(p.data[2])}`,
+        formatter: (p: { value: [number, number, number] }) =>
+          `${sites[p.value[1]] ?? ""}, ${POSITIONS[p.value[0]] ?? ""}<br/>Median index ${fmt(p.value[2])}`,
       },
       xAxis: { type: "category", data: [...POSITIONS], splitArea: { show: true } },
       yAxis: { type: "category", data: sites, splitArea: { show: true } },
@@ -343,7 +343,7 @@ export function heat(
           })),
           label: {
             show: true,
-            formatter: (p: { data: number[] }) => compact(p.data[2] ?? 0),
+            formatter: (p: { value: number[] }) => compact(p.value[2] ?? 0),
           },
         },
       ],
@@ -462,12 +462,6 @@ export function siteProfile(selected: string | null): Built {
   };
 }
 
-const POSITION_SHORT: Record<string, string> = {
-  Landward: "Land",
-  Middle: "Mid",
-  Seaside: "Sea",
-};
-
 export function composition(visible: readonly DashPlot[]): Built {
   const sites = [...new Set(visible.map((p) => p.site))].sort();
   const data = sites.map((site, i) => ({
@@ -502,8 +496,7 @@ export function composition(visible: readonly DashPlot[]): Built {
             fontSize: 12,
             color: "#fff",
             overflow: "truncate",
-            formatter: (p: { name: string; value: number }) =>
-              `${POSITION_SHORT[p.name] ?? p.name} ${String(p.value)}`,
+            formatter: (p: { value: number }) => String(p.value),
           },
           levels: [
             {
