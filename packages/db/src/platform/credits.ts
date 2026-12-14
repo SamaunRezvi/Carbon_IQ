@@ -26,6 +26,7 @@ import {
   type LedgerKind,
 } from "./context.js";
 import { appendEvent, unitStates, withLedger } from "./ledger.js";
+import { notifyRole, notifyUser, type Notice } from "./notify.js";
 
 interface PlotRow {
   id: string;
@@ -280,6 +281,25 @@ async function unitByCode(q: Queryable, code: string): Promise<UnitRow> {
   );
 }
 
+/**
+ * Tells the project's owner about a unit, unless the owner is the one who acted. Sandbox units
+ * belong to test identities only and tell nobody.
+ */
+async function tellOwner(
+  tx: Queryable,
+  unit: { readonly project_id: string | null; readonly ledger: LedgerKind },
+  notice: Notice,
+  actorId: string,
+): Promise<void> {
+  if (unit.ledger !== "main" || unit.project_id === null) return;
+  const row = await first<{ owner_id: string }>(
+    tx,
+    "SELECT owner_id::text AS owner_id FROM project WHERE id::text = $1",
+    [unit.project_id],
+  );
+  if (row !== undefined) await notifyUser(tx, row.owner_id, notice, actorId);
+}
+
 async function setState(
   tx: Queryable,
   unitId: string,
@@ -404,6 +424,13 @@ export async function proposeUnit(
         "INSERT INTO validation_report (unit_id, ledger, passed, report, hash) VALUES ($1, $2, $3, $4, $5)",
         [unitId, ledger, report.passed, JSON.stringify(report), hash],
       );
+      if (report.passed && ledger === "main")
+        await notifyRole(
+          tx,
+          "auditor",
+          { kind: "unit.to_verify", params: { code }, link: `/dashboard/auditor/units/${code}` },
+          actor.id,
+        );
       if (report.passed) {
         await appendEvent(
           tx,
@@ -559,6 +586,20 @@ export async function verifyUnit(
       { type: "unit", id: unit.code },
       { fieldCheck: input.fieldCheckId },
     );
+    const code = { code: unit.code };
+    await tellOwner(
+      tx,
+      unit,
+      { kind: "unit.verified", params: code, link: "/dashboard/landowner" },
+      actor.id,
+    );
+    if (unit.ledger === "main")
+      await notifyRole(
+        tx,
+        "registry",
+        { kind: "unit.verified", params: code, link: `/dashboard/registry/units/${unit.code}` },
+        actor.id,
+      );
   });
 }
 
@@ -587,6 +628,23 @@ export async function issueUnit(db: Db, actor: Actor, unitCode: string): Promise
       { type: "unit", id: unit.code },
       { consent: consent.consentId },
     );
+    await tellOwner(
+      tx,
+      unit,
+      { kind: "unit.issued", params: { code: unit.code }, link: "/dashboard/landowner" },
+      actor.id,
+    );
+    if (unit.ledger === "main")
+      await notifyRole(
+        tx,
+        "regulator",
+        {
+          kind: "unit.to_authorize",
+          params: { code: unit.code },
+          link: `/dashboard/regulator/units/${unit.code}`,
+        },
+        actor.id,
+      );
   });
 }
 
@@ -647,6 +705,23 @@ export async function authorizeUnit(
         useType: input.useType,
       },
     );
+    await tellOwner(
+      tx,
+      unit,
+      { kind: "unit.authorized", params: { code: unit.code }, link: "/dashboard/landowner" },
+      actor.id,
+    );
+    if (unit.ledger === "main")
+      await notifyRole(
+        tx,
+        "buyer",
+        {
+          kind: "unit.authorized",
+          params: { code: unit.code },
+          link: `/dashboard/buyer/units/${unit.code}`,
+        },
+        actor.id,
+      );
   });
 }
 
@@ -676,6 +751,16 @@ export async function retireUnit(
       { type: "unit", id: unit.code },
       { beneficiary: input.beneficiary.trim() },
     );
+    await tellOwner(
+      tx,
+      unit,
+      {
+        kind: "unit.retired",
+        params: { code: unit.code, beneficiary: input.beneficiary.trim() },
+        link: "/dashboard/landowner",
+      },
+      actor.id,
+    );
   });
 }
 
@@ -700,6 +785,16 @@ export async function rejectUnit(
       "unit.rejected",
       { type: "unit", id: unit.code },
       { reason: input.reason.trim() },
+    );
+    await tellOwner(
+      tx,
+      unit,
+      {
+        kind: "unit.rejected",
+        params: { code: unit.code, reason: input.reason.trim() },
+        link: "/dashboard/landowner",
+      },
+      actor.id,
     );
   });
 }

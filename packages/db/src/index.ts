@@ -5,6 +5,7 @@ export * from "./platform/users.js";
 export * from "./platform/auth.js";
 export * from "./platform/password.js";
 export * from "./platform/profile.js";
+export * from "./platform/notify.js";
 export * from "./platform/seed.js";
 export * from "./platform/soil.js";
 export * from "./platform/ledger.js";

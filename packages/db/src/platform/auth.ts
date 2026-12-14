@@ -1,3 +1,4 @@
+import { notifyRole, notifyUser } from "./notify.js";
 import { createHash, randomBytes } from "node:crypto";
 import type { Db, Queryable } from "../db.js";
 import { DomainError } from "@carbon-iq/core";
@@ -293,6 +294,12 @@ export async function requestAccess(
         role,
       },
     );
+    await notifyRole(
+      tx,
+      "admin",
+      { kind: "access.requested", params: { name: user.name, role }, link: "/dashboard/admin" },
+      user.id,
+    );
     const saved = await accessRequestOf(tx, user.id);
     if (saved === null) throw new Error("Request vanished.");
     return saved;
@@ -348,6 +355,22 @@ export async function decideAccess(
       decision === "approved" ? "user.access_approved" : "user.access_rejected",
       { type: "user", id: request.user_id },
       { role: request.role },
+    );
+    await notifyUser(
+      tx,
+      request.user_id,
+      decision === "approved"
+        ? {
+            kind: "access.approved",
+            params: { role: request.role },
+            link: `/dashboard/${request.role}`,
+          }
+        : {
+            kind: "access.rejected",
+            params: { role: request.role, reason: reason.trim() },
+            link: "/account",
+          },
+      actor.id,
     );
     const saved = await accessRequestOf(tx, request.user_id);
     if (saved === null) throw new Error("Request vanished.");
