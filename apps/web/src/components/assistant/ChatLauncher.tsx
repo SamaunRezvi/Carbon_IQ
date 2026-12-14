@@ -6,11 +6,13 @@ import { useState } from "react";
 import { Bot, Maximize2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ChatPanel } from "./ChatPanel";
+import { useTr } from "@/components/i18n/tr-provider";
 
 // Pages where a floating button would sit on top of the page's own controls.
 const HIDDEN = ["/assistant", "/map"];
 
 export function ChatLauncher() {
+  const tr = useTr();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   if (HIDDEN.includes(path)) return null;
@@ -21,7 +23,7 @@ export function ChatLauncher() {
       {open && (
         <div
           role="dialog"
-          aria-label="Auditor assistant"
+          aria-label={tr("Auditor assistant")}
           className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-background shadow-2xl sm:inset-auto sm:right-5 sm:bottom-24 sm:h-[36rem] sm:max-h-[calc(100dvh-8rem)] sm:w-[25rem] sm:rounded-2xl sm:border"
         >
           <div className="flex items-center gap-3 bg-sidebar px-4 py-3 text-sidebar-foreground">
@@ -29,13 +31,13 @@ export function ChatLauncher() {
               <Bot className="h-4 w-4" />
             </span>
             <div className="flex-1">
-              <p className="text-sm font-semibold">Auditor assistant</p>
-              <p className="text-xs opacity-75">Answers from the platform records</p>
+              <p className="text-sm font-semibold">{tr("Auditor assistant")}</p>
+              <p className="text-xs opacity-75">{tr("Answers from the platform records")}</p>
             </div>
             <Link
               href="/assistant"
-              title="Open the full assistant page"
-              aria-label="Open the full assistant page"
+              title={tr("Open the full assistant page")}
+              aria-label={tr("Open the full assistant page")}
               className="rounded-md p-1.5 hover:bg-white/10"
               onClick={() => {
                 setOpen(false);
@@ -45,7 +47,7 @@ export function ChatLauncher() {
             </Link>
             <button
               type="button"
-              aria-label="Close the assistant"
+              aria-label={tr("Close the assistant")}
               className="rounded-md p-1.5 hover:bg-white/10"
               onClick={() => {
                 setOpen(false);

@@ -75,7 +75,7 @@ import { CrossSection } from "./CrossSection";
 import { SoilProfile } from "./SoilProfile";
 import { TimelinePanel } from "./TimelinePanel";
 import { useNarrator } from "./useNarrator";
-import { useTr } from "@/components/i18n/tr-provider";
+import { useLocale, useTr } from "@/components/i18n/tr-provider";
 import type { Tr } from "@/lib/messages/workspace";
 
 export interface PlotFacts {
@@ -436,7 +436,7 @@ export function TwinWorkspace({
   const playing = chapter !== null;
   const labelsOn = layers.labels;
   const narrator = useNarrator();
-  const [lang, setLang] = useState<Tongue>("en");
+  const [lang, setLang] = useState<Tongue>(useLocale());
   const [voiceOn, setVoiceOn] = useState(true);
   const canSpeak = narrator.voices[lang];
   // Read when each chapter starts, so muting mid-story does not restart the shot.
@@ -1297,7 +1297,10 @@ export function TwinWorkspace({
                     : tr("{ageYears} years", { ageYears: String(plot.ageYears) })
                 }
               />
-              <Fact k={tr("Tidal position")} v={plot.position ?? tr("Not recorded")} />
+              <Fact
+                k={tr("Tidal position")}
+                v={plot.position === null ? tr("Not recorded") : tr(plot.position)}
+              />
               <Fact k={tr("Trees")} v={String(trees.length)} />
               <Fact k={tr("Saplings")} v={String(saplings.length)} />
               {userMade ? (

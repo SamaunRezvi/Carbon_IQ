@@ -632,7 +632,9 @@ function SiteList({
               >
                 <span className="font-mono">{f.properties.id}</span>
                 <span className="text-xs text-muted-foreground">
-                  {f.properties.position ?? tr("Position not recorded")}
+                  {f.properties.position === null
+                    ? tr("Position not recorded")
+                    : tr(f.properties.position)}
                   {tr(", {trees} trees", { trees: f.properties.trees })}
                 </span>
               </button>
@@ -666,7 +668,7 @@ function PlotPanel({
   const photo = SITE_PHOTO[plot.site];
   const facts: readonly [string, string][] = [
     [tr("Stand"), plot.stand === "plantation" ? tr("Plantation") : tr("Reference (Sundarbans)")],
-    [tr("Tidal position"), plot.position ?? tr("Not recorded")],
+    [tr("Tidal position"), plot.position === null ? tr("Not recorded") : tr(plot.position)],
     [
       tr("Stand age"),
       plot.ageYears === null

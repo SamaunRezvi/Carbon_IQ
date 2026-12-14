@@ -395,7 +395,7 @@ export function PlotBuilder({
                           : "hover:bg-muted",
                       )}
                     >
-                      {PLACE[p]}
+                      {tr(PLACE[p])}
                     </button>
                   ))}
                 </div>
@@ -424,7 +424,7 @@ export function PlotBuilder({
                       position: draft.position,
                       site: draft.site,
                       id: starter.id,
-                      v: STANDS[draft.position],
+                      v: tr(STANDS[draft.position]),
                       v2: draft.position.toLowerCase(),
                     },
                   )

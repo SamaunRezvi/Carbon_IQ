@@ -90,7 +90,7 @@ export default async function AuditPage({ params }: Props) {
                     <span className="text-muted-foreground"> ({r.actorRole})</span>
                   )}
                 </TableCell>
-                <TableCell>{r.action}</TableCell>
+                <TableCell>{tr(r.action)}</TableCell>
                 <TableCell className="font-mono text-xs">
                   {r.targetType} {r.targetId.length > 20 ? r.targetId.slice(0, 8) : r.targetId}
                 </TableCell>
