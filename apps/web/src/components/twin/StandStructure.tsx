@@ -180,7 +180,7 @@ export function StandStructure({
           source={source}
           option={heights.option}
           table={heights.table}
-          filename={`c671-${plotId}-stems-by-height`}
+          filename={`c6bd-${plotId}-stems-by-height`}
           height={240}
           empty={tr("No stems are recorded for this plot.")}
         />
@@ -193,7 +193,7 @@ export function StandStructure({
           source={source}
           option={diameters.option}
           table={diameters.table}
-          filename={`c671-${plotId}-stems-by-diameter`}
+          filename={`c6bd-${plotId}-stems-by-diameter`}
           height={240}
           empty={tr("No stems are recorded for this plot.")}
         />

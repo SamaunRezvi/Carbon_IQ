@@ -19,7 +19,7 @@ export async function GET(request: Request): Promise<Response> {
   return new Response(JSON.stringify(outcome.value, null, 2), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "content-disposition": `attachment; filename="c671-registry-${ledger}-${outcome.value.generatedAt.slice(0, 10)}.json"`,
+      "content-disposition": `attachment; filename="c6bd-registry-${ledger}-${outcome.value.generatedAt.slice(0, 10)}.json"`,
     },
   });
 }

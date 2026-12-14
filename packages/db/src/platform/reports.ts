@@ -251,7 +251,7 @@ export async function ledgerOverview(q: Queryable, ledger: LedgerKind): Promise<
 }
 
 export interface RegistryFile {
-  readonly format: "c671-registry/1";
+  readonly format: "c6bd-registry/1";
   readonly ledger: LedgerKind;
   readonly generatedAt: string;
   readonly check: LedgerCheck;
@@ -309,7 +309,7 @@ export async function registryFile(q: Queryable, ledger: LedgerKind): Promise<Re
     batch: e.batchId,
   }));
   return {
-    format: "c671-registry/1",
+    format: "c6bd-registry/1",
     ledger,
     generatedAt: new Date().toISOString(),
     check,

@@ -367,7 +367,7 @@ export async function proposeUnit(
         "SELECT count(*)::int AS n FROM credit_unit WHERE ledger = $1",
         [ledger],
       );
-      const code = `C671-${ledger === "main" ? "M" : "S"}-${String((count?.n ?? 0) + 1).padStart(6, "0")}`;
+      const code = `C6BD-${ledger === "main" ? "M" : "S"}-${String((count?.n ?? 0) + 1).padStart(6, "0")}`;
       const states = await unitStates(tx, ledger);
       const proposed = proposeEvent(states, {
         unitId: code,

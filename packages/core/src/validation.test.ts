@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildValidationReport, reportHash, type ValidationFacts } from "./validation.js";
 
 const facts: ValidationFacts = {
-  unitCode: "C671-S-000001",
+  unitCode: "C6BD-S-000001",
   plotCode: "WT5P1SP1",
   site: "Borguna East",
   source: { title: "Vegetation and soil data", licence: "CC BY 4.0", url: "https://doi.org/x" },

@@ -24,7 +24,7 @@ export function GET(request: Request): Response {
   return new Response(evidenceCsv(ids.length === 0 ? undefined : ids), {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="c671-stem-records-${name ?? "all"}-${version}.csv"`,
+      "content-disposition": `attachment; filename="c6bd-stem-records-${name ?? "all"}-${version}.csv"`,
     },
   });
 }

@@ -203,7 +203,7 @@ describe("platform workflow", () => {
       }),
       "INVALID_INPUT",
     );
-    expect((await unitDetail(db, "C671-S-000001"))?.consent.status).toBe("granted");
+    expect((await unitDetail(db, "C6BD-S-000001"))?.consent.status).toBe("granted");
   });
 
   it("holds a unit at a weak site until the auditor recalibrates it", async () => {
