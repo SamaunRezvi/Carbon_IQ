@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
 import {
@@ -12,7 +13,7 @@ import {
 import type { NoticesView, NoticeView } from "@/lib/server/notices";
 
 /** How often the bell asks for news while the page is open and visible. */
-const POLL_MS = 15_000;
+const POLL_MS = 8_000;
 
 export interface BellWords {
   readonly title: string;
@@ -43,25 +44,50 @@ export function NotificationBell({
 }) {
   const [view, setView] = useState<NoticesView>(initial);
   const busy = useRef(false);
+  // While a "mark as read" is on its way, a poll must not bring back the old unread state.
+  const marking = useRef(0);
+  const path = usePathname();
 
-  const call = useCallback(async (body?: { ids?: string[]; all?: boolean }) => {
-    if (busy.current) return;
+  // The page was rendered again on the server with newer notices: take them.
+  useEffect(() => {
+    setView(initial);
+  }, [initial]);
+
+  const call = useCallback(async () => {
+    if (busy.current || marking.current > 0) return;
     busy.current = true;
     try {
-      const response =
-        body === undefined
-          ? await fetch("/api/notifications", { cache: "no-store" })
-          : await fetch("/api/notifications", {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify(body),
-              cache: "no-store",
-            });
-      if (response.ok) setView((await response.json()) as NoticesView);
+      const response = await fetch("/api/notifications", { cache: "no-store" });
+      if (response.ok && marking.current === 0) setView((await response.json()) as NoticesView);
     } catch {
       // Offline for a moment: keep what is shown and try again at the next tick.
     } finally {
       busy.current = false;
+    }
+  }, []);
+
+  /** Marks at once on screen, then tells the server. A click on a notice never waits for a poll. */
+  const mark = useCallback(async (body: { ids: string[] } | { all: true }) => {
+    setView((v) => {
+      const ids = "ids" in body ? new Set(body.ids) : null;
+      const items = v.items.map((n) => (ids === null || ids.has(n.id) ? { ...n, read: true } : n));
+      return { items, unread: items.filter((n) => !n.read).length };
+    });
+    marking.current += 1;
+    try {
+      const response = await fetch("/api/notifications", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+        cache: "no-store",
+        // The page may change right after the click; the request must still finish.
+        keepalive: true,
+      });
+      if (response.ok) setView((await response.json()) as NoticesView);
+    } catch {
+      // The next poll shows the true state.
+    } finally {
+      marking.current -= 1;
     }
   }, []);
 
@@ -79,9 +105,14 @@ export function NotificationBell({
     };
   }, [call]);
 
+  // Moving to another page is a good moment to ask again.
+  useEffect(() => {
+    void call();
+  }, [path, call]);
+
   const label = `${words.title}${view.unread > 0 ? `, ${String(view.unread)} ${words.unread}` : ""}`;
   const open = (n: NoticeView): void => {
-    if (!n.read) void call({ ids: [n.id] });
+    if (!n.read) void mark({ ids: [n.id] });
   };
 
   return (
@@ -107,7 +138,7 @@ export function NotificationBell({
             <button
               type="button"
               className="text-xs font-medium text-primary underline-offset-2 hover:underline"
-              onClick={() => void call({ all: true })}
+              onClick={() => void mark({ all: true })}
             >
               {words.markAll}
             </button>
