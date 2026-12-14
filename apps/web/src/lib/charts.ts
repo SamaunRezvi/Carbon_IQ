@@ -493,7 +493,7 @@ export function composition(visible: readonly DashPlot[]): Built {
           bottom: 8,
           label: {
             fontFamily: '"Times New Roman", Times, serif',
-            fontSize: 12,
+            fontSize: 14,
             color: "#fff",
             overflow: "truncate",
             formatter: (p: { value: number }) => String(p.value),

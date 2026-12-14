@@ -997,7 +997,7 @@ export function TwinWorkspace({
                 title={tr("North of the drawn scene. The seaward side is drawn to the south.")}
               >
                 <div ref={needle} className="relative h-9 w-9">
-                  <span className="absolute top-0 left-1/2 -translate-x-1/2 text-[0.75rem] leading-none font-bold text-red-600">
+                  <span className="absolute top-0 left-1/2 -translate-x-1/2 text-[0.85rem] leading-none font-bold text-red-600">
                     N
                   </span>
                   <span className="absolute top-3 left-1/2 h-3 w-1 -translate-x-1/2 rounded-full bg-red-600" />
@@ -1059,7 +1059,7 @@ export function TwinWorkspace({
                   )}
                 </div>
                 {voiceOn && !canSpeak && (
-                  <p className="rounded-full bg-black/55 px-3 py-0.5 text-[0.8rem] text-white/85 backdrop-blur">
+                  <p className="rounded-full bg-black/55 px-3 py-0.5 text-[0.9rem] text-white/85 backdrop-blur">
                     {lang === "bn"
                       ? "এই ডিভাইসে বাংলা কণ্ঠ নেই, তাই শুধু লেখা দেখাবে"
                       : tr("This device has no English voice, so captions only")}
@@ -1215,7 +1215,7 @@ export function TwinWorkspace({
                     </p>
                   </div>
                 </div>
-                <p className="pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[0.8rem] text-white/60">
+                <p className="pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[0.9rem] text-white/60">
                   {lang === "bn"
                     ? `${userMade ? "আপনার দেওয়া" : "মাপা"}: প্রজাতি, ব্যাস, উচ্চতা। আঁকা: অবস্থান, পাতার ছাউনি, পানি ও প্রাণী।`
                     : `${userMade ? "Entered by you" : "Measured"}: species, diameter, height. Drawn: positions, crowns, water and wildlife.`}
@@ -1852,7 +1852,7 @@ function SurveyRound({
         </>
       )}
       <p ref={whereRef} className="mt-1.5 text-muted-foreground" />
-      <p className="mt-1 hidden text-[0.8rem] text-muted-foreground sm:block">
+      <p className="mt-1 hidden text-[0.9rem] text-muted-foreground sm:block">
         {userMade ? "Entered" : "Measured"}
         {tr(": species, diameter, height. Drawn: where the stems stand.")}
       </p>

@@ -154,7 +154,7 @@ export function SoilProfile({
                     x={COLUMN_X + COLUMN_W / 2}
                     y={y((l.top + l.bottom) / 2) + 3}
                     textAnchor="middle"
-                    className="fill-muted-foreground text-[0.7rem]"
+                    className="fill-muted-foreground text-[0.85rem]"
                   >
                     {tr("not kept")}
                   </text>
@@ -171,7 +171,7 @@ export function SoilProfile({
                   stroke="currentColor"
                   strokeOpacity={0.5}
                 />
-                <text x={COLUMN_X - 6} y={y(cm) + 3} textAnchor="end" className="text-[0.7rem]">
+                <text x={COLUMN_X - 6} y={y(cm) + 3} textAnchor="end" className="text-[0.85rem]">
                   {cm}
                 </text>
               </g>
@@ -179,7 +179,7 @@ export function SoilProfile({
             <text
               x={COLUMN_X + COLUMN_W + 6}
               y={y(0) + 8}
-              className="fill-muted-foreground text-[0.7rem]"
+              className="fill-muted-foreground text-[0.85rem]"
             >
               {tr("cm")}
             </text>

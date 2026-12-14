@@ -40,7 +40,7 @@ export function Navbar({
       <div className="mx-auto flex h-16 max-w-7xl sm:h-20 items-center justify-between px-4 sm:px-6 lg:px-8">
         <Logo />
 
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav className="hidden items-center gap-6 xl:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -58,7 +58,7 @@ export function Navbar({
           <Suspense fallback={null}>
             <LanguageButton />
           </Suspense>
-          <div className="hidden items-center gap-3 lg:flex">
+          <div className="hidden items-center gap-3 xl:flex">
             {signedIn ? null : (
               <>
                 <Button variant="ghost" asChild>
@@ -74,7 +74,7 @@ export function Navbar({
           {signedIn && userArea}
 
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild className="lg:hidden">
+            <SheetTrigger asChild className="xl:hidden">
               <Button variant="ghost" size="icon" aria-label={tr("Open navigation")}>
                 <Menu className="h-5 w-5" />
               </Button>

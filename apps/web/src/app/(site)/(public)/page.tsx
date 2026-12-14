@@ -195,7 +195,7 @@ export default async function PreviewHome() {
                     sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover"
                   />
-                  <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[0.75rem] text-white">
+                  <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[0.85rem] text-white">
                     {tr("Photo of the area, not this plot")}
                   </span>
                 </div>
@@ -220,7 +220,7 @@ export default async function PreviewHome() {
                     keptAs={tr("counted")}
                     withheldAs={tr("held back")}
                   />
-                  <p className="text-[0.8rem] text-muted-foreground">
+                  <p className="text-[0.9rem] text-muted-foreground">
                     Photo: {photo.place}, {photo.author},{" "}
                     <a href={photo.page} className="underline" target="_blank" rel="noreferrer">
                       {photo.licence}
@@ -266,7 +266,7 @@ export default async function PreviewHome() {
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover"
             />
-            <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[0.75rem] text-white">
+            <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[0.85rem] text-white">
               {tr("Rebuilt from measurements. Positions and leaves are drawn.")}
             </span>
           </div>

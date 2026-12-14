@@ -127,16 +127,16 @@
     @apply bg-background font-sans text-foreground overflow-x-clip;
   }
   /* Everything is sized in rem, so one root size scales the whole interface together.
-     17px on phones and tablets, 18px on larger screens (the browser default is 16px). */
+     18px on phones and tablets, 20px on larger screens (the browser default is 16px). */
   html {
     @apply font-sans overflow-x-clip;
-    font-size: 106.25%;
+    font-size: 112.5%;
     /* Keeps the page from jumping sideways when a menu or sheet hides the scrollbar. */
     scrollbar-gutter: stable;
   }
   @media (min-width: 1024px) {
     html {
-      font-size: 112.5%;
+      font-size: 125%;
     }
   }
   /* Radix sets an inline overflow:hidden on body while a dropdown, dialog or

@@ -61,7 +61,7 @@ export function Logo({
         />
         <span
           className={cn(
-            "mt-1 text-[0.74rem] font-semibold italic",
+            "mt-1 text-[0.85rem] font-semibold italic",
             compact ? "leading-tight" : "hidden leading-none whitespace-nowrap sm:block",
             light ? "text-[#0d3b26]/85" : "text-white/80",
           )}
