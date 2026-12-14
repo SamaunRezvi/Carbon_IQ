@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/table";
 import { OverviewExtra } from "@/components/workspace/overview-extra";
 import { OverviewCharts } from "@/components/workspace/overview-charts";
+import { LoopPanel } from "@/components/workspace/loop-panel";
 import { LandownerWork } from "@/components/workspace/landowner-view";
 import { evidence } from "@/lib/assistant-evidence";
 import { percent, report, whole } from "@/lib/estimates";
@@ -169,6 +170,9 @@ async function Body({ role }: { readonly role: RoleKey }) {
       {readOnly && (
         <ReadOnlyNotice role={roleName(locale, role, ROLES[role].label)} signedIn={signedIn} />
       )}
+      {outcome.ok && (
+        <LoopPanel role={role} db={outcome.value.db} actor={outcome.value.actor} locale={locale} />
+      )}
       <OverviewCharts role={role} overview={overview} tr={tr} />
       <OverviewExtra />
       {role === "auditor" && (
@@ -212,7 +216,10 @@ async function Body({ role }: { readonly role: RoleKey }) {
           />
         </div>
       )}
-      {work}
+      <details className="rounded-xl border bg-card p-4">
+        <summary className="cursor-pointer font-medium">{tr("More tools (optional)")}</summary>
+        <div className="mt-4 space-y-6">{work}</div>
+      </details>
       {role === "regulator" && (
         <Section title={tr("Reliability by site")}>
           <SiteTable tr={tr} sort="name" />

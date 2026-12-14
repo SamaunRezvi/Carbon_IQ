@@ -15,10 +15,24 @@ const EN: Readonly<Record<string, (p: Params, l: Locale) => string>> = {
   "access.rejected": (p, l) =>
     `Your request to join as ${roleIn(l, p.role)} was not accepted. Reason: ${p.reason ?? ""}`,
   "unit.to_verify": (p) =>
-    `Unit ${p.code ?? ""} passed the automatic checks and needs a field check.`,
-  "unit.verified": (p) => `Unit ${p.code ?? ""} was verified.`,
+    `Step 2: unit ${p.code ?? ""} is ready for the auditor to check. Open the Auditor page.`,
+  "unit.verified": (p) =>
+    `Step 2 done: unit ${p.code ?? ""} was approved by the auditor. Step 3: the registry can now issue it.`,
   "unit.to_authorize": (p) => `Unit ${p.code ?? ""} was issued and waits for authorisation.`,
-  "unit.issued": (p) => `Unit ${p.code ?? ""} was issued.`,
+  "unit.issued": (p) =>
+    `Step 3 done: unit ${p.code ?? ""} was issued and is now on offer to buyers.`,
+  "loop.submitted": (p) =>
+    `Step 1 done: plot ${p.plot ?? ""} was put forward as unit ${p.code ?? ""}. Step 2: the auditor can check it now.`,
+  "sale.listed": (p) =>
+    `Step 4: unit ${p.code ?? ""} from plot ${p.plot ?? ""} is for sale. A buyer can claim it now.`,
+  "sale.paid": (p) =>
+    `Step 5: ${p.buyer ?? "A buyer"} says they paid for unit ${p.code ?? ""}. Check your money and answer Yes or No.`,
+  "sale.confirmed": (p) =>
+    p.buyer === undefined
+      ? `Done: the owner confirmed your payment for unit ${p.code ?? ""}. The unit is yours.`
+      : `Done: unit ${p.code ?? ""} was sold to ${p.buyer}. The loop is complete.`,
+  "sale.declined": (p) =>
+    `The owner did not receive the payment for unit ${p.code ?? ""}. The unit is for sale again.`,
   "unit.authorized": (p) => `Unit ${p.code ?? ""} was authorised for transfer.`,
   "unit.retired": (p) => `Unit ${p.code ?? ""} was retired for ${p.beneficiary ?? ""}.`,
   "unit.rejected": (p) => `Unit ${p.code ?? ""} was rejected. Reason: ${p.reason ?? ""}`,
@@ -32,10 +46,23 @@ const BN: Readonly<Record<string, (p: Params, l: Locale) => string>> = {
     `আপনার অনুরোধ গ্রহণ করা হয়েছে। এখন আপনি ${roleIn(l, p.role)} হিসেবে কাজ করতে পারবেন।`,
   "access.rejected": (p, l) =>
     `${roleIn(l, p.role)} হিসেবে যোগ দেওয়ার অনুরোধ গ্রহণ করা হয়নি। কারণ: ${p.reason ?? ""}`,
-  "unit.to_verify": (p) => `ইউনিট ${p.code ?? ""} স্বয়ংক্রিয় যাচাই পার হয়েছে, এখন মাঠ যাচাই দরকার।`,
-  "unit.verified": (p) => `ইউনিট ${p.code ?? ""} যাচাই হয়েছে।`,
+  "unit.to_verify": (p) => `ধাপ ২: ইউনিট ${p.code ?? ""} যাচাইয়ের জন্য প্রস্তুত। অডিটর পাতা খুলুন।`,
+  "unit.verified": (p) =>
+    `ধাপ ২ শেষ: অডিটর ইউনিট ${p.code ?? ""} অনুমোদন করেছেন। ধাপ ৩: এখন রেজিস্ট্রি ইস্যু করতে পারবে।`,
   "unit.to_authorize": (p) => `ইউনিট ${p.code ?? ""} ইস্যু হয়েছে, অনুমোদনের অপেক্ষায় আছে।`,
-  "unit.issued": (p) => `ইউনিট ${p.code ?? ""} ইস্যু হয়েছে।`,
+  "unit.issued": (p) => `ধাপ ৩ শেষ: ইউনিট ${p.code ?? ""} ইস্যু হয়েছে এবং এখন ক্রেতাদের জন্য খোলা।`,
+  "loop.submitted": (p) =>
+    `ধাপ ১ শেষ: প্লট ${p.plot ?? ""} ইউনিট ${p.code ?? ""} হিসেবে জমা হয়েছে। ধাপ ২: এখন অডিটর যাচাই করতে পারবেন।`,
+  "sale.listed": (p) =>
+    `ধাপ ৪: প্লট ${p.plot ?? ""}-এর ইউনিট ${p.code ?? ""} বিক্রির জন্য আছে। ক্রেতা এখন নিতে পারবেন।`,
+  "sale.paid": (p) =>
+    `ধাপ ৫: ${p.buyer ?? "একজন ক্রেতা"} ইউনিট ${p.code ?? ""}-এর টাকা দিয়েছেন বলেছেন। টাকা পেয়েছেন কিনা দেখে হ্যাঁ বা না বলুন।`,
+  "sale.confirmed": (p) =>
+    p.buyer === undefined
+      ? `শেষ: মালিক আপনার টাকা পাওয়া নিশ্চিত করেছেন। ইউনিট ${p.code ?? ""} এখন আপনার।`
+      : `শেষ: ইউনিট ${p.code ?? ""} ${p.buyer}-এর কাছে বিক্রি হয়েছে। চক্র সম্পূর্ণ।`,
+  "sale.declined": (p) =>
+    `মালিক ইউনিট ${p.code ?? ""}-এর টাকা পাননি। ইউনিটটি আবার বিক্রির জন্য খোলা।`,
   "unit.authorized": (p) => `ইউনিট ${p.code ?? ""} হস্তান্তরের জন্য অনুমোদিত হয়েছে।`,
   "unit.retired": (p) => `ইউনিট ${p.code ?? ""} ${p.beneficiary ?? ""}-এর জন্য অবসরে গেছে।`,
   "unit.rejected": (p) => `ইউনিট ${p.code ?? ""} বাতিল হয়েছে। কারণ: ${p.reason ?? ""}`,

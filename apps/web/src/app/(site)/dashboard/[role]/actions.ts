@@ -4,10 +4,14 @@ import { DomainError, isRole, type Role } from "@carbon-iq/core";
 import {
   acknowledgeAlert,
   addCalibration,
+  approveUnit,
   authorizeUnit,
+  claimPurchase,
+  decideSale,
   createStation,
   createUser,
   decideAccess,
+  issueForSale,
   issueTemporaryPassword,
   issueUnit,
   judgeMessage,
@@ -20,12 +24,14 @@ import {
   registerDevice,
   registerProject,
   rejectUnit,
+  resetDemoData,
   retireDevice,
   retireUnit,
   revalidateUnit,
   sealLedger,
   setDisabled,
   setRoles,
+  submitPlot,
   verifyUnit,
   type Actor,
   type Db,
@@ -39,6 +45,7 @@ import type { Locale } from "@/lib/i18n";
 import { ROLE_NAME } from "@/lib/messages/account";
 import { landownerText, plainError } from "@/lib/messages/landowner";
 import { tx } from "@/lib/messages/workspace";
+import { prototypeTonnes } from "@/lib/prototype-credit";
 
 const fail = (message: string): ActionState => ({ ok: false, message });
 
@@ -421,5 +428,84 @@ export async function purgeAction(role: string, _s: ActionState, form: FormData)
       messages: c.messages,
       units: c.sandboxUnits,
     });
+  });
+}
+
+// ---------- The selling loop ----------
+
+/** "1,500" and Bangla digits are both read as numbers. */
+const amount = (form: FormData, key: string): number =>
+  Number(latinDigits(text(form, key)).replace(/,/g, ""));
+
+export async function submitPlotAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    const tr = tx(locale);
+    const plotCode = text(form, "plot");
+    const tonnes = prototypeTonnes(plotCode);
+    if (tonnes === null)
+      throw new DomainError("INVALID_INPUT", "This plot has no carbon figure to offer yet.");
+    const result = await submitPlot(db, actor, {
+      plotCode,
+      priceBdt: amount(form, "price"),
+      shares: latinDigits(text(form, "shares"))
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line !== "")
+        .map(shareOfLine),
+      prototypeTonnes: tonnes,
+    });
+    return result.validated
+      ? tr("Sent. An auditor will check plot {plot} next.", { plot: plotCode })
+      : tr("Sent, but this plot needs more checking before an auditor can see it.");
+  });
+}
+
+export async function approveUnitAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    await approveUnit(db, actor, {
+      unitCode: text(form, "unit"),
+      measured: amount(form, "measured"),
+      method: text(form, "method"),
+      measuredOn: text(form, "measuredOn"),
+      notes: "",
+    });
+    return tx(locale)("Approved. The registry can issue it now.");
+  });
+}
+
+export async function issueForSaleAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    await issueForSale(db, actor, text(form, "unit"));
+    return tx(locale)("Issued. Buyers can see it now.");
+  });
+}
+
+export async function buyUnitAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    await claimPurchase(db, actor, {
+      unitCode: text(form, "unit"),
+      amount: amount(form, "amount"),
+      currency: text(form, "currency") === "USD" ? "USD" : "BDT",
+      reference: text(form, "reference"),
+      country: text(form, "country"),
+    });
+    return tx(locale)("Sent. The landowner will confirm that the money arrived.");
+  });
+}
+
+export async function answerSaleAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    const received = text(form, "answer") === "yes";
+    await decideSale(db, actor, { saleId: text(form, "sale"), received });
+    return received
+      ? tx(locale)("Done. The unit is sold.")
+      : tx(locale)("Done. The unit is open for sale again.");
+  });
+}
+
+export async function resetDemoAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    await resetDemoData(db, actor, text(form, "phrase"));
+    return tx(locale)("Done. All workspaces are empty again. Accounts and roles are kept.");
   });
 }

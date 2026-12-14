@@ -292,10 +292,12 @@ export interface UnitJourney {
   readonly prototype: boolean;
   readonly priceBdt: number | null;
   readonly owner: string | null;
+  readonly ownerId: string | null;
   readonly steps: readonly JourneyStep[];
   readonly sale: {
     readonly id: string;
     readonly buyer: string;
+    readonly buyerId: string;
     readonly amount: number;
     readonly currency: Currency;
     readonly reference: string;
@@ -320,13 +322,14 @@ export async function journeys(q: Queryable): Promise<UnitJourney[]> {
     prototype: boolean;
     price: string | null;
     owner: string | null;
+    owner_id: string | null;
     created_at: unknown;
     proposer: string | null;
     verifier: string | null;
     issuer: string | null;
   }>(
     `SELECT c.id::text AS id, c.code, p.code AS plot_code, s.name AS site, c.state::text AS state,
-            c.quantity, c.unit, c.prototype, l.price_bdt::text AS price, o.name AS owner,
+            c.quantity, c.unit, c.prototype, l.price_bdt::text AS price, o.name AS owner, pr.owner_id::text AS owner_id,
             c.created_at, pu.name AS proposer, vu.name AS verifier, iu.name AS issuer
        FROM credit_unit c
        JOIN plot p ON p.id = c.plot_id JOIN site s ON s.id = p.site_id
@@ -345,6 +348,7 @@ export async function journeys(q: Queryable): Promise<UnitJourney[]> {
     id: string;
     unit_id: string;
     buyer: string;
+    buyer_id: string;
     amount: string;
     currency: Currency;
     reference: string;
@@ -353,7 +357,7 @@ export async function journeys(q: Queryable): Promise<UnitJourney[]> {
     created_at: unknown;
     decided_at: unknown;
   }>(
-    `SELECT s.id::text AS id, s.unit_id::text AS unit_id, b.name AS buyer, s.amount::text AS amount,
+    `SELECT s.id::text AS id, s.unit_id::text AS unit_id, b.name AS buyer, s.buyer_id::text AS buyer_id, s.amount::text AS amount,
             s.currency, s.reference, s.country, s.status, s.created_at, s.decided_at
        FROM sale s JOIN app_user b ON b.id = s.buyer_id ORDER BY s.id DESC`,
   );
@@ -388,6 +392,7 @@ export async function journeys(q: Queryable): Promise<UnitJourney[]> {
       prototype: u.prototype,
       priceBdt: u.price === null ? null : Number(u.price),
       owner: u.owner,
+      ownerId: u.owner_id,
       steps,
       sale:
         sale === null
@@ -395,6 +400,7 @@ export async function journeys(q: Queryable): Promise<UnitJourney[]> {
           : {
               id: sale.id,
               buyer: sale.buyer,
+              buyerId: sale.buyer_id,
               amount: Number(sale.amount),
               currency: sale.currency,
               reference: sale.reference,
