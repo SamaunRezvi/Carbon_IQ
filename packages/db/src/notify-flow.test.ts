@@ -94,20 +94,20 @@ describe("notices along a unit's way (real people, main ledger)", () => {
   });
 
   it("tells the auditors, then the registry and the owner, and keeps others out", async () => {
-    const project = await registerProject(db, who.landowner as Actor, {
+    const project = await registerProject(db, who.landowner!, {
       name: "Flow project",
       plotCodes: ["A1", "A2"],
     });
-    const unit = await proposeUnit(db, who.landowner as Actor, {
+    const unit = await proposeUnit(db, who.landowner!, {
       projectCode: project.code,
       plotCode: "A1",
     });
     expect(unit.ledger).toBe("main");
-    expect(await kinds(db, id.auditor as string)).toEqual(["unit.to_verify"]);
+    expect(await kinds(db, id.auditor!)).toEqual(["unit.to_verify"]);
     for (const other of ["landowner", "registry", "regulator", "buyer", "admin"])
-      expect(await kinds(db, id[other] as string)).toEqual([]);
+      expect(await kinds(db, id[other]!)).toEqual([]);
 
-    const check = await recordFieldCheck(db, who.auditor as Actor, {
+    const check = await recordFieldCheck(db, who.auditor!, {
       plotCode: "A1",
       value: 950,
       method: "Diameter tape",
@@ -115,22 +115,22 @@ describe("notices along a unit's way (real people, main ledger)", () => {
       notes: "",
       trees: [["Sonneratia apetala", 21, 12]],
     });
-    await verifyUnit(db, who.auditor as Actor, { unitCode: unit.code, fieldCheckId: check.id });
-    expect(await kinds(db, id.registry as string)).toEqual(["unit.verified"]);
-    expect(await kinds(db, id.landowner as string)).toEqual(["unit.verified"]);
-    expect(await kinds(db, id.auditor as string)).toEqual(["unit.to_verify"]);
-    expect(await kinds(db, id.regulator as string)).toEqual([]);
-    expect(await kinds(db, id.buyer as string)).toEqual([]);
+    await verifyUnit(db, who.auditor!, { unitCode: unit.code, fieldCheckId: check.id });
+    expect(await kinds(db, id.registry!)).toEqual(["unit.verified"]);
+    expect(await kinds(db, id.landowner!)).toEqual(["unit.verified"]);
+    expect(await kinds(db, id.auditor!)).toEqual(["unit.to_verify"]);
+    expect(await kinds(db, id.regulator!)).toEqual([]);
+    expect(await kinds(db, id.buyer!)).toEqual([]);
 
-    await rejectUnit(db, who.registry as Actor, {
+    await rejectUnit(db, who.registry!, {
       unitCode: unit.code,
       reason: "Boundary unclear",
     });
-    const owner = await notificationsOf(db, id.landowner as string);
+    const owner = await notificationsOf(db, id.landowner!);
     expect(owner.items[0]).toMatchObject({
       kind: "unit.rejected",
       params: { code: unit.code, reason: "Boundary unclear" },
     });
-    expect(await kinds(db, id.buyer as string)).toEqual([]);
+    expect(await kinds(db, id.buyer!)).toEqual([]);
   });
 });
