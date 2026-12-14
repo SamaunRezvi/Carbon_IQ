@@ -12,6 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { evidence } from "@/lib/assistant-evidence";
+import { tx } from "@/lib/messages/workspace";
+import { requestLocale } from "@/lib/server/locale";
 
 export const metadata: Metadata = { title: "Auditor assistant" };
 
@@ -37,6 +39,7 @@ interface Props {
 }
 
 export default async function AssistantPage({ searchParams }: Props) {
+  const tr = tx(await requestLocale());
   const { q } = await searchParams;
   const question = q?.trim().slice(0, 500) ?? "";
   const report = evaluate(QUESTIONS, evidence);
@@ -62,9 +65,9 @@ export default async function AssistantPage({ searchParams }: Props) {
               <Bot className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="font-semibold">Auditor assistant</h1>
+              <h1 className="font-semibold">{tr("Auditor assistant")}</h1>
               <p className="text-xs opacity-75">
-                Answers from the platform records, in English or Bangla
+                {tr("Answers from the platform records, in English or Bangla")}
               </p>
             </div>
           </div>
@@ -75,23 +78,23 @@ export default async function AssistantPage({ searchParams }: Props) {
 
         <aside className="space-y-6">
           <Card className="gap-3 p-5">
-            <h2 className="font-semibold">What it can answer</h2>
+            <h2 className="font-semibold">{tr("What it can answer")}</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               {COVERS.map((c) => (
                 <li key={c} className="flex gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  {c}
+                  {tr(c)}
                 </li>
               ))}
             </ul>
           </Card>
           <Card className="gap-3 p-5">
-            <h2 className="font-semibold">Ground rules</h2>
+            <h2 className="font-semibold">{tr("Ground rules")}</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               {RULES.map((c) => (
                 <li key={c} className="flex gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  {c}
+                  {tr(c)}
                 </li>
               ))}
             </ul>
@@ -99,30 +102,31 @@ export default async function AssistantPage({ searchParams }: Props) {
           <div className="flex gap-2 rounded-lg bg-secondary p-4 text-sm text-secondary-foreground">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
-              No language model is connected yet. Replies come from fixed rules and a small set of
-              written passages, so it understands only the questions its rules cover. The passages
-              are in English and have not yet been reviewed by a second person.
+              {tr(
+                "No language model is connected yet. Replies come from fixed rules and a small set of written passages, so it understands only the questions its rules cover. The passages are in English and have not yet been reviewed by a second person.",
+              )}
             </p>
           </div>
           <a href="#evaluation" className="block text-sm font-medium text-primary hover:underline">
-            See how it scores on {QUESTIONS.length} test questions
+            {tr("See how it scores on {length} test questions", { length: QUESTIONS.length })}
           </a>
         </aside>
       </div>
 
       <section id="evaluation" className="scroll-mt-20 space-y-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Evaluation</h2>
+          <h2 className="text-2xl font-bold tracking-tight">{tr("Evaluation")}</h2>
           <p className="mt-2 text-muted-foreground">
-            The assistant is scored on {QUESTIONS.length} fixed questions, run against the same data
-            as the rest of the site. Failures are listed. The set is meant to grow past this size,
-            and targets will be set after more questions are in.
+            {tr(
+              "The assistant is scored on {length} fixed questions, run against the same data as the rest of the site. Failures are listed. The set is meant to grow past this size, and targets will be set after more questions are in.",
+              { length: QUESTIONS.length },
+            )}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {tiles.map(([label, value]) => (
             <Card key={label} className="gap-1 p-4">
-              <p className="text-sm text-muted-foreground">{label}</p>
+              <p className="text-sm text-muted-foreground">{tr(label)}</p>
               <p className="text-2xl font-bold">{value}</p>
             </Card>
           ))}
@@ -131,15 +135,15 @@ export default async function AssistantPage({ searchParams }: Props) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Category</TableHead>
-                <TableHead className="text-right">Asked</TableHead>
-                <TableHead className="text-right">Correct</TableHead>
+                <TableHead>{tr("Category")}</TableHead>
+                <TableHead className="text-right">{tr("Asked")}</TableHead>
+                <TableHead className="text-right">{tr("Correct")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {report.byCategory.map((c) => (
                 <TableRow key={c.category}>
-                  <TableCell className="font-medium">{c.category}</TableCell>
+                  <TableCell className="font-medium">{tr(c.category)}</TableCell>
                   <TableCell className="text-right">{c.asked}</TableCell>
                   <TableCell className="text-right">{c.correct}</TableCell>
                 </TableRow>
@@ -149,12 +153,12 @@ export default async function AssistantPage({ searchParams }: Props) {
         </Card>
         {failures.length > 0 && (
           <Card className="gap-3 p-6">
-            <h3 className="font-semibold">Failed questions</h3>
+            <h3 className="font-semibold">{tr("Failed questions")}</h3>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Question</TableHead>
-                  <TableHead>What went wrong</TableHead>
+                  <TableHead>{tr("Question")}</TableHead>
+                  <TableHead>{tr("What went wrong")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -169,8 +173,9 @@ export default async function AssistantPage({ searchParams }: Props) {
           </Card>
         )}
         <p className="text-sm text-muted-foreground">
-          What this does not show: a score on questions nobody has written yet, or on a language
-          model, which is not connected. A second reviewer has not yet checked the expected answers.
+          {tr(
+            "What this does not show: a score on questions nobody has written yet, or on a language model, which is not connected. A second reviewer has not yet checked the expected answers.",
+          )}
         </p>
       </section>
     </div>

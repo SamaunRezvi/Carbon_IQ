@@ -1,8 +1,15 @@
 import type { Locale } from "@/lib/i18n";
+import { ANALYTICS_BN } from "./analytics-bn";
 import { PUBLIC_BN } from "./public-bn";
+import { TWIN_BN } from "./twin-bn";
 import { BN_WORDS } from "./workspace-bn";
 
-const WORDS: Readonly<Record<string, string>> = { ...PUBLIC_BN, ...BN_WORDS };
+const WORDS: Readonly<Record<string, string>> = {
+  ...PUBLIC_BN,
+  ...ANALYTICS_BN,
+  ...TWIN_BN,
+  ...BN_WORDS,
+};
 
 export function bangla(english: string): string | undefined {
   return WORDS[english];

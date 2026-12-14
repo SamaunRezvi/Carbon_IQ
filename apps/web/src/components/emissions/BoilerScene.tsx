@@ -9,6 +9,8 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { BoilerLabel, BoilerOnScreen, BoilerView } from "@/lib/emissions3d/boiler";
 import { fuelTonnes } from "@/lib/emissions3d/sizes";
+import { useTr } from "@/components/i18n/tr-provider";
+import type { Tr } from "@/lib/messages/workspace";
 
 type Status = "waiting" | "loading" | "ready" | "failed";
 
@@ -21,20 +23,20 @@ const STORE: Record<Fuel, string> = {
   coal: "Coal store",
 };
 
-function labelText(id: BoilerLabel, fuel: Fuel): string {
+function labelText(tr: Tr, id: BoilerLabel, fuel: Fuel): string {
   switch (id) {
     case "stack":
-      return "Stack (height drawn)";
+      return tr("Stack (height drawn)");
     case "plume":
-      return "Smoke: a picture, not a model";
+      return tr("Smoke: a picture, not a model");
     case "boiler":
-      return "Shell boiler (drawn)";
+      return tr("Shell boiler (drawn)");
     case "fuel":
-      return STORE[fuel];
+      return tr(STORE[fuel]);
     case "steam":
-      return "Steam to the factory";
+      return tr("Steam to the factory");
     case "factory":
-      return "Factory";
+      return tr("Factory");
   }
 }
 
@@ -56,6 +58,7 @@ export function BoilerScene({
   /** The boiler's simulated emission, t CO2e a year; 0 when the inputs do not run. */
   readonly tonnes: number;
 }) {
+  const tr = useTr();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<BoilerView | null>(null);
   const tags = useRef<Map<BoilerLabel, HTMLDivElement>>(new Map());
@@ -145,7 +148,7 @@ export function BoilerScene({
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="flex flex-wrap items-center gap-2">
           <strong className="text-base">
-            Boiler on {FUEL_LABEL[fuel].toLowerCase()}, drawn in 3D
+            {tr("Boiler on {v}, drawn in 3D", { v: FUEL_LABEL[fuel].toLowerCase() })}
           </strong>
           <BasisBadge basis="Drawn" />
         </div>
@@ -161,8 +164,7 @@ export function BoilerScene({
               labels ? "bg-primary text-primary-foreground" : "hover:bg-muted",
             )}
           >
-            <Tags className="h-4 w-4" />
-            Labels
+            <Tags className="h-4 w-4" /> {tr("Labels")}
           </button>
           <button
             type="button"
@@ -170,8 +172,7 @@ export function BoilerScene({
             onClick={() => view.current?.frame()}
             className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-muted disabled:opacity-50"
           >
-            <RotateCcw className="h-4 w-4" />
-            Reset view
+            <RotateCcw className="h-4 w-4" /> {tr("Reset view")}
           </button>
         </div>
       </div>
@@ -181,13 +182,18 @@ export function BoilerScene({
           ref={host}
           className="absolute inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:outline-none"
           role="img"
-          aria-label={`Drawn three-dimensional view of a factory boiler house burning ${FUEL_LABEL[fuel].toLowerCase()}. Drag to turn it, scroll or pinch to zoom.`}
+          aria-label={tr(
+            "Drawn three-dimensional view of a factory boiler house burning {v}. Drag to turn it, scroll or pinch to zoom.",
+            { v: FUEL_LABEL[fuel].toLowerCase() },
+          )}
         />
         {status !== "ready" && (
           <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-neutral-900">
             {status === "failed"
-              ? "The 3D view could not start in this browser. The figures below do not depend on it."
-              : "Building the boiler house"}
+              ? tr(
+                  "The 3D view could not start in this browser. The figures below do not depend on it.",
+                )
+              : tr("Building the boiler house")}
           </p>
         )}
         <div className={cn("contents", (!labels || status !== "ready") && "hidden")}>
@@ -203,7 +209,7 @@ export function BoilerScene({
             >
               <div className="-translate-x-1/2 -translate-y-full pb-1">
                 <div className="rounded-md border border-white/30 bg-black/55 px-2 py-1 text-xs whitespace-nowrap text-white backdrop-blur">
-                  {labelText(id, fuel)}
+                  {labelText(tr, id, fuel)}
                 </div>
                 <div className="mx-auto h-3 w-px bg-white/80" />
                 <div className="mx-auto -mt-px h-1.5 w-1.5 rounded-full bg-white" />
@@ -213,38 +219,42 @@ export function BoilerScene({
         </div>
         <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-2">
           <Badge variant="outline" className="border-white/40 bg-black/45 text-white backdrop-blur">
-            Drag to turn, scroll or pinch to zoom
+            {tr("Drag to turn, scroll or pinch to zoom")}
           </Badge>
         </div>
       </div>
 
       <div className="space-y-2 px-5 py-4 text-xs text-muted-foreground">
         <p>
-          No source at hand sizes a factory boiler in Bangladesh, so the boiler house, the boiler,
-          the stack, the fuel store, the factory and the countryside are drawn. The fuel store shows
-          the kind of fuel chosen, not how much is kept.
+          {tr(
+            "No source at hand sizes a factory boiler in Bangladesh, so the boiler house, the boiler, the stack, the fuel store, the factory and the countryside are drawn. The fuel store shows the kind of fuel chosen, not how much is kept.",
+          )}{" "}
           {fuelPerYear > 0 && (
             <>
               {" "}
-              The energy entered is about {whole(fuelPerYear)} t of {FUEL_LABEL[fuel].toLowerCase()}{" "}
-              a year, at the net calorific value of {ncv.value} GJ a tonne in the{" "}
+              {tr("The energy entered is about {fuelPerYear} t of {v}", {
+                fuelPerYear: whole(fuelPerYear),
+                v: FUEL_LABEL[fuel].toLowerCase(),
+              })}{" "}
+              {tr("a year, at the net calorific value of {value} GJ a tonne in the", {
+                value: ncv.value,
+              })}{" "}
               <a
                 href={energy.url}
                 target="_blank"
                 rel="noreferrer"
                 className="text-primary underline"
               >
-                2006 IPCC Guidelines
+                {tr("2006 IPCC Guidelines")}
               </a>{" "}
               ({ncv.where}).
             </>
           )}
         </p>
         <p>
-          The smoke is a picture, not a model. How much is drawn follows the boiler&apos;s simulated
-          emission above; its shade is drawn the same for every fuel, because no source at hand
-          gives one, so it does not show soot or particles. Carbon dioxide itself cannot be seen,
-          and where the smoke goes is not worked out.
+          {tr(
+            "The smoke is a picture, not a model. How much is drawn follows the boiler's simulated emission above; its shade is drawn the same for every fuel, because no source at hand gives one, so it does not show soot or particles. Carbon dioxide itself cannot be seen, and where the smoke goes is not worked out.",
+          )}
         </p>
       </div>
     </Card>

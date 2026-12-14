@@ -30,6 +30,7 @@ import { Card } from "@/components/ui/card";
 import { SITE_PHOTO } from "@/lib/places";
 import type { PlotCollection, PlotFeature, PlotProperties } from "@/lib/plots";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/components/i18n/tr-provider";
 
 const WORKER_URL = "/vendor/maplibre/maplibre-gl-worker.mjs";
 const STREET_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -99,6 +100,7 @@ const padding = () =>
     : { top: 140, right: 40, bottom: 40, left: 40 };
 
 export function AtlasMap({ plots, estimates, twins, initial }: Props) {
+  const tr = useTr();
   const frame = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibreMap | null>(null);
@@ -346,10 +348,10 @@ export function AtlasMap({ plots, estimates, twins, initial }: Props) {
 
   const plot = selected === null ? undefined : byId.get(selected)?.properties;
   const tools: readonly { label: string; icon: typeof Plus; run: () => void; on?: boolean }[] = [
-    { label: "Zoom in", icon: Plus, run: () => map.current?.zoomIn() },
-    { label: "Zoom out", icon: Minus, run: () => map.current?.zoomOut() },
+    { label: tr("Zoom in"), icon: Plus, run: () => map.current?.zoomIn() },
+    { label: tr("Zoom out"), icon: Minus, run: () => map.current?.zoomOut() },
     {
-      label: tilted ? "Flat view" : "Tilt to 3D",
+      label: tilted ? tr("Flat view") : tr("Tilt to 3D"),
       icon: Rotate3d,
       on: tilted,
       run: () => {
@@ -357,14 +359,14 @@ export function AtlasMap({ plots, estimates, twins, initial }: Props) {
       },
     },
     {
-      label: "Show all plots",
+      label: tr("Show all plots"),
       icon: Expand,
       run: () => {
         showSite(null);
       },
     },
     {
-      label: full ? "Leave full screen" : "Full screen",
+      label: full ? tr("Leave full screen") : tr("Full screen"),
       icon: full ? Minimize : Maximize,
       run: () => {
         if (document.fullscreenElement === null) void frame.current?.requestFullscreen();
@@ -385,7 +387,7 @@ export function AtlasMap({ plots, estimates, twins, initial }: Props) {
         ref={container}
         className="h-full w-full"
         role="region"
-        aria-label="Map of surveyed plots"
+        aria-label={tr("Map of surveyed plots")}
       />
 
       {/* Search and the side panel */}
@@ -393,19 +395,19 @@ export function AtlasMap({ plots, estimates, twins, initial }: Props) {
         <div className="pointer-events-auto relative">
           <label className="flex h-12 items-center gap-3 rounded-full border bg-background px-4 shadow-md">
             <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
-            <span className="sr-only">Search plots and sites</span>
+            <span className="sr-only">{tr("Search plots and sites")}</span>
             <input
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
               }}
-              placeholder="Search a plot ID or site"
+              placeholder={tr("Search a plot ID or site")}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
             {query !== "" && (
               <button
                 type="button"
-                aria-label="Clear search"
+                aria-label={tr("Clear search")}
                 onClick={() => {
                   setQuery("");
                 }}
@@ -471,7 +473,7 @@ export function AtlasMap({ plots, estimates, twins, initial }: Props) {
               setPanelOpen(true);
             }}
           >
-            Show plot list
+            {tr("Show plot list")}
           </Button>
         )}
       </div>
@@ -480,8 +482,8 @@ export function AtlasMap({ plots, estimates, twins, initial }: Props) {
       <div className="absolute top-3 right-3 flex flex-col gap-2 max-sm:top-20">
         <button
           type="button"
-          title="Reset to north"
-          aria-label="Reset to north"
+          title={tr("Reset to north")}
+          aria-label={tr("Reset to north")}
           onClick={() => map.current?.resetNorthPitch()}
           className="grid h-10 w-10 place-items-center rounded-full border bg-background shadow-md"
         >
@@ -526,13 +528,13 @@ export function AtlasMap({ plots, estimates, twins, initial }: Props) {
               ? "linear-gradient(180deg, #e8eee6, #cfd8cb)"
               : "url(https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/9/223/384)",
         }}
-        aria-label={base === "satellite" ? "Switch to street map" : "Switch to satellite"}
+        aria-label={base === "satellite" ? tr("Switch to street map") : tr("Switch to satellite")}
       >
         <Layers
           className={cn("mb-auto mt-2 h-5 w-5", base === "satellite" ? "text-foreground" : "")}
         />
         <span className={base === "satellite" ? "text-foreground" : "drop-shadow"}>
-          {base === "satellite" ? "Map" : "Satellite"}
+          {base === "satellite" ? tr("Map") : tr("Satellite")}
         </span>
       </button>
     </div>
@@ -552,12 +554,13 @@ function SiteList({
   readonly onPlot: (id: string) => void;
   readonly onClose: () => void;
 }) {
+  const tr = useTr();
   const list = site === null ? null : (sites.find(([n]) => n === site)?.[1] ?? []);
   return (
     <div className="p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         {list === null ? (
-          <h1 className="text-lg font-semibold">Surveyed plots</h1>
+          <h1 className="text-lg font-semibold">{tr("Surveyed plots")}</h1>
         ) : (
           <button
             type="button"
@@ -571,7 +574,7 @@ function SiteList({
         )}
         <button
           type="button"
-          aria-label="Hide the list"
+          aria-label={tr("Hide the list")}
           onClick={onClose}
           className="rounded-md p-1 text-muted-foreground hover:bg-muted"
         >
@@ -583,15 +586,15 @@ function SiteList({
           <span
             className="h-3 w-3 rounded-full border border-[#17261e]"
             style={{ background: STAND_COLOUR.plantation }}
-          />
-          Plantation
+          />{" "}
+          {tr("Plantation")}
         </li>
         <li className="flex items-center gap-1.5">
           <span
             className="h-3 w-3 rounded-full border border-[#17261e]"
             style={{ background: STAND_COLOUR.reference }}
-          />
-          Reference (Sundarbans)
+          />{" "}
+          {tr("Reference (Sundarbans)")}
         </li>
       </ul>
       {list === null ? (
@@ -629,7 +632,8 @@ function SiteList({
               >
                 <span className="font-mono">{f.properties.id}</span>
                 <span className="text-xs text-muted-foreground">
-                  {f.properties.position ?? "Position not recorded"}, {f.properties.trees} trees
+                  {f.properties.position ?? tr("Position not recorded")}
+                  {tr(", {trees} trees", { trees: f.properties.trees })}
                 </span>
               </button>
             </li>
@@ -637,8 +641,9 @@ function SiteList({
         </ul>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        Points are subplot locations from a published survey dataset (Uddin and Lovelock, Figshare,
-        2023, CC BY 4.0).
+        {tr(
+          "Points are subplot locations from a published survey dataset (Uddin and Lovelock, Figshare, 2023, CC BY 4.0).",
+        )}
       </p>
     </div>
   );
@@ -657,14 +662,20 @@ function PlotPanel({
   readonly hasTwin: boolean;
   readonly onBack: () => void;
 }) {
+  const tr = useTr();
   const photo = SITE_PHOTO[plot.site];
   const facts: readonly [string, string][] = [
-    ["Stand", plot.stand === "plantation" ? "Plantation" : "Reference (Sundarbans)"],
-    ["Tidal position", plot.position ?? "Not recorded"],
-    ["Stand age", plot.ageYears === null ? "Not recorded" : `${String(plot.ageYears)} years`],
-    ["Surveyed", plot.surveyedAt ?? "Not recorded"],
-    ["Trees measured", String(plot.trees)],
-    ["Structure index", whole(plot.structureIndex)],
+    [tr("Stand"), plot.stand === "plantation" ? tr("Plantation") : tr("Reference (Sundarbans)")],
+    [tr("Tidal position"), plot.position ?? tr("Not recorded")],
+    [
+      tr("Stand age"),
+      plot.ageYears === null
+        ? tr("Not recorded")
+        : tr("{ageYears} years", { ageYears: String(plot.ageYears) }),
+    ],
+    [tr("Surveyed"), plot.surveyedAt ?? tr("Not recorded")],
+    [tr("Trees measured"), String(plot.trees)],
+    [tr("Structure index"), whole(plot.structureIndex)],
   ];
   return (
     <div>
@@ -678,7 +689,7 @@ function PlotPanel({
             className="object-cover"
           />
           <figcaption className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-1 text-[11px] text-white">
-            Photo of the area, not this plot.{" "}
+            {tr("Photo of the area, not this plot.")}{" "}
             <a href={photo.page} target="_blank" rel="noreferrer" className="underline">
               {photo.author}, {photo.licence}
             </a>
@@ -695,7 +706,7 @@ function PlotPanel({
           </div>
           <button
             type="button"
-            aria-label="Back to the plot list"
+            aria-label={tr("Back to the plot list")}
             onClick={onBack}
             className="rounded-md p-1 text-muted-foreground hover:bg-muted"
           >
@@ -706,7 +717,7 @@ function PlotPanel({
           {hasTwin && (
             <Button asChild size="sm">
               <Link href={`/twin?plot=${plot.id}`}>
-                <Box /> Open 3D twin
+                <Box /> {tr("Open 3D twin")}
               </Link>
             </Button>
           )}
@@ -716,7 +727,7 @@ function PlotPanel({
               target="_blank"
               rel="noreferrer"
             >
-              Open in OpenStreetMap
+              {tr("Open in OpenStreetMap")}
             </a>
           </Button>
         </div>
@@ -728,7 +739,7 @@ function PlotPanel({
             </div>
           ))}
           <div className="col-span-2">
-            <dt className="text-xs text-muted-foreground">Location (from the survey)</dt>
+            <dt className="text-xs text-muted-foreground">{tr("Location (from the survey)")}</dt>
             <dd className="font-mono text-xs">
               {coordinates[1].toFixed(5)} N, {coordinates[0].toFixed(5)} E
             </dd>
@@ -736,17 +747,21 @@ function PlotPanel({
         </dl>
         {estimate === null ? (
           <p className="text-xs text-muted-foreground">
-            No estimate: stand age or tidal position was not recorded for this plot.
+            {tr("No estimate: stand age or tidal position was not recorded for this plot.")}
           </p>
         ) : (
           <div className="space-y-2 border-t pt-3">
-            <p className="text-xs text-muted-foreground">Lower bound</p>
+            <p className="text-xs text-muted-foreground">{tr("Lower bound")}</p>
             <p className="text-2xl font-bold">{whole(estimate.lower)}</p>
-            <Split estimate={estimate.point} lower={estimate.lower} label="Conservative share" />
+            <Split
+              estimate={estimate.point}
+              lower={estimate.lower}
+              label={tr("Conservative share")}
+            />
           </div>
         )}
         <p className="text-xs text-muted-foreground">
-          The structure index describes tree size. It is not a carbon amount.
+          {tr("The structure index describes tree size. It is not a carbon amount.")}
         </p>
       </div>
     </div>

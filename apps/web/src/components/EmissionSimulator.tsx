@@ -46,13 +46,15 @@ import { Chart, type Picked } from "./Chart";
 import { KilnScene } from "./emissions/KilnScene";
 import { BoilerScene } from "./emissions/BoilerScene";
 import { PaddyScene } from "./emissions/PaddyScene";
+import { useTr } from "@/components/i18n/tr-provider";
+import type { Tr } from "@/lib/messages/workspace";
 
 const SELECT = "h-9 w-full rounded-lg border bg-background px-2 text-sm";
 
-const options = <K extends string>(labels: Record<K, string>) =>
+const options = <K extends string>(labels: Record<K, string>, tr: Tr) =>
   (Object.entries(labels) as [K, string][]).map(([value, label]) => (
     <option key={value} value={value}>
-      {label}
+      {tr(label)}
     </option>
   ));
 
@@ -110,7 +112,9 @@ function run(f: Form): { result: Result } | { error: string } {
   try {
     return { result: simulate(scenarioOf(f)) };
   } catch (error) {
-    return { error: error instanceof RangeError ? error.message : "The inputs could not be used." };
+    return {
+      error: error instanceof RangeError ? error.message : "The inputs could not be used.",
+    };
   }
 }
 
@@ -124,12 +128,13 @@ const METHOD: Record<SourceResult["key"], string> = {
     "Carbon = hectares x above-ground growth x (1 + root to shoot ratio) x carbon fraction, plus soil carbon where the stand is planted. CO2 = carbon x 44/12. Gains only: harvest, die-back and storms are not taken away.",
 };
 
-function spreadText(f: Factor): string {
+function spreadText(f: Factor, tr: Tr): string {
   const s = f.spread;
   const n = (v: number): string => v.toLocaleString("en");
-  if (s.kind === "none") return "None published, held fixed";
-  if (s.kind === "ci95") return `${n(s.lower)} to ${n(s.upper)} (95% interval)`;
-  return `${n(s.lower)} to ${n(s.upper)} (across sources)`;
+  if (s.kind === "none") return tr("None published, held fixed");
+  if (s.kind === "ci95")
+    return tr("{lower} to {upper} (95% interval)", { lower: n(s.lower), upper: n(s.upper) });
+  return tr("{lower} to {upper} (across sources)", { lower: n(s.lower), upper: n(s.upper) });
 }
 
 function Field({
@@ -150,16 +155,19 @@ function Field({
 }
 
 function MethodCard({ source }: { readonly source: SourceResult }) {
+  const tr = useTr();
   const gases = (["CO2", "CH4", "N2O"] as const).filter((g) => source.gases[g] > 0);
   return (
     <Card id={`method-${source.key}`} className="scroll-mt-24 gap-4 p-6">
       <div className="flex flex-wrap items-center gap-2">
-        <strong className="text-base">{SOURCE_LABEL[source.key]}</strong>
+        <strong className="text-base">{tr(SOURCE_LABEL[source.key])}</strong>
         <BasisBadge basis="Simulated" />
       </div>
-      <p className="text-sm text-muted-foreground">{METHOD[source.key]}</p>
+      <p className="text-sm text-muted-foreground">{tr(METHOD[source.key])}</p>
       <p className="text-sm">
-        {tonnes(source.co2e.point)} t CO2e a year at the published values, 95% interval{" "}
+        {tr("{point} t CO2e a year at the published values, 95% interval", {
+          point: tonnes(source.co2e.point),
+        })}{" "}
         {between(source.co2e)}.{" "}
         {gases
           .map(
@@ -172,26 +180,26 @@ function MethodCard({ source }: { readonly source: SourceResult }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Factor</TableHead>
-            <TableHead className="text-right">Value</TableHead>
-            <TableHead>Range</TableHead>
-            <TableHead>Source</TableHead>
+            <TableHead>{tr("Factor")}</TableHead>
+            <TableHead className="text-right">{tr("Value")}</TableHead>
+            <TableHead>{tr("Range")}</TableHead>
+            <TableHead>{tr("Source")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {source.factors.map(({ key, factor }) => (
             <TableRow key={key}>
               <TableCell className="whitespace-normal">
-                {factor.label}
+                {tr(factor.label)}
                 <span className="block text-xs text-muted-foreground">
-                  {factor.isDefault ? "International default" : "Bangladesh figure"}
+                  {factor.isDefault ? tr("International default") : tr("Bangladesh figure")}
                 </span>
               </TableCell>
               <TableCell className="text-right whitespace-nowrap">
                 {factor.value.toLocaleString("en")}{" "}
                 <span className="block text-xs text-muted-foreground">{factor.unit}</span>
               </TableCell>
-              <TableCell className="whitespace-normal">{spreadText(factor)}</TableCell>
+              <TableCell className="whitespace-normal">{spreadText(factor, tr)}</TableCell>
               <TableCell className="whitespace-normal">
                 <a
                   href={SOURCES[factor.source].url}
@@ -212,6 +220,7 @@ function MethodCard({ source }: { readonly source: SourceResult }) {
 }
 
 export function EmissionSimulator() {
+  const tr = useTr();
   const [form, setForm] = useState<Form>(START);
   const set = <K extends keyof Form>(key: K, value: Form[K]): void => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -242,26 +251,32 @@ export function EmissionSimulator() {
     <div className="space-y-8">
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">Inputs</h2>
+          <h2 className="text-xl font-semibold">{tr("Inputs")}</h2>
           <Button
             variant="outline"
             onClick={() => {
               setForm(START);
             }}
           >
-            Back to the starting inputs
+            {tr("Back to the starting inputs")}
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          The starting inputs describe no real kiln, farm, factory or forest. Two come from sources:
-          bricks fired by a typical zig-zag kiln in a year ({KILN_BRICKS_WHERE}) and the default
-          South Asian rice season of {RICE_DAYS.value} days ({RICE_DAYS.lower} to {RICE_DAYS.upper},
-          2019 Refinement, {RICE_DAYS.where.split(",")[0]}).
+          {tr(
+            "The starting inputs describe no real kiln, farm, factory or forest. Two come from sources: bricks fired by a typical zig-zag kiln in a year ({KILN_BRICKS_WH}) and the default South Asian rice season of {value} days ({lower} to {upper}, 2019 Refinement, {v}).",
+            {
+              KILN_BRICKS_WH: KILN_BRICKS_WHERE,
+              value: RICE_DAYS.value,
+              lower: RICE_DAYS.lower,
+              upper: RICE_DAYS.upper,
+              v: RICE_DAYS.where.split(",")[0] ?? "",
+            },
+          )}
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <Card className="gap-4 p-5">
-            <strong className="text-base">Brick kiln</strong>
-            <Field id="kiln" label="Kiln">
+            <strong className="text-base">{tr("Brick kiln")}</strong>
+            <Field id="kiln" label={tr("Kiln")}>
               <select
                 id="kiln"
                 className={SELECT}
@@ -270,10 +285,10 @@ export function EmissionSimulator() {
                   set("kiln", e.target.value as Kiln);
                 }}
               >
-                {options(KILN_LABEL)}
+                {options(KILN_LABEL, tr)}
               </select>
             </Field>
-            <Field id="bricks" label="Bricks fired in a year">
+            <Field id="bricks" label={tr("Bricks fired in a year")}>
               <Input
                 id="bricks"
                 type="number"
@@ -286,8 +301,8 @@ export function EmissionSimulator() {
               />
             </Field>
             <p className="text-xs text-muted-foreground">
-              A typical {KILN_LABEL[form.kiln].toLowerCase()} fires{" "}
-              {KILN_BRICKS[form.kiln].toLocaleString("en")} bricks a year.{" "}
+              {tr("A typical {v} fires", { v: KILN_LABEL[form.kiln].toLowerCase() })}{" "}
+              {tr("{v} bricks a year.", { v: KILN_BRICKS[form.kiln].toLocaleString("en") })}{" "}
               <button
                 type="button"
                 className="text-primary underline"
@@ -295,16 +310,16 @@ export function EmissionSimulator() {
                   set("bricks", String(KILN_BRICKS[form.kiln]));
                 }}
               >
-                Use that
-              </button>
-              . Keep the number to compare kilns on the same output.
+                {tr("Use that")}
+              </button>{" "}
+              {tr(". Keep the number to compare kilns on the same output.")}
             </p>
           </Card>
 
           <Card className="gap-4 p-5">
-            <strong className="text-base">Rice paddy</strong>
+            <strong className="text-base">{tr("Rice paddy")}</strong>
             <div className="grid grid-cols-2 gap-3">
-              <Field id="hectares" label="Hectares">
+              <Field id="hectares" label={tr("Hectares")}>
                 <Input
                   id="hectares"
                   type="number"
@@ -316,7 +331,7 @@ export function EmissionSimulator() {
                   }}
                 />
               </Field>
-              <Field id="days" label="Days in the field">
+              <Field id="days" label={tr("Days in the field")}>
                 <Input
                   id="days"
                   type="number"
@@ -329,7 +344,7 @@ export function EmissionSimulator() {
                 />
               </Field>
             </div>
-            <Field id="water" label="Water while the crop grows">
+            <Field id="water" label={tr("Water while the crop grows")}>
               <select
                 id="water"
                 className={SELECT}
@@ -338,10 +353,10 @@ export function EmissionSimulator() {
                   set("water", e.target.value as WaterRegime);
                 }}
               >
-                {options(WATER_LABEL)}
+                {options(WATER_LABEL, tr)}
               </select>
             </Field>
-            <Field id="pre" label="Water before planting">
+            <Field id="pre" label={tr("Water before planting")}>
               <select
                 id="pre"
                 className={SELECT}
@@ -350,11 +365,11 @@ export function EmissionSimulator() {
                   set("preSeason", e.target.value as PreSeason);
                 }}
               >
-                {options(PRE_SEASON_LABEL)}
+                {options(PRE_SEASON_LABEL, tr)}
               </select>
             </Field>
             <div className="grid grid-cols-[2fr_1fr] gap-3">
-              <Field id="amendment" label="Organic matter added">
+              <Field id="amendment" label={tr("Organic matter added")}>
                 <select
                   id="amendment"
                   className={SELECT}
@@ -363,11 +378,11 @@ export function EmissionSimulator() {
                     set("amendment", e.target.value as Amendment | "none");
                   }}
                 >
-                  <option value="none">None</option>
-                  {options(AMENDMENT_LABEL)}
+                  <option value="none">{tr("None")}</option>
+                  {options(AMENDMENT_LABEL, tr)}
                 </select>
               </Field>
-              <Field id="amount" label="Tonnes per hectare">
+              <Field id="amount" label={tr("Tonnes per hectare")}>
                 <Input
                   id="amount"
                   type="number"
@@ -384,8 +399,8 @@ export function EmissionSimulator() {
           </Card>
 
           <Card className="gap-4 p-5">
-            <strong className="text-base">Factory boiler</strong>
-            <Field id="fuel" label="Fuel">
+            <strong className="text-base">{tr("Factory boiler")}</strong>
+            <Field id="fuel" label={tr("Fuel")}>
               <select
                 id="fuel"
                 className={SELECT}
@@ -394,10 +409,10 @@ export function EmissionSimulator() {
                   set("fuel", e.target.value as Fuel);
                 }}
               >
-                {options(FUEL_LABEL)}
+                {options(FUEL_LABEL, tr)}
               </select>
             </Field>
-            <Field id="gj" label="Fuel energy burned in a year (GJ, net calorific value)">
+            <Field id="gj" label={tr("Fuel energy burned in a year (GJ, net calorific value)")}>
               <Input
                 id="gj"
                 type="number"
@@ -412,9 +427,9 @@ export function EmissionSimulator() {
           </Card>
 
           <Card className="gap-4 p-5">
-            <strong className="text-base">Mangrove sink</strong>
+            <strong className="text-base">{tr("Mangrove sink")}</strong>
             <div className="grid grid-cols-2 gap-3">
-              <Field id="mha" label="Hectares">
+              <Field id="mha" label={tr("Hectares")}>
                 <Input
                   id="mha"
                   type="number"
@@ -426,7 +441,7 @@ export function EmissionSimulator() {
                   }}
                 />
               </Field>
-              <Field id="domain" label="Climate">
+              <Field id="domain" label={tr("Climate")}>
                 <select
                   id="domain"
                   className={SELECT}
@@ -435,7 +450,7 @@ export function EmissionSimulator() {
                     set("domain", e.target.value as Domain);
                   }}
                 >
-                  {options(DOMAIN_LABEL)}
+                  {options(DOMAIN_LABEL, tr)}
                 </select>
               </Field>
             </div>
@@ -447,19 +462,20 @@ export function EmissionSimulator() {
                 onChange={(e) => {
                   set("planted", e.target.checked);
                 }}
-              />
-              Planted or regrowing, so the soil is still gaining carbon
+              />{" "}
+              {tr("Planted or regrowing, so the soil is still gaining carbon")}
             </label>
             <p className="text-xs text-muted-foreground">
-              The platform&apos;s own plots cannot feed this yet: their estimates are a tree-size
-              index, and turning them into carbon waits for cited allometric equations.
+              {tr(
+                "The platform's own plots cannot feed this yet: their estimates are a tree-size index, and turning them into carbon waits for cited allometric equations.",
+              )}
             </p>
           </Card>
         </div>
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Brick Kiln in 3D</h2>
+        <h2 className="text-xl font-semibold">{tr("Brick Kiln in 3D")}</h2>
         <KilnScene
           kiln={form.kiln}
           bricks={Number.isFinite(bricks) && bricks > 0 ? bricks : 0}
@@ -468,7 +484,7 @@ export function EmissionSimulator() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Rice Paddy in 3D</h2>
+        <h2 className="text-xl font-semibold">{tr("Rice Paddy in 3D")}</h2>
         <PaddyScene
           hectares={positive(form.hectares)}
           days={positive(form.days)}
@@ -480,7 +496,7 @@ export function EmissionSimulator() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">Factory Boiler in 3D</h2>
+        <h2 className="text-xl font-semibold">{tr("Factory Boiler in 3D")}</h2>
         <BoilerScene
           fuel={form.fuel}
           gigajoules={positive(form.gigajoules)}
@@ -489,47 +505,55 @@ export function EmissionSimulator() {
       </section>
 
       {"error" in outcome ? (
-        <Card className="p-6 text-sm text-destructive">{outcome.error}</Card>
+        <Card className="p-6 text-sm text-destructive">{tr(outcome.error)}</Card>
       ) : (
         result !== null &&
         chart !== null && (
           <>
             <section className="space-y-3">
-              <h2 className="text-xl font-semibold">Result</h2>
+              <h2 className="text-xl font-semibold">{tr("Result")}</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <StatsCard
-                  label="Emitted (t CO2e a year)"
+                  label={tr("Emitted (t CO2e a year)")}
                   value={tonnes(result.emissions.point)}
                   icon={Factory}
                 />
                 <StatsCard
-                  label="Removed (t CO2e a year)"
+                  label={tr("Removed (t CO2e a year)")}
                   value={tonnes(result.removals.point)}
                   icon={Leaf}
                 />
                 <StatsCard
-                  label="Net (t CO2e a year)"
+                  label={tr("Net (t CO2e a year)")}
                   value={tonnes(result.net.point)}
                   icon={Scale}
                 />
               </div>
               <p className="text-sm text-muted-foreground">
-                95% intervals: emitted {between(result.emissions)}, removed{" "}
-                {between(result.removals)}, net {between(result.net)}. A negative net means the
-                mangrove takes up more than the three sources give off.
+                {tr("95% intervals: emitted {emissions}, removed", {
+                  emissions: between(result.emissions),
+                })}{" "}
+                {tr(
+                  "{removals}, net {net}. A negative net means the mangrove takes up more than the three sources give off.",
+                  { removals: between(result.removals), net: between(result.net) },
+                )}
               </p>
               {change !== null && Math.abs(change) > 1e-9 && (
                 <p className="text-sm">
-                  <Sprout className="mr-1 inline h-4 w-4 text-primary" />
-                  Against the starting inputs the net {change < 0 ? "falls" : "rises"} by{" "}
-                  {tonnes(Math.abs(change))} t CO2e a year at the published values. This change
-                  cannot be verified by the platform: it measures mangrove plots, not kilns, fields
-                  or boilers.
+                  <Sprout className="mr-1 inline h-4 w-4 text-primary" />{" "}
+                  {tr("Against the starting inputs the net")} {change < 0 ? "falls" : "rises"}{" "}
+                  {tr("by")}{" "}
+                  {tr(
+                    "{change} t CO2e a year at the published values. This change cannot be verified by the platform: it measures mangrove plots, not kilns, fields or boilers.",
+                    { change: tonnes(Math.abs(change)) },
+                  )}
                 </p>
               )}
               <Chart
-                title="Emissions by source against the mangrove removal"
-                description="Diamond: the figure at the published factor values. Box: the 95% interval from sampling every factor. Removal is drawn left of zero."
+                title={tr("Emissions by source against the mangrove removal")}
+                description={tr(
+                  "Diamond: the figure at the published factor values. Box: the 95% interval from sampling every factor. Removal is drawn left of zero.",
+                )}
                 source={`Simulation of ${DRAWS.toLocaleString("en")} draws (seed ${String(SEED)}) over the cited factors below. Simulated figures, not measurements`}
                 option={chart.option}
                 table={chart.table}
@@ -540,7 +564,7 @@ export function EmissionSimulator() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-xl font-semibold">Method, Factors and Sources</h2>
+              <h2 className="text-xl font-semibold">{tr("Method, Factors and Sources")}</h2>
               <div className="grid gap-4">
                 {result.sources.map((s) => (
                   <MethodCard key={s.key} source={s} />

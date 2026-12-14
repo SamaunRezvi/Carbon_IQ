@@ -23,6 +23,8 @@ import { hasSiteMap } from "@/lib/twin/site-map";
 import { cn } from "@/lib/utils";
 import { settingOf } from "./setting";
 import { TwinWorkspace, type Source } from "./TwinWorkspace";
+import { useTr } from "@/components/i18n/tr-provider";
+import type { Tr } from "@/lib/messages/workspace";
 
 export interface Starter {
   readonly id: string;
@@ -116,10 +118,13 @@ const plantOf = (r: Row): Plant => ({
   sapling: r.sapling,
 });
 
-const ageProblemOf = (text: string): string | null => {
+const ageProblemOf = (text: string, tr: Tr): string | null => {
   const age = Number(text);
   return text.trim() === "" || !Number.isInteger(age) || age < LIMITS.age[0] || age > LIMITS.age[1]
-    ? `Stand age must be a whole number from ${String(LIMITS.age[0])} to ${String(LIMITS.age[1])} years`
+    ? tr("Stand age must be a whole number from {v} to {v2} years", {
+        v: String(LIMITS.age[0]),
+        v2: String(LIMITS.age[1]),
+      })
     : null;
 };
 
@@ -157,6 +162,7 @@ export function PlotBuilder({
   species,
   source,
 }: Props) {
+  const tr = useTr();
   const firstSite = sites.includes("Hatiya") ? "Hatiya" : (sites[0] ?? "");
   const startFrom = (site: string, position: Position): Row[] => {
     const s = starters[`${site}|${position}`];
@@ -214,7 +220,7 @@ export function PlotBuilder({
   }, [draft, loaded]);
 
   const age = Number(draft.age);
-  const ageProblem = ageProblemOf(draft.age);
+  const ageProblem = ageProblemOf(draft.age, tr);
   const plants = draft.rows.map(plantOf);
   const problems = draft.rows.map((r) => plantProblem(plantOf(r)));
   const firstProblem = problems.findIndex((p) => p !== null);
@@ -290,7 +296,7 @@ export function PlotBuilder({
     if (built === null) return;
     const nextPlants = next.rows.map(plantOf);
     const ok =
-      ageProblemOf(next.age) === null &&
+      ageProblemOf(next.age, tr) === null &&
       nextPlants.every((p) => plantProblem(p) === null) &&
       nextPlants.some((p) => !p.sapling);
     if (!ok) return;
@@ -346,10 +352,10 @@ export function PlotBuilder({
       <section id="builder" className="grid scroll-mt-24 gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <Card className="gap-6 p-5 sm:p-6">
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">The stand</h2>
+            <h2 className="text-lg font-semibold">{tr("The stand")}</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="space-y-1.5 text-sm">
-                <span className="text-muted-foreground">Site</span>
+                <span className="text-muted-foreground">{tr("Site")}</span>
                 <select
                   value={draft.site}
                   onChange={(e) => {
@@ -366,7 +372,7 @@ export function PlotBuilder({
               </label>
               <div className="space-y-1.5 text-sm">
                 <span id="position-label" className="text-muted-foreground">
-                  Tidal position
+                  {tr("Tidal position")}
                 </span>
                 <div
                   role="radiogroup"
@@ -395,7 +401,7 @@ export function PlotBuilder({
                 </div>
               </div>
               <label className="space-y-1.5 text-sm">
-                <span className="text-muted-foreground">Stand age (years)</span>
+                <span className="text-muted-foreground">{tr("Stand age (years)")}</span>
                 <input
                   type="number"
                   inputMode="numeric"
@@ -412,7 +418,16 @@ export function PlotBuilder({
             </div>
             <p className="text-xs text-muted-foreground">
               {hasSiteMap(draft.site) && starter !== undefined && starter.location !== null
-                ? `${draft.position}: shown on the maps of ${draft.site} near surveyed plot ${starter.id}, ${STANDS[draft.position]}, with the ground at the level of a ${draft.position.toLowerCase()} plot.`
+                ? tr(
+                    "{position}: shown on the maps of {site} near surveyed plot {id}, {v}, with the ground at the level of a {v2} plot.",
+                    {
+                      position: draft.position,
+                      site: draft.site,
+                      id: starter.id,
+                      v: STANDS[draft.position],
+                      v2: draft.position.toLowerCase(),
+                    },
+                  )
                 : settingOf(draft.position)}
             </p>
             {ageProblem !== null && <p className="text-sm text-destructive">{ageProblem}</p>}
@@ -421,9 +436,10 @@ export function PlotBuilder({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">
-                The plants{" "}
+                {tr("The plants")}{" "}
                 <span className="text-sm font-normal text-muted-foreground">
-                  {treeCount} trees, {draft.rows.length - treeCount} saplings
+                  {tr("{treeCount} trees,", { treeCount })} {draft.rows.length - treeCount}{" "}
+                  {tr("saplings")}
                 </span>
               </h2>
               <div className="flex flex-wrap gap-2">
@@ -434,7 +450,7 @@ export function PlotBuilder({
                     add(false);
                   }}
                 >
-                  <Plus /> Add a tree
+                  <Plus /> {tr("Add a tree")}
                 </Button>
                 <Button
                   variant="outline"
@@ -443,7 +459,7 @@ export function PlotBuilder({
                     add(true);
                   }}
                 >
-                  <SeedlingIcon className="size-4" /> Add a sapling
+                  <SeedlingIcon className="size-4" /> {tr("Add a sapling")}
                 </Button>
               </div>
             </div>
@@ -459,7 +475,7 @@ export function PlotBuilder({
                     });
                   }}
                 >
-                  <Copy /> Start from surveyed plot {starter.id}
+                  <Copy /> {tr("Start from surveyed plot {id}", { id: starter.id })}
                 </Button>
               )}
               {draft.rows.length > 0 && (
@@ -470,26 +486,28 @@ export function PlotBuilder({
                     set({ rows: [] });
                   }}
                 >
-                  <Trash2 /> Clear all plants
+                  <Trash2 /> {tr("Clear all plants")}
                 </Button>
               )}
             </div>
 
             {draft.rows.length === 0 ? (
               <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-                Add trees one by one, or start from a surveyed plot at this site and change it.
+                {tr(
+                  "Add trees one by one, or start from a surveyed plot at this site and change it.",
+                )}
               </p>
             ) : (
               <div className="max-h-[32rem] overflow-auto rounded-lg border">
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-muted/80 text-left text-xs text-muted-foreground backdrop-blur">
                     <tr>
-                      <th className="px-2 py-2 font-medium">Tag</th>
-                      <th className="px-2 py-2 font-medium">Species</th>
-                      <th className="px-2 py-2 text-right font-medium">Diameter (cm)</th>
-                      <th className="px-2 py-2 text-right font-medium">Height (m)</th>
+                      <th className="px-2 py-2 font-medium">{tr("Tag")}</th>
+                      <th className="px-2 py-2 font-medium">{tr("Species")}</th>
+                      <th className="px-2 py-2 text-right font-medium">{tr("Diameter (cm)")}</th>
+                      <th className="px-2 py-2 text-right font-medium">{tr("Height (m)")}</th>
                       <th className="px-2 py-2">
-                        <span className="sr-only">Remove</span>
+                        <span className="sr-only">{tr("Remove")}</span>
                       </th>
                     </tr>
                   </thead>
@@ -514,7 +532,7 @@ export function PlotBuilder({
                           </td>
                           <td className="px-2 py-1.5">
                             <select
-                              aria-label={`Species of ${tag}`}
+                              aria-label={tr("Species of {tag}", { tag })}
                               value={r.species}
                               onChange={(e) => {
                                 setRow(r.key, { species: e.target.value });
@@ -540,7 +558,7 @@ export function PlotBuilder({
                               type="number"
                               inputMode="decimal"
                               step="0.1"
-                              aria-label={`Diameter of ${tag} in cm`}
+                              aria-label={tr("Diameter of {tag} in cm", { tag })}
                               value={r.dbh}
                               onChange={(e) => {
                                 setRow(r.key, { dbh: e.target.value });
@@ -553,7 +571,7 @@ export function PlotBuilder({
                               type="number"
                               inputMode="decimal"
                               step="0.1"
-                              aria-label={`Height of ${tag} in m`}
+                              aria-label={tr("Height of {tag} in m", { tag })}
                               value={r.height}
                               onChange={(e) => {
                                 setRow(r.key, { height: e.target.value });
@@ -564,7 +582,7 @@ export function PlotBuilder({
                           <td className="px-1 py-1.5">
                             <button
                               type="button"
-                              aria-label={`Remove ${tag}`}
+                              aria-label={tr("Remove {tag}", { tag })}
                               onClick={() => {
                                 set({ rows: draft.rows.filter((x) => x.key !== r.key) });
                               }}
@@ -581,8 +599,13 @@ export function PlotBuilder({
               </div>
             )}
             <p className="text-xs text-muted-foreground">
-              Diameter is measured across the stem at {BREAST_HEIGHT} m above the ground. Up to{" "}
-              {LIMITS.plants} plants. Your plot is saved in this browser only.
+              {tr(
+                "Diameter is measured across the stem at {BREAST_HEIGHT} m above the ground. Up to",
+                { BREAST_HEIGHT },
+              )}{" "}
+              {tr("{plants} plants. Your plot is saved in this browser only.", {
+                plants: LIMITS.plants,
+              })}
             </p>
           </div>
         </Card>
@@ -591,7 +614,9 @@ export function PlotBuilder({
           <Card className="gap-5 p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-muted-foreground">Structure index of your trees</p>
+                <p className="text-xs text-muted-foreground">
+                  {tr("Structure index of your trees")}
+                </p>
                 <p className="text-3xl font-bold">{whole(index)}</p>
               </div>
               <BasisBadge basis="Entered" />
@@ -600,14 +625,16 @@ export function PlotBuilder({
             {figure === null ? (
               <p className="border-t pt-4 text-sm text-muted-foreground">
                 {ageProblem === null
-                  ? "No surveyed stand at this site has an estimate, so there is no indicative figure."
-                  : "Enter a stand age to get an indicative figure."}
+                  ? tr(
+                      "No surveyed stand at this site has an estimate, so there is no indicative figure.",
+                    )
+                  : tr("Enter a stand age to get an indicative figure.")}
               </p>
             ) : (
               <div className="space-y-3 border-t pt-4">
                 <div className="flex items-end justify-between gap-3">
                   <div>
-                    <p className="text-xs text-muted-foreground">Indicative lower bound</p>
+                    <p className="text-xs text-muted-foreground">{tr("Indicative lower bound")}</p>
                     <p className="text-2xl font-bold">{whole(figure.lower)}</p>
                   </div>
                   <BasisBadge basis="Indicative" />
@@ -615,37 +642,44 @@ export function PlotBuilder({
                 <Split
                   estimate={figure.point}
                   lower={figure.lower}
-                  label="Indicative share"
+                  label={tr("Indicative share")}
                   keptAs="lower bound"
                 />
                 <ul className="space-y-1.5 text-xs text-muted-foreground">
                   <li>
-                    Indicative estimate {whole(figure.point)}, read off {String(figure.stands)}{" "}
-                    surveyed stands at {draft.site}
+                    {tr("Indicative estimate {point}, read off {stands}", {
+                      point: whole(figure.point),
+                      stands: String(figure.stands),
+                    })}{" "}
+                    {tr("surveyed stands at {site}", { site: draft.site })}{" "}
                     {figure.anyPosition
-                      ? " (any tidal position)"
+                      ? tr(" (any tidal position)")
                       : `, ${draft.position.toLowerCase()}`}
                     {figure.from[0] === figure.from[1]
                       ? ` aged ${String(figure.from[0])} years.`
-                      : `, between ages ${String(figure.from[0])} and ${String(figure.from[1])}.`}
+                      : tr(", between ages {v} and {v2}.", {
+                          v: String(figure.from[0]),
+                          v2: String(figure.from[1]),
+                        })}
                   </li>
                   {figure.outside && (
                     <li>
-                      Your stand age is outside the surveyed ages here, so the nearest one is used
-                      rather than guessing beyond the data.
+                      {tr(
+                        "Your stand age is outside the surveyed ages here, so the nearest one is used rather than guessing beyond the data.",
+                      )}
                     </li>
                   )}
                   {figure.anyPosition && (
-                    <li>No surveyed stand at this site has this tidal position.</li>
+                    <li>{tr("No surveyed stand at this site has this tidal position.")}</li>
                   )}
                   {share !== null && treeCount > 0 && (
                     <li>
-                      Your trees add up to{" "}
-                      <b className="text-foreground">{(share * 100).toFixed(0)}%</b> of the
-                      indicative estimate
+                      {tr("Your trees add up to")}{" "}
+                      <b className="text-foreground">{(share * 100).toFixed(0)}%</b>{" "}
+                      {tr("of the indicative estimate")}{" "}
                       {index >= figure.lower
-                        ? ", at or above the indicative lower bound."
-                        : ", below the indicative lower bound."}
+                        ? tr(", at or above the indicative lower bound.")
+                        : tr(", below the indicative lower bound.")}
                     </li>
                   )}
                 </ul>
@@ -653,24 +687,24 @@ export function PlotBuilder({
             )}
 
             <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
-              All figures are in structure index units, not tonnes of carbon or CO2. Turning tree
-              sizes into tonnes needs wood density and an agreed equation for each species, which
-              this version does not apply. Nothing made here is creditable.
+              {tr(
+                "All figures are in structure index units, not tonnes of carbon or CO2. Turning tree sizes into tonnes needs wood density and an agreed equation for each species, which this version does not apply. Nothing made here is creditable.",
+              )}
             </p>
 
             <Button size="lg" disabled={!ready} onClick={build}>
-              <Box /> {built === null ? "Build the 3D twin" : "Rebuild the 3D twin"}
+              <Box /> {built === null ? tr("Build the 3D twin") : tr("Rebuild the 3D twin")}
             </Button>
             {ready && stale && (
               <p className="-mt-3 text-xs text-amber-700">
-                You changed the plot. Rebuild to see the changes in 3D.
+                {tr("You changed the plot. Rebuild to see the changes in 3D.")}
               </p>
             )}
             {!ready && (
               <p className="-mt-3 text-xs text-muted-foreground">
                 {treeCount === 0
-                  ? "Add at least one tree to build the twin."
-                  : "Fix the marked entries to build the twin."}
+                  ? tr("Add at least one tree to build the twin.")
+                  : tr("Fix the marked entries to build the twin.")}
               </p>
             )}
           </Card>
@@ -680,7 +714,7 @@ export function PlotBuilder({
       <div ref={twinRef} className="scroll-mt-24">
         {built !== null && twin !== null && (
           <div className="mt-10 space-y-4">
-            <h2 className="text-2xl font-bold tracking-tight">Your plot in 3D</h2>
+            <h2 className="text-2xl font-bold tracking-tight">{tr("Your plot in 3D")}</h2>
             <TwinWorkspace
               key={built.version}
               userMade

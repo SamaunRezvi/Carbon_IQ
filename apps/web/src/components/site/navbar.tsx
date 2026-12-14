@@ -6,6 +6,9 @@ import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Suspense } from "react";
+import { useTr } from "@/components/i18n/tr-provider";
+import { LanguageButton } from "./language-button";
 import { Logo } from "./logo";
 
 const NAV_LINKS = [
@@ -14,11 +17,6 @@ const NAV_LINKS = [
   { href: "/map", label: "Map" },
   { href: "/assistant", label: "Assistant" },
 ] as const;
-
-const WORDS = {
-  en: { signIn: "Sign in", signUp: "Sign up", account: "My account" },
-  bn: { signIn: "সাইন ইন", signUp: "অ্যাকাউন্ট খুলুন", account: "আমার অ্যাকাউন্ট" },
-} as const;
 
 interface Me {
   readonly name: string | null;
@@ -47,7 +45,12 @@ export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const me = useMe();
-  const words = WORDS[me.locale];
+  const tr = useTr();
+  const words = {
+    signIn: tr("Sign in"),
+    signUp: tr("Sign up"),
+    account: tr("My account"),
+  };
   const signedIn = me.name !== null;
 
   return (
@@ -64,30 +67,27 @@ export function Navbar() {
                 pathname === link.href ? "text-primary" : "text-muted-foreground"
               }`}
             >
-              {link.label}
+              {tr(link.label)}
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <Suspense fallback={null}>
+            <LanguageButton />
+          </Suspense>
           <div className="hidden items-center gap-3 md:flex">
             {signedIn ? (
               <Button asChild>
-                <Link href="/account" lang={me.locale}>
-                  {words.account}
-                </Link>
+                <Link href="/account">{words.account}</Link>
               </Button>
             ) : (
               <>
                 <Button variant="ghost" asChild>
-                  <Link href="/sign-in" lang={me.locale}>
-                    {words.signIn}
-                  </Link>
+                  <Link href="/sign-in">{words.signIn}</Link>
                 </Button>
                 <Button asChild>
-                  <Link href="/sign-up" lang={me.locale}>
-                    {words.signUp}
-                  </Link>
+                  <Link href="/sign-up">{words.signUp}</Link>
                 </Button>
               </>
             )}
@@ -95,7 +95,7 @@ export function Navbar() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild className="md:hidden">
-              <Button variant="ghost" size="icon" aria-label="Open navigation">
+              <Button variant="ghost" size="icon" aria-label={tr("Open navigation")}>
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -106,7 +106,7 @@ export function Navbar() {
                 if ((event.target as HTMLElement).closest("a")) setOpen(false);
               }}
             >
-              <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+              <SheetTitle className="sr-only">{tr("Navigation menu")}</SheetTitle>
               <div className="mt-8 flex flex-col gap-6 px-4">
                 <nav className="flex flex-col gap-4">
                   {NAV_LINKS.map((link) => (
@@ -117,28 +117,22 @@ export function Navbar() {
                         pathname === link.href ? "text-primary" : "text-foreground"
                       }`}
                     >
-                      {link.label}
+                      {tr(link.label)}
                     </Link>
                   ))}
                 </nav>
                 <div className="flex flex-col gap-3 border-t pt-6">
                   {signedIn ? (
                     <Button asChild>
-                      <Link href="/account" lang={me.locale}>
-                        {words.account}
-                      </Link>
+                      <Link href="/account">{words.account}</Link>
                     </Button>
                   ) : (
                     <>
                       <Button variant="outline" asChild>
-                        <Link href="/sign-in" lang={me.locale}>
-                          {words.signIn}
-                        </Link>
+                        <Link href="/sign-in">{words.signIn}</Link>
                       </Button>
                       <Button asChild>
-                        <Link href="/sign-up" lang={me.locale}>
-                          {words.signUp}
-                        </Link>
+                        <Link href="/sign-up">{words.signUp}</Link>
                       </Button>
                     </>
                   )}

@@ -16,6 +16,8 @@ import {
   soilAt,
 } from "@/lib/growth";
 import type { StandHistory } from "@/lib/stand-history";
+import { useTr } from "@/components/i18n/tr-provider";
+import type { Tr } from "@/lib/messages/workspace";
 
 const MODEL = "#0072b2";
 const BAND = "rgba(0, 114, 178, 0.14)";
@@ -27,7 +29,7 @@ const one = (v: number): string => v.toFixed(1);
 const ages = (from: number, to: number): number[] =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i);
 
-const axes = (y: string, legend: readonly string[]) => ({
+const axes = (tr: Tr, y: string, legend: readonly string[]) => ({
   grid: {
     left: 64,
     right: 24,
@@ -42,7 +44,7 @@ const axes = (y: string, legend: readonly string[]) => ({
     type: "value" as const,
     min: AGE_RANGE[0],
     max: AGE_RANGE[1],
-    name: "Stand age (years)",
+    name: tr("Stand age (years)"),
     nameLocation: "middle" as const,
     nameGap: 32,
   },
@@ -56,7 +58,7 @@ const axes = (y: string, legend: readonly string[]) => ({
 });
 
 /** Before the survey the curve is solid, after it dashed: only the survey itself was measured. */
-function curve(name: string, survey: number, at: (age: number) => number) {
+function curve(tr: Tr, name: string, survey: number, at: (age: number) => number) {
   const [first, last] = AGE_RANGE;
   const before = ages(first, Math.min(survey, last)).map((a) => [a, at(a)]);
   const after = ages(Math.max(survey, first), last).map((a) => [a, at(a)]);
@@ -70,7 +72,7 @@ function curve(name: string, survey: number, at: (age: number) => number) {
       itemStyle: { color: MODEL },
     },
     {
-      name: `${name}, after the survey`,
+      name: tr("{name}, after the survey", { name }),
       type: "line",
       data: after,
       symbol: "none",
@@ -82,6 +84,7 @@ function curve(name: string, survey: number, at: (age: number) => number) {
 
 /** Mode 6 of the plot twin: how carbon changes with stand age, from the paper's regional curves. */
 export function TimelinePanel({ plotId, history }: { plotId: string; history: StandHistory }) {
+  const tr = useTr();
   const { region, age: survey, spread } = history;
   const [age, setAge] = useState(Math.min(Math.max(survey, AGE_RANGE[0]), AGE_RANGE[1]));
   const surveyYear = history.surveyedAt === null ? null : Number(history.surveyedAt.slice(0, 4));
@@ -90,10 +93,10 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
   const [low, high] = hasBand ? band(region, age, spread) : [Number.NaN, Number.NaN];
   const phase =
     age < survey
-      ? "Before the survey: read back from the regional curve."
+      ? tr("Before the survey: read back from the regional curve.")
       : age > survey
-        ? "After the survey: projected on the regional curve."
-        : "Survey year: the only measured point.";
+        ? tr("After the survey: projected on the regional curve.")
+        : tr("Survey year: the only measured point.");
 
   const biomassChart = useMemo((): { option: EChartsCoreOption; table: DataTable } => {
     const range = ages(AGE_RANGE[0], AGE_RANGE[1]);
@@ -111,7 +114,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
           tooltip: { show: false },
         },
         {
-          name: "90% of plots",
+          name: tr("90% of plots"),
           type: "line",
           stack: "band",
           data: range.map((a, i) => [a, (bands[i]?.[1] ?? 0) - (bands[i]?.[0] ?? 0)]),
@@ -123,7 +126,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
         },
       );
     }
-    const [line, dashed] = curve("Regional curve", survey, (a) => biomassAt(region, a));
+    const [line, dashed] = curve(tr, tr("Regional curve"), survey, (a) => biomassAt(region, a));
     series.push(
       {
         ...line,
@@ -155,17 +158,22 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
     );
     return {
       option: {
-        ...axes("Biomass carbon (Mg C ha-1)", [
-          ...(hasBand ? ["90% of plots"] : []),
-          "Regional curve",
-          "Regional curve, after the survey",
+        ...axes(tr, tr("Biomass carbon (Mg C ha-1)"), [
+          ...(hasBand ? [tr("90% of plots")] : []),
+          tr("Regional curve"),
+          tr("Regional curve, after the survey"),
           `${region} plots`,
           plotId,
         ]),
         series,
       },
       table: {
-        columns: ["Stand age", "Regional curve", "90% of plots, low", "90% of plots, high"],
+        columns: [
+          tr("Stand age"),
+          tr("Regional curve"),
+          tr("90% of plots, low"),
+          tr("90% of plots, high"),
+        ],
         rows: range.map((a, i) => [
           a,
           one(biomassAt(region, a)),
@@ -177,7 +185,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
   }, [age, hasBand, history, plotId, region, spread, survey]);
 
   const soilChart = useMemo((): { option: EChartsCoreOption; table: DataTable } => {
-    const [line, dashed] = curve("Regional line", survey, (a) => soilAt(region, a));
+    const [line, dashed] = curve(tr, tr("Regional line"), survey, (a) => soilAt(region, a));
     const series: unknown[] = [
       {
         ...line,
@@ -213,16 +221,16 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
     }
     return {
       option: {
-        ...axes("Soil organic carbon, 1 m (Mg C ha-1)", [
-          "Regional line",
-          "Regional line, after the survey",
+        ...axes(tr, tr("Soil organic carbon, 1 m (Mg C ha-1)"), [
+          tr("Regional line"),
+          tr("Regional line, after the survey"),
           `${region} plots`,
           ...(history.soil === null ? [] : [plotId]),
         ]),
         series,
       },
       table: {
-        columns: ["Stand age", "Regional line"],
+        columns: [tr("Stand age"), tr("Regional line")],
         rows: ages(AGE_RANGE[0], AGE_RANGE[1]).map((a) => [a, one(soilAt(region, a))]),
       },
     };
@@ -236,25 +244,28 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 font-semibold">
-            <Clock className="h-4 w-4 text-primary" /> Stand over time
+            <Clock className="h-4 w-4 text-primary" /> {tr("Stand over time")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            How carbon changes with stand age on the {region} coast, from the source paper&apos;s
-            curves, with plot {plotId} where it was surveyed.
+            {tr(
+              "How carbon changes with stand age on the {region} coast, from the source paper's curves, with plot {plotId} where it was surveyed.",
+              { region, plotId },
+            )}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <BasisBadge basis="Estimated" /> the survey points
-          <BasisBadge basis="Simulated" /> curves, band and every other age
+          <BasisBadge basis="Estimated" /> {tr("the survey points")}{" "}
+          <BasisBadge basis="Simulated" /> {tr("curves, band and every other age")}
         </div>
       </div>
 
       <div className="space-y-2 rounded-md border bg-muted/40 px-4 py-3">
         <label htmlFor="stand-age" className="flex flex-wrap items-baseline gap-x-2 text-sm">
-          <span className="font-semibold">Stand age {age} years</span>
+          <span className="font-semibold">{tr("Stand age {age} years", { age })}</span>
           {planted !== null && (
             <span className="text-muted-foreground">
-              (year {planted + age}, planted about {planted})
+              {tr("(year")} {planted + age}
+              {tr(", planted about {planted})", { planted })}
             </span>
           )}
         </label>
@@ -272,47 +283,52 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
           aria-valuetext={`${String(age)} years`}
         />
         <p className="flex justify-between text-xs text-muted-foreground">
-          <span>{AGE_RANGE[0]} years</span>
-          <span>Survey at {survey} years</span>
-          <span>{AGE_RANGE[1]} years</span>
+          <span>{tr("{v} years", { v: AGE_RANGE[0] })}</span>
+          <span>{tr("Survey at {survey} years", { survey })}</span>
+          <span>{tr("{v} years", { v: AGE_RANGE[1] })}</span>
         </p>
         <p className="text-sm">{phase}</p>
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs text-muted-foreground">Biomass carbon on the regional curve</dt>
+            <dt className="text-xs text-muted-foreground">
+              {tr("Biomass carbon on the regional curve")}
+            </dt>
             <dd>
               <span className="text-lg font-semibold tabular-nums">
                 {one(biomassAt(region, age))}
               </span>{" "}
-              Mg C ha-1
+              {tr("Mg C ha-1")}{" "}
               {hasBand && (
                 <span className="text-muted-foreground">
                   {" "}
-                  (90% of plots {one(low)} to {one(high)})
+                  {tr("(90% of plots {low} to {high})", { low: one(low), high: one(high) })}
                 </span>
               )}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Soil carbon on the regional line</dt>
+            <dt className="text-xs text-muted-foreground">
+              {tr("Soil carbon on the regional line")}
+            </dt>
             <dd>
               <span className="text-lg font-semibold tabular-nums">{one(soilAt(region, age))}</span>{" "}
-              Mg C ha-1 <span className="text-muted-foreground">(age effect not significant)</span>
+              {tr("Mg C ha-1")}{" "}
+              <span className="text-muted-foreground">{tr("(age effect not significant)")}</span>
             </dd>
           </div>
           {age === survey && (
             <div className="sm:col-span-2">
-              <dt className="text-xs text-muted-foreground">This subplot at its survey</dt>
+              <dt className="text-xs text-muted-foreground">{tr("This subplot at its survey")}</dt>
               <dd>
-                Biomass carbon <span className="font-semibold">{one(history.biomass)}</span> Mg C
-                ha-1
+                {tr("Biomass carbon")} <span className="font-semibold">{one(history.biomass)}</span>{" "}
+                {tr("Mg C ha-1")}{" "}
                 {history.soil !== null && (
                   <>
-                    , soil carbon <span className="font-semibold">{one(history.soil)}</span> Mg C
-                    ha-1
+                    {tr(", soil carbon")} <span className="font-semibold">{one(history.soil)}</span>{" "}
+                    {tr("Mg C ha-1")}
                   </>
-                )}
-                , from the measured stems and cores.
+                )}{" "}
+                {tr(", from the measured stems and cores.")}
               </dd>
             </div>
           )}
@@ -321,18 +337,28 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Chart
-          title="Biomass carbon by stand age"
-          description={`${region} coast curve (solid up to the survey, dashed after), the band where 90% of plots would lie, the surveyed ${region} plots as plot means and this subplot.`}
-          source={`${GROWTH_PAPER.citation}; points from the published survey files`}
+          title={tr("Biomass carbon by stand age")}
+          description={tr(
+            "{region} coast curve (solid up to the survey, dashed after), the band where 90% of plots would lie, the surveyed {region2} plots as plot means and this subplot.",
+            { region, region2: region },
+          )}
+          source={tr("{citation}; points from the published survey files", {
+            citation: GROWTH_PAPER.citation,
+          })}
           option={biomassChart.option}
           table={biomassChart.table}
           filename={`biomass-by-age-${region.toLowerCase()}`}
           height={300}
         />
         <Chart
-          title="Soil carbon by stand age"
-          description={`${region} coast line (solid up to the survey, dashed after), the ${region} plots with a full 1 m core as plot means and this subplot when it has one.`}
-          source={`${GROWTH_PAPER.citation}; points from the published soil files`}
+          title={tr("Soil carbon by stand age")}
+          description={tr(
+            "{region} coast line (solid up to the survey, dashed after), the {region2} plots with a full 1 m core as plot means and this subplot when it has one.",
+            { region, region2: region },
+          )}
+          source={tr("{citation}; points from the published soil files", {
+            citation: GROWTH_PAPER.citation,
+          })}
           option={soilChart.option}
           table={soilChart.table}
           filename={`soil-by-age-${region.toLowerCase()}`}
@@ -341,40 +367,56 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
       </div>
 
       <details className="text-sm text-muted-foreground">
-        <summary className="cursor-pointer">Models and limits</summary>
+        <summary className="cursor-pointer">{tr("Models and limits")}</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>
-            Biomass carbon (Table S2): {curveB.a} exp({curveB.b} x age), R&sup2; {curveB.r2}, p{" "}
-            {curveB.p}. Soil carbon (Table S3): {lineS.a} + {lineS.b} x age, R&sup2; {lineS.r2}, p{" "}
-            {lineS.p}; the paper finds no significant age effect on soil carbon.
+            {tr("Biomass carbon (Table S2): {a} exp({b} x age), R² {r2}, p", {
+              a: curveB.a,
+              b: curveB.b,
+              r2: curveB.r2,
+            })}{" "}
+            {tr("{p}. Soil carbon (Table S3): {a} + {b} x age, R² {r2}, p", {
+              p: curveB.p,
+              a: lineS.a,
+              b: lineS.b,
+              r2: lineS.r2,
+            })}{" "}
+            {tr("{p}; the paper finds no significant age effect on soil carbon.", { p: lineS.p })}
           </li>
           <li>
-            The curves come from plots of different ages surveyed once (a chronosequence), not from
-            the same plot measured over time. They describe the region, not this subplot; the
-            subplot&apos;s own measurement sits where it does on the chart.
+            {tr(
+              "The curves come from plots of different ages surveyed once (a chronosequence), not from the same plot measured over time. They describe the region, not this subplot; the subplot's own measurement sits where it does on the chart.",
+            )}
           </li>
           <li>
-            Only ages from {AGE_RANGE[0]} to {AGE_RANGE[1]} years are drawn, the range the curves
-            were fitted on. Nothing is projected beyond it.
+            {tr(
+              "Only ages from {v} to {v2} years are drawn, the range the curves were fitted on. Nothing is projected beyond it.",
+              { v: AGE_RANGE[0], v2: AGE_RANGE[1] },
+            )}
           </li>
           <li>
-            The band is worked out here, not taken from the paper: it is the spread of the surveyed{" "}
-            {region} plots around the curve, assuming that spread holds at every age. The paper
-            gives no interval for its curves.
+            {tr(
+              "The band is worked out here, not taken from the paper: it is the spread of the surveyed",
+            )}{" "}
+            {tr(
+              "{region} plots around the curve, assuming that spread holds at every age. The paper gives no interval for its curves.",
+              { region },
+            )}
           </li>
           <li>
-            Points are plot means of the subplots, as the paper fitted them. Soil points use the
-            estimate of the soil panel, which does not reproduce the paper&apos;s Central and West
-            soil figures.
+            {tr(
+              "Points are plot means of the subplots, as the paper fitted them. Soil points use the estimate of the soil panel, which does not reproduce the paper's Central and West soil figures.",
+            )}
           </li>
           <li>
-            The 3D view stays at the survey: no tree-level growth model is cited, so the stand is
-            not redrawn at other ages. Nothing here is used for credits.
+            {tr(
+              "The 3D view stays at the survey: no tree-level growth model is cited, so the stand is not redrawn at other ages. Nothing here is used for credits.",
+            )}
           </li>
         </ul>
       </details>
       <p className="text-xs text-muted-foreground">
-        Curves:{" "}
+        {tr("Curves:")}{" "}
         <a href={GROWTH_PAPER.url} target="_blank" rel="noreferrer" className="underline">
           {GROWTH_PAPER.citation}
         </a>

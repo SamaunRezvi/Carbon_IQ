@@ -1,4 +1,5 @@
 import { BREAST_HEIGHT } from "@/lib/breast-height";
+import { useTr } from "@/components/i18n/tr-provider";
 
 /**
  * One stem drawn side on: its recorded height to scale, its diameter as a band, and the line at
@@ -13,6 +14,7 @@ export function StemDiagram({
   readonly height: number;
   readonly tag: string;
 }) {
+  const tr = useTr();
   const ground = 186;
   const span = 156;
   const top = Math.max(height, 1.6);
@@ -25,7 +27,11 @@ export function StemDiagram({
     <svg
       viewBox="0 0 260 200"
       role="img"
-      aria-label={`${tag}: ${String(height)} m tall, ${String(dbh)} cm across at breast height`}
+      aria-label={tr("{tag}: {height} m tall, {dbh} cm across at breast height", {
+        tag,
+        height: String(height),
+        dbh: String(dbh),
+      })}
       className="h-auto w-full text-foreground"
     >
       <line x1="10" x2="250" y1={ground} y2={ground} stroke="currentColor" strokeOpacity="0.5" />
@@ -64,7 +70,7 @@ export function StemDiagram({
       <line x1="145" x2="155" y1={crown} y2={crown} stroke="currentColor" />
       <line x1="145" x2="155" y1={ground} y2={ground} stroke="currentColor" />
       <text x="160" y={(ground + crown) / 2} fontSize="11" fill="currentColor">
-        Height {height} m
+        {tr("Height {height} m", { height })}
       </text>
       {/* Diameter, where the band is. */}
       <text
@@ -73,10 +79,10 @@ export function StemDiagram({
         fontSize="11"
         fill="currentColor"
       >
-        Diameter {dbh} cm
+        {tr("Diameter {dbh} cm", { dbh })}
       </text>
       <text x="10" y="198" fontSize="8.5" fill="currentColor" fillOpacity="0.6">
-        Height to scale; the stem is widened so its diameter shows.
+        {tr("Height to scale; the stem is widened so its diameter shows.")}
       </text>
     </svg>
   );

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Reply } from "@/lib/assistant-reply";
 import { cn } from "@/lib/utils";
+import { useTr } from "@/components/i18n/tr-provider";
 
 export const EXAMPLES = [
   "Why is the credit lower than the estimate for WT1P3SP1?",
@@ -37,6 +38,7 @@ export function ChatPanel({
   /** A question passed in the address, asked once when the panel opens. */
   readonly initial?: string | null;
 }) {
+  const tr = useTr();
   const [messages, setMessages] = useState<readonly Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -83,7 +85,9 @@ export function ChatPanel({
       const body = (await response.json()) as Reply | { error: string };
       if (!response.ok || "error" in body) {
         const reason =
-          "error" in body ? body.error : `The server answered ${String(response.status)}.`;
+          "error" in body
+            ? body.error
+            : tr("The server answered {status}.", { status: String(response.status) });
         setMessages((m) => [...m, { id: id + 1, role: "error", text: reason }]);
       } else {
         setMessages((m) => [...m, { id: id + 1, role: "assistant", reply: body }]);
@@ -91,7 +95,7 @@ export function ChatPanel({
     } catch {
       setMessages((m) => [
         ...m,
-        { id: id + 1, role: "error", text: "No connection to the server. Try again." },
+        { id: id + 1, role: "error", text: tr("No connection to the server. Try again.") },
       ]);
     } finally {
       setBusy(false);
@@ -107,10 +111,13 @@ export function ChatPanel({
             <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-primary text-primary-foreground">
               <Bot className="h-6 w-6" />
             </div>
-            <p className="font-semibold">Ask about a plot, a site, the ledger or the method</p>
+            <p className="font-semibold">
+              {tr("Ask about a plot, a site, the ledger or the method")}
+            </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Every figure comes from a read-only lookup and every claim cites its record. When the
-              evidence is missing, it says so.
+              {tr(
+                "Every figure comes from a read-only lookup and every claim cites its record. When the evidence is missing, it says so.",
+              )}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {EXAMPLES.slice(0, compact ? 4 : EXAMPLES.length).map((e) => (
@@ -151,8 +158,8 @@ export function ChatPanel({
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">
               <Bot className="h-4 w-4" />
-            </span>
-            Looking up the records
+            </span>{" "}
+            {tr("Looking up the records")}{" "}
             <span className="flex gap-1" aria-hidden>
               {[0, 150, 300].map((d) => (
                 <span
@@ -175,7 +182,7 @@ export function ChatPanel({
       >
         <div className="flex items-end gap-2 rounded-2xl border bg-background px-3 py-2 focus-within:ring-2 focus-within:ring-ring/40">
           <label htmlFor={compact ? "chat-compact" : "chat-page"} className="sr-only">
-            Question
+            {tr("Question")}
           </label>
           <textarea
             id={compact ? "chat-compact" : "chat-page"}
@@ -192,7 +199,7 @@ export function ChatPanel({
                 void send(draft);
               }
             }}
-            placeholder="Ask in English or Bangla"
+            placeholder={tr("Ask in English or Bangla")}
             className="max-h-32 min-h-6 flex-1 resize-none bg-transparent text-sm outline-none"
           />
           {messages.length > 0 && (
@@ -200,8 +207,8 @@ export function ChatPanel({
               type="button"
               variant="ghost"
               size="icon"
-              title="Start a new conversation"
-              aria-label="Start a new conversation"
+              title={tr("Start a new conversation")}
+              aria-label={tr("Start a new conversation")}
               onClick={() => {
                 setMessages([]);
               }}
@@ -213,15 +220,16 @@ export function ChatPanel({
             type="submit"
             size="icon"
             disabled={busy || draft.trim() === ""}
-            aria-label="Send"
+            aria-label={tr("Send")}
             className="rounded-full"
           >
             <ArrowUp />
           </Button>
         </div>
         <p className="mt-2 text-center text-[11px] text-muted-foreground">
-          Rule engine with cited lookups. A language model is not connected yet. It cannot issue,
-          change or retire a credit.
+          {tr(
+            "Rule engine with cited lookups. A language model is not connected yet. It cannot issue, change or retire a credit.",
+          )}
         </p>
       </form>
     </div>
@@ -229,6 +237,7 @@ export function ChatPanel({
 }
 
 function AssistantBubble({ reply }: { readonly reply: Reply }) {
+  const tr = useTr();
   const flag = OUTCOME[reply.outcome];
   return (
     <div className="flex gap-2">
@@ -239,21 +248,26 @@ function AssistantBubble({ reply }: { readonly reply: Reply }) {
         <div className="rounded-2xl rounded-tl-md border bg-card px-4 py-3 text-sm shadow-xs">
           {flag !== null && (
             <Badge variant="outline" className="mb-2 border-amber-300 bg-amber-50 text-amber-800">
-              <flag.icon /> {flag.label}
+              <flag.icon /> {tr(flag.label)}
             </Badge>
           )}
           <p className="whitespace-pre-line">{reply.text}</p>
           {reply.blocked !== null && (
             <p className="mt-2 text-xs text-muted-foreground">
-              A draft was blocked by the figure check: {reply.blocked}.
+              {tr("A draft was blocked by the figure check: {blocked}.", {
+                blocked: reply.blocked,
+              })}
             </p>
           )}
         </div>
         {(reply.sources.length > 0 || reply.lookups.length > 0) && (
           <details className="group text-xs text-muted-foreground">
             <summary className="flex cursor-pointer list-none items-center gap-1 hover:text-foreground">
-              <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
-              {reply.sources.length} cited, {reply.lookups.length} lookups
+              <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />{" "}
+              {tr("{length} cited, {length2} lookups", {
+                length: reply.sources.length,
+                length2: reply.lookups.length,
+              })}
             </summary>
             <ul className="mt-2 space-y-1 border-l-2 pl-3">
               {reply.sources.map((s) => (
@@ -263,15 +277,15 @@ function AssistantBubble({ reply }: { readonly reply: Reply }) {
                     <>
                       {" "}
                       {s.source}.{" "}
-                      {s.reviewed ? "Reviewed." : "Not yet reviewed by a second person."}
+                      {s.reviewed ? tr("Reviewed.") : tr("Not yet reviewed by a second person.")}
                     </>
                   )}
                 </li>
               ))}
               {reply.lookups.map((l) => (
                 <li key={`${l.tool}-${l.args}`}>
-                  Lookup <code className="font-mono text-foreground">{l.tool}</code> ({l.args}):{" "}
-                  {l.found ? "found" : "nothing found"}
+                  {tr("Lookup")} <code className="font-mono text-foreground">{l.tool}</code> (
+                  {l.args}): {l.found ? "found" : "nothing found"}
                 </li>
               ))}
             </ul>

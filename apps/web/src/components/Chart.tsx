@@ -1,5 +1,7 @@
 "use client";
 
+import { useTr } from "@/components/i18n/tr-provider";
+import { localise } from "@/lib/messages/deep";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -33,7 +35,7 @@ import {
 } from "echarts/components";
 import { init, use, type EChartsCoreOption, type EChartsType } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 use([
   BarChart,
@@ -116,14 +118,17 @@ export function Chart({
   title,
   description,
   source,
-  option,
-  table,
+  option: optionIn,
+  table: tableIn,
   filename,
   height = 320,
   empty = "No plots match the current filter.",
   onPick,
   actions,
 }: Props) {
+  const tr = useTr();
+  const option = useMemo(() => localise(optionIn, tr), [optionIn, tr]);
+  const table = useMemo(() => localise(tableIn, tr), [tableIn, tr]);
   const host = useRef<HTMLDivElement>(null);
   // Kept in a ref so a new handler on each render does not rebuild the chart.
   const pick = useRef(onPick);
@@ -201,18 +206,18 @@ export function Chart({
           )}
           {state === "failed" && (
             <p className="absolute inset-0 grid place-items-center text-muted-foreground">
-              This chart could not be drawn.
+              {tr("This chart could not be drawn.")}
             </p>
           )}
           {state === "ready" && table.rows.length === 0 && (
             <p className="absolute inset-0 grid place-items-center text-muted-foreground">
-              {empty}
+              {tr(empty)}
             </p>
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          Source: {source}
-          {onPick === undefined ? null : ". Click a mark to filter, pick or open it."}
+          {tr("Source:")} {tr(source)}
+          {onPick === undefined ? null : `. ${tr("Click a mark to filter, pick or open it.")}`}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -224,7 +229,7 @@ export function Chart({
               download(URL.createObjectURL(blob), `${filename}.csv`);
             }}
           >
-            Download CSV
+            {tr("Download CSV")}
           </Button>
           <Button
             type="button"
@@ -239,13 +244,13 @@ export function Chart({
               if (url !== undefined) download(url, `${filename}.png`);
             }}
           >
-            Download image
+            {tr("Download image")}
           </Button>
           {actions}
         </div>
         <details className="text-sm">
           <summary className="cursor-pointer font-medium">
-            View data ({table.rows.length} rows)
+            {tr("View data ({count} rows)", { count: table.rows.length })}
           </summary>
           <div className="mt-2 max-h-64 overflow-auto">
             <Table>

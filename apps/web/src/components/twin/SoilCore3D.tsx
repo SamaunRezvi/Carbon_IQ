@@ -3,6 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CoreLayer, CoreView } from "@/lib/twin/soil-core";
+import { useTr } from "@/components/i18n/tr-provider";
 
 /** The soil core of a subplot in 3D, loaded only when the panel comes near the screen. */
 export function SoilCore3D({
@@ -14,6 +15,7 @@ export function SoilCore3D({
   readonly bulkDensityRange: readonly [number, number];
   readonly label: string;
 }) {
+  const tr = useTr();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<CoreView | null>(null);
   const [status, setStatus] = useState<"idle" | "ready" | "failed">("idle");
@@ -64,8 +66,9 @@ export function SoilCore3D({
         <div ref={host} className="absolute inset-0 text-muted-foreground" />
         {status === "failed" && (
           <p className="absolute inset-0 flex items-center p-4 text-center text-xs text-muted-foreground">
-            The 3D core needs WebGL, which this browser did not start. The drawn column shows the
-            same layers.
+            {tr(
+              "The 3D core needs WebGL, which this browser did not start. The drawn column shows the same layers.",
+            )}
           </p>
         )}
         {status === "ready" && (
@@ -74,13 +77,14 @@ export function SoilCore3D({
             onClick={() => view.current?.reset()}
             className="absolute right-2 bottom-2 flex items-center gap-1 rounded-md border bg-background/90 px-2 py-1 text-xs shadow-sm hover:bg-muted"
           >
-            <RotateCcw className="h-3.5 w-3.5" /> Reset view
+            <RotateCcw className="h-3.5 w-3.5" /> {tr("Reset view")}
           </button>
         )}
       </div>
       <figcaption className="text-xs text-muted-foreground">
-        The core in its open-faced gouge auger, as the paper describes taking it. Depth to scale;
-        width widened so the layers show. Drag to turn, scroll or pinch to zoom.
+        {tr(
+          "The core in its open-faced gouge auger, as the paper describes taking it. Depth to scale; width widened so the layers show. Drag to turn, scroll or pinch to zoom.",
+        )}
       </figcaption>
     </figure>
   );

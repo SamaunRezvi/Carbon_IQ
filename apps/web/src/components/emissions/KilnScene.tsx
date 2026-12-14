@@ -9,31 +9,33 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { KilnView, LabelId, OnScreen } from "@/lib/emissions3d/scene";
 import { LAYOUT, PARTICLES_WHERE, sizeText, type Size } from "@/lib/emissions3d/sizes";
+import { useTr } from "@/components/i18n/tr-provider";
+import type { Tr } from "@/lib/messages/workspace";
 
 /** What each label in the view says. */
-function labelText(id: LabelId, kiln: Kiln): string {
+function labelText(tr: Tr, id: LabelId, kiln: Kiln): string {
   const layout = LAYOUT[kiln];
   switch (id) {
     case "chimney":
       return layout.chimney.feet === null
-        ? "Chimney (height drawn)"
-        : `Chimney, ${sizeText(layout.chimney)}`;
+        ? tr("Chimney (height drawn)")
+        : tr("Chimney, {chimney}", { chimney: sizeText(layout.chimney) });
     case "plume":
-      return "Smoke: a picture, not a model";
+      return tr("Smoke: a picture, not a model");
     case "holes":
-      return "Coal fed through holes in the top";
+      return tr("Coal fed through holes in the top");
     case "fan":
-      return "Induced-draught fan";
+      return tr("Induced-draught fan");
     case "roof":
-      return "Roof, so it fires in the rains";
+      return tr("Roof, so it fires in the rains");
     case "cars":
-      return "Kiln cars carry bricks through";
+      return tr("Kiln cars carry bricks through");
     case "hacks":
-      return "Green bricks drying in the sun";
+      return tr("Green bricks drying in the sun");
     case "stacks":
-      return "Fired bricks";
+      return tr("Fired bricks");
     case "coal":
-      return "Coal";
+      return tr("Coal");
   }
 }
 
@@ -57,6 +59,7 @@ export function KilnScene({
   /** The kiln's simulated emission, t CO2e a year; 0 when the inputs do not run. */
   readonly tonnes: number;
 }) {
+  const tr = useTr();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<KilnView | null>(null);
   const tags = useRef<Map<LabelId, HTMLDivElement>>(new Map());
@@ -160,7 +163,7 @@ export function KilnScene({
     <Card className="gap-0 overflow-hidden p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="flex flex-wrap items-center gap-2">
-          <strong className="text-base">{KILN_LABEL[kiln]}, drawn in 3D</strong>
+          <strong className="text-base">{tr("{v}, drawn in 3D", { v: KILN_LABEL[kiln] })}</strong>
           <BasisBadge basis="Drawn" />
         </div>
         <div className="flex overflow-hidden rounded-lg border bg-background text-sm shadow-sm">
@@ -175,8 +178,7 @@ export function KilnScene({
               labels ? "bg-primary text-primary-foreground" : "hover:bg-muted",
             )}
           >
-            <Tags className="h-4 w-4" />
-            Labels
+            <Tags className="h-4 w-4" /> {tr("Labels")}
           </button>
           <button
             type="button"
@@ -184,8 +186,7 @@ export function KilnScene({
             onClick={() => view.current?.frame()}
             className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-muted disabled:opacity-50"
           >
-            <RotateCcw className="h-4 w-4" />
-            Reset view
+            <RotateCcw className="h-4 w-4" /> {tr("Reset view")}
           </button>
         </div>
       </div>
@@ -195,13 +196,18 @@ export function KilnScene({
           ref={host}
           className="absolute inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:outline-none"
           role="img"
-          aria-label={`Drawn three-dimensional view of a ${KILN_LABEL[kiln].toLowerCase()} in a brickfield. Drag to turn it, scroll or pinch to zoom.`}
+          aria-label={tr(
+            "Drawn three-dimensional view of a {v} in a brickfield. Drag to turn it, scroll or pinch to zoom.",
+            { v: KILN_LABEL[kiln].toLowerCase() },
+          )}
         />
         {status !== "ready" && (
           <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-neutral-900">
             {status === "failed"
-              ? "The 3D view could not start in this browser. The figures below do not depend on it."
-              : "Building the kiln"}
+              ? tr(
+                  "The 3D view could not start in this browser. The figures below do not depend on it.",
+                )
+              : tr("Building the kiln")}
           </p>
         )}
         <div className={cn("contents", (!labels || status !== "ready") && "hidden")}>
@@ -217,7 +223,7 @@ export function KilnScene({
             >
               <div className="-translate-x-1/2 -translate-y-full pb-1">
                 <div className="rounded-md border border-white/30 bg-black/55 px-2 py-1 text-xs whitespace-nowrap text-white backdrop-blur">
-                  {labelText(id, kiln)}
+                  {labelText(tr, id, kiln)}
                 </div>
                 <div className="mx-auto h-3 w-px bg-white/80" />
                 <div className="mx-auto -mt-px h-1.5 w-1.5 rounded-full bg-white" />
@@ -227,7 +233,7 @@ export function KilnScene({
         </div>
         <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-2">
           <Badge variant="outline" className="border-white/40 bg-black/45 text-white backdrop-blur">
-            Drag to turn, scroll or pinch to zoom
+            {tr("Drag to turn, scroll or pinch to zoom")}
           </Badge>
         </div>
       </div>
@@ -235,12 +241,12 @@ export function KilnScene({
       <div className="space-y-2 px-5 py-4 text-xs text-muted-foreground">
         <p>
           {layout.length.where === null ? (
-            "No source at hand sizes a tunnel kiln in Bangladesh, so every size is drawn. "
+            tr("No source at hand sizes a tunnel kiln in Bangladesh, so every size is drawn. ")
           ) : (
             <>
-              Sizes from{" "}
+              {tr("Sizes from")}{" "}
               <a href={wb.url} target="_blank" rel="noreferrer" className="text-primary underline">
-                World Bank (2011)
+                {tr("World Bank (2011)")}
               </a>
               : {measure("length", layout.length)}, {measure("width", layout.width)},{" "}
               {measure("chimney", layout.chimney)} ({layout.length.section}
@@ -251,19 +257,26 @@ export function KilnScene({
             </>
           )}
           {kiln === "hhk" &&
-            "The report sizes the gas-fired Hoffman kiln, 300 to 400 ft long, not the hybrid one, so the hall takes the middle of that range; it says the hybrid kiln needs no tall chimney (section 4.4). "}
+            tr(
+              "The report sizes the gas-fired Hoffman kiln, 300 to 400 ft long, not the hybrid one, so the hall takes the middle of that range; it says the hybrid kiln needs no tall chimney (section 4.4). ",
+            )}
           {layout.roofed
-            ? "The roof, the yard and the countryside are drawn."
-            : "Trench widths, wall heights, the stoking holes, the yard and the countryside are drawn."}
+            ? tr("The roof, the yard and the countryside are drawn.")
+            : tr(
+                "Trench widths, wall heights, the stoking holes, the yard and the countryside are drawn.",
+              )}
         </p>
         <p>
-          The smoke is a picture, not a model. How much is drawn follows the kiln&apos;s simulated
-          emission above; how dark it is follows the particle figures in{" "}
+          {tr(
+            "The smoke is a picture, not a model. How much is drawn follows the kiln's simulated emission above; how dark it is follows the particle figures in",
+          )}{" "}
           <a href={roadmap.url} target="_blank" rel="noreferrer" className="text-primary underline">
-            the Brick Sector Roadmap
+            {tr("the Brick Sector Roadmap")}
           </a>{" "}
-          ({PARTICLES_WHERE.split(": ")[1]}). Carbon dioxide itself cannot be seen, and where the
-          smoke goes is not worked out.
+          {tr(
+            "({v}). Carbon dioxide itself cannot be seen, and where the smoke goes is not worked out.",
+            { v: PARTICLES_WHERE.split(": ")[1] ?? "" },
+          )}
         </p>
       </div>
     </Card>

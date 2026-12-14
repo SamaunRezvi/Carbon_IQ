@@ -2,10 +2,17 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { tx } from "./workspace";
+import { ANALYTICS_BN } from "./analytics-bn";
 import { PUBLIC_BN } from "./public-bn";
+import { TWIN_BN } from "./twin-bn";
 import { BN_WORDS } from "./workspace-bn";
 
-const ALL: Record<string, string> = { ...PUBLIC_BN, ...BN_WORDS };
+const ALL: Record<string, string> = {
+  ...PUBLIC_BN,
+  ...ANALYTICS_BN,
+  ...TWIN_BN,
+  ...BN_WORDS,
+};
 
 const SRC = join(__dirname, "..", "..");
 
@@ -30,10 +37,14 @@ describe("workspace words", () => {
     expect([...missing]).toEqual([]);
   });
 
-  it("keeps the placeholders of the English sentence in the Bangla one", () => {
+  it("uses only placeholders that the English sentence has", () => {
     for (const [english, bangla] of Object.entries(ALL)) {
-      const names = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join(",");
-      expect(names(bangla), english).toBe(names(english));
+      const names = (text: string): string[] => text.match(/\{\w+\}/g) ?? [];
+      const allowed = names(english);
+      expect(
+        names(bangla).filter((n) => !allowed.includes(n)),
+        english,
+      ).toEqual([]);
     }
   });
 

@@ -63,6 +63,8 @@ import { percent, report, whole } from "../lib/estimates";
 import type { MeasurementStep } from "../lib/measurement-value";
 import { plots } from "../lib/plots";
 import { Chart, type Picked } from "./Chart";
+import { useTr } from "@/components/i18n/tr-provider";
+import type { Tr } from "@/lib/messages/workspace";
 
 const MODEL_SOURCE = "estimates.json, from the model service run on the Figshare tree surveys";
 const FIELD_SOURCE = "plots.json, from the Figshare tree surveys (Uddin and Lovelock, 2023)";
@@ -130,13 +132,13 @@ function valueOf(data: unknown): unknown {
   return typeof data === "object" && data !== null && "value" in data ? data.value : data;
 }
 
-function chainStatus(overview: LedgerOverview): string {
+function chainStatus(tr: Tr, overview: LedgerOverview): string {
   const verification = overview.check.verification;
   return !verification.valid
-    ? `Broken at entry ${String(verification.index)}`
+    ? tr("Broken at entry {index}", { index: String(verification.index) })
     : overview.check.batchesValid
-      ? "Intact"
-      : "Batch root mismatch";
+      ? tr("Intact")
+      : tr("Batch root mismatch");
 }
 
 function stamp(iso: string): string {
@@ -181,6 +183,7 @@ export function Dashboard({
   /** The emission simulator run on its starting inputs, worked out on the server. */
   readonly emissions: EmissionResult;
 }) {
+  const tr = useTr();
   const [site, setSite] = useState<string | null>(null);
   const [ageClass, setAgeClass] = useState<AgeClass>("all");
   const [from, setFrom] = useState("");
@@ -279,7 +282,10 @@ export function Dashboard({
     const high = error.edges[p.dataIndex + 1] ?? 0;
     select({
       source: "error",
-      label: `Prediction error ${low.toFixed(2)} to ${high.toFixed(2)} on the log scale`,
+      label: tr("Prediction error {v} to {v2} on the log scale", {
+        v: low.toFixed(2),
+        v2: high.toFixed(2),
+      }),
       ids: new Set(chosen.map((c) => c.id)),
       key: String(p.dataIndex),
     });
@@ -339,7 +345,7 @@ export function Dashboard({
     select(
       {
         source: "ledger-day",
-        label: `Ledger entries on ${p.name}: ${told}`,
+        label: tr("Ledger entries on {name}: {told}", { name: p.name, told }),
         ids: new Set(rows.map((r) => r.plot)),
       },
       true,
@@ -351,7 +357,7 @@ export function Dashboard({
     select(
       {
         source: "consent",
-        label: `Consent ${status}`,
+        label: tr("Consent {status}", { status }),
         ids: new Set(
           (overview?.plotConsent ?? []).filter((c) => c.status === status).map((c) => c.plot),
         ),
@@ -365,7 +371,7 @@ export function Dashboard({
     select(
       {
         source: "benefit",
-        label: `Benefit share ${String(bin * 10)} to ${String(bin * 10 + 10)}%`,
+        label: tr("Benefit share {v} to {v2}%", { v: String(bin * 10), v2: String(bin * 10 + 10) }),
         ids: new Set(
           (overview?.plotConsent ?? [])
             .filter((c) => c.status === "granted" && Math.min(9, Math.floor(c.share * 10)) === bin)
@@ -387,17 +393,18 @@ export function Dashboard({
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Analytics</h1>
+        <h1 className="text-3xl font-bold tracking-tight">{tr("Analytics")}</h1>
         <p className="mt-2 max-w-3xl text-muted-foreground">
-          An overview of the surveyed plots, the estimates and the ledger. Every figure is computed
-          from the stored records shown under each chart.
+          {tr(
+            "An overview of the surveyed plots, the estimates and the ledger. Every figure is computed from the stored records shown under each chart.",
+          )}
         </p>
       </div>
 
       <div id="filters" className="scroll-mt-24 space-y-2">
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm">
-            Site
+            {tr("Site")}{" "}
             <select
               className={SELECT}
               value={site ?? ""}
@@ -405,7 +412,7 @@ export function Dashboard({
                 setSite(event.target.value === "" ? null : event.target.value);
               }}
             >
-              <option value="">All sites</option>
+              <option value="">{tr("All sites")}</option>
               {report.sites.map((s) => (
                 <option key={s.site} value={s.site}>
                   {s.site}
@@ -414,7 +421,7 @@ export function Dashboard({
             </select>
           </label>
           <label className="flex items-center gap-2 text-sm">
-            Stand age
+            {tr("Stand age")}{" "}
             <select
               className={SELECT}
               value={ageClass}
@@ -424,13 +431,13 @@ export function Dashboard({
             >
               {AGE_CLASSES.map((c) => (
                 <option key={c.key} value={c.key}>
-                  {c.label}
+                  {tr(c.label)}
                 </option>
               ))}
             </select>
           </label>
           <label className="flex items-center gap-2 text-sm">
-            Surveyed from
+            {tr("Surveyed from")}{" "}
             <select
               className={SELECT}
               value={from}
@@ -438,7 +445,7 @@ export function Dashboard({
                 setFrom(event.target.value);
               }}
             >
-              <option value="">First survey</option>
+              <option value="">{tr("First survey")}</option>
               {SURVEY_MONTHS.map((m) => (
                 <option key={m} value={m}>
                   {monthName(m)}
@@ -447,7 +454,7 @@ export function Dashboard({
             </select>
           </label>
           <label className="flex items-center gap-2 text-sm">
-            to
+            {tr("to")}{" "}
             <select
               className={SELECT}
               value={to}
@@ -455,7 +462,7 @@ export function Dashboard({
                 setTo(event.target.value);
               }}
             >
-              <option value="">Last survey</option>
+              <option value="">{tr("Last survey")}</option>
               {SURVEY_MONTHS.map((m) => (
                 <option key={m} value={m}>
                   {monthName(m)}
@@ -464,18 +471,18 @@ export function Dashboard({
             </select>
           </label>
           <label className="flex items-center gap-2 text-sm">
-            Credit state
+            {tr("Credit state")}{" "}
             <select
               className={SELECT}
               value={creditState}
               disabled={overview === null}
-              title={overview === null ? "The ledger could not be read." : undefined}
+              title={overview === null ? tr("The ledger could not be read.") : undefined}
               onChange={(event) => {
                 setCreditState(event.target.value);
               }}
             >
-              <option value="any">Any</option>
-              <option value="none">No unit yet</option>
+              <option value="any">{tr("Any")}</option>
+              <option value="none">{tr("No unit yet")}</option>
               {Object.entries(STATE_LABEL).map(([key, label]) => (
                 <option key={key} value={key}>
                   {label}
@@ -485,22 +492,25 @@ export function Dashboard({
           </label>
           {narrowed ? (
             <Button type="button" variant="outline" size="sm" onClick={clear}>
-              Clear filters
+              {tr("Clear filters")}
             </Button>
           ) : null}
         </div>
         <p className="text-sm text-muted-foreground">
-          The site applies to every chart on this page. Stand age, survey month and credit state
-          apply to the charts of single plots; the site-level figures come from the published
-          estimates and follow the site only. Click any chart: a site filters by it, a plot is
-          picked out on every plot chart, and a bar, cell or block selects its plots for the other
-          charts. {visible.length} of {dashPlots.length} plots shown.
+          {tr(
+            "The site applies to every chart on this page. Stand age, survey month and credit state apply to the charts of single plots; the site-level figures come from the published estimates and follow the site only. Click any chart: a site filters by it, a plot is picked out on every plot chart, and a bar, cell or block selects its plots for the other charts. {length} of {length2} plots shown.",
+            { length: visible.length, length2: dashPlots.length },
+          )}
         </p>
         {selection === null ? null : (
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <span className="rounded-md border bg-muted px-2 py-1">
-              Selected: {selection.label} ({selection.ids.size} plot
-              {selection.ids.size === 1 ? "" : "s"})
+              {tr(
+                selection.ids.size === 1
+                  ? "Selected: {label} ({size} plot)"
+                  : "Selected: {label} ({size} plots)",
+                { label: selection.label, size: selection.ids.size },
+              )}
             </span>
             <Button
               type="button"
@@ -510,8 +520,7 @@ export function Dashboard({
                 setSelection(null);
               }}
             >
-              <X className="size-4" aria-hidden />
-              Clear selection
+              <X className="size-4" aria-hidden /> {tr("Clear selection")}
             </Button>
           </p>
         )}
@@ -519,21 +528,25 @@ export function Dashboard({
 
       {chosen === undefined ? null : (
         <Card className="flex flex-row flex-wrap items-center gap-x-6 gap-y-2 p-4 text-left text-sm">
-          <strong className="text-base">Plot {chosen.id}</strong>
+          <strong className="text-base">{tr("Plot {id}", { id: chosen.id })}</strong>
           <span>
-            {chosen.site}, {chosen.position.toLowerCase()}, {chosen.age} years
+            {tr("{site}, {v}, {age} years", {
+              site: chosen.site,
+              v: chosen.position.toLowerCase(),
+              age: chosen.age,
+            })}{" "}
             {chosen.surveyed === null ? "" : `, surveyed ${chosen.surveyed}`}
           </span>
-          <span>Measured {whole(chosen.observed)}</span>
-          <span>Estimate {whole(chosen.point)}</span>
-          <span>Lower bound {whole(chosen.lower)}</span>
-          <span>Withheld {percent(chosen.haircut)}</span>
+          <span>{tr("Measured {observed}", { observed: whole(chosen.observed) })}</span>
+          <span>{tr("Estimate {point}", { point: whole(chosen.point) })}</span>
+          <span>{tr("Lower bound {lower}", { lower: whole(chosen.lower) })}</span>
+          <span>{tr("Withheld {haircut}", { haircut: percent(chosen.haircut) })}</span>
           <span className="flex flex-wrap gap-3">
             <Link href={`/twin?plot=${chosen.id}`} className="text-primary underline">
-              Open in plot twin
+              {tr("Open in plot twin")}
             </Link>
             <Link href={`/map?plot=${chosen.id}`} className="text-primary underline">
-              Show on map
+              {tr("Show on map")}
             </Link>
           </span>
           <Button
@@ -545,34 +558,33 @@ export function Dashboard({
               setPicked(null);
             }}
           >
-            <X className="size-4" aria-hidden />
-            Clear pick
+            <X className="size-4" aria-hidden /> {tr("Clear pick")}
           </Button>
         </Card>
       )}
 
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold">Headline Figures</h2>
+        <h2 className="text-xl font-semibold">{tr("Headline Figures")}</h2>
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <StatsCard label="Plots modelled" value={String(figures.plots)} icon={Calculator} />
-          <StatsCard label="Sites" value={String(figures.sites)} icon={MapPin} />
+          <StatsCard label={tr("Plots modelled")} value={String(figures.plots)} icon={Calculator} />
+          <StatsCard label={tr("Sites")} value={String(figures.sites)} icon={MapPin} />
           <StatsCard
-            label={`Bound held (target ${percent(report.level)})`}
+            label={tr("Bound held (target {level})", { level: percent(report.level) })}
             value={percent(figures.coverage)}
             icon={ShieldCheck}
           />
           <StatsCard
-            label="Median share withheld"
+            label={tr("Median share withheld")}
             value={percent(figures.medianHaircut)}
             icon={Percent}
           />
           <StatsCard
-            label="Credit units issued"
+            label={tr("Credit units issued")}
             value={issuedUnits === null ? "Not available" : issuedUnits.toLocaleString("en")}
             icon={Stamp}
           />
           <StatsCard
-            label="Issued at the lower bound (tCO2e)"
+            label={tr("Issued at the lower bound (tCO2e)")}
             value={
               overview === null
                 ? "Not available"
@@ -581,12 +593,12 @@ export function Dashboard({
             icon={Scale}
           />
           <StatsCard
-            label="Ledger chain check"
-            value={overview === null ? "Not available" : chainStatus(overview)}
+            label={tr("Ledger chain check")}
+            value={overview === null ? tr("Not available") : chainStatus(tr, overview)}
             icon={Link2}
           />
           <StatsCard
-            label="Last site recalibration"
+            label={tr("Last site recalibration")}
             value={
               overview === null
                 ? "Not available"
@@ -599,11 +611,13 @@ export function Dashboard({
         </div>
       </section>
 
-      <h2 className="text-xl font-semibold">Reliability</h2>
+      <h2 className="text-xl font-semibold">{tr("Reliability")}</h2>
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart
-          title="Reliability by site"
-          description="Share of plots at or above the bound, against the target (red: below it), and the share withheld."
+          title={tr("Reliability by site")}
+          description={tr(
+            "Share of plots at or above the bound, against the target (red: below it), and the share withheld.",
+          )}
           source={MODEL_SOURCE}
           option={reliabilityChart.option}
           table={reliabilityChart.table}
@@ -611,8 +625,10 @@ export function Dashboard({
           onPick={pickSite}
         />
         <Chart
-          title="Estimate and lower bound by site"
-          description="Each bar spans the median lower bound to the median estimate. A credit uses the bottom."
+          title={tr("Estimate and lower bound by site")}
+          description={tr(
+            "Each bar spans the median lower bound to the median estimate. A credit uses the bottom.",
+          )}
           source={MODEL_SOURCE}
           option={rangeChart.option}
           table={rangeChart.table}
@@ -623,11 +639,16 @@ export function Dashboard({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart
-          title="From estimate to creditable amount"
+          title={tr("From estimate to creditable amount")}
           description={
             flowStep === null
-              ? "The bound withholds part of the estimate. Only the dark bar could back a credit. Totals are over the plots shown. Click a bar to open it site by site."
-              : `${flowStep}, site by site, over the plots shown. Click a site to filter by it.`
+              ? tr(
+                  "The bound withholds part of the estimate. Only the dark bar could back a credit. Totals are over the plots shown. Click a bar to open it site by site.",
+                )
+              : tr(
+                  "{flowStep}, site by site, over the plots shown. Click a site to filter by it.",
+                  { flowStep },
+                )
           }
           source={MODEL_SOURCE}
           option={flow.option}
@@ -644,14 +665,16 @@ export function Dashboard({
                   setFlowStep(null);
                 }}
               >
-                Back to the totals
+                {tr("Back to the totals")}
               </Button>
             )
           }
         />
         <Chart
-          title="Site profile"
-          description="Five measures per site on a 0 to 100 scale. A larger, rounder shape is a stronger evidence base."
+          title={tr("Site profile")}
+          description={tr(
+            "Five measures per site on a 0 to 100 scale. A larger, rounder shape is a stronger evidence base.",
+          )}
           source={MODEL_SOURCE}
           option={spider.option}
           table={spider.table}
@@ -661,11 +684,13 @@ export function Dashboard({
         />
       </div>
 
-      <h2 className="text-xl font-semibold">Calibration</h2>
+      <h2 className="text-xl font-semibold">{tr("Calibration")}</h2>
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart
-          title="Predicted against measured"
-          description="Each point is one plot, predicted by a model that never saw its site. The dashed line is a perfect match."
+          title={tr("Predicted against measured")}
+          description={tr(
+            "Each point is one plot, predicted by a model that never saw its site. The dashed line is a perfect match.",
+          )}
           source={MODEL_SOURCE}
           option={calibration.option}
           table={calibration.table}
@@ -673,8 +698,8 @@ export function Dashboard({
           onPick={pickPlot}
         />
         <Chart
-          title="Prediction error"
-          description="How many plots were predicted too low or too high, on the log scale."
+          title={tr("Prediction error")}
+          description={tr("How many plots were predicted too low or too high, on the log scale.")}
           source={MODEL_SOURCE}
           option={error.option}
           table={error.table}
@@ -683,20 +708,23 @@ export function Dashboard({
         />
       </div>
 
-      <h2 className="text-xl font-semibold">Value of Measurement</h2>
+      <h2 className="text-xl font-semibold">{tr("Value of Measurement")}</h2>
       <p className="text-sm text-muted-foreground">
-        What measuring more plots of a site does to its bound, worked out on the published survey
-        with the platform's own rules: plots are chosen by stratified random sampling, the site is
-        recalibrated from them as an auditor's recalibration does, and the new bound is checked on
-        the site's plots that were not measured. Each point is the mean of {measurement.draws}{" "}
-        draws. Below {measurement.ownBound} measured plots a site's own plots can only widen its
-        bound; from {measurement.ownBound} on it gets a bound of its own. These charts follow the
-        site filter only.
+        {tr(
+          "What measuring more plots of a site does to its bound, worked out on the published survey with the platform's own rules: plots are chosen by stratified random sampling, the site is recalibrated from them as an auditor's recalibration does, and the new bound is checked on the site's plots that were not measured. Each point is the mean of {draws}",
+          { draws: measurement.draws },
+        )}{" "}
+        {tr(
+          "draws. Below {ownBound} measured plots a site's own plots can only widen its bound; from {ownBound2} on it gets a bound of its own. These charts follow the site filter only.",
+          { ownBound: measurement.ownBound, ownBound2: measurement.ownBound },
+        )}
       </p>
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart
-          title="Share withheld as plots are measured"
-          description="One line per site. Lower means more of the estimate could back a credit."
+          title={tr("Share withheld as plots are measured")}
+          description={tr(
+            "One line per site. Lower means more of the estimate could back a credit.",
+          )}
           source={MODEL_SOURCE}
           option={withheld.option}
           table={withheld.table}
@@ -705,8 +733,10 @@ export function Dashboard({
           onPick={pickSite}
         />
         <Chart
-          title="Bound held on the plots not measured"
-          description="One line per site, against the target. Higher means the bound is safer."
+          title={tr("Bound held on the plots not measured")}
+          description={tr(
+            "One line per site, against the target. Higher means the bound is safer.",
+          )}
           source={MODEL_SOURCE}
           option={held.option}
           table={held.table}
@@ -716,15 +746,16 @@ export function Dashboard({
         />
       </div>
 
-      <h2 className="text-xl font-semibold">Field data</h2>
+      <h2 className="text-xl font-semibold">{tr("Field data")}</h2>
       <p className="text-sm text-muted-foreground">
-        The structure index describes tree size (sum of diameter squared times height). It is not a
-        carbon amount.
+        {tr(
+          "The structure index describes tree size (sum of diameter squared times height). It is not a carbon amount.",
+        )}
       </p>
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart
-          title="Structure index by stand age"
-          description="One point per plot, split by tidal position."
+          title={tr("Structure index by stand age")}
+          description={tr("One point per plot, split by tidal position.")}
           source={FIELD_SOURCE}
           option={age.option}
           table={age.table}
@@ -732,8 +763,8 @@ export function Dashboard({
           onPick={pickPlot}
         />
         <Chart
-          title="Median index by site and position"
-          description="Darker cells hold larger trees. Empty cells have no plots."
+          title={tr("Median index by site and position")}
+          description={tr("Darker cells hold larger trees. Empty cells have no plots.")}
           source={FIELD_SOURCE}
           option={heatmap.option}
           table={heatmap.table}
@@ -741,8 +772,8 @@ export function Dashboard({
           onPick={pickHeatCell}
         />
         <Chart
-          title="Spread of the index within each site"
-          description="Box: middle half of plots. Line inside: median. Dots: unusual plots."
+          title={tr("Spread of the index within each site")}
+          description={tr("Box: middle half of plots. Line inside: median. Dots: unusual plots.")}
           source={FIELD_SOURCE}
           option={box.option}
           table={box.table}
@@ -751,11 +782,13 @@ export function Dashboard({
         />
       </div>
 
-      <h2 className="text-xl font-semibold">Evidence base</h2>
+      <h2 className="text-xl font-semibold">{tr("Evidence base")}</h2>
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart
-          title="Plots by site and position"
-          description="Each block is a group of surveyed plots, with the plot count. Land is landward, Mid is middle, Sea is seaside. Larger blocks mean more evidence."
+          title={tr("Plots by site and position")}
+          description={tr(
+            "Each block is a group of surveyed plots, with the plot count. Land is landward, Mid is middle, Sea is seaside. Larger blocks mean more evidence.",
+          )}
           source={FIELD_SOURCE}
           option={tiles.option}
           table={tiles.table}
@@ -763,8 +796,10 @@ export function Dashboard({
           onPick={pickTile}
         />
         <Chart
-          title="Plot profiles"
-          description="Each line is one plot, followed across age, measured value, prediction, lower bound and share withheld. Drag along an axis to select."
+          title={tr("Plot profiles")}
+          description={tr(
+            "Each line is one plot, followed across age, measured value, prediction, lower bound and share withheld. Drag along an axis to select.",
+          )}
           source={MODEL_SOURCE}
           option={lines.option}
           table={lines.table}
@@ -774,11 +809,11 @@ export function Dashboard({
         />
       </div>
 
-      <h2 className="text-xl font-semibold">Ledger and Consent</h2>
+      <h2 className="text-xl font-semibold">{tr("Ledger and Consent")}</h2>
       {overview === null ? (
         <Card className="p-6 text-sm text-muted-foreground">
-          {ledger.ok ? null : ledger.message} The charts above come from the published survey and do
-          not need the database.
+          {ledger.ok ? null : ledger.message}{" "}
+          {tr("The charts above come from the published survey and do not need the database.")}
         </Card>
       ) : (
         <LedgerSection
@@ -804,15 +839,15 @@ export function Dashboard({
         }}
       />
 
-      <h2 className="text-xl font-semibold">Data Sources</h2>
+      <h2 className="text-xl font-semibold">{tr("Data Sources")}</h2>
       <Card className="p-6">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Records</TableHead>
-              <TableHead className="text-right">Subplots</TableHead>
-              <TableHead className="text-right">Missing age</TableHead>
-              <TableHead className="text-right">Missing position</TableHead>
+              <TableHead>{tr("Records")}</TableHead>
+              <TableHead className="text-right">{tr("Subplots")}</TableHead>
+              <TableHead className="text-right">{tr("Missing age")}</TableHead>
+              <TableHead className="text-right">{tr("Missing position")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -828,13 +863,19 @@ export function Dashboard({
         </Table>
       </Card>
       <p className="text-sm text-muted-foreground">
-        {plots.source.title}. {plots.source.attribution} Licence {plots.source.licence}. Retrieved{" "}
+        {tr("{title}. {attribution} Licence {licence}. Retrieved", {
+          title: plots.source.title,
+          attribution: plots.source.attribution,
+          licence: plots.source.licence,
+        })}{" "}
         {plots.source.retrievedAt}.{" "}
         <a href={plots.source.url} className="text-primary underline">
-          Dataset page
-        </a>
-        . {plots.source.excluded} subplots were set aside because their recorded position disagrees
-        with the rest of their transect. Plots without an age (the reference site) are not modelled.
+          {tr("Dataset page")}
+        </a>{" "}
+        {tr(
+          ". {excluded} subplots were set aside because their recorded position disagrees with the rest of their transect. Plots without an age (the reference site) are not modelled.",
+          { excluded: plots.source.excluded },
+        )}
       </p>
     </div>
   );
@@ -854,39 +895,44 @@ function LedgerSection({
   readonly onConsent: ((picked: Picked) => void) | undefined;
   readonly onShare: ((picked: Picked) => void) | undefined;
 }) {
-  const source = `Main ledger in the platform database, read ${stamp(overview.updatedAt)}`;
+  const tr = useTr();
+  const source = tr("Main ledger in the platform database, read {updatedAt}", {
+    updatedAt: stamp(overview.updatedAt),
+  });
   const units = unitsByState(overview);
   const entries = entriesOverTime(overview);
   const consent = consentByStatus(overview);
   const shares = benefitShares(overview);
   const total = overview.units.reduce((n, u) => n + u.count, 0);
-  const chain = chainStatus(overview);
+  const chain = chainStatus(tr, overview);
   const granted = overview.consent.find((c) => c.status === "granted")?.count ?? 0;
   const byPlot =
     onConsent === undefined
-      ? " Which plot holds which consent is shown to signed-in people whose role an administrator has switched on."
+      ? tr(
+          " Which plot holds which consent is shown to signed-in people whose role an administrator has switched on.",
+        )
       : "";
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatsCard
-          label="Units on the main ledger"
+          label={tr("Units on the main ledger")}
           value={total.toLocaleString("en")}
           icon={Stamp}
         />
         <StatsCard
-          label="Issued at the lower bound (tCO2e)"
+          label={tr("Issued at the lower bound (tCO2e)")}
           value={overview.issuedQuantity.toLocaleString("en", { maximumFractionDigits: 1 })}
           icon={Scale}
         />
         <StatsCard
-          label={`Chain check, ${overview.check.entries.toLocaleString("en")} entries`}
+          label={tr("Chain check, {v} entries", { v: overview.check.entries.toLocaleString("en") })}
           value={chain}
           icon={Link2}
         />
         <StatsCard
-          label="Last site recalibration"
+          label={tr("Last site recalibration")}
           value={
             overview.lastRecalibration === null
               ? "None yet"
@@ -898,11 +944,15 @@ function LedgerSection({
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Chart
-          title="Credit units by state"
+          title={tr("Credit units by state")}
           description={
             total === 0
-              ? "No unit has been proposed on the main ledger yet. Every state is listed so the scale stays the same as units arrive."
-              : "Each unit moves left to right: proposed, validated, verified, issued, authorised, retired. Red: rejected."
+              ? tr(
+                  "No unit has been proposed on the main ledger yet. Every state is listed so the scale stays the same as units arrive.",
+                )
+              : tr(
+                  "Each unit moves left to right: proposed, validated, verified, issued, authorised, retired. Red: rejected.",
+                )
           }
           source={source}
           option={units.option}
@@ -911,22 +961,29 @@ function LedgerSection({
           onPick={onUnitState}
         />
         <Chart
-          title="Ledger entries over time"
+          title={tr("Ledger entries over time")}
           description={
             overview.entriesByDay.length === 0
-              ? "No entries are on the main ledger yet. The chart fills as units are proposed and move through review."
+              ? tr(
+                  "No entries are on the main ledger yet. The chart fills as units are proposed and move through review.",
+                )
               : "Bars: entries written that day. Line: running total. Each entry is hash-linked to the one before."
           }
           source={source}
           option={entries.option}
           table={entries.table}
           filename="ledger-entries-over-time"
-          empty="No entries yet."
+          empty={tr("No entries yet.")}
           onPick={onDay}
         />
         <Chart
-          title="Consent records by status"
-          description={`${String(overview.projects)} project${overview.projects === 1 ? "" : "s"} registered. A unit can only be issued against granted consent.${byPlot}`}
+          title={tr("Consent records by status")}
+          description={tr(
+            overview.projects === 1
+              ? "{projects} project registered. A unit can only be issued against granted consent.{byPlot}"
+              : "{projects} projects registered. A unit can only be issued against granted consent.{byPlot}",
+            { projects: String(overview.projects), byPlot },
+          )}
           source={source}
           option={consent.option}
           table={consent.table}
@@ -934,40 +991,43 @@ function LedgerSection({
           onPick={onConsent}
         />
         <Chart
-          title="Benefit share for landholders"
+          title={tr("Benefit share for landholders")}
           description={
             granted === 0
-              ? "No consent has been granted yet, so there are no benefit shares to show."
-              : `Share of credit value agreed for the landholder, one count per granted consent.${byPlot}`
+              ? tr("No consent has been granted yet, so there are no benefit shares to show.")
+              : tr(
+                  "Share of credit value agreed for the landholder, one count per granted consent.{byPlot}",
+                  { byPlot },
+                )
           }
           source={source}
           option={shares.option}
           table={shares.table}
           filename="benefit-shares"
-          empty="No granted consent yet."
+          empty={tr("No granted consent yet.")}
           onPick={onShare}
         />
       </div>
 
-      <h3 className="text-lg font-semibold">Field stations</h3>
+      <h3 className="text-lg font-semibold">{tr("Field stations")}</h3>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatsCard
-          label="Stations reporting"
+          label={tr("Stations reporting")}
           value={overview.stations.devices.toLocaleString("en")}
           icon={RadioTower}
         />
         <StatsCard
-          label="Messages in the last 24 hours"
+          label={tr("Messages in the last 24 hours")}
           value={overview.stations.messagesLastDay.toLocaleString("en")}
           icon={CalendarClock}
         />
         <StatsCard
-          label="Open alerts (critical)"
+          label={tr("Open alerts (critical)")}
           value={`${String(overview.stations.openAlerts)} (${String(overview.stations.openCritical)})`}
           icon={BellRing}
         />
         <StatsCard
-          label="Field checks recorded"
+          label={tr("Field checks recorded")}
           value={overview.fieldChecks.toLocaleString("en")}
           icon={ShieldCheck}
         />
@@ -975,17 +1035,19 @@ function LedgerSection({
       <p className="text-sm text-muted-foreground">
         {source}.{" "}
         {overview.stations.lastMessage === null
-          ? "No station message has arrived yet."
-          : `Last station message ${stamp(overview.stations.lastMessage)}.`}{" "}
-        Anyone can check the chain on their own with the{" "}
+          ? tr("No station message has arrived yet.")
+          : tr("Last station message {lastMessage}.", {
+              lastMessage: stamp(overview.stations.lastMessage),
+            })}{" "}
+        {tr("Anyone can check the chain on their own with the")}{" "}
         <a href="/api/export/registry" className="text-primary underline">
-          registry export
-        </a>
-        . The{" "}
+          {tr("registry export")}
+        </a>{" "}
+        {tr(". The")}{" "}
         <Link href="/ledger" className="text-primary underline">
-          ledger page
+          {tr("ledger page")}
         </Link>{" "}
-        explains the rules.
+        {tr("explains the rules.")}
       </p>
     </div>
   );
@@ -1001,37 +1063,40 @@ function ChecksSection({
   readonly checks: PlatformChecks;
   readonly onCategory: (picked: Picked) => void;
 }) {
+  const tr = useTr();
   const { attacks, assistant } = checks;
   const scores = useMemo(() => assistantScores(assistant.byCategory), [assistant.byCategory]);
   const { history } = checks;
   const overTime = useMemo(() => assistantOverTime(history.ok ? history.runs : []), [history]);
   return (
     <>
-      <h2 className="text-xl font-semibold">Checks on the platform</h2>
+      <h2 className="text-xl font-semibold">{tr("Checks on the platform")}</h2>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="gap-4 self-start p-5">
           <div className="flex flex-wrap items-center gap-2">
-            <strong className="text-base">Attack simulation</strong>
+            <strong className="text-base">{tr("Attack simulation")}</strong>
             <BasisBadge basis="Simulated" />
           </div>
           <p className="text-sm text-muted-foreground">
-            {attacks.injected.toLocaleString("en")} dishonest submissions generated from the plot
-            records (seed {checks.seed}) and sent through the same checks as real ones.
+            {tr(
+              "{v} dishonest submissions generated from the plot records (seed {seed}) and sent through the same checks as real ones.",
+              { v: attacks.injected.toLocaleString("en"), seed: checks.seed },
+            )}
           </p>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Outcome</TableHead>
-                <TableHead className="text-right">Submissions</TableHead>
-                <TableHead className="text-right">Share</TableHead>
+                <TableHead>{tr("Outcome")}</TableHead>
+                <TableHead className="text-right">{tr("Submissions")}</TableHead>
+                <TableHead className="text-right">{tr("Share")}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {(
                 [
-                  ["Rejected", attacks.rejected],
-                  ["Flagged for review", attacks.review],
-                  ["Got through", attacks.missed],
+                  [tr("Rejected"), attacks.rejected],
+                  [tr("Flagged for review"), attacks.review],
+                  [tr("Got through"), attacks.missed],
                 ] as const
               ).map(([label, n]) => (
                 <TableRow key={label}>
@@ -1043,18 +1108,23 @@ function ChecksSection({
             </TableBody>
           </Table>
           <p className="text-sm text-muted-foreground">
-            False alarms: {attacks.falseAlarms.toLocaleString("en")} of{" "}
-            {attacks.controlRecords.toLocaleString("en")} genuine records (
-            {share(attacks.falseAlarms, attacks.controlRecords)}).{" "}
+            {tr("False alarms: {falseAlarms} of {records} genuine records ({share}).", {
+              falseAlarms: attacks.falseAlarms.toLocaleString("en"),
+              records: attacks.controlRecords.toLocaleString("en"),
+              share: share(attacks.falseAlarms, attacks.controlRecords),
+            })}{" "}
             <Link href="/simulator" className="text-primary underline">
-              Open the attack simulator
+              {tr("Open the attack simulator")}
             </Link>
           </p>
         </Card>
         <Chart
-          title="Assistant answers by question type"
-          description={`${String(assistant.correct)} of ${String(assistant.asked)} evaluation questions answered correctly. Each bar is the share correct for one type.`}
-          source="Fixed evaluation set in the assistant package, run on each page load"
+          title={tr("Assistant answers by question type")}
+          description={tr(
+            "{correct} of {asked} evaluation questions answered correctly. Each bar is the share correct for one type.",
+            { correct: String(assistant.correct), asked: String(assistant.asked) },
+          )}
+          source={tr("Fixed evaluation set in the assistant package, run on each page load")}
           option={scores.option}
           table={scores.table}
           filename="assistant-evaluation"
@@ -1063,25 +1133,31 @@ function ChecksSection({
       </div>
       {history.ok ? (
         <Chart
-          title="Assistant score by deployed version"
-          description="One point per production deploy, scored once on its first analytics request. The score moves only when the code, the questions or the data change. Grounded: every figure and citation in an answer traces back to a tool or passage."
+          title={tr("Assistant score by deployed version")}
+          description={tr(
+            "One point per production deploy, scored once on its first analytics request. The score moves only when the code, the questions or the data change. Grounded: every figure and citation in an answer traces back to a tool or passage.",
+          )}
           source={`assistant_run table in the platform database, read ${stamp(history.updatedAt)}`}
           option={overTime.option}
           table={overTime.table}
           filename="assistant-score-by-version"
-          empty="No production deploy has been scored yet. The first one is stored when this page is opened on it."
+          empty={tr(
+            "No production deploy has been scored yet. The first one is stored when this page is opened on it.",
+          )}
           onPick={onCategory}
         />
       ) : (
         <Card className="p-6 text-sm text-muted-foreground">
-          {history.message} The score by deployed version is kept in the database, so it is not
-          shown.
+          {tr(
+            "{message} The score by deployed version is kept in the database, so it is not shown.",
+            { message: history.message },
+          )}
         </Card>
       )}
       <p className="text-sm text-muted-foreground">
-        The full question list and every miss are on the{" "}
+        {tr("The full question list and every miss are on the")}{" "}
         <Link href="/assistant#evaluation" className="text-primary underline">
-          assistant page
+          {tr("assistant page")}
         </Link>
         .
       </p>
@@ -1096,15 +1172,16 @@ function EmissionsSection({
   readonly result: EmissionResult;
   readonly onOpen: (picked: Picked) => void;
 }) {
+  const tr = useTr();
   const built = useMemo(() => emissionRanges(result), [result]);
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-xl font-semibold">Emission Simulation</h2>
+        <h2 className="text-xl font-semibold">{tr("Emission Simulation")}</h2>
         <BasisBadge basis="Simulated" />
       </div>
       <Chart
-        title="Emissions by source against the mangrove removal"
+        title={tr("Emissions by source against the mangrove removal")}
         description={`The emission simulator on its starting inputs, which describe no real kiln, farm, factory or forest. Emitted ${tonnes(result.emissions.point)} t CO2e a year (95% interval ${between(result.emissions)}), removed ${tonnes(result.removals.point)} (${between(result.removals)}), net ${tonnes(result.net.point)} (${between(result.net)}).`}
         source={`Simulation of ${result.draws.toLocaleString("en")} draws (seed ${String(result.seed)}) over cited IPCC and Bangladesh brick sector factors. Simulated figures, not measurements`}
         option={built.option}
@@ -1114,9 +1191,9 @@ function EmissionsSection({
         onPick={onOpen}
       />
       <p className="text-sm text-muted-foreground">
-        Change the inputs and read every factor and its source on the{" "}
+        {tr("Change the inputs and read every factor and its source on the")}{" "}
         <Link href="/emissions" className="text-primary underline">
-          emission simulator
+          {tr("emission simulator")}
         </Link>
         .
       </p>

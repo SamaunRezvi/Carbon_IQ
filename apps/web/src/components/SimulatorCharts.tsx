@@ -4,10 +4,12 @@ import type { Scoreboard } from "@carbon-iq/simulator";
 import { useMemo } from "react";
 import { curve, layerHeat, radar, sankey } from "../lib/simulator-charts";
 import { Chart } from "./Chart";
+import { useTr } from "@/components/i18n/tr-provider";
 
 const SOURCE = "simulation run, see the parameters below";
 
 export function SimulatorCharts({ board }: { readonly board: Scoreboard }) {
+  const tr = useTr();
   const built = useMemo(() => {
     const falseAlarm = Number(
       (((board.control.rejected + board.control.review) / board.control.records) * 100).toFixed(1),
@@ -29,8 +31,10 @@ export function SimulatorCharts({ board }: { readonly board: Scoreboard }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Chart
-        title="Detection by attack type"
-        description="Share of attacks caught, and caught or flagged. A small shape means attacks get through."
+        title={tr("Detection by attack type")}
+        description={tr(
+          "Share of attacks caught, and caught or flagged. A small shape means attacks get through.",
+        )}
         source={SOURCE}
         option={built.radar.option}
         table={built.radar.table}
@@ -38,8 +42,8 @@ export function SimulatorCharts({ board }: { readonly board: Scoreboard }) {
         height={380}
       />
       <Chart
-        title="Where each attack ended up"
-        description="Every submission follows a band to its outcome."
+        title={tr("Where each attack ended up")}
+        description={tr("Every submission follows a band to its outcome.")}
         source={SOURCE}
         option={built.sankey.option}
         table={built.sankey.table}
@@ -47,8 +51,10 @@ export function SimulatorCharts({ board }: { readonly board: Scoreboard }) {
         height={380}
       />
       <Chart
-        title="Which layer caught what"
-        description="Share of each attack's submissions that a layer fired on. A submission can trigger several layers."
+        title={tr("Which layer caught what")}
+        description={tr(
+          "Share of each attack's submissions that a layer fired on. A submission can trigger several layers.",
+        )}
         source={SOURCE}
         option={built.heat.option}
         table={built.heat.table}
@@ -56,8 +62,10 @@ export function SimulatorCharts({ board }: { readonly board: Scoreboard }) {
         height={420}
       />
       <Chart
-        title="Detection against tampering size"
-        description="The dashed line is the share of genuine records that were flagged anyway."
+        title={tr("Detection against tampering size")}
+        description={tr(
+          "The dashed line is the share of genuine records that were flagged anyway.",
+        )}
         source={SOURCE}
         option={built.tamper.option}
         table={built.tamper.table}
@@ -65,8 +73,8 @@ export function SimulatorCharts({ board }: { readonly board: Scoreboard }) {
         height={340}
       />
       <Chart
-        title="Detection against coordinate shift"
-        description="Small moves look like normal variation between neighbouring plots."
+        title={tr("Detection against coordinate shift")}
+        description={tr("Small moves look like normal variation between neighbouring plots.")}
         source={SOURCE}
         option={built.shift.option}
         table={built.shift.table}

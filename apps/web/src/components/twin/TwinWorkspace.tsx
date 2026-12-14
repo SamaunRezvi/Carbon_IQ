@@ -75,6 +75,8 @@ import { CrossSection } from "./CrossSection";
 import { SoilProfile } from "./SoilProfile";
 import { TimelinePanel } from "./TimelinePanel";
 import { useNarrator } from "./useNarrator";
+import { useTr } from "@/components/i18n/tr-provider";
+import type { Tr } from "@/lib/messages/workspace";
 
 export interface PlotFacts {
   readonly id: string;
@@ -204,8 +206,10 @@ const STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100, 200];
 const whole = (v: number): string => Math.round(v).toLocaleString("en");
 const structureOf = (t: TwinTree): number => t.dbh * t.dbh * t.height;
 const carbonOf = (t: TwinTree): number => treeBiomass(t).carbon;
-const shortName = (p: Picked): string =>
-  p.kind === "context" ? "Other plot" : `${p.kind === "tree" ? "T" : "S"}${String(p.index + 1)}`;
+const shortName = (p: Picked, tr: Tr): string =>
+  p.kind === "context"
+    ? tr("Other plot")
+    : `${p.kind === "tree" ? "T" : "S"}${String(p.index + 1)}`;
 
 export function TwinWorkspace({
   plot,
@@ -219,6 +223,7 @@ export function TwinWorkspace({
   soil,
   history,
 }: Props) {
+  const tr = useTr();
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   // Stable across renders while the coordinates stay the same, so the scene is not rebuilt.
@@ -288,7 +293,9 @@ export function TwinWorkspace({
       footWhere.current.textContent = where;
     }
     const away =
-      state.onFoot?.toSelected == null ? "" : `${state.onFoot.toSelected.toFixed(1)} m to the bark`;
+      state.onFoot?.toSelected == null
+        ? ""
+        : tr("{v} m to the bark", { v: state.onFoot.toSelected.toFixed(1) });
     if (footAway.current !== null && footAway.current.textContent !== away) {
       footAway.current.textContent = away;
     }
@@ -580,13 +587,28 @@ export function TwinWorkspace({
     evidenceImage(
       shot,
       [
-        `Plot ${plot.id}, ${plot.site}: evidence view of the plot twin`,
-        `${measured}${plot.surveyedAt === null || userMade ? "" : ` in the survey of ${plot.surveyedAt}`}: species, diameter at breast height and height of ${String(trees.length)} trees and ${String(saplings.length)} saplings.`,
-        `Drawn: stem positions and the plot outline. Stems under ${String(MIN_DRAWN_DIAMETER * 100)} cm across are drawn ${String(MIN_DRAWN_DIAMETER * 100)} cm wide.`,
+        tr("Plot {id}, {site}: evidence view of the plot twin", { id: plot.id, site: plot.site }),
+        tr(
+          "{measured}{v}: species, diameter at breast height and height of {length} trees and {length2} saplings.",
+          {
+            measured,
+            v: plot.surveyedAt === null || userMade ? "" : ` in the survey of ${plot.surveyedAt}`,
+            length: String(trees.length),
+            length2: String(saplings.length),
+          },
+        ),
+        tr(
+          "Drawn: stem positions and the plot outline. Stems under {v} cm across are drawn {v2} cm wide.",
+          { v: String(MIN_DRAWN_DIAMETER * 100), v2: String(MIN_DRAWN_DIAMETER * 100) },
+        ),
         userMade
           ? "Source: entered on this device; not a field survey."
-          : `Source: ${source.title}, ${source.url}${files.length > 0 ? `; rows of ${files.join(" and ")}` : ""}.`,
-        `Saved ${new Date().toISOString().slice(0, 10)}.`,
+          : tr("Source: {title}, {url}{v}.", {
+              title: source.title,
+              url: source.url,
+              v: files.length > 0 ? `; rows of ${files.join(" and ")}` : "",
+            }),
+        tr("Saved {v}.", { v: new Date().toISOString().slice(0, 10) }),
       ],
       tallest,
     )
@@ -613,7 +635,7 @@ export function TwinWorkspace({
         <aside className="order-2 space-y-6 lg:order-1">
           <Card className="gap-2 p-4">
             <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              View
+              {tr("View")}
             </h2>
             <ul className="space-y-1">
               {VIEWS.map(({ view: v, label, icon: Icon, caption }) => (
@@ -634,14 +656,14 @@ export function TwinWorkspace({
                   >
                     <Icon className="h-4 w-4 shrink-0" />
                     <span>
-                      <span className="block font-medium">{label}</span>
+                      <span className="block font-medium">{tr(label)}</span>
                       <span
                         className={cn(
                           "block text-xs",
                           view === v ? "text-primary-foreground/75" : "text-muted-foreground",
                         )}
                       >
-                        {caption}
+                        {tr(caption)}
                       </span>
                     </span>
                   </button>
@@ -652,7 +674,7 @@ export function TwinWorkspace({
 
           <Card className="gap-2 p-4">
             <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Evidence
+              {tr("Evidence")}
             </h2>
             <button
               type="button"
@@ -665,7 +687,7 @@ export function TwinWorkspace({
               className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
             >
               <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <span className="flex-1">Evidence view</span>
+              <span className="flex-1">{tr("Evidence view")}</span>
               <span
                 aria-hidden
                 className={cn(
@@ -689,35 +711,38 @@ export function TwinWorkspace({
                 />
                 <p className="flex justify-between text-xs text-muted-foreground">
                   <span>0 m</span>
-                  <span>{tallest.toFixed(1)} m, tallest stem</span>
+                  <span>{tr("{tallest} m, tallest stem", { tallest: tallest.toFixed(1) })}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Only this plot&apos;s stems, each from the ground to its{" "}
-                  {userMade ? "entered" : "measured"} height and as wide as its diameter (at least{" "}
-                  {MIN_DRAWN_DIAMETER * 100} cm, so saplings show), coloured by height. Crowns,
-                  ground, water and the setting are off.
+                  {tr("Only this plot's stems, each from the ground to its")}{" "}
+                  {userMade ? "entered" : "measured"}{" "}
+                  {tr("height and as wide as its diameter (at least")} {MIN_DRAWN_DIAMETER * 100}{" "}
+                  {tr(
+                    "cm, so saplings show), coloured by height. Crowns, ground, water and the setting are off.",
+                  )}
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                  <BasisBadge basis={userMade ? "Entered" : "Measured"} /> species, diameter, height
-                  <BasisBadge basis="Drawn" /> positions, plot outline
+                  <BasisBadge basis={userMade ? "Entered" : "Measured"} />{" "}
+                  {tr("species, diameter, height")} <BasisBadge basis="Drawn" />{" "}
+                  {tr("positions, plot outline")}
                 </div>
               </div>
             )}
             <div className="grid gap-2 px-1 pt-1">
               {evidence && (
                 <Button variant="outline" size="sm" disabled={!ready || saving} onClick={saveImage}>
-                  <ImageDown /> {saving ? "Saving the view" : "Save the view as an image"}
+                  <ImageDown /> {saving ? tr("Saving the view") : tr("Save the view as an image")}
                 </Button>
               )}
               <Button variant="outline" size="sm" onClick={saveRecords}>
-                <FileDown /> Records with sources (CSV)
+                <FileDown /> {tr("Records with sources (CSV)")}
               </Button>
             </div>
           </Card>
 
           <Card className="gap-2 p-4">
             <h2 className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Layers
+              {tr("Layers")}
             </h2>
             <ul className="space-y-1">
               {LAYERS.filter((l) => l.layer !== "context" || context.length > 0).map(
@@ -737,7 +762,7 @@ export function TwinWorkspace({
                         className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-muted disabled:opacity-50"
                       >
                         <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />
-                        <span className="flex-1">{label}</span>
+                        <span className="flex-1">{tr(label)}</span>
                         <span
                           aria-hidden
                           className={cn(
@@ -760,35 +785,41 @@ export function TwinWorkspace({
             </ul>
             {evidence && (
               <p className="px-1 text-xs text-muted-foreground">
-                The setting, trees from other plots, the biomass colour and the ground block are off
-                in the evidence view.
+                {tr(
+                  "The setting, trees from other plots, the biomass colour and the ground block are off in the evidence view.",
+                )}
               </p>
             )}
             {layers.block && !evidence && (
               <div className="space-y-1.5 px-1 pt-2 text-xs text-muted-foreground">
                 {strata.length > 0 ? (
                   <p>
-                    The walls show this plot&apos;s soil core to {BLOCK_SOIL_CM / 100} m, drawn{" "}
-                    {BELOW_GROUND_EXAGGERATION} times deeper than it is. Each layer is shaded by its
-                    measured bulk density on the scale of the soil column; hatched layers have no
-                    kept sample. Layers are under Soil layers below.
+                    {tr("The walls show this plot's soil core to")} {BLOCK_SOIL_CM / 100}{" "}
+                    {tr("m, drawn")}{" "}
+                    {tr(
+                      "{BELOW_GROUND_E} times deeper than it is. Each layer is shaded by its measured bulk density on the scale of the soil column; hatched layers have no kept sample. Layers are under Soil layers below.",
+                      { BELOW_GROUND_E: BELOW_GROUND_EXAGGERATION },
+                    )}
                   </p>
                 ) : (
                   <p>
-                    {userMade ? "A plot you build has" : "This plot has"} no soil core in the
-                    published files, so the walls are plain and hatched, {BLOCK_SOIL_CM / 100} m
-                    drawn {BELOW_GROUND_EXAGGERATION} times deeper.
+                    {userMade ? tr("A plot you build has") : tr("This plot has")}{" "}
+                    {tr("no soil core in the published files, so the walls are plain and hatched,")}{" "}
+                    {BLOCK_SOIL_CM / 100}{" "}
+                    {tr("m drawn {BELOW_GROUND_E} times deeper.", {
+                      BELOW_GROUND_E: BELOW_GROUND_EXAGGERATION,
+                    })}
                   </p>
                 )}
                 <p>
-                  The ground surface and the water are drawn, as everywhere in the twin. The
-                  surroundings, and trees from other plots that reach over the edge, are off while
-                  the block is on.
+                  {tr(
+                    "The ground surface and the water are drawn, as everywhere in the twin. The surroundings, and trees from other plots that reach over the edge, are off while the block is on.",
+                  )}
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {strata.length > 0 && <BasisBadge basis="Measured" />}
                   {strata.length > 0 && "bulk density"}
-                  <BasisBadge basis="Drawn" /> ground, water, block edges
+                  <BasisBadge basis="Drawn" /> {tr("ground, water, block edges")}
                 </div>
               </div>
             )}
@@ -802,13 +833,13 @@ export function TwinWorkspace({
                   }}
                 />
                 <p className="flex justify-between text-xs text-muted-foreground">
-                  <span>0 kg C</span>
-                  <span>{whole(largest)} kg C, largest in plot</span>
+                  <span>{tr("0 kg C")}</span>
+                  <span>{tr("{largest} kg C, largest in plot", { largest: whole(largest) })}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Crowns coloured by the estimated biomass carbon of each stem, above and below
-                  ground, with the equations of the source paper. Method and limits under Biomass
-                  and carbon.
+                  {tr(
+                    "Crowns coloured by the estimated biomass carbon of each stem, above and below ground, with the equations of the source paper. Method and limits under Biomass and carbon.",
+                  )}
                 </p>
               </div>
             )}
@@ -816,7 +847,10 @@ export function TwinWorkspace({
         </aside>
 
         {/* The scene */}
-        <section className="order-1 lg:order-2" aria-label={`3D view of plot ${plot.id}`}>
+        <section
+          className="order-1 lg:order-2"
+          aria-label={tr("3D view of plot {id}", { id: plot.id })}
+        >
           <div
             ref={frame}
             className={cn(
@@ -833,44 +867,49 @@ export function TwinWorkspace({
               ref={host}
               className="absolute inset-0 [&>canvas]:block [&>canvas]:h-full [&>canvas]:w-full [&>canvas]:outline-none"
               role="img"
-              aria-label={`Three-dimensional view of the ${String(trees.length)} measured trees of plot ${plot.id}`}
+              aria-label={tr("Three-dimensional view of the {length} measured trees of plot {id}", {
+                length: String(trees.length),
+                id: plot.id,
+              })}
             />
 
             {status !== "ready" && (
               <p className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-white">
                 {status === "loading"
-                  ? "Building the plot"
-                  : "The 3D view could not start in this browser. The records below hold the same data."}
+                  ? tr("Building the plot")
+                  : tr(
+                      "The 3D view could not start in this browser. The records below hold the same data.",
+                    )}
               </p>
             )}
 
             <div className={cn("contents", playing && "hidden")}>
               <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-2">
                 <Badge className="bg-primary/90 text-primary-foreground backdrop-blur">
-                  3D digital twin
+                  {tr("3D digital twin")}
                 </Badge>
                 <Badge
                   variant="outline"
                   className="border-white/40 bg-black/45 text-white backdrop-blur"
                 >
-                  {evidence ? "Evidence view" : "Illustrative scene"}
+                  {evidence ? tr("Evidence view") : tr("Illustrative scene")}
                 </Badge>
               </div>
 
               <div className="absolute top-3 right-3 flex flex-col overflow-hidden rounded-lg border bg-background/95 shadow-sm backdrop-blur">
                 {(
                   [
-                    ["Zoom in", ZoomIn, () => twin.current?.zoom(0.7)],
-                    ["Zoom out", ZoomOut, () => twin.current?.zoom(1.4)],
+                    [tr("Zoom in"), ZoomIn, () => twin.current?.zoom(0.7)],
+                    [tr("Zoom out"), ZoomOut, () => twin.current?.zoom(1.4)],
                     [
-                      "Reset view",
+                      tr("Reset view"),
                       RotateCcw,
                       () => {
                         go(view);
                       },
                     ],
                     [
-                      full ? "Leave full screen" : "Full screen",
+                      full ? tr("Leave full screen") : tr("Full screen"),
                       full ? Minimize : Maximize,
                       toggleFull,
                     ],
@@ -904,12 +943,15 @@ export function TwinWorkspace({
                   <div className="rounded-lg border bg-background/95 px-3 py-2 text-xs shadow-lg backdrop-blur">
                     <p className="font-semibold">
                       <span className="mr-1.5 rounded bg-primary px-1.5 py-0.5 text-primary-foreground">
-                        {shortName(selected)}
+                        {shortName(selected, tr)}
                       </span>
                       <i>{selected.tree.species}</i>
                     </p>
                     <p className="mt-1 text-muted-foreground">
-                      Diameter {selected.tree.dbh} cm, height {selected.tree.height} m
+                      {tr("Diameter {dbh} cm, height {height} m", {
+                        dbh: selected.tree.dbh,
+                        height: selected.tree.height,
+                      })}
                     </p>
                   </div>
                   <div className="mx-auto h-3 w-px bg-white" />
@@ -934,7 +976,7 @@ export function TwinWorkspace({
                       view === v ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                     )}
                   >
-                    {label}
+                    {tr(label)}
                   </button>
                 ))}
               </div>
@@ -952,7 +994,7 @@ export function TwinWorkspace({
 
               <div
                 className="pointer-events-none absolute right-3 bottom-3 grid h-12 w-12 place-items-center rounded-full border bg-background/95 shadow-sm backdrop-blur"
-                title="North of the drawn scene. The seaward side is drawn to the south."
+                title={tr("North of the drawn scene. The seaward side is drawn to the south.")}
               >
                 <div ref={needle} className="relative h-9 w-9">
                   <span className="absolute top-0 left-1/2 -translate-x-1/2 text-[10px] leading-none font-bold text-red-600">
@@ -973,10 +1015,10 @@ export function TwinWorkspace({
                     className="flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium whitespace-nowrap transition hover:bg-white/15"
                   >
                     <Play className="h-4 w-4 fill-current" />
-                    {lang === "bn" ? "প্লটের গল্প চালু করুন" : "Play the plot story"}
+                    {lang === "bn" ? "প্লটের গল্প চালু করুন" : tr("Play the plot story")}
                   </button>
                   <span className="h-5 w-px bg-white/25" />
-                  <div role="group" aria-label="Story language" className="flex">
+                  <div role="group" aria-label={tr("Story language")} className="flex">
                     {(
                       [
                         ["en", "EN", "English"],
@@ -987,7 +1029,7 @@ export function TwinWorkspace({
                         key={code}
                         type="button"
                         aria-pressed={lang === code}
-                        aria-label={`${label}, tell the story in ${name}`}
+                        aria-label={tr("{label}, tell the story in {name}", { label, name })}
                         lang={code}
                         onClick={() => {
                           setLang(code);
@@ -1006,9 +1048,9 @@ export function TwinWorkspace({
                       type="button"
                       aria-pressed={voiceOn}
                       aria-label={
-                        voiceOn ? "Narration on. Turn it off" : "Narration off. Turn it on"
+                        voiceOn ? tr("Narration on. Turn it off") : tr("Narration off. Turn it on")
                       }
-                      title={voiceOn ? "Narration on" : "Narration off"}
+                      title={voiceOn ? tr("Narration on") : tr("Narration off")}
                       onClick={toggleVoice}
                       className="grid h-7 w-7 place-items-center rounded-full transition hover:bg-white/15"
                     >
@@ -1020,7 +1062,7 @@ export function TwinWorkspace({
                   <p className="rounded-full bg-black/55 px-3 py-0.5 text-[11px] text-white/85 backdrop-blur">
                     {lang === "bn"
                       ? "এই ডিভাইসে বাংলা কণ্ঠ নেই, তাই শুধু লেখা দেখাবে"
-                      : "This device has no English voice, so captions only"}
+                      : tr("This device has no English voice, so captions only")}
                   </p>
                 )}
               </div>
@@ -1042,15 +1084,15 @@ export function TwinWorkspace({
               <>
                 <p className="pointer-events-none absolute bottom-14 left-1/2 -translate-x-1/2 rounded-full bg-black/55 px-3 py-1 text-center text-xs whitespace-nowrap text-white backdrop-blur [@media(pointer:coarse)]:hidden">
                   {view === "walk"
-                    ? "W A S D or arrow keys to walk, drag to look, Shift to run"
-                    : "W A S D to fly, E or Space up, Q down, drag to look, Shift for speed"}
+                    ? tr("W A S D or arrow keys to walk, drag to look, Shift to run")
+                    : tr("W A S D to fly, E or Space up, Q down, drag to look, Shift for speed")}
                 </p>
                 <div className="absolute bottom-16 left-3 hidden grid-cols-3 gap-1 [@media(pointer:coarse)]:grid">
                   {PAD.map(({ label, icon: Icon, press, release, cell }) => (
                     <button
                       key={label}
                       type="button"
-                      aria-label={label}
+                      aria-label={tr(label)}
                       className={cn(
                         "grid h-11 w-11 touch-none place-items-center rounded-full bg-black/45 text-white backdrop-blur active:bg-black/70",
                         cell,
@@ -1068,8 +1110,8 @@ export function TwinWorkspace({
                   <div className="absolute right-3 bottom-20 hidden flex-col gap-1 [@media(pointer:coarse)]:flex">
                     {(
                       [
-                        ["Fly up", ChevronsUp, 1],
-                        ["Fly down", ChevronsDown, -1],
+                        [tr("Fly up"), ChevronsUp, 1],
+                        [tr("Fly down"), ChevronsDown, -1],
                       ] as const
                     ).map(([label, Icon, dir]) => (
                       <button
@@ -1133,7 +1175,7 @@ export function TwinWorkspace({
                     <button
                       type="button"
                       aria-pressed={voiceOn}
-                      aria-label={voiceOn ? "Mute the narration" : "Turn the narration on"}
+                      aria-label={voiceOn ? tr("Mute the narration") : tr("Turn the narration on")}
                       onClick={toggleVoice}
                       className="grid h-6 w-6 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"
                     >
@@ -1149,7 +1191,8 @@ export function TwinWorkspace({
                     onClick={endStory}
                     className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs text-white hover:bg-white/25"
                   >
-                    <Square className="h-3 w-3 fill-current" /> {lang === "bn" ? "থামুন" : "Stop"}
+                    <Square className="h-3 w-3 fill-current" />{" "}
+                    {lang === "bn" ? "থামুন" : tr("Stop")}
                   </button>
                 </div>
                 <div
@@ -1184,15 +1227,18 @@ export function TwinWorkspace({
           <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span aria-live="polite">
               {hover === null
-                ? HINTS[view]
+                ? tr(HINTS[view])
                 : `${hover.name}: ${hover.tree.species}, ${String(hover.tree.dbh)} cm, ${String(hover.tree.height)} m`}
             </span>
             <span>
               {evidence
-                ? `Evidence view. ${measured}: species, diameter, height. Drawn: positions and the plot outline.`
+                ? tr(
+                    "Evidence view. {measured}: species, diameter, height. Drawn: positions and the plot outline.",
+                    { measured },
+                  )
                 : userMade
-                  ? "Conceptual visualization. Sizes are your entries, positions are drawn."
-                  : "Conceptual visualization. Measurements are real, positions are drawn."}
+                  ? tr("Conceptual visualization. Sizes are your entries, positions are drawn.")
+                  : tr("Conceptual visualization. Measurements are real, positions are drawn.")}
             </span>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
@@ -1207,11 +1253,12 @@ export function TwinWorkspace({
           {selected === null ? (
             <Card className="gap-2 p-5">
               <h2 className="flex items-center gap-2 font-semibold">
-                <Crosshair className="h-4 w-4 text-primary" /> Tree details
+                <Crosshair className="h-4 w-4 text-primary" /> {tr("Tree details")}
               </h2>
               <p className="text-sm text-muted-foreground">
-                Click a tree in the scene, or use Locate in the records below, to see what was
-                measured for it.
+                {tr(
+                  "Click a tree in the scene, or use Locate in the records below, to see what was measured for it.",
+                )}
               </p>
             </Card>
           ) : (
@@ -1240,34 +1287,42 @@ export function TwinWorkspace({
           )}
 
           <Card className="gap-4 p-5">
-            <h2 className="font-semibold">Plot evidence</h2>
+            <h2 className="font-semibold">{tr("Plot evidence")}</h2>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <Fact
-                k="Stand age"
-                v={plot.ageYears === null ? "Not recorded" : `${String(plot.ageYears)} years`}
+                k={tr("Stand age")}
+                v={
+                  plot.ageYears === null
+                    ? tr("Not recorded")
+                    : tr("{ageYears} years", { ageYears: String(plot.ageYears) })
+                }
               />
-              <Fact k="Tidal position" v={plot.position ?? "Not recorded"} />
-              <Fact k="Trees" v={String(trees.length)} />
-              <Fact k="Saplings" v={String(saplings.length)} />
+              <Fact k={tr("Tidal position")} v={plot.position ?? tr("Not recorded")} />
+              <Fact k={tr("Trees")} v={String(trees.length)} />
+              <Fact k={tr("Saplings")} v={String(saplings.length)} />
               {userMade ? (
-                <Fact k="Made by" v="You, on this device" />
+                <Fact k={tr("Made by")} v={tr("You, on this device")} />
               ) : (
-                <Fact k="Surveyed" v={plot.surveyedAt ?? "Not recorded"} />
+                <Fact k={tr("Surveyed")} v={plot.surveyedAt ?? tr("Not recorded")} />
               )}
-              <Fact k="Structure index" v={whole(plot.structureIndex)} />
+              <Fact k={tr("Structure index")} v={whole(plot.structureIndex)} />
             </dl>
             {estimate === null ? (
               <p className="text-sm text-muted-foreground">
                 {userMade
-                  ? "No surveyed stand at this site has an estimate, so there is no indicative figure."
-                  : "No stand age or tidal position was recorded for this plot, so it has no estimate and no lower bound."}
+                  ? tr(
+                      "No surveyed stand at this site has an estimate, so there is no indicative figure.",
+                    )
+                  : tr(
+                      "No stand age or tidal position was recorded for this plot, so it has no estimate and no lower bound.",
+                    )}
               </p>
             ) : (
               <div className="space-y-3 border-t pt-4">
                 <div className="flex items-end justify-between gap-3">
                   <div>
                     <p className="text-xs text-muted-foreground">
-                      {userMade ? "Indicative lower bound" : "Lower bound"}
+                      {userMade ? tr("Indicative lower bound") : tr("Lower bound")}
                     </p>
                     <p className="text-2xl font-bold">{whole(estimate.lower)}</p>
                   </div>
@@ -1276,24 +1331,27 @@ export function TwinWorkspace({
                 <Split
                   estimate={estimate.point}
                   lower={estimate.lower}
-                  label="Conservative share"
+                  label={tr("Conservative share")}
                   keptAs={userMade ? "lower bound" : "creditable"}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Structure index units, not tonnes of carbon. Estimate {whole(estimate.point)}.
-                  {userMade && " Indicative only, not creditable: a credit needs a field survey."}
+                  {tr("Structure index units, not tonnes of carbon. Estimate {point}.", {
+                    point: whole(estimate.point),
+                  })}{" "}
+                  {userMade &&
+                    tr(" Indicative only, not creditable: a credit needs a field survey.")}
                 </p>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" asChild>
-                <a href="#records">Plot records</a>
+                <a href="#records">{tr("Plot records")}</a>
               </Button>
               <Button variant="outline" asChild>
                 {userMade ? (
-                  <a href="#builder">Edit the plot</a>
+                  <a href="#builder">{tr("Edit the plot")}</a>
                 ) : (
-                  <a href={`/map?plot=${plot.id}`}>Show on map</a>
+                  <a href={`/map?plot=${plot.id}`}>{tr("Show on map")}</a>
                 )}
               </Button>
             </div>
@@ -1303,31 +1361,33 @@ export function TwinWorkspace({
 
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
         <Card className="gap-3 p-5">
-          <h2 className="font-semibold">{userMade ? "Your entries" : "Field records"}</h2>
+          <h2 className="font-semibold">{userMade ? tr("Your entries") : tr("Field records")}</h2>
           {userMade ? (
             <ul className="space-y-1.5 text-sm text-muted-foreground">
               <li>
-                <b className="text-foreground">{trees.length}</b> trees and{" "}
-                <b className="text-foreground">{saplings.length}</b> saplings entered
+                <b className="text-foreground">{trees.length}</b> {tr("trees and")}{" "}
+                <b className="text-foreground">{saplings.length}</b> {tr("saplings entered")}
               </li>
-              <li>Entered for each plant: species, stem diameter, height</li>
-              <li>Kept in this browser only; nothing is sent to the C6·71 servers</li>
+              <li>{tr("Entered for each plant: species, stem diameter, height")}</li>
+              <li>{tr("Kept in this browser only; nothing is sent to the C6·71 servers")}</li>
             </ul>
           ) : (
             <ul className="space-y-1.5 text-sm text-muted-foreground">
               <li>
-                <b className="text-foreground">{trees.length}</b> trees and{" "}
-                <b className="text-foreground">{saplings.length}</b> saplings measured
+                <b className="text-foreground">{trees.length}</b> {tr("trees and")}{" "}
+                <b className="text-foreground">{saplings.length}</b> {tr("saplings measured")}
               </li>
-              <li>Survey date: {plot.surveyedAt ?? "not recorded"}</li>
-              <li>Recorded for each plant: species, stem diameter, height</li>
-              <li>Not in the survey: where each plant stands, crown size, photographs</li>
+              <li>
+                {tr("Survey date:")} {plot.surveyedAt ?? "not recorded"}
+              </li>
+              <li>{tr("Recorded for each plant: species, stem diameter, height")}</li>
+              <li>{tr("Not in the survey: where each plant stands, crown size, photographs")}</li>
             </ul>
           )}
         </Card>
 
         <Card className="gap-3 p-5">
-          <h2 className="font-semibold">Species inventory</h2>
+          <h2 className="font-semibold">{tr("Species inventory")}</h2>
           <ul className="space-y-2 text-sm">
             {ranked.map(([name, n]) => (
               <li key={name}>
@@ -1352,34 +1412,33 @@ export function TwinWorkspace({
         </Card>
 
         <Card className="gap-3 p-5">
-          <h2 className="font-semibold">Methodology</h2>
+          <h2 className="font-semibold">{tr("Methodology")}</h2>
           <p className="text-sm text-muted-foreground">
-            The structure index adds up diameter squared times height over the plot. It describes
-            tree size and is not a carbon amount. The estimate comes from a model of stand age,
-            tidal position and location fitted on other sites, and the lower bound is the value the
-            plot is expected to meet nine times in ten. Only the lower bound could back a credit.
+            {tr(
+              "The structure index adds up diameter squared times height over the plot. It describes tree size and is not a carbon amount. The estimate comes from a model of stand age, tidal position and location fitted on other sites, and the lower bound is the value the plot is expected to meet nine times in ten. Only the lower bound could back a credit.",
+            )}
           </p>
           <Button variant="outline" size="sm" asChild className="self-start">
-            <a href="/estimates">How the bound is checked</a>
+            <a href="/estimates">{tr("How the bound is checked")}</a>
           </Button>
         </Card>
 
         <Card className="gap-3 p-5">
-          <h2 className="font-semibold">Source and provenance</h2>
+          <h2 className="font-semibold">{tr("Source and provenance")}</h2>
           <p className="text-sm text-muted-foreground">
             {userMade
-              ? `Trees: entered by you. Indicative figure: read off the estimates for surveyed stands in ${source.title}, ${source.attribution} ${source.licence}.`
+              ? tr(
+                  "Trees: entered by you. Indicative figure: read off the estimates for surveyed stands in {title}, {attribution} {licence}.",
+                  { title: source.title, attribution: source.attribution, licence: source.licence },
+                )
               : `${source.title}, ${source.attribution} ${source.licence}.`}
           </p>
           {mapped ? (
             <>
               <p className="text-sm text-muted-foreground">
-                Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves
-                (a typical form for each species), roots, the trees standing on the map&apos;s
-                mangrove and woodland, the young trees beneath them, the trees and coconut palms
-                where the map shows villages and homestead groves, the tong ghor (huts on stilts) in
-                the forest, wind, cloud shadows, birds and falling leaves. Sky and textures: Poly
-                Haven, CC0.
+                {tr(
+                  "Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves (a typical form for each species), roots, the trees standing on the map's mangrove and woodland, the young trees beneath them, the trees and coconut palms where the map shows villages and homestead groves, the tong ghor (huts on stilts) in the forest, wind, cloud shadows, birds and falling leaves. Sky and textures: Poly Haven, CC0.",
+                )}
               </p>
               {siteNote !== null && <p className="text-sm text-muted-foreground">{siteNote}</p>}
               <ul className="space-y-1 text-sm text-muted-foreground">
@@ -1396,15 +1455,14 @@ export function TwinWorkspace({
             </>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves
-              (a typical form for each species), roots, mud, and the shore, creek or embankment
-              around the plot (set by its tidal position), wind, cloud shadows, birds and falling
-              leaves. Sky and textures: Poly Haven, CC0.
+              {tr(
+                "Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves (a typical form for each species), roots, mud, and the shore, creek or embankment around the plot (set by its tidal position), wind, cloud shadows, birds and falling leaves. Sky and textures: Poly Haven, CC0.",
+              )}
             </p>
           )}
           <Button variant="outline" size="sm" asChild className="self-start">
             <a href={source.url} target="_blank" rel="noreferrer">
-              Open the dataset
+              {tr("Open the dataset")}
             </a>
           </Button>
         </Card>
@@ -1441,46 +1499,58 @@ export function TwinWorkspace({
       )}
       {!userMade && history === null && (
         <Card id="timeline" className="scroll-mt-24 gap-1 p-5">
-          <h2 className="font-semibold">Stand over time</h2>
+          <h2 className="font-semibold">{tr("Stand over time")}</h2>
           <p className="text-sm text-muted-foreground">
-            {plot.id} is a natural Sundarbans reference plot with no planting age, so it has no age
-            curve. The timeline is shown for the plantation plots.
+            {tr(
+              "{id} is a natural Sundarbans reference plot with no planting age, so it has no age curve. The timeline is shown for the plantation plots.",
+              { id: plot.id },
+            )}
           </p>
         </Card>
       )}
 
       <Card id="records" className="scroll-mt-24 gap-3 p-5">
         <h2 className="font-semibold">
-          Tree records ({trees.length} trees, {saplings.length} saplings)
+          {tr("Tree records ({length} trees, {length2} saplings)", {
+            length: trees.length,
+            length2: saplings.length,
+          })}
         </h2>
         {!userMade && flaggedCount > 0 && (
           <p className="flex items-start gap-1.5 text-sm text-muted-foreground">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            {flaggedCount === 1 ? "One stem falls" : `${String(flaggedCount)} stems fall`} outside
-            the size classes of the source paper. They are kept as published and marked; the tree
-            details say why.
+            {flaggedCount === 1
+              ? tr("One stem falls")
+              : tr("{flaggedCount} stems fall", { flaggedCount: String(flaggedCount) })}{" "}
+            {tr(
+              "outside the size classes of the source paper. They are kept as published and marked; the tree details say why.",
+            )}
           </p>
         )}
         {files.length > 0 && (
           <p className="text-sm text-muted-foreground">
-            Source row: the row of each stem in{" "}
-            <span className="break-all">{files.join(" and ")}</span> of the published data set (the
-            header is row 1), with the stem&apos;s number on the field sheet.
+            {tr("Source row: the row of each stem in")}{" "}
+            <span className="break-all">{files.join(" and ")}</span>{" "}
+            {tr(
+              "of the published data set (the header is row 1), with the stem's number on the field sheet.",
+            )}
           </p>
         )}
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Tag</TableHead>
-              <TableHead>Species</TableHead>
-              <TableHead className="hidden sm:table-cell">Local name</TableHead>
-              <TableHead className="text-right">Diameter (cm)</TableHead>
-              <TableHead className="text-right">Height (m)</TableHead>
+              <TableHead>{tr("Tag")}</TableHead>
+              <TableHead>{tr("Species")}</TableHead>
+              <TableHead className="hidden sm:table-cell">{tr("Local name")}</TableHead>
+              <TableHead className="text-right">{tr("Diameter (cm)")}</TableHead>
+              <TableHead className="text-right">{tr("Height (m)")}</TableHead>
               {files.length > 0 && (
-                <TableHead className="hidden text-right md:table-cell">Source row</TableHead>
+                <TableHead className="hidden text-right md:table-cell">
+                  {tr("Source row")}
+                </TableHead>
               )}
               <TableHead className="text-right">
-                <span className="sr-only">Locate</span>
+                <span className="sr-only">{tr("Locate")}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -1500,7 +1570,7 @@ export function TwinWorkspace({
                     {!userMade && flagged(kind, t) && (
                       <TriangleAlert
                         role="img"
-                        aria-label="Outside the paper's size classes"
+                        aria-label={tr("Outside the paper's size classes")}
                         className="ml-1 inline h-3.5 w-3.5 text-amber-600"
                       />
                     )}
@@ -1516,7 +1586,7 @@ export function TwinWorkspace({
                   {files.length > 0 && (
                     <TableCell className="hidden text-right text-muted-foreground tabular-nums md:table-cell">
                       {t.record === undefined
-                        ? "Not recorded"
+                        ? tr("Not recorded")
                         : `${String(t.record.row)}${t.record.fieldNo === null ? "" : `, no. ${String(t.record.fieldNo)}`}`}
                     </TableCell>
                   )}
@@ -1529,7 +1599,7 @@ export function TwinWorkspace({
                         locate(kind, i);
                       }}
                     >
-                      <Crosshair /> Locate
+                      <Crosshair /> {tr("Locate")}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -1570,6 +1640,7 @@ function TreeDetails({
   readonly onClose: () => void;
   readonly onLocate: (() => void) | null;
 }) {
+  const tr = useTr();
   const { tree } = picked;
   const local = localName(tree.species);
   const own = picked.kind !== "context";
@@ -1584,11 +1655,13 @@ function TreeDetails({
           <h2 className="text-lg font-semibold">
             <i>{tree.species}</i>
           </h2>
-          {local !== null && <p className="text-sm text-muted-foreground">Local name: {local}</p>}
+          {local !== null && (
+            <p className="text-sm text-muted-foreground">{tr("Local name: {local}", { local })}</p>
+          )}
         </div>
         <button
           type="button"
-          aria-label="Close tree details"
+          aria-label={tr("Close tree details")}
           onClick={onClose}
           className="rounded-md p-1 text-muted-foreground hover:bg-muted"
         >
@@ -1596,29 +1669,37 @@ function TreeDetails({
         </button>
       </div>
       <dl className="grid grid-cols-2 gap-3 text-sm">
-        <Fact k="Diameter at breast height" v={`${String(tree.dbh)} cm`} />
-        <Fact k="Height" v={`${String(tree.height)} m`} />
-        <Fact k="Structure value" v={whole(structureOf(tree))} />
-        <Fact k="Above-ground biomass" v={`${biomass.agb.toFixed(1)} kg`} />
-        <Fact k="Root biomass" v={`${biomass.bgb.toFixed(1)} kg`} />
-        <Fact k="Carbon" v={`${biomass.carbon.toFixed(1)} kg C`} />
-        {own && <Fact k="Carbon, of largest in plot" v={`${(share * 100).toFixed(0)}%`} />}
+        <Fact k={tr("Diameter at breast height")} v={tr("{dbh} cm", { dbh: String(tree.dbh) })} />
+        <Fact k={tr("Height")} v={tr("{height} m", { height: String(tree.height) })} />
+        <Fact k={tr("Structure value")} v={whole(structureOf(tree))} />
+        <Fact k={tr("Above-ground biomass")} v={tr("{v} kg", { v: biomass.agb.toFixed(1) })} />
+        <Fact k={tr("Root biomass")} v={tr("{v} kg", { v: biomass.bgb.toFixed(1) })} />
+        <Fact k={tr("Carbon")} v={tr("{v} kg C", { v: biomass.carbon.toFixed(1) })} />
+        {own && (
+          <Fact
+            k={tr("Carbon, of largest in plot")}
+            v={tr("{v}%", { v: (share * 100).toFixed(0) })}
+          />
+        )}
       </dl>
       <p className="text-xs text-muted-foreground">
-        Biomass by {EQUATIONS[biomass.equation].name} and Komiyama et al. (2008) for roots, as in
-        the source paper.
-        {biomass.outsideRange && " This stem lies outside the range the equation was fitted on."}
+        {tr("Biomass by {name} and Komiyama et al. (2008) for roots, as in the source paper.", {
+          name: EQUATIONS[biomass.equation].name,
+        })}{" "}
+        {biomass.outsideRange &&
+          tr(" This stem lies outside the range the equation was fitted on.")}
       </p>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <BasisBadge basis={own && userMade ? "Entered" : "Measured"} /> species, diameter, height
-        <BasisBadge basis={own && userMade ? "Indicative" : "Estimated"} /> biomass and carbon
-        <BasisBadge basis="Drawn" /> position and shape
+        <BasisBadge basis={own && userMade ? "Entered" : "Measured"} />{" "}
+        {tr("species, diameter, height")}{" "}
+        <BasisBadge basis={own && userMade ? "Indicative" : "Estimated"} />{" "}
+        {tr("biomass and carbon")} <BasisBadge basis="Drawn" /> {tr("position and shape")}
       </div>
       <section className="space-y-2 border-t pt-3">
         <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          Inspection
+          {tr("Inspection")}
         </h3>
-        <StemDiagram dbh={tree.dbh} height={tree.height} tag={shortName(picked)} />
+        <StemDiagram dbh={tree.dbh} height={tree.height} tag={shortName(picked, tr)} />
         {!(own && userMade) && (
           <>
             <ul className="space-y-1.5 text-xs">
@@ -1636,22 +1717,22 @@ function TreeDetails({
               ))}
             </ul>
             <details className="text-xs text-muted-foreground">
-              <summary className="cursor-pointer">How it was measured</summary>
+              <summary className="cursor-pointer">{tr("How it was measured")}</summary>
               <ul className="mt-1.5 list-disc space-y-1 pl-4">
                 {methodLines(picked.kind === "sapling" ? "sapling" : "tree").map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>
-              <p className="mt-1.5">Source: {SURVEY_METHOD.cite}.</p>
+              <p className="mt-1.5">{tr("Source: {cite}.", { cite: SURVEY_METHOD.cite })}</p>
             </details>
           </>
         )}
       </section>
       <p className="text-xs text-muted-foreground">
-        Source: {own && userMade ? "entered by you" : source.title}
+        {tr("Source:")} {own && userMade ? "entered by you" : source.title}
         {record !== undefined && (
           <>
-            ; record <span className="break-all">{record.file}</span>
+            {tr("; record")} <span className="break-all">{record.file}</span>
             <span className="whitespace-nowrap">
               {recordText(record)?.slice(record.file.length)}
             </span>
@@ -1662,12 +1743,12 @@ function TreeDetails({
         <div className="flex gap-2">
           <Button variant="outline" size="sm" asChild>
             <a href={`#${picked.kind === "tree" ? "T" : "S"}${String(picked.index + 1)}`}>
-              View record
+              {tr("View record")}
             </a>
           </Button>
           {onLocate !== null && (
             <Button size="sm" onClick={onLocate}>
-              <Crosshair /> Locate in plot
+              <Crosshair /> {tr("Locate in plot")}
             </Button>
           )}
         </div>
@@ -1696,6 +1777,7 @@ function SurveyRound({
   readonly whereRef: React.RefObject<HTMLParagraphElement | null>;
   readonly awayRef: React.RefObject<HTMLSpanElement | null>;
 }) {
+  const tr = useTr();
   const stop = round[at];
   const plant =
     stop === undefined ? undefined : (stop.kind === "tree" ? trees : saplings)[stop.index];
@@ -1704,11 +1786,11 @@ function SurveyRound({
   return (
     <div className="absolute top-[6.25rem] right-16 left-3 rounded-lg border bg-background/95 p-3 text-xs shadow-lg backdrop-blur sm:top-12 sm:right-auto sm:w-72">
       <div className="flex items-center justify-between gap-2">
-        <p className="font-semibold">Survey round</p>
+        <p className="font-semibold">{tr("Survey round")}</p>
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="Walk to the previous plant"
+            aria-label={tr("Walk to the previous plant")}
             disabled={at <= 0}
             onClick={() => {
               onWalk(at - 1);
@@ -1718,11 +1800,11 @@ function SurveyRound({
             <ChevronLeft className="h-4 w-4" />
           </button>
           <span className="tabular-nums">
-            {at + 1} of {round.length}
+            {at + 1} {tr("of {length}", { length: round.length })}
           </span>
           <button
             type="button"
-            aria-label="Walk to the next plant"
+            aria-label={tr("Walk to the next plant")}
             disabled={at >= round.length - 1}
             onClick={() => {
               onWalk(at + 1);
@@ -1743,7 +1825,10 @@ function SurveyRound({
             {local !== null && <span className="text-muted-foreground"> ({local})</span>}
           </p>
           <p className="mt-1 text-muted-foreground">
-            Diameter {plant.dbh} cm at breast height, height {plant.height} m
+            {tr("Diameter {dbh} cm at breast height, height {height} m", {
+              dbh: plant.dbh,
+              height: plant.height,
+            })}
           </p>
           {record !== null && (
             <p className="mt-0.5 hidden break-words text-muted-foreground sm:block">{record}</p>
@@ -1757,7 +1842,7 @@ function SurveyRound({
                 onWalk(at);
               }}
             >
-              <Footprints /> Walk to {stop.tag}
+              <Footprints /> {tr("Walk to {tag}", { tag: stop.tag })}
             </Button>
             <span ref={awayRef} className="text-muted-foreground tabular-nums" />
           </div>
@@ -1765,8 +1850,8 @@ function SurveyRound({
       )}
       <p ref={whereRef} className="mt-1.5 text-muted-foreground" />
       <p className="mt-1 hidden text-[11px] text-muted-foreground sm:block">
-        {userMade ? "Entered" : "Measured"}: species, diameter, height. Drawn: where the stems
-        stand.
+        {userMade ? "Entered" : "Measured"}
+        {tr(": species, diameter, height. Drawn: where the stems stand.")}
       </p>
     </div>
   );
