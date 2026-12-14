@@ -107,6 +107,15 @@ export async function registerProjectAction(role: string, _s: ActionState, form:
   });
 }
 
+/** One benefit line: "Name: 40%", "Name = 0.4" or "Name 40%". An unreadable line gets share 0. */
+function shareOfLine(line: string): { recipient: string; share: number } {
+  const m = /^(.*?)\s*[:=]\s*(\S*)$/.exec(line) ?? /^(.*\S)\s+(\d[\d.]*%?)$/.exec(line);
+  const recipient = (m?.[1] ?? line).trim();
+  const raw = m?.[2] ?? "";
+  const share = Number(raw.replace("%", "")) / (raw.includes("%") ? 100 : 1);
+  return { recipient, share: Number.isFinite(share) ? share : 0 };
+}
+
 export async function recordConsentAction(role: string, _s: ActionState, form: FormData) {
   return act(role, async (db, actor, locale) => {
     const t = landownerText(locale);
@@ -115,13 +124,7 @@ export async function recordConsentAction(role: string, _s: ActionState, form: F
       .split("\n")
       .map((line) => line.trim())
       .filter((line) => line !== "")
-      .map((line) => {
-        const [name = "", share = ""] = line.split(/\s*[:=]\s*/);
-        return {
-          recipient: name,
-          share: Number(share.replace("%", "")) / (share.includes("%") ? 100 : 1),
-        };
-      });
+      .map(shareOfLine);
     const partyRole = text(form, "partyRole");
     const status = text(form, "status");
     await recordConsent(db, actor, {

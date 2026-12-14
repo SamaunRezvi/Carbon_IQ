@@ -315,8 +315,8 @@ const KNOWN_BN: readonly (readonly [
   ["Name the party who consents.", "যিনি বা যাঁরা সম্মতি দিচ্ছেন তাঁদের নাম লিখুন।"],
   ["Say where the signed record is kept.", "সই করা কাগজ কোথায় রাখা আছে তা লিখুন।"],
   [
-    "Each benefit share needs a recipient and a share above 0 and up to 1.",
-    "লাভের প্রতিটি ভাগে একজন প্রাপকের নাম এবং ০ থেকে বড় একটি ভাগ লাগবে। যেমন: গ্রাম কমিটি: ৪০%",
+    "Write each share on its own line as a name, a colon and a percentage, for example: Village committee: 40%. Each share must be more than 0% and at most 100%.",
+    "প্রতিটি ভাগ আলাদা লাইনে লিখুন: নাম, কোলন, তারপর শতাংশ। যেমন: গ্রাম কমিটি: ৪০%। প্রতিটি ভাগ ০%-এর বেশি এবং সর্বোচ্চ ১০০% হতে হবে।",
   ],
   ["Benefit shares add up to more than the whole.", "লাভের ভাগ মিলিয়ে ১০০%-এর বেশি হয়ে গেছে।"],
   ["That plot is not in this project.", "এই প্লটটি এই প্রকল্পের মধ্যে নেই।"],

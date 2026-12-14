@@ -179,7 +179,7 @@ export async function recordConsent(
   if (input.allocations.some((a) => !(a.share > 0 && a.share <= 1) || a.recipient.trim() === ""))
     throw new DomainError(
       "INVALID_INPUT",
-      "Each benefit share needs a recipient and a share above 0 and up to 1.",
+      "Write each share on its own line as a name, a colon and a percentage, for example: Village committee: 40%. Each share must be more than 0% and at most 100%.",
     );
   if (total > 1 + 1e-9)
     throw new DomainError("INVALID_INPUT", "Benefit shares add up to more than the whole.");
