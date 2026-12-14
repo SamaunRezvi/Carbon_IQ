@@ -2,19 +2,24 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Db } from "./db.js";
 import {
   actorOf,
+  answerCounter,
+  answerOffer,
   approveUnit,
   claimPurchase,
   createUser,
   decideSale,
+  hagglesOf,
   issueForSale,
   journeys,
   listUnits,
+  makeOffer,
   notificationsOf,
   resetDemoData,
   seedSurvey,
   signInWithGoogle,
   soldPlotCodes,
   submitPlot,
+  takeAskingPrice,
   unitsForSale,
   type Actor,
   type SeedInput,
@@ -141,23 +146,25 @@ describe("the selling loop, from submission to a confirmed sale", () => {
   });
 
   it("holds the unit for one buyer, and only its landowner can answer", async () => {
-    const bought = await claimPurchase(db, actorFor("buyer"), {
-      unitCode: "C6BD-M-000001",
-      amount: 5000,
-      currency: "BDT",
-      reference: "bKash 01XXXXXXXXX, trx 8A1",
-      country: "Bangladesh",
-    });
+    await expect(
+      claimPurchase(db, actorFor("buyer"), { unitCode: "C6BD-M-000001", reference: "x" }),
+    ).rejects.toThrow(/Agree a price/);
+    const talk = await takeAskingPrice(db, actorFor("buyer"), "C6BD-M-000001", "Bangladesh");
+    expect(talk.price).toBe(5000);
+    expect(await kinds(db, idOf("landowner"))).toContain("haggle.agreed");
     expect(await unitsForSale(db)).toEqual([]);
     await expect(
-      claimPurchase(db, actorFor("buyer"), {
+      makeOffer(db, actorFor("other"), {
         unitCode: "C6BD-M-000001",
-        amount: 1,
+        price: 1,
         currency: "USD",
-        reference: "x",
         country: "",
       }),
     ).rejects.toThrow();
+    const bought = await claimPurchase(db, actorFor("buyer"), {
+      unitCode: "C6BD-M-000001",
+      reference: "bKash 01XXXXXXXXX, trx 8A1",
+    });
     expect(await kinds(db, idOf("landowner"))).toContain("sale.paid");
     await expect(
       decideSale(db, actorFor("other"), { saleId: bought.saleId, received: true }),
@@ -190,17 +197,76 @@ describe("the selling loop, from submission to a confirmed sale", () => {
     });
     await approveUnit(db, actorFor("auditor"), check(r.code));
     await issueForSale(db, actorFor("registry"), r.code);
+    const talk = await makeOffer(db, actorFor("buyer"), {
+      unitCode: r.code,
+      price: 60,
+      currency: "USD",
+      country: "Norway",
+    });
+    await answerOffer(db, actorFor("landowner"), { haggleId: talk.haggleId, answer: "accept" });
     const bought = await claimPurchase(db, actorFor("buyer"), {
       unitCode: r.code,
-      amount: 60,
-      currency: "USD",
       reference: "Wire ref 77",
-      country: "Norway",
     });
     await decideSale(db, actorFor("landowner"), { saleId: bought.saleId, received: false });
     expect((await unitsForSale(db)).map((o) => o.code)).toEqual([r.code]);
     expect(await soldPlotCodes(db)).toEqual(["A1"]);
     expect(await kinds(db, idOf("buyer"))).toContain("sale.declined");
+  });
+
+  it("lets a buyer and a landowner settle a price by offer and counter, and ends silent talks", async () => {
+    const r = need((await unitsForSale(db))[0]);
+    const offer = { unitCode: r.code, currency: "BDT" as const, country: "Bangladesh" };
+    await expect(makeOffer(db, actorFor("buyer"), { ...offer, price: 0 })).rejects.toThrow();
+    const first = await makeOffer(db, actorFor("buyer"), { ...offer, price: 6000 });
+    expect(await kinds(db, idOf("landowner"))).toContain("haggle.offer");
+    await expect(
+      answerOffer(db, actorFor("other"), { haggleId: first.haggleId, answer: "accept" }),
+    ).rejects.toThrow(/owner of this land/);
+    await expect(
+      answerCounter(db, actorFor("buyer"), { haggleId: first.haggleId, accept: true }),
+    ).rejects.toThrow(/no longer waiting/);
+    await answerOffer(db, actorFor("landowner"), {
+      haggleId: first.haggleId,
+      answer: "counter",
+      price: 7500,
+    });
+    expect(await kinds(db, idOf("buyer"))).toContain("haggle.counter");
+    await answerCounter(db, actorFor("buyer"), { haggleId: first.haggleId, accept: false });
+    expect(await kinds(db, idOf("landowner"))).toContain("haggle.refused");
+    expect((await unitsForSale(db)).map((o) => o.code)).toContain(r.code);
+
+    const second = await makeOffer(db, actorFor("buyer"), { ...offer, price: 8000 });
+    await answerOffer(db, actorFor("landowner"), { haggleId: second.haggleId, answer: "refuse" });
+    expect((await unitsForSale(db)).map((o) => o.code)).toContain(r.code);
+
+    const third = await makeOffer(db, actorFor("buyer"), { ...offer, price: 8000 });
+    await db.query(
+      "UPDATE haggle SET expires_at = now() - interval '1 minute' WHERE id::text = $1",
+      [third.haggleId],
+    );
+    await expect(
+      answerOffer(db, actorFor("landowner"), { haggleId: third.haggleId, answer: "accept" }),
+    ).rejects.toThrow(/no longer waiting/);
+    expect(await kinds(db, idOf("buyer"))).toContain("haggle.expired");
+    expect((await unitsForSale(db)).map((o) => o.code)).toContain(r.code);
+
+    const last = await makeOffer(db, actorFor("buyer"), { ...offer, price: 7000 });
+    await answerOffer(db, actorFor("landowner"), {
+      haggleId: last.haggleId,
+      answer: "counter",
+      price: 7200,
+    });
+    await answerCounter(db, actorFor("buyer"), { haggleId: last.haggleId, accept: true });
+    const [view] = (await hagglesOf(db)).filter((h) => h.id === last.haggleId);
+    expect(view?.agreedPrice).toBe(7200);
+    expect(view?.events.map((e) => e.kind)).toEqual(["offer", "counter", "accepted_counter"]);
+    const bought = await claimPurchase(db, actorFor("buyer"), {
+      unitCode: r.code,
+      reference: "trx 9",
+    });
+    await decideSale(db, actorFor("landowner"), { saleId: bought.saleId, received: false });
+    expect((await unitsForSale(db)).map((o) => o.code)).toContain(r.code);
   });
 
   it("starts again from empty workspaces and keeps the accounts", async () => {

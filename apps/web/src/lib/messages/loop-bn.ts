@@ -116,4 +116,66 @@ export const LOOP_BN: Readonly<Record<string, string>> = {
   "Done. The unit is open for sale again.": "হয়ে গেছে। ইউনিট আবার বিক্রির জন্য খোলা।",
   "Done. All workspaces are empty again. Accounts and roles are kept.":
     "হয়ে গেছে। সব কাজের জায়গা আবার ফাঁকা। অ্যাকাউন্ট ও রোল আছে।",
+  "Accepted. The buyer can pay now.": "মেনে নিয়েছেন। ক্রেতা এখন টাকা দিতে পারবেন।",
+  "Your price was sent. The buyer has 5 minutes to answer.":
+    "আপনার দাম পাঠানো হয়েছে। ক্রেতার উত্তর দিতে ৫ মিনিট আছে।",
+  "Refused. The unit is open for sale again.": "না বলেছেন। ইউনিটটি আবার বিক্রির জন্য খোলা।",
+  "Price agreed. Pay the landowner, then write the payment number below.":
+    "দাম ঠিক হয়েছে। মালিককে টাকা দিন, তারপর নিচে পেমেন্ট নম্বর লিখুন।",
+  "Offer sent. The landowner has 5 minutes to answer.":
+    "প্রস্তাব পাঠানো হয়েছে। মালিকের উত্তর দিতে ৫ মিনিট আছে।",
+  "Done. The talk is closed and the unit is open for sale again.":
+    "হয়েছে। আলোচনা বন্ধ, ইউনিটটি আবার বিক্রির জন্য খোলা।",
+  "Time left": "বাকি সময়",
+  "Time is up": "সময় শেষ",
+  "Closed: nobody answered in time.": "বন্ধ: সময়মতো কেউ উত্তর দেননি।",
+  "Closed: the landowner refused.": "বন্ধ: মালিক রাজি হননি।",
+  "Closed: the buyer did not take the price.": "বন্ধ: ক্রেতা দাম নেননি।",
+  "Closed: the money did not arrive.": "বন্ধ: টাকা পৌঁছায়নি।",
+  "Closed.": "বন্ধ।",
+  "The system": "সিস্টেম",
+  "took the asking price": "চাওয়া দামে নিয়েছেন",
+  offered: "দাম বলেছেন",
+  asked: "চেয়েছেন",
+  "agreed to": "রাজি হয়েছেন",
+  "said no": "না বলেছেন",
+  "said they paid": "টাকা দিয়েছেন বলেছেন",
+  "Nobody answered in time. The talk closed.": "সময়মতো কেউ উত্তর দেননি। আলোচনা বন্ধ হয়েছে।",
+  "Step 4. Answer the buyer's price": "ধাপ ৪। ক্রেতার দামের উত্তর দিন",
+  "A buyer can take your price or offer their own. You can accept, give one price of your own, or say no. Nobody answering for 5 minutes closes the talk.":
+    "ক্রেতা আপনার দামে নিতে পারেন বা নিজের দাম বলতে পারেন। আপনি মেনে নিতে, নিজের একটি দাম বলতে, বা না বলতে পারেন। ৫ মিনিট কেউ উত্তর না দিলে আলোচনা বন্ধ হয়ে যায়।",
+  "No buyer is talking about your units now.": "এখন কোনো ক্রেতা আপনার ইউনিট নিয়ে কথা বলছেন না।",
+  "Plot {plot}, buyer {buyer}": "প্লট {plot}, ক্রেতা {buyer}",
+  "Price agreed: {price}. The buyer is paying now.":
+    "দাম ঠিক হয়েছে: {price}। ক্রেতা এখন টাকা দিচ্ছেন।",
+  "The buyer offers {price}.": "ক্রেতা {price} দাম বলেছেন।",
+  "Accept this price": "এই দাম মেনে নিন",
+  "No, close the talk": "না, আলোচনা বন্ধ করুন",
+  "Send my price": "আমার দাম পাঠান",
+  "Your price instead, in {money}": "এর বদলে আপনার দাম, {money}-এ",
+  "You asked {price}. Waiting for the buyer to answer.":
+    "আপনি {price} চেয়েছেন। ক্রেতার উত্তরের অপেক্ষা।",
+  "Step 4. Buy a unit": "ধাপ ৪। ইউনিট কিনুন",
+  "Take the price the landowner asks, or offer your own and the landowner answers. When a price is agreed you pay and write the payment number.":
+    "মালিকের চাওয়া দামে নিন, অথবা নিজের দাম বলুন, মালিক উত্তর দেবেন। দাম ঠিক হলে আপনি টাকা দিয়ে পেমেন্ট নম্বর লিখবেন।",
+  "Take the asking price": "চাওয়া দামে নিন",
+  "Buy at this price": "এই দামে কিনুন",
+  "Offer your own price": "নিজের দাম বলুন",
+  "Send my offer": "আমার দাম পাঠান",
+  "Your price": "আপনার দাম",
+  "Your price talks": "আপনার দামের আলোচনা",
+  "Answer a price, or pay once the price is agreed. Each answer has 5 minutes.":
+    "দামের উত্তর দিন, বা দাম ঠিক হলে টাকা দিন। প্রতিটি উত্তরের জন্য ৫ মিনিট।",
+  "Take a price or send an offer above and it will appear here.":
+    "উপরে দাম নিন বা প্রস্তাব পাঠান, এখানে দেখা যাবে।",
+  "The landowner asks {price}.": "মালিক {price} চেয়েছেন।",
+  "Yes, take this price": "হ্যাঁ, এই দামে নিন",
+  "You offered {price}. Waiting for the landowner to answer.":
+    "আপনি {price} বলেছেন। মালিকের উত্তরের অপেক্ষা।",
+  "Price agreed: {price}. Pay the landowner by bKash, bank or any way you agreed, then write the payment number.":
+    "দাম ঠিক হয়েছে: {price}। মালিককে বিকাশ, ব্যাংক বা যেভাবে ঠিক হয়েছে সেভাবে টাকা দিন, তারপর পেমেন্ট নম্বর লিখুন।",
+  "Price talks": "দামের আলোচনা",
+  "Every offer, price and answer between buyers and landowners, with the time.":
+    "ক্রেতা ও মালিকের মধ্যে প্রতিটি প্রস্তাব, দাম ও উত্তর, সময়সহ।",
+  "No buyer has made an offer yet.": "এখনো কোনো ক্রেতা প্রস্তাব দেননি।",
 };

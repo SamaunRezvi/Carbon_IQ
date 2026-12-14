@@ -36,6 +36,20 @@ const EN: Readonly<Record<string, (p: Params, l: Locale) => string>> = {
   "unit.authorized": (p) => `Unit ${p.code ?? ""} was authorised for transfer.`,
   "unit.retired": (p) => `Unit ${p.code ?? ""} was retired for ${p.beneficiary ?? ""}.`,
   "unit.rejected": (p) => `Unit ${p.code ?? ""} was rejected. Reason: ${p.reason ?? ""}`,
+  "haggle.offer": (p) =>
+    `Step 4: ${p.buyer ?? "A buyer"} offers ${p.price ?? ""} ${p.currency ?? ""} for unit ${p.code ?? ""}. Accept, give your own price, or say no within 5 minutes.`,
+  "haggle.counter": (p) =>
+    `The landowner asks ${p.price ?? ""} ${p.currency ?? ""} for unit ${p.code ?? ""}. Take it or close the talk within 5 minutes.`,
+  "haggle.agreed": (p) =>
+    p.side === "seller"
+      ? `Price agreed: ${p.price ?? ""} ${p.currency ?? ""} for unit ${p.code ?? ""}. ${p.buyer ?? "The buyer"} will pay now.`
+      : `Price agreed: ${p.price ?? ""} ${p.currency ?? ""} for unit ${p.code ?? ""}. Pay the landowner and write the payment number within 5 minutes.`,
+  "haggle.refused": (p) =>
+    p.by === "buyer"
+      ? `The buyer did not take the price for unit ${p.code ?? ""}. The unit is for sale again.`
+      : `The landowner said no to your offer for unit ${p.code ?? ""}. The unit is for sale again.`,
+  "haggle.expired": (p) =>
+    `Nobody answered in time, so the talk about unit ${p.code ?? ""} is closed. The unit is for sale again.`,
   "alert.critical": (p) => `A station raised a critical alert: ${p.message ?? ""}`,
 };
 
@@ -66,6 +80,20 @@ const BN: Readonly<Record<string, (p: Params, l: Locale) => string>> = {
   "unit.authorized": (p) => `ইউনিট ${p.code ?? ""} হস্তান্তরের জন্য অনুমোদিত হয়েছে।`,
   "unit.retired": (p) => `ইউনিট ${p.code ?? ""} ${p.beneficiary ?? ""}-এর জন্য অবসরে গেছে।`,
   "unit.rejected": (p) => `ইউনিট ${p.code ?? ""} বাতিল হয়েছে। কারণ: ${p.reason ?? ""}`,
+  "haggle.offer": (p) =>
+    `ধাপ ৪: ${p.buyer ?? "একজন ক্রেতা"} ইউনিট ${p.code ?? ""}-এর জন্য ${p.price ?? ""} ${p.currency ?? ""} দাম বলেছেন। ৫ মিনিটের মধ্যে মেনে নিন, নিজের দাম বলুন, বা না বলুন।`,
+  "haggle.counter": (p) =>
+    `মালিক ইউনিট ${p.code ?? ""}-এর জন্য ${p.price ?? ""} ${p.currency ?? ""} চেয়েছেন। ৫ মিনিটের মধ্যে মেনে নিন বা আলোচনা বন্ধ করুন।`,
+  "haggle.agreed": (p) =>
+    p.side === "seller"
+      ? `দাম ঠিক হয়েছে: ইউনিট ${p.code ?? ""}, ${p.price ?? ""} ${p.currency ?? ""}। ${p.buyer ?? "ক্রেতা"} এখন টাকা দেবেন।`
+      : `দাম ঠিক হয়েছে: ইউনিট ${p.code ?? ""}, ${p.price ?? ""} ${p.currency ?? ""}। ৫ মিনিটের মধ্যে মালিককে টাকা দিয়ে পেমেন্ট নম্বর লিখুন।`,
+  "haggle.refused": (p) =>
+    p.by === "buyer"
+      ? `ক্রেতা ইউনিট ${p.code ?? ""}-এর দাম নেননি। ইউনিটটি আবার বিক্রির জন্য খোলা।`
+      : `মালিক ইউনিট ${p.code ?? ""}-এর জন্য আপনার দামে রাজি হননি। ইউনিটটি আবার বিক্রির জন্য খোলা।`,
+  "haggle.expired": (p) =>
+    `সময়মতো কেউ উত্তর দেননি, তাই ইউনিট ${p.code ?? ""}-এর আলোচনা বন্ধ হয়েছে। ইউনিটটি আবার বিক্রির জন্য খোলা।`,
   "alert.critical": (p) => `একটি স্টেশন জরুরি সতর্কতা দিয়েছে: ${p.message ?? ""}`,
 };
 

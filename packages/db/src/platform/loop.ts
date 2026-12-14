@@ -13,13 +13,12 @@ import {
 } from "./credits.js";
 import { recordFieldCheck } from "./fieldwork.js";
 import { appendEvent, unitStates, withLedger } from "./ledger.js";
+import { expireHaggles, type Currency } from "./haggle.js";
 import { notifyRole, notifyUser } from "./notify.js";
 
 // The selling loop in plain steps: the landowner submits a plot, an auditor checks it, the
 // registry issues it, a buyer pays, the landowner confirms the money arrived, and the plot is
 // sold. Every step reuses the same rules and ledger as the detailed workspaces.
-
-export type Currency = "BDT" | "USD";
 
 export interface SubmitInput {
   readonly plotCode: string;
@@ -122,39 +121,44 @@ export async function issueForSale(db: Db, actor: Actor, unitCode: string): Prom
 
 export interface PurchaseInput {
   readonly unitCode: string;
-  readonly amount: number;
-  readonly currency: Currency;
   /** Where the buyer paid from and the transaction number, so the landowner can find it. */
   readonly reference: string;
-  readonly country: string;
 }
 
-/** A buyer says the unit is paid for. The unit is held for them until the landowner answers. */
+/**
+ * The buyer says the agreed price was paid. The amount and currency are the ones agreed in the
+ * price talk; the unit stays held for the buyer until the landowner answers.
+ */
 export async function claimPurchase(
   db: Db,
   actor: Actor,
   input: PurchaseInput,
 ): Promise<{ saleId: string }> {
   const role = authorize(actor, "unit.buy");
-  if (!(Number.isFinite(input.amount) && input.amount > 0))
-    throw new DomainError("INVALID_INPUT", "Write the amount you paid.");
-  const currency: string = input.currency;
-  if (currency !== "BDT" && currency !== "USD")
-    throw new DomainError("INVALID_INPUT", "Choose taka or dollars.");
   if (input.reference.trim() === "")
     throw new DomainError("INVALID_INPUT", "Write the payment number or where you sent the money.");
+  await expireHaggles(db);
   return db.transaction(async (tx) => {
     const unit = await unitByCode(tx, input.unitCode);
     requireLedgerAccess(actor, unit.ledger);
     if (unit.state !== "issued")
       throw new DomainError("INVALID_TRANSITION", "This unit is not for sale right now.");
-    const taken = await first(
+    const talk = await first<{
+      id: string;
+      amount: string;
+      currency: Currency;
+      country: string;
+    }>(
       tx,
-      "SELECT 1 FROM sale WHERE unit_id::text = $1 AND status IN ('claimed', 'confirmed')",
-      [unit.id],
+      `SELECT id::text AS id, agreed_price::text AS amount, currency, country FROM haggle
+        WHERE unit_id::text = $1 AND buyer_id::text = $2 AND status = 'agreed' FOR UPDATE`,
+      [unit.id, actor.id],
     );
-    if (taken !== undefined)
-      throw new DomainError("INVALID_TRANSITION", "Someone else is already buying this unit.");
+    if (talk === undefined)
+      throw new DomainError(
+        "INVALID_TRANSITION",
+        "Agree a price first. Take the asking price or make an offer.",
+      );
     const row = await first<{ id: string }>(
       tx,
       `INSERT INTO sale (unit_id, buyer_id, amount, currency, reference, country, status)
@@ -162,27 +166,40 @@ export async function claimPurchase(
       [
         unit.id,
         actor.id,
-        input.amount,
-        input.currency,
+        talk.amount,
+        talk.currency,
         input.reference.trim().slice(0, 200),
-        input.country.trim().slice(0, 80),
+        talk.country,
       ],
     );
     const saleId = row?.id ?? "";
+    await tx.query(
+      "UPDATE haggle SET status = 'paid', expires_at = NULL, updated_at = now() WHERE id::text = $1",
+      [talk.id],
+    );
+    await tx.query(
+      "INSERT INTO haggle_event (haggle_id, actor_id, kind, amount, currency) VALUES ($1, $2, 'paid', $3, $4)",
+      [talk.id, actor.id, talk.amount, talk.currency],
+    );
     await audit(
       tx,
       actor,
       role,
       "sale.claimed",
       { type: "unit", id: unit.code },
-      { saleId, amount: input.amount, currency: input.currency },
+      { saleId, amount: Number(talk.amount), currency: talk.currency },
     );
     await tellOwner(
       tx,
       unit,
       {
         kind: "sale.paid",
-        params: { code: unit.code, buyer: actor.name },
+        params: {
+          code: unit.code,
+          buyer: actor.name,
+          price: talk.amount,
+          currency: talk.currency,
+        },
         link: "/dashboard/landowner",
       },
       actor.id,
@@ -236,6 +253,11 @@ export async function decideSale(
     await tx.query(
       "UPDATE sale SET status = $2, decided_at = now(), decided_by = $3 WHERE id::text = $1",
       [sale.id, input.received ? "confirmed" : "declined", actor.id],
+    );
+    await tx.query(
+      `UPDATE haggle SET status = $2, ended_reason = $3, updated_at = now()
+        WHERE unit_id::text = $1 AND status = 'paid'`,
+      [unit.id, input.received ? "sold" : "ended", input.received ? null : "payment_not_received"],
     );
     await audit(
       tx,
@@ -435,6 +457,7 @@ export async function unitsForSale(q: Queryable): Promise<ForSale[]> {
        LEFT JOIN unit_listing l ON l.unit_id = c.id
       WHERE c.ledger = 'main' AND c.state = 'issued'
         AND NOT EXISTS (SELECT 1 FROM sale x WHERE x.unit_id = c.id AND x.status IN ('claimed', 'confirmed'))
+        AND NOT EXISTS (SELECT 1 FROM haggle h WHERE h.unit_id = c.id AND h.status IN ('open', 'agreed', 'paid', 'sold'))
       ORDER BY c.id`,
   );
   return rows.rows.map((r) => ({
@@ -490,6 +513,8 @@ export async function resetDemoData(db: Db, actor: Actor, phrase: string): Promi
     };
     await tx.query("SELECT set_config('carbon_iq.reset', 'on', true)");
     await tx.exec(`
+      DELETE FROM haggle_event;
+      DELETE FROM haggle;
       DELETE FROM sale;
       DELETE FROM unit_listing;
       DELETE FROM notification;

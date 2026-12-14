@@ -216,7 +216,7 @@ async function Body({ role }: { readonly role: RoleKey }) {
           />
         </div>
       )}
-      <details className="rounded-xl border bg-card p-4">
+      <details className="rounded-xl border bg-card p-4" open={role === "admin"}>
         <summary className="cursor-pointer font-medium">{tr("More tools (optional)")}</summary>
         <div className="mt-4 space-y-6">{work}</div>
       </details>

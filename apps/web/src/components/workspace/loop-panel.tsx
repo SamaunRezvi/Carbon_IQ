@@ -1,10 +1,12 @@
 import {
+  hagglesOf,
   journeys,
   listUnits,
   takenPlotCodes,
   unitsForSale,
   type Actor,
   type Db,
+  type HaggleView,
   type UnitJourney,
 } from "@carbon-iq/db";
 import { Check, Circle } from "lucide-react";
@@ -12,6 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ActionForm } from "@/components/workspace/action-form";
 import { AreaField, SelectField, TextField } from "@/components/workspace/fields";
+import { Countdown, LiveRefresh } from "@/components/workspace/loop-live";
 import { Notice, Section } from "@/components/workspace/notices";
 import type { Locale } from "@/lib/i18n";
 import { tx, type Tr } from "@/lib/messages/workspace";
@@ -147,18 +150,69 @@ function stateWords(tr: Tr, j: UnitJourney): string {
 
 // ---------- Landowner ----------
 
+const price = (n: number | null, currency: string): string =>
+  n === null ? "" : `${Math.round(n).toLocaleString("en-US")} ${currency}`;
+
+function Clock({ tr, talk }: { readonly tr: Tr; readonly talk: HaggleView }) {
+  if (talk.expiresAt === null) return null;
+  return <Countdown until={talk.expiresAt} label={tr("Time left")} over={tr("Time is up")} />;
+}
+
+const endedWords = (tr: Tr, talk: HaggleView): string => {
+  switch (talk.endedReason) {
+    case "expired":
+      return tr("Closed: nobody answered in time.");
+    case "refused_by_seller":
+      return tr("Closed: the landowner refused.");
+    case "refused_by_buyer":
+      return tr("Closed: the buyer did not take the price.");
+    case "payment_not_received":
+      return tr("Closed: the money did not arrive.");
+    default:
+      return tr("Closed.");
+  }
+};
+
+const eventWords = (tr: Tr, e: HaggleView["events"][number]): string => {
+  const sum = e.amount === null ? "" : ` ${price(e.amount, e.currency ?? "")}`;
+  const who = e.by ?? tr("The system");
+  switch (e.kind) {
+    case "took_asking_price":
+      return `${who}: ${tr("took the asking price")}${sum}`;
+    case "offer":
+      return `${who}: ${tr("offered")}${sum}`;
+    case "counter":
+      return `${who}: ${tr("asked")}${sum}`;
+    case "accepted_offer":
+    case "accepted_counter":
+      return `${who}: ${tr("agreed to")}${sum}`;
+    case "refused":
+      return `${who}: ${tr("said no")}`;
+    case "paid":
+      return `${who}: ${tr("said they paid")}${sum}`;
+    case "expired":
+      return tr("Nobody answered in time. The talk closed.");
+    default:
+      return e.kind;
+  }
+};
+
 async function LandownerSteps({
   tr,
   db,
   actor,
   rows,
+  talks,
 }: {
   readonly tr: Tr;
   readonly db: Db;
   readonly actor: Actor;
   readonly rows: readonly UnitJourney[];
+  readonly talks: readonly HaggleView[];
 }) {
   const taken = new Set(await takenPlotCodes(db));
+  const myTalks = talks.filter((h) => h.ownerId === actor.id && h.status !== "ended");
+  const plotOf = (code: string): string => rows.find((j) => j.code === code)?.plotCode ?? code;
   const free = offerablePlots().filter((p) => !taken.has(p.id));
   const mine = rows.filter((j) => j.ownerId === actor.id);
   const claims = mine.filter((j) => j.sale?.status === "claimed");
@@ -204,6 +258,90 @@ async function LandownerSteps({
               )}
             />
           </ActionForm>
+        )}
+      </Section>
+
+      <Section
+        title={tr("Step 4. Answer the buyer's price")}
+        note={tr(
+          "A buyer can take your price or offer their own. You can accept, give one price of your own, or say no. Nobody answering for 5 minutes closes the talk.",
+        )}
+      >
+        {myTalks.filter((h) => h.status === "open" || h.status === "agreed").length === 0 ? (
+          <Waiting tr={tr}>{tr("No buyer is talking about your units now.")}</Waiting>
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {myTalks
+              .filter((h) => h.status === "open" || h.status === "agreed")
+              .map((h) => (
+                <Card key={h.id} className="gap-3 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-medium">
+                      {tr("Plot {plot}, buyer {buyer}", {
+                        plot: plotOf(h.unitCode),
+                        buyer: h.buyer,
+                      })}
+                    </p>
+                    <Clock tr={tr} talk={h} />
+                  </div>
+                  {h.status === "agreed" ? (
+                    <p className="text-sm">
+                      {tr("Price agreed: {price}. The buyer is paying now.", {
+                        price: price(h.agreedPrice, h.currency),
+                      })}
+                    </p>
+                  ) : h.turn === "seller" ? (
+                    <>
+                      <p className="text-sm">
+                        {tr("The buyer offers {price}.", {
+                          price: price(h.buyerPrice, h.currency),
+                        })}
+                      </p>
+                      <div className="flex flex-wrap gap-3">
+                        <ActionForm
+                          working={tr("Saving")}
+                          action={act.answerOfferAction.bind(null, "landowner")}
+                          submit={tr("Accept this price")}
+                        >
+                          <input type="hidden" name="talk" value={h.id} />
+                          <input type="hidden" name="answer" value="accept" />
+                        </ActionForm>
+                        <ActionForm
+                          working={tr("Saving")}
+                          action={act.answerOfferAction.bind(null, "landowner")}
+                          submit={tr("No, close the talk")}
+                          variant="outline"
+                        >
+                          <input type="hidden" name="talk" value={h.id} />
+                          <input type="hidden" name="answer" value="refuse" />
+                        </ActionForm>
+                      </div>
+                      <ActionForm
+                        working={tr("Saving")}
+                        action={act.answerOfferAction.bind(null, "landowner")}
+                        submit={tr("Send my price")}
+                        variant="outline"
+                      >
+                        <input type="hidden" name="talk" value={h.id} />
+                        <input type="hidden" name="answer" value="counter" />
+                        <TextField
+                          name="price"
+                          label={tr("Your price instead, in {money}", { money: h.currency })}
+                          type="number"
+                          step="any"
+                        />
+                      </ActionForm>
+                    </>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      {tr("You asked {price}. Waiting for the buyer to answer.", {
+                        price: price(h.sellerPrice, h.currency),
+                      })}
+                    </p>
+                  )}
+                </Card>
+              ))}
+          </div>
         )}
       </Section>
 
@@ -377,20 +515,28 @@ async function BuyerStep({
   db,
   actor,
   rows,
+  talks,
 }: {
   readonly tr: Tr;
   readonly db: Db;
   readonly actor: Actor;
   readonly rows: readonly UnitJourney[];
+  readonly talks: readonly HaggleView[];
 }) {
   const offers = await unitsForSale(db);
   const mine = rows.filter((j) => j.sale?.buyerId === actor.id);
+  const myTalks = talks.filter((h) => h.buyerId === actor.id);
+  const plotOf = (code: string): string => rows.find((j) => j.code === code)?.plotCode ?? code;
+  const unitOptions = offers.map((o) => ({
+    value: o.code,
+    label: `${o.plotCode}, ${tonnes(o.quantity)}${o.priceBdt === null ? "" : `, ${taka(o.priceBdt)}`}`,
+  }));
   return (
     <>
       <Section
-        title={tr("Step 4. Buy and pay")}
+        title={tr("Step 4. Buy a unit")}
         note={tr(
-          "Choose a unit, pay the landowner by bKash, bank or any way you agreed, then write the payment number here. The landowner confirms it.",
+          "Take the price the landowner asks, or offer your own and the landowner answers. When a price is agreed you pay and write the payment number.",
         )}
       >
         {offers.length === 0 ? (
@@ -413,41 +559,137 @@ async function BuyerStep({
                 </li>
               ))}
             </ul>
-            <ActionForm
-              working={tr("Saving")}
-              action={act.buyUnitAction.bind(null, "buyer")}
-              submit={tr("I paid")}
-            >
-              <SelectField
-                name="unit"
-                label={tr("Unit")}
-                options={offers.map((o) => ({
-                  value: o.code,
-                  label: `${o.plotCode}, ${tonnes(o.quantity)}${o.priceBdt === null ? "" : `, ${taka(o.priceBdt)}`}`,
-                }))}
-              />
-              <TextField name="amount" label={tr("Amount you paid")} type="number" step="any" />
-              <SelectField
-                name="currency"
-                label={tr("Money")}
-                options={[
-                  { value: "BDT", label: tr("Taka (BDT)") },
-                  { value: "USD", label: tr("US dollars (USD)") },
-                ]}
-              />
-              <TextField
-                name="reference"
-                label={tr("Payment number or note")}
-                hint={tr("For example: bKash trx 8A1B2C, or the bank transfer number.")}
-              />
-              <TextField name="country" label={tr("Your country")} required={false} />
-            </ActionForm>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card className="gap-3 p-4">
+                <p className="font-medium">{tr("Take the asking price")}</p>
+                <ActionForm
+                  working={tr("Saving")}
+                  action={act.takeAskingAction.bind(null, "buyer")}
+                  submit={tr("Buy at this price")}
+                >
+                  <SelectField name="unit" label={tr("Unit")} options={unitOptions} />
+                  <TextField name="country" label={tr("Your country")} required={false} />
+                </ActionForm>
+              </Card>
+              <Card className="gap-3 p-4">
+                <p className="font-medium">{tr("Offer your own price")}</p>
+                <ActionForm
+                  working={tr("Saving")}
+                  action={act.makeOfferAction.bind(null, "buyer")}
+                  submit={tr("Send my offer")}
+                  variant="outline"
+                >
+                  <SelectField name="unit" label={tr("Unit")} options={unitOptions} />
+                  <TextField name="price" label={tr("Your price")} type="number" step="any" />
+                  <SelectField
+                    name="currency"
+                    label={tr("Money")}
+                    options={[
+                      { value: "BDT", label: tr("Taka (BDT)") },
+                      { value: "USD", label: tr("US dollars (USD)") },
+                    ]}
+                  />
+                  <TextField name="country" label={tr("Your country")} required={false} />
+                </ActionForm>
+              </Card>
+            </div>
             <Notice>
               {tr(
                 "Prototype units are counted in tonnes from a simple basis for this demonstration. They are not approved carbon credits.",
               )}
             </Notice>
           </>
+        )}
+      </Section>
+      <Section
+        title={tr("Your price talks")}
+        note={tr("Answer a price, or pay once the price is agreed. Each answer has 5 minutes.")}
+      >
+        {myTalks.length === 0 ? (
+          <Waiting tr={tr}>
+            {tr("Take a price or send an offer above and it will appear here.")}
+          </Waiting>
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {myTalks.slice(0, 8).map((h) => (
+              <Card key={h.id} className="gap-3 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">{tr("Plot {id}", { id: plotOf(h.unitCode) })}</p>
+                  {(h.status === "open" || h.status === "agreed") && <Clock tr={tr} talk={h} />}
+                </div>
+                {h.status === "open" && h.turn === "buyer" && (
+                  <>
+                    <p className="text-sm">
+                      {tr("The landowner asks {price}.", {
+                        price: price(h.sellerPrice, h.currency),
+                      })}
+                    </p>
+                    <div className="flex flex-wrap gap-3">
+                      <ActionForm
+                        working={tr("Saving")}
+                        action={act.answerCounterAction.bind(null, "buyer")}
+                        submit={tr("Yes, take this price")}
+                      >
+                        <input type="hidden" name="talk" value={h.id} />
+                        <input type="hidden" name="answer" value="yes" />
+                      </ActionForm>
+                      <ActionForm
+                        working={tr("Saving")}
+                        action={act.answerCounterAction.bind(null, "buyer")}
+                        submit={tr("No, close the talk")}
+                        variant="outline"
+                      >
+                        <input type="hidden" name="talk" value={h.id} />
+                        <input type="hidden" name="answer" value="no" />
+                      </ActionForm>
+                    </div>
+                  </>
+                )}
+                {h.status === "open" && h.turn === "seller" && (
+                  <p className="text-sm text-muted-foreground">
+                    {tr("You offered {price}. Waiting for the landowner to answer.", {
+                      price: price(h.buyerPrice, h.currency),
+                    })}
+                  </p>
+                )}
+                {h.status === "agreed" && (
+                  <>
+                    <p className="text-sm">
+                      {tr(
+                        "Price agreed: {price}. Pay the landowner by bKash, bank or any way you agreed, then write the payment number.",
+                        {
+                          price: price(h.agreedPrice, h.currency),
+                        },
+                      )}
+                    </p>
+                    <ActionForm
+                      working={tr("Saving")}
+                      action={act.buyUnitAction.bind(null, "buyer")}
+                      submit={tr("I paid")}
+                    >
+                      <input type="hidden" name="unit" value={h.unitCode} />
+                      <TextField
+                        name="reference"
+                        label={tr("Payment number or note")}
+                        hint={tr("For example: bKash trx 8A1B2C, or the bank transfer number.")}
+                      />
+                    </ActionForm>
+                  </>
+                )}
+                {h.status === "paid" && (
+                  <p className="text-sm text-muted-foreground">
+                    {tr("Waiting for the landowner to confirm")}
+                  </p>
+                )}
+                {h.status === "sold" && (
+                  <Badge variant="default">{tr("Yours. The landowner confirmed.")}</Badge>
+                )}
+                {h.status === "ended" && (
+                  <p className="text-sm text-muted-foreground">{endedWords(tr, h)}</p>
+                )}
+              </Card>
+            ))}
+          </div>
         )}
       </Section>
       <Section title={tr("Your purchases")}>
@@ -494,7 +736,15 @@ function Tick({ tr, step }: { readonly tr: Tr; readonly step: UnitJourney["steps
   );
 }
 
-function AdminSteps({ tr, rows }: { readonly tr: Tr; readonly rows: readonly UnitJourney[] }) {
+function AdminSteps({
+  tr,
+  rows,
+  talks,
+}: {
+  readonly tr: Tr;
+  readonly rows: readonly UnitJourney[];
+  readonly talks: readonly HaggleView[];
+}) {
   return (
     <>
       <Section
@@ -539,6 +789,39 @@ function AdminSteps({ tr, rows }: { readonly tr: Tr; readonly rows: readonly Uni
         )}
       </Section>
       <Section
+        title={tr("Price talks")}
+        note={tr("Every offer, price and answer between buyers and landowners, with the time.")}
+      >
+        {talks.length === 0 ? (
+          <Notice>{tr("No buyer has made an offer yet.")}</Notice>
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {talks.map((h) => (
+              <Card key={h.id} className="gap-2 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">
+                    {rows.find((j) => j.code === h.unitCode)?.plotCode ?? h.unitCode}, {h.buyer}
+                  </p>
+                  <Badge variant={h.status === "sold" ? "default" : "secondary"}>
+                    {h.status === "ended" ? endedWords(tr, h) : h.status}
+                  </Badge>
+                </div>
+                <ul className="space-y-1 text-sm">
+                  {h.events.map((e, i) => (
+                    <li key={i} className="flex flex-wrap justify-between gap-2">
+                      <span>{eventWords(tr, e)}</span>
+                      <span className="text-muted-foreground">
+                        {e.at.slice(0, 16).replace("T", " ")}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            ))}
+          </div>
+        )}
+      </Section>
+      <Section
         title={tr("Start again with empty workspaces")}
         note={tr(
           "Removes every sent plot, unit, ledger entry, payment, notice and the activity log. Accounts, roles and passwords stay. This cannot be undone.",
@@ -574,21 +857,23 @@ export async function LoopPanel({
   readonly locale: Locale;
 }) {
   const tr = tx(locale);
+  const talks = await hagglesOf(db);
   const rows = await journeys(db);
   const taken = new Set(await takenPlotCodes(db));
   const plots = offerablePlots().filter((p) => !taken.has(p.id)).length;
   return (
     <div className="space-y-6">
+      <LiveRefresh />
       <StepBar tr={tr} role={role} rows={rows} plots={plots} />
       {role === "landowner" && actor !== null && (
-        <LandownerSteps tr={tr} db={db} actor={actor} rows={rows} />
+        <LandownerSteps tr={tr} db={db} actor={actor} rows={rows} talks={talks} />
       )}
       {role === "auditor" && actor !== null && <AuditorStep tr={tr} db={db} />}
       {role === "registry" && actor !== null && <RegistryStep tr={tr} db={db} />}
       {role === "buyer" && actor !== null && (
-        <BuyerStep tr={tr} db={db} actor={actor} rows={rows} />
+        <BuyerStep tr={tr} db={db} actor={actor} rows={rows} talks={talks} />
       )}
-      {role === "admin" && <AdminSteps tr={tr} rows={rows} />}
+      {role === "admin" && <AdminSteps tr={tr} rows={rows} talks={talks} />}
       {role === "regulator" && (
         <Notice>
           {tr(

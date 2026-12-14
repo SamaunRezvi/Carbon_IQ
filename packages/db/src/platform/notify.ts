@@ -18,6 +18,11 @@ export type NoticeKind =
   | "sale.paid"
   | "sale.confirmed"
   | "sale.declined"
+  | "haggle.offer"
+  | "haggle.counter"
+  | "haggle.agreed"
+  | "haggle.refused"
+  | "haggle.expired"
   | "alert.critical";
 
 export type NoticeParams = Readonly<Record<string, string>>;

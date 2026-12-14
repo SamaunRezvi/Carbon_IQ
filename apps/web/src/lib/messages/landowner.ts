@@ -308,6 +308,16 @@ const KNOWN_BN: readonly (readonly [
   RegExp | string,
   string | ((m: RegExpMatchArray) => string),
 ])[] = [
+  ["Write a price above zero.", "শূন্যের বেশি একটি দাম লিখুন।"],
+  ["This unit has no asking price. Make an offer.", "এই ইউনিটে চাওয়া দাম নেই। নিজের দাম বলুন।"],
+  [
+    "Agree a price first. Take the asking price or make an offer.",
+    "আগে দাম ঠিক করুন। চাওয়া দামে নিন, বা নিজের দাম বলুন।",
+  ],
+  ["No such offer.", "এই প্রস্তাব খুঁজে পাওয়া যায়নি।"],
+  ["This offer is no longer waiting for you.", "এই প্রস্তাবের উত্তর দেওয়ার সময় আর নেই।"],
+  ["This price is no longer waiting for you.", "এই দামের উত্তর দেওয়ার সময় আর নেই।"],
+  ["Only the buyer can answer this.", "শুধু ক্রেতা এর উত্তর দিতে পারেন।"],
   ["Write the price you ask, in taka.", "আপনি কত টাকা চান তা লিখুন।"],
   ["This plot has no carbon figure to offer yet.", "এই প্লটের এখনও বিক্রির মতো কার্বনের হিসাব নেই।"],
   ["Write the amount you paid.", "কত টাকা দিয়েছেন তা লিখুন।"],

@@ -4,6 +4,8 @@ import { DomainError, isRole, type Role } from "@carbon-iq/core";
 import {
   acknowledgeAlert,
   addCalibration,
+  answerCounter,
+  answerOffer,
   approveUnit,
   authorizeUnit,
   claimPurchase,
@@ -15,6 +17,7 @@ import {
   issueTemporaryPassword,
   issueUnit,
   judgeMessage,
+  makeOffer,
   planFeed,
   proposeUnit,
   purgeSimulated,
@@ -32,6 +35,7 @@ import {
   setDisabled,
   setRoles,
   submitPlot,
+  takeAskingPrice,
   verifyUnit,
   type Actor,
   type Db,
@@ -480,14 +484,58 @@ export async function issueForSaleAction(role: string, _s: ActionState, form: Fo
   });
 }
 
+export async function takeAskingAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    await takeAskingPrice(db, actor, text(form, "unit"), text(form, "country"));
+    return tx(locale)("Price agreed. Pay the landowner, then write the payment number below.");
+  });
+}
+
+export async function makeOfferAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    await makeOffer(db, actor, {
+      unitCode: text(form, "unit"),
+      price: amount(form, "price"),
+      currency: text(form, "currency") === "USD" ? "USD" : "BDT",
+      country: text(form, "country"),
+    });
+    return tx(locale)("Offer sent. The landowner has 5 minutes to answer.");
+  });
+}
+
+export async function answerOfferAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    const choice = text(form, "answer");
+    const answer = choice === "accept" ? "accept" : choice === "counter" ? "counter" : "refuse";
+    await answerOffer(db, actor, {
+      haggleId: text(form, "talk"),
+      answer,
+      ...(answer === "counter" ? { price: amount(form, "price") } : {}),
+    });
+    const tr = tx(locale);
+    return answer === "accept"
+      ? tr("Accepted. The buyer can pay now.")
+      : answer === "counter"
+        ? tr("Your price was sent. The buyer has 5 minutes to answer.")
+        : tr("Refused. The unit is open for sale again.");
+  });
+}
+
+export async function answerCounterAction(role: string, _s: ActionState, form: FormData) {
+  return act(role, async (db, actor, locale) => {
+    const accept = text(form, "answer") === "yes";
+    await answerCounter(db, actor, { haggleId: text(form, "talk"), accept });
+    return accept
+      ? tx(locale)("Price agreed. Pay the landowner, then write the payment number below.")
+      : tx(locale)("Done. The talk is closed and the unit is open for sale again.");
+  });
+}
+
 export async function buyUnitAction(role: string, _s: ActionState, form: FormData) {
   return act(role, async (db, actor, locale) => {
     await claimPurchase(db, actor, {
       unitCode: text(form, "unit"),
-      amount: amount(form, "amount"),
-      currency: text(form, "currency") === "USD" ? "USD" : "BDT",
       reference: text(form, "reference"),
-      country: text(form, "country"),
     });
     return tx(locale)("Sent. The landowner will confirm that the money arrived.");
   });
