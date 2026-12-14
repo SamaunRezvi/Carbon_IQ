@@ -311,8 +311,8 @@ export default async function PreviewHome() {
         </h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {modules(tr).map((m) => (
-            <Link key={m.label} href={m.href}>
-              <Card className="flex flex-col items-center gap-3 p-6 text-center transition-colors hover:border-primary">
+            <Link key={m.label} href={m.href} className="flex">
+              <Card className="flex h-full w-full flex-col items-center gap-3 p-6 text-center transition-colors hover:border-primary">
                 <m.icon className="h-8 w-8 text-primary" />
                 <span className="font-medium">{m.label}</span>
                 <span className="text-sm text-muted-foreground">{m.desc}</span>
