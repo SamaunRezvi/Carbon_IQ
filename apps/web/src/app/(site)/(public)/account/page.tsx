@@ -20,9 +20,19 @@ import { requestAccessAction, signOutAction } from "./actions";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My account" };
 
-export default async function Account() {
+export default async function Account({
+  searchParams,
+}: {
+  readonly searchParams: Promise<{ readonly manage?: string }>;
+}) {
   const account = await sessionAccount();
   if (account === null) redirect("/sign-in?next=/account");
+  // Someone who already holds a role has no business here unless they came on purpose
+  // (the Account item in the menu adds ?manage=1) or must set a new password first.
+  const { manage } = await searchParams;
+  if (manage === undefined && account.roles.length > 0 && account.mustChangePassword !== true) {
+    redirect(landingFor(account.roles));
+  }
   const locale = await requestLocale();
   const t = accountText(locale);
   const p = passwordText(locale);
@@ -48,7 +58,7 @@ export default async function Account() {
             <span className="break-all">({account.email})</span>
           </p>
         </div>
-        <LanguageSwitch locale={locale} back="/account" />
+        <LanguageSwitch locale={locale} back="/account?manage=1" />
       </div>
 
       {account.mustChangePassword === true && (

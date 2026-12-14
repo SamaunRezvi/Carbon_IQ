@@ -34,7 +34,10 @@ export default async function Verify({ searchParams }: Props) {
         )}
       </Card>
       <p className="text-center text-sm">
-        <Link href="/account" className="font-medium text-primary underline underline-offset-2">
+        <Link
+          href="/account?manage=1"
+          className="font-medium text-primary underline underline-offset-2"
+        >
           {t.accountPassword}
         </Link>
       </p>

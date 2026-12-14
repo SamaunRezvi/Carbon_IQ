@@ -5,6 +5,7 @@ import { GoogleButton } from "@/components/site/google-button";
 import { LanguageSwitch } from "@/components/site/language-switch";
 import { ActionForm } from "@/components/workspace/action-form";
 import { TextField } from "@/components/workspace/fields";
+import { landingFor } from "@/lib/home";
 import { accountText } from "@/lib/messages/account";
 import { passwordText } from "@/lib/messages/password";
 import { googleConfig } from "@/lib/server/google";
@@ -16,7 +17,8 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Create your account" };
 
 export default async function SignUp() {
-  if ((await sessionAccount()) !== null) redirect("/account");
+  const signedIn = await sessionAccount();
+  if (signedIn !== null) redirect(landingFor(signedIn.roles, signedIn.mustChangePassword === true));
   const locale = await requestLocale();
   const t = passwordText(locale);
   const a = accountText(locale);

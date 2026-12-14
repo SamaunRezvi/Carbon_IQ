@@ -92,7 +92,7 @@ export function AccountMenu({
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
-          <Link href="/account">
+          <Link href="/account?manage=1">
             <UserRound aria-hidden="true" /> {words.account}
           </Link>
         </DropdownMenuItem>
