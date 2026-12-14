@@ -182,7 +182,7 @@ export function Chart({
       {
         animation: false,
         color: PALETTE,
-        textStyle: { fontFamily: FONT, fontSize: 13 },
+        textStyle: { fontFamily: FONT, fontSize: 15 },
         aria: { enabled: true, decal: { show: false } },
         ...option,
       },

@@ -226,7 +226,7 @@ export function ChatPanel({
             <ArrowUp />
           </Button>
         </div>
-        <p className="mt-2 text-center text-[11px] text-muted-foreground">
+        <p className="mt-2 text-center text-[0.8rem] text-muted-foreground">
           {tr(
             "Rule engine with cited lookups. A language model is not connected yet. It cannot issue, change or retire a credit.",
           )}

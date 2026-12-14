@@ -52,6 +52,9 @@ async function guarded(tx: Queryable, write: () => Promise<void>): Promise<void>
   }
 }
 
+/** A link must stay on this site: one slash, then a path. "//host" would leave it. */
+const SAFE_LINK = /^\/([A-Za-z0-9_.-][A-Za-z0-9/_.-]*)?$/;
+
 const clip = (params: NoticeParams): NoticeParams =>
   Object.fromEntries(Object.entries(params).map(([k, v]) => [k, v.slice(0, 300)]));
 
@@ -62,7 +65,7 @@ export async function notifyUser(
   notice: Notice,
   exceptUserId: string | null = null,
 ): Promise<void> {
-  if (userId === exceptUserId) return;
+  if (userId === exceptUserId || !SAFE_LINK.test(notice.link)) return;
   await guarded(tx, async () => {
     await tx.query(
       `INSERT INTO notification (user_id, kind, params, link)
@@ -80,6 +83,7 @@ export async function notifyRole(
   notice: Notice,
   exceptUserId: string | null = null,
 ): Promise<void> {
+  if (!SAFE_LINK.test(notice.link)) return;
   await guarded(tx, async () => {
     await tx.query(
       `INSERT INTO notification (user_id, kind, params, link)

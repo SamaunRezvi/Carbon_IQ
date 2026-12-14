@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { tx } from "./workspace";
 import { ANALYTICS_BN } from "./analytics-bn";
+import { OVERVIEW_BN } from "./overview-bn";
 import { PUBLIC_BN } from "./public-bn";
 import { TWIN_BN } from "./twin-bn";
 import { BN_WORDS } from "./workspace-bn";
@@ -11,6 +12,7 @@ const ALL: Record<string, string> = {
   ...PUBLIC_BN,
   ...ANALYTICS_BN,
   ...TWIN_BN,
+  ...OVERVIEW_BN,
   ...BN_WORDS,
 };
 

@@ -95,6 +95,11 @@ describe("notifications", () => {
         params: {},
         link: "https://evil.invalid/",
       });
+      await notifyUser(tx, admin.id, {
+        kind: "access.requested",
+        params: {},
+        link: "//evil.invalid",
+      });
     });
     const a = await notificationsOf(db, admin.id);
     expect(a.items.every((i) => i.link.startsWith("/"))).toBe(true);

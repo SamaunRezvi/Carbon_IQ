@@ -19,7 +19,6 @@ import {
 import { BasisBadge, Split, StatsCard } from "@/components/site/bits";
 import { HeroSlider } from "@/components/site/hero-slider";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { report, whole } from "@/lib/estimates";
 import { SITE_PHOTO } from "@/lib/places";
@@ -31,14 +30,49 @@ import { tx, type Tr } from "@/lib/messages/workspace";
 
 const modules = (tr: Tr) =>
   [
-    { href: "/twin", label: tr("Plot twin"), icon: Trees },
-    { href: "/map", label: tr("Map"), icon: MapIcon },
-    { href: "/estimates", label: tr("Estimates"), icon: Calculator },
-    { href: "/analytics", label: tr("Analytics"), icon: LayoutDashboard },
-    { href: "/ledger", label: tr("Ledger"), icon: ScrollText },
-    { href: "/simulator", label: tr("Simulator"), icon: FlaskConical },
-    { href: "/emissions", label: tr("Emissions"), icon: Factory },
-    { href: "/assistant", label: tr("Assistant"), icon: Bot },
+    {
+      href: "/twin",
+      label: tr("Plot twin"),
+      desc: tr("Walk through a surveyed plot in 3D"),
+      icon: Trees,
+    },
+    { href: "/map", label: tr("Map"), desc: tr("See where the plots are"), icon: MapIcon },
+    {
+      href: "/estimates",
+      label: tr("Estimates"),
+      desc: tr("How much carbon each plot may hold"),
+      icon: Calculator,
+    },
+    {
+      href: "/analytics",
+      label: tr("Analytics"),
+      desc: tr("Charts of how reliable the numbers are"),
+      icon: LayoutDashboard,
+    },
+    {
+      href: "/ledger",
+      label: tr("Ledger"),
+      desc: tr("A record of every step that cannot be changed quietly"),
+      icon: ScrollText,
+    },
+    {
+      href: "/simulator",
+      label: tr("Simulator"),
+      desc: tr("Try a what-if on a plot"),
+      icon: FlaskConical,
+    },
+    {
+      href: "/emissions",
+      label: tr("Emissions"),
+      desc: tr("Smoke and gas from kilns, boilers and paddy fields"),
+      icon: Factory,
+    },
+    {
+      href: "/assistant",
+      label: tr("Assistant"),
+      desc: tr("Ask a question in plain words"),
+      icon: Bot,
+    },
   ] as const;
 
 const steps = (tr: Tr) =>
@@ -93,7 +127,7 @@ export default async function PreviewHome() {
   const featured: { id: string; site: string; point: number; lower: number }[] = [];
   for (const p of report.plots) {
     if (!(p.site in SITE_PHOTO)) continue;
-    if (featured.some((f) => f.site === p.site)) continue;
+    if (featured.filter((f) => f.site === p.site).length >= 2) continue;
     if (treesOf(p.id).length === 0) continue;
     featured.push(p);
   }
@@ -137,7 +171,7 @@ export default async function PreviewHome() {
             <h2 className="text-3xl font-bold tracking-tight">{tr("Surveyed Plots")}</h2>
             <p className="mt-2 text-muted-foreground">
               {tr(
-                "Real plots from the field survey, each with its estimate and what a credit could use",
+                "Real plots from the field survey. The green part is what we count. The tan part is held back to be safe, because an estimate is never exact.",
               )}
             </p>
           </div>
@@ -161,33 +195,32 @@ export default async function PreviewHome() {
                     sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover"
                   />
-                  <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[10px] text-white">
+                  <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[0.75rem] text-white">
                     {tr("Photo of the area, not this plot")}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col gap-4 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-accent-foreground/70">
-                        {p.site}
+                      <h3 className="text-lg font-semibold">{p.site}</h3>
+                      <p className="mt-0.5 text-sm text-muted-foreground">
+                        {tr("Plot")} <span className="font-mono">{p.id}</span>
                       </p>
-                      <h3 className="mt-1 font-mono text-lg font-semibold">{p.id}</h3>
                     </div>
                     <BasisBadge basis="Estimated" />
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    {m?.position != null && <Badge variant="secondary">{m.position}</Badge>}
-                    {m?.ageYears != null && (
-                      <Badge variant="secondary">{m.ageYears} years old</Badge>
-                    )}
-                    <Badge variant="secondary">{treesOf(p.id).length} trees measured</Badge>
-                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {m?.ageYears != null && <>{tr("{n} years old", { n: m.ageYears })}, </>}
+                    {tr("{n} trees measured", { n: treesOf(p.id).length })}
+                  </p>
                   <Split
                     estimate={p.point}
                     lower={p.lower}
-                    label={`Plot ${p.id}: creditable part against withheld part`}
+                    label={`Plot ${p.id}: counted part against held back part`}
+                    keptAs={tr("counted")}
+                    withheldAs={tr("held back")}
                   />
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-[0.8rem] text-muted-foreground">
                     Photo: {photo.place}, {photo.author},{" "}
                     <a href={photo.page} className="underline" target="_blank" rel="noreferrer">
                       {photo.licence}
@@ -233,7 +266,7 @@ export default async function PreviewHome() {
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover"
             />
-            <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[10px] text-white">
+            <span className="absolute right-2 bottom-2 rounded bg-black/55 px-2 py-0.5 text-[0.75rem] text-white">
               {tr("Rebuilt from measurements. Positions and leaves are drawn.")}
             </span>
           </div>
@@ -281,7 +314,8 @@ export default async function PreviewHome() {
             <Link key={m.label} href={m.href}>
               <Card className="flex flex-col items-center gap-3 p-6 text-center transition-colors hover:border-primary">
                 <m.icon className="h-8 w-8 text-primary" />
-                <span className="text-sm font-medium">{m.label}</span>
+                <span className="font-medium">{m.label}</span>
+                <span className="text-sm text-muted-foreground">{m.desc}</span>
               </Card>
             </Link>
           ))}

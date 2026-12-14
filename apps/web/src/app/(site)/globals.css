@@ -126,8 +126,16 @@
   body {
     @apply bg-background font-sans text-foreground overflow-x-clip;
   }
+  /* Everything is sized in rem, so one root size scales the whole interface together.
+     17px on phones and tablets, 18px on larger screens (the browser default is 16px). */
   html {
     @apply font-sans overflow-x-clip;
+    font-size: 106.25%;
+  }
+  @media (min-width: 1024px) {
+    html {
+      font-size: 112.5%;
+    }
   }
   /* Radix sets an inline overflow:hidden on body while a dropdown, dialog or
      sheet is open to lock background scroll. That inline style overrides the

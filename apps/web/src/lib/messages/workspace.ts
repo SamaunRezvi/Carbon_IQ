@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import { ANALYTICS_BN } from "./analytics-bn";
+import { OVERVIEW_BN } from "./overview-bn";
 import { PUBLIC_BN } from "./public-bn";
 import { TWIN_BN } from "./twin-bn";
 import { BN_WORDS } from "./workspace-bn";
@@ -8,6 +9,7 @@ const WORDS: Readonly<Record<string, string>> = {
   ...PUBLIC_BN,
   ...ANALYTICS_BN,
   ...TWIN_BN,
+  ...OVERVIEW_BN,
   ...BN_WORDS,
 };
 

@@ -1,4 +1,5 @@
 import { ask } from "@carbon-iq/assistant";
+import { ledgerOverview, type LedgerOverview } from "@carbon-iq/db";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Calculator, Map as MapIcon, Percent } from "lucide-react";
@@ -20,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { OverviewCharts } from "@/components/workspace/overview-charts";
 import { LandownerWork } from "@/components/workspace/landowner-view";
 import { evidence } from "@/lib/assistant-evidence";
 import { percent, report, whole } from "@/lib/estimates";
@@ -131,7 +133,12 @@ function Assistant({ question, tr }: { readonly question: string; readonly tr: T
 
 async function Body({ role }: { readonly role: RoleKey }) {
   const tr = tx(await requestLocale());
-  const outcome = await read(async (db) => ({ db, actor: await currentActor(db, role) }));
+  // The workspace and the overview figures are read together, not one after the other.
+  const [outcome, overviewRead] = await Promise.all([
+    read(async (db) => ({ db, actor: await currentActor(db, role) })),
+    read((db) => ledgerOverview(db, "main")),
+  ]);
+  const overview: LedgerOverview | null = overviewRead.ok ? overviewRead.value : null;
   const locale = await requestLocale();
   const signedIn = (await sessionAccount()) !== null;
   const weak = report.sites.filter((s) => s.coverage < 0.9).length;
@@ -161,6 +168,7 @@ async function Body({ role }: { readonly role: RoleKey }) {
       {readOnly && (
         <ReadOnlyNotice role={roleName(locale, role, ROLES[role].label)} signedIn={signedIn} />
       )}
+      <OverviewCharts role={role} overview={overview} tr={tr} />
       {role === "auditor" && (
         <div className="grid gap-6 xl:grid-cols-2">
           <Section

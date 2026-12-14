@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -10,7 +10,6 @@ import { Suspense } from "react";
 import { useTr } from "@/components/i18n/tr-provider";
 import { LanguageButton } from "./language-button";
 import { Logo } from "./logo";
-import { UserAvatar } from "./user-avatar";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -19,41 +18,22 @@ const NAV_LINKS = [
   { href: "/assistant", label: "Assistant" },
 ] as const;
 
-interface Me {
-  readonly name: string | null;
-  readonly locale: "bn" | "en";
-  readonly photo?: string | null;
-}
-
-/** Asks who is signed in, so the page itself can stay the same for everyone. */
-function useMe(): Me {
-  const [me, setMe] = useState<Me>({ name: null, locale: "en" });
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/auth/me", { signal: controller.signal })
-      .then((r) => (r.ok ? (r.json() as Promise<Me>) : null))
-      .then((m) => {
-        if (m !== null) setMe(m);
-      })
-      .catch(() => undefined);
-    return () => {
-      controller.abort();
-    };
-  }, []);
-  return me;
-}
-
-export function Navbar() {
+export function Navbar({
+  signedIn,
+  userArea,
+}: {
+  /** Known on the server, so the right buttons are in the first paint. */
+  readonly signedIn: boolean;
+  readonly userArea: ReactNode;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const me = useMe();
   const tr = useTr();
   const words = {
     signIn: tr("Sign in"),
     signUp: tr("Sign up"),
     account: tr("My account"),
   };
-  const signedIn = me.name !== null;
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -79,14 +59,7 @@ export function Navbar() {
             <LanguageButton />
           </Suspense>
           <div className="hidden items-center gap-3 lg:flex">
-            {signedIn ? (
-              <Button asChild className="gap-2 pl-2">
-                <Link href="/account">
-                  <UserAvatar name={me.name} photo={me.photo ?? null} className="h-7 w-7" />
-                  {words.account}
-                </Link>
-              </Button>
-            ) : (
+            {signedIn ? null : (
               <>
                 <Button variant="ghost" asChild>
                   <Link href="/sign-in">{words.signIn}</Link>
@@ -97,6 +70,8 @@ export function Navbar() {
               </>
             )}
           </div>
+
+          {signedIn && userArea}
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild className="lg:hidden">
@@ -127,11 +102,7 @@ export function Navbar() {
                   ))}
                 </nav>
                 <div className="flex flex-col gap-3 border-t pt-6">
-                  {signedIn ? (
-                    <Button asChild>
-                      <Link href="/account">{words.account}</Link>
-                    </Button>
-                  ) : (
+                  {signedIn ? null : (
                     <>
                       <Button variant="outline" asChild>
                         <Link href="/sign-in">{words.signIn}</Link>

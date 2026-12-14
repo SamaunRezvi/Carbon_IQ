@@ -75,7 +75,12 @@ export async function Footer() {
           <ul className="space-y-3 text-sm text-sidebar-foreground/70">
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4 shrink-0" />
-              {tr("Contact details are added when the operating body is named.")}
+              <a
+                href="mailto:samaunrezvi9@gmail.com"
+                className="underline-offset-2 hover:underline"
+              >
+                samaunrezvi9@gmail.com
+              </a>
             </li>
             <li className="flex items-center gap-2">
               <MapPin className="h-4 w-4 shrink-0" />
@@ -97,9 +102,6 @@ export async function Footer() {
             </Link>
           ))}
         </p>
-        {tr(
-          "Survey data: Mohammad Main Uddin and Catherine Lovelock, Figshare 2023, CC BY 4.0. Sky and textures: Poly Haven, CC0. Place photos: Wikimedia Commons, credited on each photo.",
-        )}
       </div>
     </footer>
   );

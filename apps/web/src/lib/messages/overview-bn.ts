@@ -1,0 +1,47 @@
+/** Bangla for the charts under each workspace overview. */
+export const OVERVIEW_BN: Readonly<Record<string, string>> = {
+  "Walk through a surveyed plot in 3D": "জরিপ করা প্লটের ভেতরে 3D-তে হেঁটে দেখুন",
+  "See where the plots are": "প্লটগুলো কোথায় আছে দেখুন",
+  "How much carbon each plot may hold": "প্রতিটি প্লটে কতটা কার্বন থাকতে পারে",
+  "Charts of how reliable the numbers are": "সংখ্যাগুলো কতটা নির্ভরযোগ্য, তার চার্ট",
+  "A record of every step that cannot be changed quietly":
+    "প্রতিটি ধাপের নথি, যা চুপিসারে বদলানো যায় না",
+  "Try a what-if on a plot": 'একটি প্লটে "যদি এমন হয়" হিসাব করে দেখুন',
+  "Smoke and gas from kilns, boilers and paddy fields": "ভাটা, বয়লার ও ধানখেতের ধোঁয়া ও গ্যাস",
+  "Ask a question in plain words": "সহজ কথায় প্রশ্ন করুন",
+  "{n} years old": "{n} বছর বয়সী",
+  "{n} trees measured": "{n}টি গাছ মাপা হয়েছে",
+  counted: "ধরা হয়েছে",
+  "held back": "আটকে রাখা",
+  "Real plots from the field survey. The green part is what we count. The tan part is held back to be safe, because an estimate is never exact.":
+    "মাঠ জরিপের আসল প্লট। সবুজ অংশ আমরা হিসাবে ধরি। হালকা বাদামি অংশ নিরাপদ থাকতে আটকে রাখা হয়, কারণ কোনো অনুমানই নিখুঁত নয়।",
+  "What a credit could use, by site": "এলাকা অনুযায়ী ক্রেডিটে যা ধরা যায়",
+  "Average estimate per plot, split into the lower bound a credit counts and the part withheld because it is uncertain.":
+    "প্লট প্রতি গড় অনুমান, দুই ভাগে: ক্রেডিটে যে নিম্নসীমা ধরা হয়, আর অনিশ্চিত বলে যে অংশ আটকে রাখা হয়।",
+  "Units by state": "অবস্থা অনুযায়ী ইউনিট",
+  "How many units are at each step, from proposed to retired.":
+    "প্রস্তাবিত থেকে অবসর পর্যন্ত, প্রতিটি ধাপে কয়টি ইউনিট আছে।",
+  "No units yet.": "এখনও কোনো ইউনিট নেই।",
+  "Ledger activity": "লেজারের কাজ",
+  "Entries written to the ledger each day, last 30 days with activity.":
+    "প্রতিদিন লেজারে কয়টি এন্ট্রি লেখা হয়েছে, কাজ হয়েছে এমন শেষ 30 দিন।",
+  "No ledger activity yet.": "লেজারে এখনও কোনো কাজ হয়নি।",
+  "Creditable (lower bound)": "ক্রেডিটে ধরা (নিম্নসীমা)",
+  Withheld: "আটকে রাখা",
+  "Structure index (cm2 m), average per plot": "গঠন সূচক (cm2 m), প্লট প্রতি গড়",
+  "Plots at or above the bound (%)": "নিম্নসীমার সমান বা উপরে থাকা প্লট (%)",
+  "Target 90%": "লক্ষ্য 90%",
+  Units: "ইউনিট",
+  State: "অবস্থা",
+  Proposed: "প্রস্তাবিত",
+  Validated: "স্বয়ংক্রিয় যাচাই পাস",
+  Verified: "যাচাই হয়েছে",
+  Issued: "ইস্যু হয়েছে",
+  Authorized: "অনুমোদিত",
+  Retired: "অবসরে",
+  Rejected: "বাতিল",
+  Entries: "এন্ট্রি",
+  "Ledger entries": "লেজারের এন্ট্রি",
+  Day: "দিন",
+  "Bound held (%)": "নিম্নসীমা টিকেছে (%)",
+};

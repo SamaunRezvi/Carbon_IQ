@@ -690,7 +690,7 @@ function PlotPanel({
             sizes="23rem"
             className="object-cover"
           />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-1 text-[11px] text-white">
+          <figcaption className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-1 text-[0.8rem] text-white">
             {tr("Photo of the area, not this plot.")}{" "}
             <a href={photo.page} target="_blank" rel="noreferrer" className="underline">
               {photo.author}, {photo.licence}
