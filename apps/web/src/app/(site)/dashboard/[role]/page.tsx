@@ -27,7 +27,7 @@ import { LandownerWork } from "@/components/workspace/landowner-view";
 import { evidence } from "@/lib/assistant-evidence";
 import { percent, report, whole } from "@/lib/estimates";
 import { read } from "@/lib/server/db";
-import { currentActor } from "@/lib/server/identity";
+import { currentActor, requireWorkspace } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
 import { roleName } from "@/lib/messages/shell";
 import { tx, type Tr } from "@/lib/messages/workspace";
@@ -247,6 +247,7 @@ async function Body({ role }: { readonly role: RoleKey }) {
 export default async function RoleDashboard({ params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
+  await requireWorkspace(role);
   const config = ROLES[role];
   const locale = await requestLocale();
   const t = landownerText(locale);

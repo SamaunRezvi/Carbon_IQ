@@ -25,7 +25,7 @@ import { read } from "@/lib/server/db";
 import { tx, type Tr } from "@/lib/messages/workspace";
 import { requestLocale } from "@/lib/server/locale";
 
-import { currentActor } from "@/lib/server/identity";
+import { currentActor, requireWorkspace } from "@/lib/server/identity";
 import { isRole } from "@/lib/site-roles";
 import { acknowledgeAction, judgeAction } from "../actions";
 
@@ -107,6 +107,7 @@ function Trace({
 export default async function ReadingsPage({ params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
+  await requireWorkspace(role);
   const tr = tx(await requestLocale());
   const reason = reasons(tr);
   const outcome = await read(async (db) => {

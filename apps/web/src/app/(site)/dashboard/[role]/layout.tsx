@@ -4,7 +4,7 @@ import { LanguageSwitch } from "@/components/site/language-switch";
 import { DashboardSidebar } from "@/components/site/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/site/dashboard-topbar";
 import { requestLocale } from "@/lib/server/locale";
-import { testRolesEnabled } from "@/lib/server/identity";
+import { testRolesEnabled, requireWorkspace } from "@/lib/server/identity";
 import { sessionAccount } from "@/lib/server/session";
 import { AccountMenu } from "@/components/site/account-menu";
 import { NotificationBell } from "@/components/site/notification-bell";
@@ -20,6 +20,7 @@ interface Props {
 export default async function DashboardLayout({ children, params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
+  await requireWorkspace(role);
   const account = await sessionAccount();
   const locale = await requestLocale();
   if (account?.mustChangePassword === true) redirect("/account");

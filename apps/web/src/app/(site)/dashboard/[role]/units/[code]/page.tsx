@@ -1,3 +1,4 @@
+import { requireWorkspace } from "@/lib/server/identity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { unitDetail } from "@carbon-iq/db";
@@ -37,6 +38,7 @@ interface ReportCheck {
 export default async function UnitPage({ params }: Props) {
   const { role, code } = await params;
   if (!isRole(role)) notFound();
+  await requireWorkspace(role);
   const locale = await requestLocale();
   const tr = tx(locale);
   const outcome = await read((db) => unitDetail(db, decodeURIComponent(code)));

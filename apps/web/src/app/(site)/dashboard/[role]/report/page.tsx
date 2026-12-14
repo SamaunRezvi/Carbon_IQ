@@ -1,3 +1,4 @@
+import { requireWorkspace } from "@/lib/server/identity";
 import { notFound } from "next/navigation";
 import {
   checkLedger,
@@ -26,6 +27,7 @@ interface Props {
 export default async function AuditReport({ params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
+  await requireWorkspace(role);
   const outcome = await read(async (db) => ({
     stats: await platformStats(db),
     main: await checkLedger(db, "main"),

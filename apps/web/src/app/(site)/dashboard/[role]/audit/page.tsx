@@ -1,3 +1,4 @@
+import { requireWorkspace } from "@/lib/server/identity";
 import { notFound } from "next/navigation";
 import { checkLedger, recentAudit, verifyAudit } from "@carbon-iq/db";
 import { ShieldCheck } from "lucide-react";
@@ -31,6 +32,7 @@ interface Props {
 export default async function AuditPage({ params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
+  await requireWorkspace(role);
   const tr = tx(await requestLocale());
   const outcome = await read(async (db) => ({
     audit: await verifyAudit(db),

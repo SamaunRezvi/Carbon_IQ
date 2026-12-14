@@ -1,5 +1,7 @@
 import { actorOf, testUser, type Actor, type Db } from "@carbon-iq/db";
 import type { Role } from "@carbon-iq/core";
+import { redirect } from "next/navigation";
+import { landingFor } from "../home";
 import { sessionAccount } from "./session";
 
 /**
@@ -34,4 +36,18 @@ export async function currentActor(db: Db, role: Role): Promise<Actor | null> {
     return actorOf(account);
   if (testRolesEnabled()) return actorOf(await testUser(db, role));
   return null;
+}
+
+/**
+ * Keeps a workspace for the people who hold its role. Someone not signed in goes to sign in, and
+ * someone signed in without this role goes to their own workspace. Test identities (never on a
+ * production deployment) may open any workspace.
+ */
+export async function requireWorkspace(role: Role): Promise<void> {
+  if (testRolesEnabled()) return;
+  const account = await sessionAccount();
+  if (account === null) redirect(`/sign-in?next=/dashboard/${role}`);
+  if (!account.roles.includes(role)) {
+    redirect(landingFor(account.roles, account.mustChangePassword === true));
+  }
 }

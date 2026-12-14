@@ -1,3 +1,4 @@
+import { requireWorkspace } from "@/lib/server/identity";
 import { notFound, redirect } from "next/navigation";
 import { ProfileForm } from "@/components/workspace/profile-form";
 import { Card } from "@/components/ui/card";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function Profile({ params }: { readonly params: Promise<{ role: string }> }) {
   const { role } = await params;
   if (!isRole(role)) notFound();
+  await requireWorkspace(role);
   const account = await sessionAccount();
   if (account === null) redirect(`/sign-in?next=/dashboard/${role}/profile`);
   const locale = await requestLocale();
