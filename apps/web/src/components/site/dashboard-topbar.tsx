@@ -18,11 +18,12 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { DashboardSidebar } from "./dashboard-sidebar";
 import type { Locale } from "@/lib/i18n";
 import { roleName, shellText } from "@/lib/messages/shell";
-import { ROLE_KEYS, ROLES, type RoleKey } from "@/lib/site-roles";
+import { ROLES, type RoleKey } from "@/lib/site-roles";
 
 export function DashboardTopbar({
   role,
   mode,
+  roles,
   name,
   locale,
   languageSwitch,
@@ -30,6 +31,8 @@ export function DashboardTopbar({
   readonly role: RoleKey;
   /** Signed in with this role, a test identity, or read only. */
   readonly mode: "signed-in" | "test" | "read-only";
+  /** The workspaces this person may open. Others are not listed. */
+  readonly roles: readonly RoleKey[];
   /** The signed-in person, whatever the workspace. */
   readonly name: string | null;
   readonly locale: Locale;
@@ -83,20 +86,24 @@ export function DashboardTopbar({
                   {mode === "read-only" ? t.viewingAs : t.actingAs}
                 </p>
                 <p className="max-w-48 truncate text-sm font-medium">{label(role)}</p>
-                <span className="sr-only">, {t.switchRole}</span>
+                {roles.length > 1 && <span className="sr-only">, {t.switchRole}</span>}
               </div>
               <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-2rem)]" sideOffset={8}>
-            <DropdownMenuLabel>{t.switchRole}</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            {ROLE_KEYS.map((key) => (
-              <DropdownMenuItem key={key} asChild className="min-h-10 cursor-pointer">
-                <Link href={`/dashboard/${key}`}>{label(key)}</Link>
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
+            {roles.length > 1 && (
+              <>
+                <DropdownMenuLabel>{t.switchRole}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {roles.map((key) => (
+                  <DropdownMenuItem key={key} asChild className="min-h-10 cursor-pointer">
+                    <Link href={`/dashboard/${key}`}>{label(key)}</Link>
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+              </>
+            )}
             {name === null ? (
               <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
                 <Link href={`/sign-in?next=/dashboard/${role}`}>

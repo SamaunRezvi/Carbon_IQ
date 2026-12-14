@@ -16,6 +16,7 @@ import { redirect } from "next/navigation";
 import type { ActionState } from "@/lib/action-state";
 import { passwordText } from "@/lib/messages/password";
 import { database } from "@/lib/server/db";
+import { landingFor } from "@/lib/home";
 import { safeNext } from "@/lib/server/google";
 import { requestLocale } from "@/lib/server/locale";
 import { mailConfigured, sendMail, siteOrigin } from "@/lib/server/mail";
@@ -57,8 +58,9 @@ export async function passwordSignInAction(_s: ActionState, form: FormData): Pro
   if (result.kind === "locked") return fail(t.locked);
   if (result.kind === "disabled") return fail(t.disabled);
   await openSession(result.user);
-  const next = result.user.roles.length === 0 ? "/account" : safeNext(field(form, "next"));
-  redirect(next);
+  const asked = field(form, "next");
+  const home = landingFor(result.user.roles, result.user.mustChangePassword === true);
+  redirect(asked === "" || result.user.mustChangePassword === true ? home : safeNext(asked));
 }
 
 export async function signUpAction(_s: ActionState, form: FormData): Promise<ActionState> {

@@ -6,7 +6,8 @@ import { DashboardTopbar } from "@/components/site/dashboard-topbar";
 import { requestLocale } from "@/lib/server/locale";
 import { testRolesEnabled } from "@/lib/server/identity";
 import { sessionAccount } from "@/lib/server/session";
-import { isRole } from "@/lib/site-roles";
+import { ownRoles } from "@/lib/home";
+import { ROLE_KEYS, isRole } from "@/lib/site-roles";
 
 interface Props {
   readonly children: ReactNode;
@@ -26,6 +27,9 @@ export default async function DashboardLayout({ children, params }: Props) {
         ? "test"
         : "read-only";
 
+  // Test identities (a sandbox switch) may open every workspace; real people see only their own.
+  const roles = mode === "test" ? ROLE_KEYS : account === null ? [role] : ownRoles(account.roles);
+
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-dvh min-w-0 self-start overflow-x-hidden overflow-y-auto lg:block">
@@ -35,6 +39,7 @@ export default async function DashboardLayout({ children, params }: Props) {
         <DashboardTopbar
           role={role}
           mode={mode}
+          roles={roles}
           name={account?.name ?? null}
           locale={locale}
           languageSwitch={<LanguageSwitch locale={locale} back={`/dashboard/${role}`} />}

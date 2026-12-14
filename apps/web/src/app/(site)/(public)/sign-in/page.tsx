@@ -10,6 +10,7 @@ import { GoogleButton } from "@/components/site/google-button";
 import { LanguageSwitch } from "@/components/site/language-switch";
 import { isLocale } from "@/lib/i18n";
 import { accountText, isSignInError } from "@/lib/messages/account";
+import { landingFor } from "@/lib/home";
 import { googleConfig, safeNext } from "@/lib/server/google";
 import { testRolesEnabled } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
@@ -32,7 +33,8 @@ interface Props {
 export default async function SignIn({ searchParams }: Props) {
   const { mode, error, next, lang, notice } = await searchParams;
   if (mode === "up") redirect("/sign-up");
-  if ((await sessionAccount()) !== null) redirect("/account");
+  const signedIn = await sessionAccount();
+  if (signedIn !== null) redirect(landingFor(signedIn.roles, signedIn.mustChangePassword === true));
   const locale = isLocale(lang) ? lang : await requestLocale();
   const t = accountText(locale);
   const p = passwordText(locale);

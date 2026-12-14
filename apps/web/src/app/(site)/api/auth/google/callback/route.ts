@@ -1,6 +1,7 @@
 import { signInWithGoogle, startSession } from "@carbon-iq/db";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { landingFor } from "@/lib/home";
 import { database } from "@/lib/server/db";
 import { SignInError, adminEmails, finishSignIn, googleConfig } from "@/lib/server/google";
 import { PENDING_COOKIE, SESSION_COOKIE, cookieBase } from "@/lib/server/session";
@@ -32,7 +33,9 @@ export async function GET(request: Request) {
     const session = await startSession(db, result.user);
     jar.set(SESSION_COOKIE, session.token, { ...cookieBase, expires: session.expiresAt });
     // Someone with no role yet goes to their account page to say who they are.
-    const next = result.user.roles.length === 0 ? "/account" : pending.next;
+    const home = landingFor(result.user.roles, result.user.mustChangePassword === true);
+    const next =
+      pending.next === "/account" || result.user.mustChangePassword === true ? home : pending.next;
     return NextResponse.redirect(new URL(next, request.url));
   } catch (error) {
     if (error instanceof SignInError)
