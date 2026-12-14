@@ -3,7 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Clock, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { UserAvatar } from "@/components/site/user-avatar";
 import { LanguageSwitch } from "@/components/site/language-switch";
 import { ActionForm } from "@/components/workspace/action-form";
 import { TextField } from "@/components/workspace/fields";
@@ -12,9 +15,9 @@ import { passwordText } from "@/lib/messages/password";
 import { database } from "@/lib/server/db";
 import { requestLocale } from "@/lib/server/locale";
 import { mailConfigured } from "@/lib/server/mail";
-import { sessionAccount } from "@/lib/server/session";
+import { accountPhoto, sessionAccount } from "@/lib/server/session";
 import { changePasswordAction, resendVerifyAction } from "../sign-in/actions";
-import { requestAccessAction, signOutAction } from "./actions";
+import { requestAccessAction, signOutAction, updateProfileAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My account" };
@@ -23,6 +26,7 @@ export default async function Account() {
   const account = await sessionAccount();
   if (account === null) redirect("/sign-in?next=/account");
   const locale = await requestLocale();
+  const photo = await accountPhoto();
   const t = accountText(locale);
   const p = passwordText(locale);
   const db = database();
@@ -58,6 +62,26 @@ export default async function Account() {
           {p.mustChange}
         </div>
       )}
+
+      <Card className="gap-4 p-6">
+        <h2 className="text-lg font-semibold">{t.profileTitle}</h2>
+        <p className="text-sm text-muted-foreground">{t.profileLead}</p>
+        <div className="flex items-center gap-4">
+          <UserAvatar name={account.name} photo={photo} className="h-16 w-16 text-lg" />
+          <p className="text-sm text-muted-foreground">{t.photoHint}</p>
+        </div>
+        <ActionForm action={updateProfileAction} submit={t.profileSave} working={t.profileSaving}>
+          <TextField name="name" label={t.nameLabel} defaultValue={account.name} required />
+          <div className="space-y-1.5">
+            <Label htmlFor="f-photo">{t.photoLabel}</Label>
+            <Input id="f-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" />
+          </div>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="remove" className="h-4 w-4" />
+            {t.photoRemove}
+          </label>
+        </ActionForm>
+      </Card>
 
       <Card className="gap-4 p-6">
         <h2 className="text-lg font-semibold">{p.accountPassword}</h2>

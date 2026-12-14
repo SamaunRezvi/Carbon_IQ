@@ -10,6 +10,7 @@ import { Suspense } from "react";
 import { useTr } from "@/components/i18n/tr-provider";
 import { LanguageButton } from "./language-button";
 import { Logo } from "./logo";
+import { UserAvatar } from "./user-avatar";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -21,6 +22,7 @@ const NAV_LINKS = [
 interface Me {
   readonly name: string | null;
   readonly locale: "bn" | "en";
+  readonly photo?: string | null;
 }
 
 /** Asks who is signed in, so the page itself can stay the same for everyone. */
@@ -78,8 +80,11 @@ export function Navbar() {
           </Suspense>
           <div className="hidden items-center gap-3 lg:flex">
             {signedIn ? (
-              <Button asChild>
-                <Link href="/account">{words.account}</Link>
+              <Button asChild className="gap-2 pl-2">
+                <Link href="/account">
+                  <UserAvatar name={me.name} photo={me.photo ?? null} className="h-7 w-7" />
+                  {words.account}
+                </Link>
               </Button>
             ) : (
               <>

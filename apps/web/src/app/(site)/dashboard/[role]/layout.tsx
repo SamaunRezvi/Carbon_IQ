@@ -5,7 +5,7 @@ import { DashboardSidebar } from "@/components/site/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/site/dashboard-topbar";
 import { requestLocale } from "@/lib/server/locale";
 import { testRolesEnabled } from "@/lib/server/identity";
-import { sessionAccount } from "@/lib/server/session";
+import { accountPhoto, sessionAccount } from "@/lib/server/session";
 import { ownRoles } from "@/lib/home";
 import { ROLE_KEYS, isRole } from "@/lib/site-roles";
 
@@ -18,6 +18,7 @@ export default async function DashboardLayout({ children, params }: Props) {
   const { role } = await params;
   if (!isRole(role)) notFound();
   const account = await sessionAccount();
+  const photo = await accountPhoto();
   const locale = await requestLocale();
   if (account?.mustChangePassword === true) redirect("/account");
   const mode =
@@ -41,6 +42,7 @@ export default async function DashboardLayout({ children, params }: Props) {
           mode={mode}
           roles={roles}
           name={account?.name ?? null}
+          photo={photo}
           locale={locale}
           languageSwitch={<LanguageSwitch locale={locale} back={`/dashboard/${role}`} />}
         />

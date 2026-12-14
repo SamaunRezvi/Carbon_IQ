@@ -11,6 +11,8 @@ export interface GoogleClaims {
   readonly email: string;
   readonly emailVerified: boolean;
   readonly name: string;
+  /** The profile picture link, empty when Google gave none. */
+  readonly picture?: string;
 }
 
 export type SignInResult =

@@ -150,5 +150,6 @@ export function checkIdToken(
     email: c.email,
     emailVerified: c.email_verified === true || c.email_verified === "true",
     name: typeof c.name === "string" ? c.name : "",
+    picture: typeof c.picture === "string" ? c.picture : "",
   };
 }

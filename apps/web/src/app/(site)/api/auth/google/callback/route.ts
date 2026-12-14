@@ -1,4 +1,4 @@
-import { signInWithGoogle, startSession } from "@carbon-iq/db";
+import { saveGooglePhoto, signInWithGoogle, startSession } from "@carbon-iq/db";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { landingFor } from "@/lib/home";
@@ -30,6 +30,8 @@ export async function GET(request: Request) {
     });
     const result = await signInWithGoogle(db, claims, adminEmails());
     if (result.kind !== "ok") return NextResponse.redirect(signInWith(request, result.kind));
+    // The picture is a nicety: before its table exists, or if it fails, sign-in still works.
+    await saveGooglePhoto(db, result.user.id, claims.picture ?? "").catch(() => undefined);
     const session = await startSession(db, result.user);
     jar.set(SESSION_COOKIE, session.token, { ...cookieBase, expires: session.expiresAt });
     // Someone with no role yet goes to their account page to say who they are.

@@ -79,6 +79,7 @@ describe("google sign-in helpers", () => {
       email: "someone@auth-test.invalid",
       emailVerified: true,
       name: "Some One",
+      picture: "",
     });
     const bad =
       (extra: Record<string, unknown>, nonce = "n1") =>

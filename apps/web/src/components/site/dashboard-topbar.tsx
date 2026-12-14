@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { UserAvatar } from "./user-avatar";
 import { DashboardSidebar } from "./dashboard-sidebar";
 import type { Locale } from "@/lib/i18n";
 import { roleName, shellText } from "@/lib/messages/shell";
@@ -25,6 +26,7 @@ export function DashboardTopbar({
   mode,
   roles,
   name,
+  photo,
   locale,
   languageSwitch,
 }: {
@@ -35,6 +37,7 @@ export function DashboardTopbar({
   readonly roles: readonly RoleKey[];
   /** The signed-in person, whatever the workspace. */
   readonly name: string | null;
+  readonly photo: string | null;
   readonly locale: Locale;
   /** The language button, made on the server because it sends a form. */
   readonly languageSwitch: ReactNode;
@@ -81,6 +84,7 @@ export function DashboardTopbar({
               type="button"
               className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
             >
+              {name !== null && <UserAvatar name={name} photo={photo} />}
               <div className="text-right">
                 <p className="text-xs text-muted-foreground">
                   {mode === "read-only" ? t.viewingAs : t.actingAs}

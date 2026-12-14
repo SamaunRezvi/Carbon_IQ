@@ -1,4 +1,4 @@
-import { sessionUser, startSession, type UserRecord } from "@carbon-iq/db";
+import { photoOf, sessionUser, startSession, type UserRecord } from "@carbon-iq/db";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { database } from "./db";
@@ -29,6 +29,18 @@ export const sessionAccount = cache(async (): Promise<UserRecord | null> => {
     // Before the sign-in tables exist, nobody is signed in.
     if ((error as { code?: string }).code === "42P01") return null;
     throw error;
+  }
+});
+
+/** The signed-in person's picture, or null. Never blocks the page if the table is missing. */
+export const accountPhoto = cache(async (): Promise<string | null> => {
+  const account = await sessionAccount();
+  const db = database();
+  if (account === null || db === null) return null;
+  try {
+    return await photoOf(db, account.id);
+  } catch {
+    return null;
   }
 });
 
