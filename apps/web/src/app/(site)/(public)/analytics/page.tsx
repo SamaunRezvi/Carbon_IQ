@@ -12,6 +12,7 @@ import { DRAWS, measurementValue } from "@/lib/measurement-value";
 import { deployedVersion, runOf } from "@/lib/server/assistant-runs";
 import { OUTCOME_TEXT, read } from "@/lib/server/db";
 import { mayReadPrivate } from "@/lib/server/identity";
+import { soldPlots } from "@/lib/server/sold";
 import { simRecords } from "@/lib/sim-records";
 
 export const metadata: Metadata = { title: "Analytics" };
@@ -70,6 +71,7 @@ export default async function AnalyticsPage() {
     : { ok: false, message: OUTCOME_TEXT[outcome.reason] };
   return (
     <Dashboard
+      marks={await soldPlots()}
       ledger={ledger}
       checks={platformChecks(
         scored,

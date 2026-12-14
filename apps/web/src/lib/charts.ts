@@ -462,24 +462,68 @@ export function siteProfile(selected: string | null): Built {
   };
 }
 
-export function composition(visible: readonly DashPlot[]): Built {
+export interface CompositionWords {
+  readonly plots: string;
+  readonly sold: string;
+  readonly soldByYou: string;
+  readonly ownedByYou: string;
+}
+
+const COMPOSITION_WORDS: CompositionWords = {
+  plots: "plots",
+  sold: "sold",
+  soldByYou: "you sold",
+  ownedByYou: "you own",
+};
+
+/**
+ * Plots by site and tidal position. `marks` says which plots are sold, and which of those the
+ * signed-in person sold or owns, so a block can say so.
+ */
+export function composition(
+  visible: readonly DashPlot[],
+  marks: Readonly<Record<string, "sold" | "sold_by_you" | "owned_by_you">> = {},
+  words: CompositionWords = COMPOSITION_WORDS,
+): Built {
   const sites = [...new Set(visible.map((p) => p.site))].sort();
   const data = sites.map((site, i) => ({
     name: site,
     itemStyle: { color: PALETTE_AT(i) },
-    children: POSITIONS.map((position) => ({
-      name: position,
-      value: visible.filter((p) => p.site === site && p.position === position).length,
-    })).filter((c) => c.value > 0),
+    children: POSITIONS.map((position) => {
+      const here = visible.filter((p) => p.site === site && p.position === position);
+      const kinds = here.map((p) => marks[p.id]);
+      return {
+        name: position,
+        value: here.length,
+        sold: kinds.filter((k) => k !== undefined).length,
+        soldByYou: kinds.filter((k) => k === "sold_by_you").length,
+        ownedByYou: kinds.filter((k) => k === "owned_by_you").length,
+      };
+    }).filter((c) => c.value > 0),
   }));
+  interface Cell {
+    name: string;
+    value: number;
+    data?: { sold?: number; soldByYou?: number; ownedByYou?: number };
+    treePathInfo: { name: string }[];
+  }
   return {
     option: {
       tooltip: {
-        formatter: (p: { name: string; value: number; treePathInfo: { name: string }[] }) =>
-          `${p.treePathInfo
+        formatter: (p: Cell) => {
+          const extra = [
+            [p.data?.sold, words.sold],
+            [p.data?.soldByYou, words.soldByYou],
+            [p.data?.ownedByYou, words.ownedByYou],
+          ]
+            .filter(([n]) => typeof n === "number" && n > 0)
+            .map(([n, w]) => `${String(n)} ${String(w)}`);
+          const where = p.treePathInfo
             .map((n) => n.name)
             .filter((n) => n !== "")
-            .join(", ")}: ${String(p.value)} plots`,
+            .join(", ");
+          return [`${where}: ${String(p.value)} ${words.plots}`, ...extra].join("<br/>");
+        },
       },
       series: [
         {
@@ -496,7 +540,10 @@ export function composition(visible: readonly DashPlot[]): Built {
             fontSize: 14,
             color: "#fff",
             overflow: "truncate",
-            formatter: (p: { value: number }) => String(p.value),
+            formatter: (p: Cell) =>
+              (p.data?.sold ?? 0) > 0
+                ? `${String(p.value)}\n${String(p.data?.sold)} ${words.sold}`
+                : String(p.value),
           },
           levels: [
             {
@@ -516,8 +563,10 @@ export function composition(visible: readonly DashPlot[]): Built {
       ],
     },
     table: {
-      columns: ["Site", "Position", "Plots"],
-      rows: data.flatMap((d) => d.children.map((c) => [d.name, c.name, c.value])),
+      columns: ["Site", "Position", "Plots", "Sold", "Sold by you", "Owned by you"],
+      rows: data.flatMap((d) =>
+        d.children.map((c) => [d.name, c.name, c.value, c.sold, c.soldByYou, c.ownedByYou]),
+      ),
     },
   };
 }

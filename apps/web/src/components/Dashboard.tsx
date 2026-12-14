@@ -63,6 +63,7 @@ import { percent, report, whole } from "../lib/estimates";
 import type { MeasurementStep } from "../lib/measurement-value";
 import { plots } from "../lib/plots";
 import { Chart, type Picked } from "./Chart";
+import type { SoldKind } from "@/lib/sold-words";
 import { useTr } from "@/components/i18n/tr-provider";
 import type { Tr } from "@/lib/messages/workspace";
 
@@ -176,7 +177,9 @@ export function Dashboard({
   checks,
   measurement,
   emissions,
+  marks,
 }: {
+  readonly marks: Readonly<Record<string, SoldKind>>;
   readonly ledger: LedgerPanel;
   readonly checks: PlatformChecks;
   readonly measurement: MeasurementPanel;
@@ -244,7 +247,16 @@ export function Dashboard({
   const box = useMemo(() => boxBySite(visible), [visible]);
   const spider = useMemo(() => siteProfile(site), [site]);
   const tilePlots = plotsFor("tiles");
-  const tiles = useMemo(() => composition(tilePlots), [tilePlots]);
+  const tiles = useMemo(
+    () =>
+      composition(tilePlots, marks, {
+        plots: tr("plots"),
+        sold: tr("sold"),
+        soldByYou: tr("you sold"),
+        ownedByYou: tr("you own"),
+      }),
+    [tilePlots, marks, tr],
+  );
   const lines = useMemo(() => profiles(visible, picked), [visible, picked]);
   const flow = useMemo(
     () => (flowStep === null ? waterfall(visible) : waterfallBySite(visible, flowStep)),

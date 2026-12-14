@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { soldPlots } from "@/lib/server/sold";
 import { OverviewExtra } from "@/components/workspace/overview-extra";
 import { OverviewCharts } from "@/components/workspace/overview-charts";
 import { LoopPanel } from "@/components/workspace/loop-panel";
@@ -174,7 +175,7 @@ async function Body({ role }: { readonly role: RoleKey }) {
         <LoopPanel role={role} db={outcome.value.db} actor={outcome.value.actor} locale={locale} />
       )}
       <OverviewCharts role={role} overview={overview} tr={tr} />
-      <OverviewExtra />
+      <OverviewExtra marks={await soldPlots()} />
       {role === "auditor" && (
         <div className="grid gap-6 xl:grid-cols-2">
           <Section

@@ -182,4 +182,8 @@ export const LOOP_BN: Readonly<Record<string, string>> = {
   "View on map": "মানচিত্রে দেখুন",
   "You own this plot": "এই প্লট আপনার",
   "You sold this plot": "আপনি এই প্লট বিক্রি করেছেন",
+  plots: "প্লট",
+  sold: "বিক্রি হয়েছে",
+  "you sold": "আপনি বিক্রি করেছেন",
+  "you own": "আপনার",
 };

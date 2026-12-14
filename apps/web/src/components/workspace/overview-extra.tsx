@@ -1,21 +1,32 @@
 "use client";
 
+import { useMemo } from "react";
 import { Chart } from "@/components/Chart";
 import { useTr } from "@/components/i18n/tr-provider";
 import { byAge, composition, heat, siteProfile } from "@/lib/charts";
 import { dashPlots } from "@/lib/dashboard-data";
+import type { SoldKind } from "@/lib/sold-words";
 
 const MODEL_SOURCE = "estimates.json, from the model service run on the Figshare tree surveys";
 const FIELD_SOURCE = "plots.json, from the Figshare tree surveys (Uddin and Lovelock, 2023)";
 
 const spider = siteProfile(null);
 const age = byAge(dashPlots);
-const tiles = composition(dashPlots);
 const cells = heat(dashPlots, null);
 
 /** More views of the same survey: the site profile, age, evidence base and where trees are largest. */
-export function OverviewExtra() {
+export function OverviewExtra({ marks }: { readonly marks: Readonly<Record<string, SoldKind>> }) {
   const tr = useTr();
+  const tiles = useMemo(
+    () =>
+      composition(dashPlots, marks, {
+        plots: tr("plots"),
+        sold: tr("sold"),
+        soldByYou: tr("you sold"),
+        ownedByYou: tr("you own"),
+      }),
+    [marks, tr],
+  );
   return (
     <section aria-label={tr("More charts")} className="grid gap-6 xl:grid-cols-2">
       <Chart
