@@ -10,6 +10,7 @@ import {
   type UnitJourney,
 } from "@carbon-iq/db";
 import { Check, Circle } from "lucide-react";
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ActionForm } from "@/components/workspace/action-form";
@@ -407,7 +408,13 @@ async function LandownerSteps({
                   <span className="text-muted-foreground">
                     {j.site}, {tonnes(j.quantity)}
                     {j.priceBdt === null ? "" : `, ${taka(j.priceBdt)}`}
-                  </span>
+                  </span>{" "}
+                  <Link href={`/twin?plot=${j.plotCode}`} className="text-sm underline">
+                    {tr("View plot in 3D")}
+                  </Link>{" "}
+                  <Link href={`/map?plot=${j.plotCode}`} className="text-sm underline">
+                    {tr("View on map")}
+                  </Link>
                 </span>
                 <Badge variant={j.state === "retired" ? "default" : "secondary"}>
                   {stateWords(tr, j)}
@@ -701,7 +708,13 @@ async function BuyerStep({
               <li key={j.code} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <span>
                   <span className="font-medium">{j.plotCode}</span>{" "}
-                  <span className="text-muted-foreground">{tonnes(j.quantity)}</span>
+                  <span className="text-muted-foreground">{tonnes(j.quantity)}</span>{" "}
+                  <Link href={`/twin?plot=${j.plotCode}`} className="text-sm underline">
+                    {tr("View plot in 3D")}
+                  </Link>{" "}
+                  <Link href={`/map?plot=${j.plotCode}`} className="text-sm underline">
+                    {tr("View on map")}
+                  </Link>
                 </span>
                 <Badge variant={j.sale?.status === "confirmed" ? "default" : "secondary"}>
                   {j.sale?.status === "confirmed"

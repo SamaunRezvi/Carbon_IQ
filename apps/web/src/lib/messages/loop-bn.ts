@@ -178,4 +178,6 @@ export const LOOP_BN: Readonly<Record<string, string>> = {
   "Every offer, price and answer between buyers and landowners, with the time.":
     "ক্রেতা ও মালিকের মধ্যে প্রতিটি প্রস্তাব, দাম ও উত্তর, সময়সহ।",
   "No buyer has made an offer yet.": "এখনো কোনো ক্রেতা প্রস্তাব দেননি।",
+  "View plot in 3D": "প্লট ৩ডি-তে দেখুন",
+  "View on map": "মানচিত্রে দেখুন",
 };
