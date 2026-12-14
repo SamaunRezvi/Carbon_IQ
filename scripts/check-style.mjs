@@ -6,6 +6,9 @@ import { readFileSync } from "node:fs";
 
 const EN_DASH = String.fromCodePoint(0x2013);
 const EM_DASH = String.fromCodePoint(0x2014);
+const MID_DOT = String.fromCodePoint(0xb7);
+// The product was renamed to C6·BD. Lower case internal keys (cookie names) are not matched.
+const oldName = new RegExp(`C6[${MID_DOT}. -]?7${"1"}|C6${"71-"}`);
 const names = [
   ["cla", "ude"],
   ["anthr", "opic"],
@@ -31,6 +34,7 @@ const rules = [
     name: "attribution line",
     test: (line) => attribution.test(line),
   },
+  { name: "old product name", test: (line) => oldName.test(line) },
   { name: "placeholder text", test: (line) => /lorem ipsum|\bTODO: fill in\b/i.test(line) },
 ];
 
