@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/card";
 import { report, whole } from "@/lib/estimates";
 import { SITE_PHOTO } from "@/lib/places";
 import { plots } from "@/lib/plots";
+import { soldPlots } from "@/lib/server/sold";
 import { treesOf } from "@/lib/trees";
 import { requestLocale } from "@/lib/server/locale";
 import { sessionAccount } from "@/lib/server/session";
@@ -120,6 +121,7 @@ const trust = (tr: Tr) =>
 
 export default async function PreviewHome() {
   const tr = tx(await requestLocale());
+  const sold = await soldPlots();
   const signedIn = await sessionAccount();
   const measured = new Map(plots.features.map((f) => [f.properties.id, f.properties]));
   const surveyed = plots.features.filter((f) => treesOf(f.properties.id).length > 0).length;
@@ -207,7 +209,14 @@ export default async function PreviewHome() {
                         {tr("Plot")} <span className="font-mono">{p.id}</span>
                       </p>
                     </div>
-                    <BasisBadge basis="Estimated" />
+                    <div className="flex flex-col items-end gap-1">
+                      <BasisBadge basis="Estimated" />
+                      {sold.has(p.id) && (
+                        <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-medium text-primary-foreground">
+                          {tr("Sold")}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {m?.ageYears != null && <>{tr("{n} years old", { n: m.ageYears })}, </>}

@@ -9,6 +9,7 @@ import { standHistoryOf } from "@/lib/stand-history";
 import { saplingsOf, treesOf } from "@/lib/trees";
 import { tx, type Tr } from "@/lib/messages/workspace";
 import { requestLocale } from "@/lib/server/locale";
+import { soldPlots } from "@/lib/server/sold";
 
 const CONTEXT_LIMIT = 90;
 
@@ -27,6 +28,7 @@ interface Props {
 export default async function TwinPage({ searchParams }: Props) {
   const tr = tx(await requestLocale());
   const { plot: asked, view } = await searchParams;
+  const sold = await soldPlots();
   const all = plots.features.map((f) => f.properties).filter((p) => treesOf(p.id).length > 0);
   const chosen = all.find((p) => p.id === asked) ?? all.find((p) => p.id === "WT5P1SP1") ?? all[0];
   if (chosen === undefined) return null;
@@ -60,6 +62,11 @@ export default async function TwinPage({ searchParams }: Props) {
           <p className="text-sm font-medium text-accent-foreground/70">{chosen.site}</p>
           <h1 className="text-3xl font-bold tracking-tight">
             {tr("Plot {id}", { id: chosen.id })}
+            {sold.has(chosen.id) && (
+              <span className="ml-3 align-middle rounded-full bg-primary px-3 py-0.5 text-base font-medium text-primary-foreground">
+                {tr("Sold")}
+              </span>
+            )}
           </h1>
         </div>
         <form method="get" className="flex flex-wrap items-center gap-2">
