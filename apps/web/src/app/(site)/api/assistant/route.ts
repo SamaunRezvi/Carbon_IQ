@@ -1,3 +1,4 @@
+import { requestLocale } from "@/lib/server/locale";
 import { MAX_QUESTION, reply } from "@/lib/assistant-reply";
 
 export async function POST(request: Request): Promise<Response> {
@@ -16,5 +17,5 @@ export async function POST(request: Request): Promise<Response> {
       { status: 413 },
     );
   }
-  return Response.json(reply(question));
+  return Response.json(reply(question, await requestLocale()));
 }

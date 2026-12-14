@@ -1,3 +1,4 @@
+import { UNITS_BN } from "./knowledge-bn.js";
 import type { Draft, Drafter, Language, ToolResult } from "./types.js";
 
 const LABELS_BN: Record<string, string> = {
@@ -90,8 +91,11 @@ function block(language: Language, result: ToolResult): string {
 /** Builds the answer from tool results and passages only. It adds no figure of its own. */
 export const templateDrafter: Drafter = ({ language, trace, units }) => {
   const parts = trace.filter((t) => t.ok).map((t) => block(language, t));
-  const note = language === "bn" ? "প্রাসঙ্গিক অংশ (ইংরেজিতে)" : "Background";
-  for (const unit of units) parts.push(`${note} [${unit.id}] ${unit.title}\n${unit.text}`);
+  const note = language === "bn" ? "প্রাসঙ্গিক অংশ" : "Background";
+  for (const unit of units) {
+    const bn = language === "bn" ? UNITS_BN[unit.id] : undefined;
+    parts.push(`${note} [${unit.id}] ${bn?.title ?? unit.title}\n${bn?.text ?? unit.text}`);
+  }
   const citations = [...trace.filter((t) => t.ok).map((t) => t.cite), ...units.map((u) => u.id)];
   return { text: parts.join("\n\n"), citations } satisfies Draft;
 };

@@ -1,4 +1,4 @@
-import { ask, unitById } from "@carbon-iq/assistant";
+import { ask, unitById, UNITS_BN } from "@carbon-iq/assistant";
 import { evidence } from "./assistant-evidence";
 
 export const MAX_QUESTION = 500;
@@ -27,8 +27,8 @@ export interface Reply {
  * The one place a question becomes a reply. A language model will plug in here as the
  * drafter passed to ask(); the lookups and the figure check around it stay the same.
  */
-export function reply(question: string): Reply {
-  const a = ask(question.trim().slice(0, MAX_QUESTION), evidence);
+export function reply(question: string, preferred: "en" | "bn" = "en"): Reply {
+  const a = ask(question.trim().slice(0, MAX_QUESTION), evidence, undefined, preferred);
   return {
     outcome: a.outcome,
     language: a.language,
@@ -37,7 +37,7 @@ export function reply(question: string): Reply {
       const unit = unitById(id);
       return {
         id,
-        title: unit?.title ?? null,
+        title: (a.language === "bn" ? UNITS_BN[id]?.title : undefined) ?? unit?.title ?? null,
         source: unit?.source ?? null,
         reviewed: unit !== undefined && unit.reviewer !== null,
       };

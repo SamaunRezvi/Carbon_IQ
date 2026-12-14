@@ -5,7 +5,7 @@ import { unitById } from "./knowledge.js";
 import { searchKnowledge } from "./search.js";
 import { makeTools, type Tools } from "./tools.js";
 import { verify } from "./verify.js";
-import type { Answer, Drafter, Evidence, KnowledgeUnit, ToolResult } from "./types.js";
+import type { Answer, Drafter, Language, Evidence, KnowledgeUnit, ToolResult } from "./types.js";
 
 const EXPLAIN = /\b(why|how|mean|explain|calibrat|work|promise|guarantee)\b/i;
 /** A question about the whole platform, such as "what is the haircut", also gets the passage that explains it. */
@@ -46,8 +46,10 @@ export function ask(
   question: string,
   evidence: Evidence,
   drafter: Drafter = templateDrafter,
+  /** The language of the page the question came from. Bengali letters in the question win. */
+  preferred: Language = "en",
 ): Answer {
-  const language = detectLanguage(question);
+  const language: Language = detectLanguage(question) === "bn" ? "bn" : preferred;
   const done = (outcome: Answer["outcome"], text: string, extra: Partial<Answer> = {}): Answer => ({
     outcome,
     language,
