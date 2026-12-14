@@ -28,7 +28,7 @@ export default async function DashboardLayout({ children, params }: Props) {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh min-w-0 self-start overflow-y-auto lg:block">
+      <aside className="sticky top-0 hidden h-dvh min-w-0 self-start overflow-x-hidden overflow-y-auto lg:block">
         <DashboardSidebar role={role} locale={locale} />
       </aside>
       <div className="flex min-h-dvh min-w-0 flex-col">

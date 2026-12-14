@@ -27,7 +27,7 @@ export function DashboardSidebar({
         if ((event.target as HTMLElement).closest("a")) onNavigate?.();
       }}
     >
-      <Logo tone="dark" />
+      <Logo tone="dark" compact />
       <nav className="flex flex-1 flex-col gap-1" aria-label={t.menuLabel}>
         {ROLES[role].nav.map((item) => {
           const active = pathname === item.href;

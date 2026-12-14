@@ -12,8 +12,11 @@ export const TAGLINE = "Evidence for Bangladesh's Carbon Future";
 export function Logo({
   className,
   tone = "light",
+  compact = false,
 }: {
   readonly className?: string;
+  /** For a narrow column such as the dashboard menu: smaller mark, tagline wraps. */
+  readonly compact?: boolean;
   readonly tone?: "light" | "dark";
 }) {
   const light = tone === "light";
@@ -26,16 +29,18 @@ export function Logo({
         height={616}
         sizes="64px"
         className={cn(
-          "h-12 w-12 shrink-0 transition-transform group-hover:scale-105 sm:h-[3.75rem] sm:w-[3.75rem]",
+          "h-12 w-12 shrink-0 transition-transform group-hover:scale-105",
+          !compact && "sm:h-[3.75rem] sm:w-[3.75rem]",
           light
             ? "drop-shadow-[0_3px_6px_rgba(13,59,38,0.35)]"
             : "drop-shadow-[0_0_10px_rgba(255,255,255,0.18)]",
         )}
       />
-      <span className="flex flex-col">
+      <span className={cn("flex flex-col", compact && "min-w-0")}>
         <span
           className={cn(
-            "flex items-center text-[1.75rem] leading-none font-bold tracking-tight sm:text-[2.15rem]",
+            "flex items-center text-[1.75rem] leading-none font-bold tracking-tight",
+            !compact && "sm:text-[2.15rem]",
             light ? "text-[#0d3b26]" : "text-white",
           )}
         >
@@ -49,11 +54,15 @@ export function Logo({
         </span>
         <span
           aria-hidden
-          className="mt-1 hidden h-px w-full bg-gradient-to-r from-[#c8102e] via-[#b8963e] to-[#b8963e]/40 sm:block"
+          className={cn(
+            "mt-1 h-px w-full bg-gradient-to-r from-[#c8102e] via-[#b8963e] to-[#b8963e]/40",
+            !compact && "hidden sm:block",
+          )}
         />
         <span
           className={cn(
-            "mt-1 hidden text-[0.74rem] leading-none font-semibold whitespace-nowrap italic sm:block",
+            "mt-1 text-[0.74rem] font-semibold italic",
+            compact ? "leading-tight" : "hidden leading-none whitespace-nowrap sm:block",
             light ? "text-[#0d3b26]/85" : "text-white/80",
           )}
         >
