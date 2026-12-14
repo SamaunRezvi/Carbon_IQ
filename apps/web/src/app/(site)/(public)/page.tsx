@@ -26,6 +26,7 @@ import { SITE_PHOTO } from "@/lib/places";
 import { plots } from "@/lib/plots";
 import { treesOf } from "@/lib/trees";
 import { requestLocale } from "@/lib/server/locale";
+import { sessionAccount } from "@/lib/server/session";
 import { tx, type Tr } from "@/lib/messages/workspace";
 
 const modules = (tr: Tr) =>
@@ -85,6 +86,7 @@ const trust = (tr: Tr) =>
 
 export default async function PreviewHome() {
   const tr = tx(await requestLocale());
+  const signedIn = await sessionAccount();
   const measured = new Map(plots.features.map((f) => [f.properties.id, f.properties]));
   const surveyed = plots.features.filter((f) => treesOf(f.properties.id).length > 0).length;
 
@@ -114,14 +116,16 @@ export default async function PreviewHome() {
               <Button size="lg" variant="secondary" asChild>
                 <Link href="/twin">{tr("Explore Plots")}</Link>
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
-                asChild
-              >
-                <Link href="/dashboard/landowner">{tr("Become a Project Holder")}</Link>
-              </Button>
+              {signedIn === null && (
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                  asChild
+                >
+                  <Link href="/dashboard/landowner">{tr("Become a Project Holder")}</Link>
+                </Button>
+              )}
             </div>
           </div>
         </div>

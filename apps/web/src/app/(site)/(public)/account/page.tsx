@@ -3,21 +3,19 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Clock, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-import { UserAvatar } from "@/components/site/user-avatar";
 import { LanguageSwitch } from "@/components/site/language-switch";
 import { ActionForm } from "@/components/workspace/action-form";
 import { TextField } from "@/components/workspace/fields";
+import { landingFor } from "@/lib/home";
 import { ROLE_NAME, accountText } from "@/lib/messages/account";
 import { passwordText } from "@/lib/messages/password";
 import { database } from "@/lib/server/db";
 import { requestLocale } from "@/lib/server/locale";
 import { mailConfigured } from "@/lib/server/mail";
-import { accountPhoto, sessionAccount } from "@/lib/server/session";
+import { sessionAccount } from "@/lib/server/session";
 import { changePasswordAction, resendVerifyAction } from "../sign-in/actions";
-import { requestAccessAction, signOutAction, updateProfileAction } from "./actions";
+import { requestAccessAction, signOutAction } from "./actions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My account" };
@@ -26,7 +24,6 @@ export default async function Account() {
   const account = await sessionAccount();
   if (account === null) redirect("/sign-in?next=/account");
   const locale = await requestLocale();
-  const photo = await accountPhoto();
   const t = accountText(locale);
   const p = passwordText(locale);
   const db = database();
@@ -62,26 +59,6 @@ export default async function Account() {
           {p.mustChange}
         </div>
       )}
-
-      <Card className="gap-4 p-6">
-        <h2 className="text-lg font-semibold">{t.profileTitle}</h2>
-        <p className="text-sm text-muted-foreground">{t.profileLead}</p>
-        <div className="flex items-center gap-4">
-          <UserAvatar name={account.name} photo={photo} className="h-16 w-16 text-lg" />
-          <p className="text-sm text-muted-foreground">{t.photoHint}</p>
-        </div>
-        <ActionForm action={updateProfileAction} submit={t.profileSave} working={t.profileSaving}>
-          <TextField name="name" label={t.nameLabel} defaultValue={account.name} required />
-          <div className="space-y-1.5">
-            <Label htmlFor="f-photo">{t.photoLabel}</Label>
-            <Input id="f-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" />
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="remove" className="h-4 w-4" />
-            {t.photoRemove}
-          </label>
-        </ActionForm>
-      </Card>
 
       <Card className="gap-4 p-6">
         <h2 className="text-lg font-semibold">{p.accountPassword}</h2>
@@ -130,22 +107,16 @@ export default async function Account() {
         </div>
       </Card>
 
-      <Card className="gap-4 p-6">
-        <h2 className="text-lg font-semibold">{t.yourRole}</h2>
-        {account.roles.length === 0 ? (
+      {account.roles.length > 0 && (
+        <Button asChild className="self-start">
+          <Link href={landingFor(account.roles)}>{t.open}</Link>
+        </Button>
+      )}
+      {account.roles.length === 0 && (
+        <Card className="gap-2 p-6">
           <p className="text-muted-foreground">{t.noRole}</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {account.roles.map((r) => (
-              <Button key={r} asChild>
-                <Link href={`/dashboard/${r}`}>
-                  {t.open}: {ROLE_NAME[locale][r]}
-                </Link>
-              </Button>
-            ))}
-          </div>
-        )}
-      </Card>
+        </Card>
+      )}
 
       {waiting && (
         <Card className="gap-3 p-6" role="status">

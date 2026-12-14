@@ -10,6 +10,7 @@ import {
   Factory,
   FlaskConical,
   Trees,
+  UserPen,
   type LucideIcon,
 } from "lucide-react";
 
@@ -58,6 +59,13 @@ const report = (role: RoleKey): NavItem => ({
   href: `/dashboard/${role}/report`,
   label: "Audit report",
   icon: FileText,
+});
+
+/** Every signed-in person can update their own profile from the menu. */
+export const profileNav = (role: RoleKey): NavItem => ({
+  href: `/dashboard/${role}/profile`,
+  label: "Update profile",
+  icon: UserPen,
 });
 
 export const ROLES: Record<RoleKey, RoleConfig> = {

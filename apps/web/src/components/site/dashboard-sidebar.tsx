@@ -6,7 +6,7 @@ import { Home } from "lucide-react";
 import { Logo } from "./logo";
 import type { Locale } from "@/lib/i18n";
 import { navName, shellText } from "@/lib/messages/shell";
-import { ROLES, type RoleKey } from "@/lib/site-roles";
+import { ROLES, profileNav, type RoleKey } from "@/lib/site-roles";
 
 export function DashboardSidebar({
   role,
@@ -29,7 +29,7 @@ export function DashboardSidebar({
     >
       <Logo tone="dark" compact />
       <nav className="flex flex-1 flex-col gap-1" aria-label={t.menuLabel}>
-        {ROLES[role].nav.map((item) => {
+        {[...ROLES[role].nav, profileNav(role)].map((item) => {
           const active = pathname === item.href;
           return (
             <Link

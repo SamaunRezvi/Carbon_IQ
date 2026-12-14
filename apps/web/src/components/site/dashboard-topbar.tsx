@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
+import { ChevronDown, Home, LayoutDashboard, LogOut, Menu, UserPen, UserRound } from "lucide-react";
 import { signOutAction } from "@/app/(site)/(public)/account/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -85,29 +85,58 @@ export function DashboardTopbar({
               className="flex min-h-11 items-center gap-3 rounded-lg px-2 py-1 text-left outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
             >
               {name !== null && <UserAvatar name={name} photo={photo} />}
-              <div className="text-right">
-                <p className="text-xs text-muted-foreground">
-                  {mode === "read-only" ? t.viewingAs : t.actingAs}
-                </p>
-                <p className="max-w-48 truncate text-sm font-medium">{label(role)}</p>
-                {roles.length > 1 && <span className="sr-only">, {t.switchRole}</span>}
+              <div className="hidden text-right sm:block">
+                <p className="max-w-40 truncate text-sm font-medium">{name ?? label(role)}</p>
+                <Badge variant="secondary" className="mt-0.5 max-w-40 truncate">
+                  {label(role)}
+                </Badge>
               </div>
+              <span className="sr-only sm:hidden">{label(role)}</span>
               <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64 max-w-[calc(100vw-2rem)]" sideOffset={8}>
+            <div className="space-y-1 px-2 py-2">
+              {name !== null && <p className="truncate text-sm font-semibold">{name}</p>}
+              <Badge variant="secondary">{label(role)}</Badge>
+            </div>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
+              <Link href={`/dashboard/${role}`}>
+                <LayoutDashboard aria-hidden="true" /> {t.dashboard}
+              </Link>
+            </DropdownMenuItem>
+            {name !== null && (
+              <>
+                <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
+                  <Link href={`/dashboard/${role}/profile`}>
+                    <UserPen aria-hidden="true" /> {t.updateProfile}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
+                  <Link href="/account">
+                    <UserRound aria-hidden="true" /> {t.myAccount}
+                  </Link>
+                </DropdownMenuItem>
+              </>
+            )}
+            <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
+              <Link href="/">
+                <Home aria-hidden="true" /> {t.home}
+              </Link>
+            </DropdownMenuItem>
             {roles.length > 1 && (
               <>
-                <DropdownMenuLabel>{t.switchRole}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuLabel>{t.switchRole}</DropdownMenuLabel>
                 {roles.map((key) => (
                   <DropdownMenuItem key={key} asChild className="min-h-10 cursor-pointer">
                     <Link href={`/dashboard/${key}`}>{label(key)}</Link>
                   </DropdownMenuItem>
                 ))}
-                <DropdownMenuSeparator />
               </>
             )}
+            <DropdownMenuSeparator />
             {name === null ? (
               <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
                 <Link href={`/sign-in?next=/dashboard/${role}`}>
@@ -115,23 +144,16 @@ export function DashboardTopbar({
                 </Link>
               </DropdownMenuItem>
             ) : (
-              <>
-                <DropdownMenuLabel className="truncate font-normal text-muted-foreground">
-                  {name}
-                </DropdownMenuLabel>
-                <DropdownMenuItem asChild className="min-h-10 cursor-pointer">
-                  <Link href="/account">
-                    <UserRound aria-hidden="true" /> {t.myAccount}
-                  </Link>
+              <form action={signOutAction}>
+                <DropdownMenuItem
+                  asChild
+                  className="min-h-10 w-full cursor-pointer text-destructive focus:text-destructive"
+                >
+                  <button type="submit">
+                    <LogOut aria-hidden="true" /> {t.signOut}
+                  </button>
                 </DropdownMenuItem>
-                <form action={signOutAction}>
-                  <DropdownMenuItem asChild className="min-h-10 w-full cursor-pointer">
-                    <button type="submit">
-                      <LogOut aria-hidden="true" /> {t.signOut}
-                    </button>
-                  </DropdownMenuItem>
-                </form>
-              </>
+              </form>
             )}
           </DropdownMenuContent>
         </DropdownMenu>
