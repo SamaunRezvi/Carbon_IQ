@@ -31,6 +31,7 @@ import { SITE_PHOTO } from "@/lib/places";
 import type { PlotCollection, PlotFeature, PlotProperties } from "@/lib/plots";
 import { cn } from "@/lib/utils";
 import { useTr } from "@/components/i18n/tr-provider";
+import { soldWords, type SoldKind } from "@/lib/sold-words";
 
 const WORKER_URL = "/vendor/maplibre/maplibre-gl-worker.mjs";
 const STREET_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -76,7 +77,7 @@ interface Props {
   readonly estimates: Readonly<Record<string, PlotEstimate>>;
   /** Plots with tree records, which can be opened as a 3D twin. */
   readonly twins: readonly string[];
-  readonly sold?: readonly string[];
+  readonly sold?: Readonly<Record<string, SoldKind>>;
   readonly initial: string | null;
 }
 
@@ -100,7 +101,7 @@ const padding = () =>
     ? { top: 80, right: 80, bottom: 48, left: 430 }
     : { top: 140, right: 40, bottom: 40, left: 40 };
 
-export function AtlasMap({ plots, estimates, twins, sold = [], initial }: Props) {
+export function AtlasMap({ plots, estimates, twins, sold = {}, initial }: Props) {
   const tr = useTr();
   const frame = useRef<HTMLDivElement>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -459,7 +460,7 @@ export function AtlasMap({ plots, estimates, twins, sold = [], initial }: Props)
                 coordinates={byId.get(plot.id)?.geometry.coordinates ?? [0, 0]}
                 estimate={estimates[plot.id] ?? null}
                 hasTwin={twins.includes(plot.id)}
-                sold={sold.includes(plot.id)}
+                sold={sold[plot.id] ?? null}
                 onBack={() => {
                   setSelected(null);
                 }}
@@ -665,7 +666,7 @@ function PlotPanel({
   readonly coordinates: readonly [number, number];
   readonly estimate: PlotEstimate | null;
   readonly hasTwin: boolean;
-  readonly sold: boolean;
+  readonly sold: SoldKind | null;
   readonly onBack: () => void;
 }) {
   const tr = useTr();
@@ -706,9 +707,9 @@ function PlotPanel({
         <div className="flex items-start justify-between gap-2">
           <div>
             <h1 className="font-mono text-xl font-semibold">{plot.id}</h1>
-            {sold && (
+            {sold !== null && (
               <span className="mt-1 inline-block rounded-full bg-primary px-2.5 py-0.5 text-sm font-medium text-primary-foreground">
-                {tr("Sold")}
+                {soldWords(tr, sold)}
               </span>
             )}
             <p className="text-sm text-muted-foreground">

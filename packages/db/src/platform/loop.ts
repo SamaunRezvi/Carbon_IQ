@@ -472,11 +472,26 @@ export async function unitsForSale(q: Queryable): Promise<ForSale[]> {
 
 /** Plots whose unit is sold, so the public pages can mark them. */
 export async function soldPlotCodes(q: Queryable): Promise<string[]> {
-  const rows = await q.query<{ code: string }>(
-    `SELECT p.code FROM credit_unit c JOIN plot p ON p.id = c.plot_id
+  return (await soldPlotParties(q)).map((r) => r.code);
+}
+
+export interface SoldPlot {
+  readonly code: string;
+  readonly ownerId: string | null;
+  readonly buyerId: string | null;
+}
+
+/** Sold plots with the landowner and the buyer, so a page can speak to each of them. */
+export async function soldPlotParties(q: Queryable): Promise<SoldPlot[]> {
+  const rows = await q.query<{ code: string; owner_id: string | null; buyer_id: string | null }>(
+    `SELECT p.code, pr.owner_id::text AS owner_id,
+            (SELECT s.buyer_id::text FROM sale s
+              WHERE s.unit_id = c.id AND s.status = 'confirmed' ORDER BY s.id DESC LIMIT 1) AS buyer_id
+       FROM credit_unit c JOIN plot p ON p.id = c.plot_id
+       LEFT JOIN project pr ON pr.id = c.project_id
       WHERE c.ledger = 'main' AND c.state = 'retired'`,
   );
-  return rows.rows.map((r) => r.code);
+  return rows.rows.map((r) => ({ code: r.code, ownerId: r.owner_id, buyerId: r.buyer_id }));
 }
 
 /** Plots that already have a unit that is not rejected, so they cannot be submitted again. */

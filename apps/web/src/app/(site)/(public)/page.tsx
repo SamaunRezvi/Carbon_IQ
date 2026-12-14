@@ -24,6 +24,7 @@ import { report, whole } from "@/lib/estimates";
 import { SITE_PHOTO } from "@/lib/places";
 import { plots } from "@/lib/plots";
 import { soldPlots } from "@/lib/server/sold";
+import { soldWords } from "@/lib/sold-words";
 import { treesOf } from "@/lib/trees";
 import { requestLocale } from "@/lib/server/locale";
 import { sessionAccount } from "@/lib/server/session";
@@ -211,9 +212,9 @@ export default async function PreviewHome() {
                     </div>
                     <div className="flex flex-col items-end gap-1">
                       <BasisBadge basis="Estimated" />
-                      {sold.has(p.id) && (
+                      {sold[p.id] !== undefined && (
                         <span className="rounded-full bg-primary px-2.5 py-0.5 text-sm font-medium text-primary-foreground">
-                          {tr("Sold")}
+                          {soldWords(tr, sold[p.id] ?? "sold")}
                         </span>
                       )}
                     </div>

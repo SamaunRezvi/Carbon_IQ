@@ -180,4 +180,6 @@ export const LOOP_BN: Readonly<Record<string, string>> = {
   "No buyer has made an offer yet.": "এখনো কোনো ক্রেতা প্রস্তাব দেননি।",
   "View plot in 3D": "প্লট ৩ডি-তে দেখুন",
   "View on map": "মানচিত্রে দেখুন",
+  "You own this plot": "এই প্লট আপনার",
+  "You sold this plot": "আপনি এই প্লট বিক্রি করেছেন",
 };

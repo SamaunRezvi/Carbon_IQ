@@ -14,7 +14,7 @@ interface Props {
 export default async function MapPage({ searchParams }: Props) {
   const { plot } = await searchParams;
   const ids = plots.features.map((f) => f.properties.id);
-  const sold = [...(await soldPlots())];
+  const sold = await soldPlots();
   const estimates: Record<string, PlotEstimate> = {};
   for (const e of report.plots) estimates[e.id] = { point: e.point, lower: e.lower };
   return (

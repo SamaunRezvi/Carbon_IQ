@@ -10,6 +10,7 @@ import { saplingsOf, treesOf } from "@/lib/trees";
 import { tx, type Tr } from "@/lib/messages/workspace";
 import { requestLocale } from "@/lib/server/locale";
 import { soldPlots } from "@/lib/server/sold";
+import { soldWords } from "@/lib/sold-words";
 
 const CONTEXT_LIMIT = 90;
 
@@ -62,9 +63,9 @@ export default async function TwinPage({ searchParams }: Props) {
           <p className="text-sm font-medium text-accent-foreground/70">{chosen.site}</p>
           <h1 className="text-3xl font-bold tracking-tight">
             {tr("Plot {id}", { id: chosen.id })}
-            {sold.has(chosen.id) && (
+            {sold[chosen.id] !== undefined && (
               <span className="ml-3 align-middle rounded-full bg-primary px-3 py-0.5 text-base font-medium text-primary-foreground">
-                {tr("Sold")}
+                {soldWords(tr, sold[chosen.id] ?? "sold")}
               </span>
             )}
           </h1>

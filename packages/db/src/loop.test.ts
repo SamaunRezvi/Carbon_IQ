@@ -18,6 +18,7 @@ import {
   seedSurvey,
   signInWithGoogle,
   soldPlotCodes,
+  soldPlotParties,
   submitPlot,
   takeAskingPrice,
   unitsForSale,
@@ -174,6 +175,9 @@ describe("the selling loop, from submission to a confirmed sale", () => {
     ).rejects.toThrow();
     await decideSale(db, actorFor("landowner"), { saleId: bought.saleId, received: true });
     expect(await soldPlotCodes(db)).toEqual(["A1"]);
+    expect(await soldPlotParties(db)).toEqual([
+      { code: "A1", ownerId: idOf("landowner"), buyerId: idOf("buyer") },
+    ]);
     expect(await kinds(db, idOf("buyer"))).toContain("sale.confirmed");
     expect(await kinds(db, idOf("admin"))).toContain("sale.confirmed");
     await expect(
