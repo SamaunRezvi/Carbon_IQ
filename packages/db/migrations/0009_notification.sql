@@ -6,7 +6,7 @@ CREATE TABLE notification (
   user_id    uuid NOT NULL REFERENCES app_user (id),
   kind       text NOT NULL CHECK (length(kind) BETWEEN 1 AND 60),
   params     jsonb NOT NULL DEFAULT '{}'::jsonb,
-  link       text NOT NULL DEFAULT '/' CHECK (link ~ '^/([A-Za-z0-9_.-][A-Za-z0-9/_.-]*)?$' AND length(link) <= 200),
+  link       text NOT NULL DEFAULT '/' CHECK (link ~ '^/[A-Za-z0-9/_.-]*$' AND length(link) <= 200),
   created_at timestamptz NOT NULL DEFAULT now(),
   read_at    timestamptz
 );
