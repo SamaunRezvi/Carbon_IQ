@@ -16,6 +16,7 @@ export const OVERVIEW_BN: Readonly<Record<string, string>> = {
   "Real plots from the field survey. The green part is what we count. The tan part is held back to be safe, because an estimate is never exact.":
     "মাঠ জরিপের আসল প্লট। সবুজ অংশ আমরা হিসাবে ধরি। হালকা বাদামি অংশ নিরাপদ থাকতে আটকে রাখা হয়, কারণ কোনো অনুমানই নিখুঁত নয়।",
   "More charts": "আরও চার্ট",
+  "All rights reserved.": "সর্বস্বত্ব সংরক্ষিত।",
   "Share kept": "ধরা অংশ",
   "Number of plots": "প্লটের সংখ্যা",
   "Age range": "বয়সের পরিসর",

@@ -102,6 +102,9 @@ export async function Footer() {
             </Link>
           ))}
         </p>
+        <p>
+          &copy; {new Date().getFullYear()} C6&middot;BD. {tr("All rights reserved.")}
+        </p>
       </div>
     </footer>
   );
