@@ -51,7 +51,7 @@ export default async function AuditReport({ params }: Props) {
     <article className="mx-auto max-w-4xl space-y-6 bg-background p-6 print:p-0">
       <header className="flex flex-wrap items-end justify-between gap-3 border-b pb-4">
         <div>
-          <p className="text-sm text-muted-foreground">C6·71 audit report</p>
+          <p className="text-sm text-muted-foreground">C6·BD audit report</p>
           <h1 className="text-2xl font-bold">State of the platform at {generated} UTC</h1>
         </div>
         <PrintButton />

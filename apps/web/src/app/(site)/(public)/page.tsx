@@ -202,7 +202,7 @@ export default async function PreviewHome() {
       <section className="bg-secondary/40 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">
-            {tr("How C6·71 Works")}
+            {tr("How C6·BD Works")}
           </h2>
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps(tr).map((step, i) => (
@@ -286,7 +286,7 @@ export default async function PreviewHome() {
 
       <section className="bg-secondary/40 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">{tr("Why C6·71")}</h2>
+          <h2 className="mb-10 text-center text-3xl font-bold tracking-tight">{tr("Why C6·BD")}</h2>
           <div className="grid gap-6 sm:grid-cols-3">
             {trust(tr).map((point) => (
               <Card key={point.title} className="flex flex-col items-center gap-3 p-8 text-center">

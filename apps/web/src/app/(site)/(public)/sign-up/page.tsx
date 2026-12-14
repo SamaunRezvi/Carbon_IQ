@@ -38,7 +38,7 @@ export default async function SignUp() {
             <p className="text-center text-sm text-muted-foreground">{t.or}</p>
           </>
         )}
-        <ActionForm action={signUpAction} submit={t.signUpButton} working={t.creating}>
+        <ActionForm action={signUpAction} submit={t.signUpButton} working={t.creating} wide>
           <TextField name="name" label={t.nameLabel} autoComplete="name" />
           <TextField name="email" label={t.emailLabel} type="email" autoComplete="email" />
           <TextField

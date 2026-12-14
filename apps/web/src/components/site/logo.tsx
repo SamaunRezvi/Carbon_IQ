@@ -2,11 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export const NAME = "C6·71";
+export const NAME = "C6·BD";
 export const TAGLINE = "Evidence for Bangladesh's Carbon Future";
 
 /**
- * The C6·71 emblem with the name set in Times New Roman. The red dot is the flag's red and the
+ * The C6·BD emblem with the name set in Times New Roman. The red dot is the flag's red and the
  * gold rule repeats the line under the name in the supplied logo.
  */
 export function Logo({
@@ -45,7 +45,7 @@ export function Logo({
             className="mx-[0.12em] h-[0.24em] w-[0.24em] rounded-full bg-[#c8102e] shadow-[0_0_0_1px_rgba(200,16,46,0.25)]"
           />
           <span className="sr-only">·</span>
-          71
+          BD
         </span>
         <span
           aria-hidden

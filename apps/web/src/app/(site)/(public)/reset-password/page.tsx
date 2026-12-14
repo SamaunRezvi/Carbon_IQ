@@ -36,7 +36,7 @@ export default async function Reset({ searchParams }: Props) {
             </Link>
           </p>
         ) : (
-          <ActionForm action={resetPasswordAction} submit={t.resetButton} working={t.saving}>
+          <ActionForm action={resetPasswordAction} submit={t.resetButton} working={t.saving} wide>
             <input type="hidden" name="token" value={token} />
             <TextField
               name="password"

@@ -27,7 +27,7 @@ export default async function Verify({ searchParams }: Props) {
         ) : (
           <>
             <p className="text-muted-foreground">{t.verifyLead}</p>
-            <ActionForm action={verifyEmailAction} submit={t.verifyButton} working={t.saving}>
+            <ActionForm action={verifyEmailAction} submit={t.verifyButton} working={t.saving} wide>
               <input type="hidden" name="token" value={token} />
             </ActionForm>
           </>

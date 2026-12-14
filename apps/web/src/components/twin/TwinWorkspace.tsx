@@ -1372,7 +1372,7 @@ export function TwinWorkspace({
                 <b className="text-foreground">{saplings.length}</b> {tr("saplings entered")}
               </li>
               <li>{tr("Entered for each plant: species, stem diameter, height")}</li>
-              <li>{tr("Kept in this browser only; nothing is sent to the C6·71 servers")}</li>
+              <li>{tr("Kept in this browser only; nothing is sent to the C6·BD servers")}</li>
             </ul>
           ) : (
             <ul className="space-y-1.5 text-sm text-muted-foreground">

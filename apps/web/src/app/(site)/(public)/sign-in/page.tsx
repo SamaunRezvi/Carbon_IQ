@@ -70,7 +70,12 @@ export default async function SignIn({ searchParams }: Props) {
       ) : null}
 
       <Card className="gap-4 p-6">
-        <ActionForm action={passwordSignInAction} submit={p.signInButton} working={p.signingIn}>
+        <ActionForm
+          action={passwordSignInAction}
+          submit={p.signInButton}
+          working={p.signingIn}
+          wide
+        >
           <input type="hidden" name="next" value={safeNext(next)} />
           <TextField name="email" label={p.emailLabel} type="email" autoComplete="username" />
           <TextField
@@ -78,16 +83,16 @@ export default async function SignIn({ searchParams }: Props) {
             label={p.passwordLabel}
             type="password"
             autoComplete="current-password"
+            aside={
+              <Link
+                href="/forgot-password"
+                className="text-sm font-medium text-primary underline-offset-2 hover:underline"
+              >
+                {p.forgotLink}
+              </Link>
+            }
           />
         </ActionForm>
-        <p className="text-sm">
-          <Link
-            href="/forgot-password"
-            className="font-medium text-primary underline underline-offset-2"
-          >
-            {p.forgotLink}
-          </Link>
-        </p>
         {ready ? (
           <>
             <p className="text-center text-sm text-muted-foreground">{p.or}</p>

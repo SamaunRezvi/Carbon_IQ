@@ -609,8 +609,8 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "saplings entered": "টি চারা দেওয়া হয়েছে",
   "Entered for each plant: species, stem diameter, height":
     "প্রতিটি গাছের জন্য দেওয়া: প্রজাতি, কাণ্ডের ব্যাস, উচ্চতা",
-  "Kept in this browser only; nothing is sent to the C6·71 servers":
-    "শুধু এই ব্রাউজারে রাখা; C6·71-এর সার্ভারে কিছু পাঠানো হয় না",
+  "Kept in this browser only; nothing is sent to the C6·BD servers":
+    "শুধু এই ব্রাউজারে রাখা; C6·BD-এর সার্ভারে কিছু পাঠানো হয় না",
   "saplings measured": "টি চারা মাপা হয়েছে",
   "Survey date:": "জরিপের তারিখ:",
   "Recorded for each plant: species, stem diameter, height":

@@ -45,7 +45,7 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   "View All": "সব দেখুন",
   "Photo of the area, not this plot": "এলাকার ছবি, এই প্লটের নয়",
   "View Plot": "প্লট দেখুন",
-  "How C6·71 Works": "C6·71 কীভাবে কাজ করে",
+  "How C6·BD Works": "C6·BD কীভাবে কাজ করে",
   "Rebuilt from measurements. Positions and leaves are drawn.":
     "মাপ থেকে নতুন করে গড়া। গাছের অবস্থান ও পাতা আঁকা।",
   "Walk Into a Surveyed Plot": "জরিপ করা প্লটে ঢুকে দেখুন",
@@ -58,7 +58,7 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   "Plots surveyed": "জরিপ করা প্লট",
   "Reviews signed": "সই করা পর্যালোচনা",
   "Explore the Platform": "প্ল্যাটফর্ম ঘুরে দেখুন",
-  "Why C6·71": "কেন C6·71",
+  "Why C6·BD": "কেন C6·BD",
 
   // Estimates
   "Estimates and Reliability": "হিসাব ও নির্ভরযোগ্যতা",

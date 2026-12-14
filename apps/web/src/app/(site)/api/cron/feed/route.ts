@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { ingestReading, keepFeedsPlanned, runFeeder } from "@carbon-iq/db";
 import { database } from "@/lib/server/db";
 
@@ -12,7 +13,9 @@ export async function GET(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET;
   if (secret === undefined || secret === "")
     return Response.json({ status: "not configured" }, { status: 503 });
-  if (request.headers.get("authorization") !== `Bearer ${secret}`) {
+  const sent = Buffer.from(request.headers.get("authorization") ?? "");
+  const want = Buffer.from(`Bearer ${secret}`);
+  if (sent.length !== want.length || !timingSafeEqual(sent, want)) {
     return Response.json({ status: "forbidden" }, { status: 401 });
   }
   const db = database();

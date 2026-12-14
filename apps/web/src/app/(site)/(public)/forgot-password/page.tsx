@@ -26,7 +26,12 @@ export default async function Forgot() {
       </div>
       <Card className="gap-4 p-6">
         {mailConfigured() ? (
-          <ActionForm action={forgotPasswordAction} submit={t.forgotButton} working={t.sending}>
+          <ActionForm
+            action={forgotPasswordAction}
+            submit={t.forgotButton}
+            working={t.sending}
+            wide
+          >
             <TextField name="email" label={t.emailLabel} type="email" autoComplete="email" />
           </ActionForm>
         ) : (

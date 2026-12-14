@@ -16,13 +16,13 @@ export const LEGAL_UPDATED = "2026-12-14";
 
 const PRIVACY_EN: LegalDoc = {
   title: "Privacy policy",
-  lead: "This page says what C6·71 keeps about you, why, and what you can ask us to do. It is written in plain words.",
+  lead: "This page says what C6·BD keeps about you, why, and what you can ask us to do. It is written in plain words.",
   updated: "Last updated: 14 December 2026",
   sections: [
     {
       title: "Who runs this site",
       body: [
-        "C6·71 is a carbon platform for Bangladesh, run by its project team. The operating body has not been named yet. Contact details will be put on this page and in the site footer as soon as it is.",
+        "C6·BD is a carbon platform for Bangladesh, run by its project team. The operating body has not been named yet. Contact details will be put on this page and in the site footer as soon as it is.",
         "Until then, ask the person or organisation that told you about the platform to pass your request to a platform administrator.",
       ],
     },
@@ -89,13 +89,13 @@ const PRIVACY_EN: LegalDoc = {
 
 const PRIVACY_BN: LegalDoc = {
   title: "গোপনীয়তা নীতি",
-  lead: "এই পাতায় লেখা আছে C6·71 আপনার সম্পর্কে কী কী জমা রাখে, কেন রাখে, আর আপনি আমাদের কাছে কী চাইতে পারেন। সহজ ভাষায় লেখা।",
+  lead: "এই পাতায় লেখা আছে C6·BD আপনার সম্পর্কে কী কী জমা রাখে, কেন রাখে, আর আপনি আমাদের কাছে কী চাইতে পারেন। সহজ ভাষায় লেখা।",
   updated: "সর্বশেষ হালনাগাদ: ১৪ ডিসেম্বর ২০২৬",
   sections: [
     {
       title: "এই সাইট কে চালায়",
       body: [
-        "C6·71 বাংলাদেশের জন্য একটি কার্বন প্ল্যাটফর্ম, যা এর প্রকল্প দল চালায়। পরিচালনাকারী সংস্থার নাম এখনও ঠিক হয়নি। ঠিক হলেই যোগাযোগের তথ্য এই পাতায় ও সাইটের নিচে দেওয়া হবে।",
+        "C6·BD বাংলাদেশের জন্য একটি কার্বন প্ল্যাটফর্ম, যা এর প্রকল্প দল চালায়। পরিচালনাকারী সংস্থার নাম এখনও ঠিক হয়নি। ঠিক হলেই যোগাযোগের তথ্য এই পাতায় ও সাইটের নিচে দেওয়া হবে।",
         "তার আগে, যিনি বা যে সংস্থা আপনাকে প্ল্যাটফর্মটির কথা জানিয়েছে, তাদের মাধ্যমে আপনার অনুরোধ একজন অ্যাডমিনের কাছে পৌঁছে দিন।",
       ],
     },
@@ -162,13 +162,13 @@ const PRIVACY_BN: LegalDoc = {
 
 const TERMS_EN: LegalDoc = {
   title: "Terms of service",
-  lead: "These are the rules for using C6·71. They are short and written in plain words. By signing in you agree to them.",
+  lead: "These are the rules for using C6·BD. They are short and written in plain words. By signing in you agree to them.",
   updated: "Last updated: 14 December 2026",
   sections: [
     {
       title: "What this site is",
       body: [
-        "C6·71 is a platform that gathers evidence about carbon in Bangladesh and tracks the steps a carbon credit would go through. Every figure says how it was obtained: Measured, Estimated, Simulated, Drawn, Entered or Indicative.",
+        "C6·BD is a platform that gathers evidence about carbon in Bangladesh and tracks the steps a carbon credit would go through. Every figure says how it was obtained: Measured, Estimated, Simulated, Drawn, Entered or Indicative.",
         "A unit on this site records a proposal and the checks made on it. It is not yet a carbon credit recognised by any national or international scheme. Nothing here is an offer to sell, or advice to buy.",
       ],
     },
@@ -212,13 +212,13 @@ const TERMS_EN: LegalDoc = {
 
 const TERMS_BN: LegalDoc = {
   title: "ব্যবহারের শর্ত",
-  lead: "C6·71 ব্যবহারের নিয়ম এখানে সহজ ভাষায় সংক্ষেপে লেখা আছে। সাইন ইন করলে আপনি এগুলো মেনে নিচ্ছেন।",
+  lead: "C6·BD ব্যবহারের নিয়ম এখানে সহজ ভাষায় সংক্ষেপে লেখা আছে। সাইন ইন করলে আপনি এগুলো মেনে নিচ্ছেন।",
   updated: "সর্বশেষ হালনাগাদ: ১৪ ডিসেম্বর ২০২৬",
   sections: [
     {
       title: "এই সাইট কী",
       body: [
-        "C6·71 একটি প্ল্যাটফর্ম, যেখানে বাংলাদেশের কার্বন নিয়ে প্রমাণ জড়ো করা হয় এবং একটি কার্বন ক্রেডিটকে যেসব ধাপ পার হতে হয় সেগুলোর হিসাব রাখা হয়। প্রতিটি সংখ্যায় লেখা থাকে সেটি কীভাবে পাওয়া: মাপা, অনুমান, সিমুলেশন, আঁকা, হাতে লেখা বা ইঙ্গিতমাত্র।",
+        "C6·BD একটি প্ল্যাটফর্ম, যেখানে বাংলাদেশের কার্বন নিয়ে প্রমাণ জড়ো করা হয় এবং একটি কার্বন ক্রেডিটকে যেসব ধাপ পার হতে হয় সেগুলোর হিসাব রাখা হয়। প্রতিটি সংখ্যায় লেখা থাকে সেটি কীভাবে পাওয়া: মাপা, অনুমান, সিমুলেশন, আঁকা, হাতে লেখা বা ইঙ্গিতমাত্র।",
         "এই সাইটের একটি ইউনিট মানে একটি আবেদন এবং তার ওপর হওয়া যাচাইয়ের নথি। এটি এখনও কোনো জাতীয় বা আন্তর্জাতিক ব্যবস্থায় স্বীকৃত কার্বন ক্রেডিট নয়। এখানে কিছুই বিক্রির প্রস্তাব নয়, কেনার পরামর্শও নয়।",
       ],
     },

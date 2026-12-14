@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "C6·71: Evidence for Bangladesh's Carbon Future",
-    short_name: "C6·71",
+    name: "C6·BD: Evidence for Bangladesh's Carbon Future",
+    short_name: "C6·BD",
     description:
       "Carbon credits for Bangladesh, built from surveyed plots and counted at the lower bound.",
     start_url: "/",

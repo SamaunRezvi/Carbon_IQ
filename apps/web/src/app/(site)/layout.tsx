@@ -6,8 +6,10 @@ import { requestLocale } from "@/lib/server/locale";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "C6·71: Evidence for Bangladesh's Carbon Future", template: "%s | C6·71" },
+  title: { default: "C6·BD: Evidence for Bangladesh's Carbon Future", template: "%s | C6·BD" },
   description: "Evidence-backed, conservative carbon credits for Bangladesh.",
+  openGraph: { images: [{ url: "/brand/logo.png", width: 912, height: 222, alt: "C6·BD" }] },
+  twitter: { card: "summary", images: ["/brand/logo.png"] },
   robots: { index: false, follow: false },
 };
 

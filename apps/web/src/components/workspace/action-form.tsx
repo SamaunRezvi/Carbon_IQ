@@ -14,6 +14,7 @@ export function ActionForm({
   variant = "default",
   disabled = false,
   working = "Working",
+  wide = false,
 }: {
   readonly action: (state: ActionState, data: FormData) => Promise<ActionState>;
   readonly submit: string;
@@ -22,19 +23,28 @@ export function ActionForm({
   readonly disabled?: boolean;
   /** What the button says while the form is being sent. */
   readonly working?: string;
+  /** A full-width button with the outcome centred under it, for sign-in style forms. */
+  readonly wide?: boolean;
 }) {
   const [state, run, pending] = useActionState(action, IDLE);
   return (
     <form action={run} className="space-y-3">
       {children}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant={variant} disabled={pending || disabled}>
+      <div
+        className={wide ? "flex flex-col items-stretch gap-3" : "flex flex-wrap items-center gap-3"}
+      >
+        <Button
+          type="submit"
+          variant={variant}
+          disabled={pending || disabled}
+          className={wide ? "h-11 w-full justify-center text-base" : undefined}
+        >
           {pending ? working : submit}
         </Button>
         <p
           role="status"
           aria-live="polite"
-          className={`text-sm ${state.ok === false ? "text-destructive" : "text-emerald-700"}`}
+          className={`text-sm ${wide ? "text-center" : ""} ${state.ok === false ? "text-destructive" : "text-emerald-700"}`}
         >
           {state.message}
         </p>
