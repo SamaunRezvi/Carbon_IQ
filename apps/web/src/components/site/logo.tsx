@@ -13,10 +13,13 @@ export function Logo({
   className,
   tone = "light",
   compact = false,
+  wrap = false,
 }: {
   readonly className?: string;
   /** For a narrow column such as the dashboard menu: smaller mark, tagline wraps. */
   readonly compact?: boolean;
+  /** In a column that can be narrower than the tagline: the tagline may wrap. */
+  readonly wrap?: boolean;
   readonly tone?: "light" | "dark";
 }) {
   const light = tone === "light";
@@ -36,7 +39,7 @@ export function Logo({
             : "drop-shadow-[0_0_10px_rgba(255,255,255,0.18)]",
         )}
       />
-      <span className={cn("flex flex-col", compact && "min-w-0")}>
+      <span className={cn("flex flex-col", (compact || wrap) && "min-w-0")}>
         <span
           className={cn(
             "flex items-center text-[1.75rem] leading-none font-bold tracking-tight",
@@ -62,7 +65,7 @@ export function Logo({
         <span
           className={cn(
             "mt-1 text-[0.85rem] font-semibold italic",
-            compact ? "leading-tight" : "hidden leading-none whitespace-nowrap sm:block",
+            compact || wrap ? "leading-tight" : "hidden leading-none whitespace-nowrap sm:block",
             light ? "text-[#0d3b26]/85" : "text-white/80",
           )}
         >

@@ -36,7 +36,7 @@ export async function Footer() {
     <footer className="border-t bg-sidebar text-sidebar-foreground">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div className="space-y-3">
-          <Logo tone="dark" />
+          <Logo tone="dark" wrap />
           <p className="text-sm text-sidebar-foreground/70">
             {tr(
               "Carbon credits for Bangladesh, built from surveyed plots and counted at the lower bound.",

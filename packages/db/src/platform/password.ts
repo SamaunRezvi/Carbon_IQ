@@ -218,22 +218,27 @@ export async function signInWithPassword(
 ): Promise<PasswordSignIn> {
   const email = normal(emailInput);
   const key = sha(email);
-  const until = await lockedUntil(db, key, now);
+  // The two reads do not depend on each other, so they go out together.
+  const [until, row] = await Promise.all([
+    lockedUntil(db, key, now),
+    first<{ id: string; hash: string }>(
+      db,
+      `SELECT u.id::text AS id, p.hash FROM app_user u JOIN user_password p ON p.user_id = u.id
+        WHERE lower(u.email) = $1 AND NOT u.is_test`,
+      [email],
+    ),
+  ]);
   if (until !== null) return { kind: "locked", until };
-  const row = await first<{ id: string; hash: string }>(
-    db,
-    `SELECT u.id::text AS id, p.hash FROM app_user u JOIN user_password p ON p.user_id = u.id
-      WHERE lower(u.email) = $1 AND NOT u.is_test`,
-    [email],
-  );
   const good = await verifyPassword(password, row?.hash ?? (await dummyHash()));
   if (row === undefined || !good) {
     await recordFailure(db, key, now);
     const after = await lockedUntil(db, key, now);
     return after === null ? { kind: "wrong" } : { kind: "locked", until: after };
   }
-  await db.query("DELETE FROM login_failure WHERE key = $1", [key]);
-  const user = await findUser(db, row.id);
+  const [, user] = await Promise.all([
+    db.query("DELETE FROM login_failure WHERE key = $1", [key]),
+    findUser(db, row.id),
+  ]);
   if (user === null || user.isTest) return { kind: "wrong" };
   if (user.disabled) return { kind: "disabled" };
   return { kind: "ok", user };
