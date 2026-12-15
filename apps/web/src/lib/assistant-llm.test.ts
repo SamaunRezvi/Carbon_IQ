@@ -37,6 +37,14 @@ describe("the figure check on a model reply", () => {
     );
   });
 
+  it("strips markdown marks, bullets and long dashes from the reply", async () => {
+    const messy = (): Promise<string> =>
+      Promise.resolve("**Hello**\n* First step \u2014 open the page\n- Second step\n`done`");
+    expect(await draftWithModel("hi", grounding, messy, "")).toBe(
+      "Hello\nFirst step, open the page\nSecond step\ndone",
+    );
+  });
+
   it("never lets the key out", async () => {
     const leaks = (): Promise<string> => Promise.resolve("my key is sk-secret-key");
     expect(await draftWithModel("hello", grounding, leaks, "sk-secret-key")).toBeNull();

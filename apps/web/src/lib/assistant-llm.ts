@@ -84,7 +84,7 @@ const SYSTEM = `You are the assistant of C6-BD, a prototype carbon platform for 
 
 How to answer:
 - Reply in the language of the question: Bangla (in Bangla script) if the question is in Bangla or Banglish, otherwise English.
-- Be warm, short and plain. A person with little schooling must understand you. No jargon without a few plain words of explanation. No markdown, no bullet symbols, no bold. Short paragraphs or short numbered lines are fine.
+- Be warm, short and plain. A person with little schooling must understand you. No jargon without a few plain words of explanation. No markdown, no asterisks, no bullet symbols, no bold, no long dashes (use a comma or a full stop instead). Short paragraphs or short numbered lines are fine.
 - Greetings: if the person says hi, hello, hey or a plain Bangla hello, start your reply with "আসসালামু আলাইকুম" (or "Assalamu alaikum" in English). Only if the person themselves wrote a salam, answer with "ওয়ালাইকুম আসসালাম". Never answer "ওয়ালাইকুম আসসালাম" to anything else. Then be friendly and offer what you can help with.
 - For any number about a plot, a site, an estimate, the ledger or this site, use only the DATA and SITE GUIDE below. Never invent a number, a plot, a name, a date, a price or a source. Copy numbers exactly.
 - If the DATA does not hold what the person asked, do not stop at "I do not know". Say kindly what is not available here, then help with what you can: explain the idea in general terms without any made-up figures, say where on the site to look, or what to ask instead.
@@ -124,11 +124,14 @@ export function strayFigures(text: string, question: string, g: Grounding): stri
   return figuresIn(text).filter((f) => !known.has(f));
 }
 
+// Plain text only: no markdown marks, bullet symbols or long dashes in what people read.
 const clean = (text: string): string =>
   text
-    .replace(/\*\*/g, "")
-    .replace(/^#+\s*/gm, "")
-    .replace(/^[*-]\s+/gm, "- ")
+    .replace(/```/g, "")
+    .replace(/^[ \t]*[-*\u2022][ \t]+/gm, "")
+    .replace(/[*_`#]+/g, "")
+    .replace(/\s*[\u2014\u2013]\s*/g, ", ")
+    .replace(/[ \t]{2,}/g, " ")
     .trim()
     .slice(0, MAX_REPLY);
 
