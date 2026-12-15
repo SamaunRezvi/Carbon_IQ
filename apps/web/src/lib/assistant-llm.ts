@@ -20,24 +20,35 @@ export function dailyLimit(): number {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 30;
 }
 
-/** One call to the language model service. Returns null on any failure; the key is never logged. */
-export const callModel: Generate = async (system, prompt) => {
-  const key = (process.env.LLM_API_KEY ?? "").trim();
-  if (key === "") return null;
+/** An optional second model, tried when the first is busy or refuses the request. */
+const fallbackName = (): string => (process.env.LLM_FALLBACK_MODEL ?? "").trim();
+
+type Attempt = "ok" | "retry-plain" | "next" | "stop";
+
+/** One request to one model. `plain` folds the system text into the prompt for models that refuse it. */
+async function request(
+  model: string,
+  key: string,
+  system: string,
+  prompt: string,
+  plain: boolean,
+): Promise<{ text: string | null; next: Attempt }> {
   try {
-    const response = await fetch(`${ENDPOINT}/${encodeURIComponent(modelName())}:generateContent`, {
+    const response = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        ...(plain ? {} : { systemInstruction: { parts: [{ text: system }] } }),
+        contents: [{ role: "user", parts: [{ text: plain ? `${system}\n\n${prompt}` : prompt }] }],
         generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) {
       console.error("Model call failed with status", response.status);
-      return null;
+      // A 400 often means the model does not take a separate system text: try once without.
+      if (response.status === 400 && !plain) return { text: null, next: "retry-plain" };
+      return { text: null, next: "next" };
     }
     const body = (await response.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
@@ -46,11 +57,27 @@ export const callModel: Generate = async (system, prompt) => {
       .map((p) => p.text ?? "")
       .join("")
       .trim();
-    return text === "" ? null : text;
+    return { text: text === "" ? null : text, next: text === "" ? "next" : "ok" };
   } catch {
     console.error("Model call failed");
-    return null;
+    return { text: null, next: "next" };
   }
+}
+
+/**
+ * One call to the language model service. Returns null on any failure; the key is never logged.
+ * If the first model is busy (a rate limit) or fails, the optional second model is tried.
+ */
+export const callModel: Generate = async (system, prompt) => {
+  const key = (process.env.LLM_API_KEY ?? "").trim();
+  if (key === "") return null;
+  const models = [modelName(), fallbackName()].filter((m) => m !== "");
+  for (const model of models) {
+    let out = await request(model, key, system, prompt, false);
+    if (out.next === "retry-plain") out = await request(model, key, system, prompt, true);
+    if (out.text !== null) return out.text;
+  }
+  return null;
 };
 
 const SYSTEM = `You are the assistant of C6-BD, a prototype carbon platform for mangrove plots in Bangladesh. You talk with farmers, landowners, buyers, officers and judges.

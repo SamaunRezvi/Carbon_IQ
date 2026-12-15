@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { draftWithModel, strayFigures, type Grounding } from "./assistant-llm";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { callModel, draftWithModel, strayFigures, type Grounding } from "./assistant-llm";
 import { replyWithModel } from "./assistant-reply";
 
 const grounding: Grounding = {
@@ -57,5 +57,55 @@ describe("the reply when no model key is set", () => {
     );
     expect(asked).toBe(false);
     expect(out.engine).toBe("rules");
+  });
+});
+
+describe("the model call", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  const ok = (text: string): Response =>
+    Response.json({ candidates: [{ content: { parts: [{ text }] } }] });
+
+  it("tries the second model when the first is busy", async () => {
+    vi.stubEnv("LLM_API_KEY", "test-key");
+    vi.stubEnv("LLM_MODEL", "first-model");
+    vi.stubEnv("LLM_FALLBACK_MODEL", "second-model");
+    const urls: string[] = [];
+    vi.stubGlobal("fetch", (url: string) => {
+      urls.push(url);
+      return Promise.resolve(
+        url.includes("first-model") ? new Response("busy", { status: 429 }) : ok("hello"),
+      );
+    });
+    expect(await callModel("system", "prompt")).toBe("hello");
+    expect(urls.map((u) => (u.includes("first-model") ? "first" : "second"))).toEqual([
+      "first",
+      "second",
+    ]);
+  });
+
+  it("retries without a separate system text when the model refuses it", async () => {
+    vi.stubEnv("LLM_API_KEY", "test-key");
+    vi.stubEnv("LLM_MODEL", "plain-model");
+    vi.stubEnv("LLM_FALLBACK_MODEL", "");
+    const bodies: string[] = [];
+    vi.stubGlobal("fetch", (_url: string, init: { body: string }) => {
+      bodies.push(init.body);
+      return Promise.resolve(
+        bodies.length === 1 ? new Response("no", { status: 400 }) : ok("fine"),
+      );
+    });
+    expect(await callModel("system text", "prompt")).toBe("fine");
+    expect(bodies[0]).toContain("systemInstruction");
+    expect(bodies[1]).not.toContain("systemInstruction");
+    expect(bodies[1]).toContain("system text");
+  });
+
+  it("returns nothing when no key is set", async () => {
+    vi.stubEnv("LLM_API_KEY", "");
+    expect(await callModel("s", "p")).toBeNull();
   });
 });
