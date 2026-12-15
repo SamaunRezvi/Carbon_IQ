@@ -247,11 +247,6 @@ function AssistantBubble({ reply }: { readonly reply: Reply }) {
             </Badge>
           )}
           <p className="whitespace-pre-line">{reply.text}</p>
-          {reply.general && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {tr("General explanation, not from the survey records.")}
-            </p>
-          )}
           {reply.notice !== null && (
             <p className="mt-2 text-xs text-muted-foreground">
               {reply.notice === "limit"

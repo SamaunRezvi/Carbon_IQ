@@ -187,7 +187,6 @@ export const LOOP_BN: Readonly<Record<string, string>> = {
   "you sold": "আপনি বিক্রি করেছেন",
   "you own": "আপনার",
   "to open the other plots and the plot builder.": "অন্য প্লট ও প্লট বানানোর টুল খুলতে।",
-  "General explanation, not from the survey records.": "এটা সাধারণ ব্যাখ্যা, জরিপের রেকর্ড থেকে নয়।",
   "You have used today's model replies. This is the basic answer.":
     "আজকের মডেল-উত্তরের সীমা শেষ। এটা সাধারণ উত্তর।",
   "The language model did not answer, so this is the basic answer.":
