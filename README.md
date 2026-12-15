@@ -1,8 +1,45 @@
-# Carbon_IQ
+![C6-BD animated banner: survey, audit, issue, sale and retirement linked in a hash chain](docs/readme-hero.svg)
+
+<div align="center">
+
+# C6·BD (Carbon_IQ)
+
+[![Live site](https://img.shields.io/badge/Live_site-14604A?style=for-the-badge&logoColor=white)](https://carbon-iq-fawn.vercel.app)
+[![Run it](https://img.shields.io/badge/Run_it-0F172A?style=for-the-badge)](#run-it)
+[![Documents](https://img.shields.io/badge/Documents-0F172A?style=for-the-badge)](#documents)
+[![Selling loop](https://img.shields.io/badge/Selling_loop-A88A4A?style=for-the-badge&logoColor=0F172A)](#from-survey-to-sale)
+[![Licence](https://img.shields.io/badge/Licence-MIT-0F172A?style=for-the-badge)](#licence)
+
+## Credits that stand on the lower bound
+
+**REAL FIELD SURVEYS** · **ESTIMATE WITH A LOWER BOUND** · **3D PLOT TWIN** · **HASH-CHAINED LEDGER** · **BANGLA AND ENGLISH**
+
+[![Next.js, React, TypeScript, PostgreSQL, Three.js, Vercel](https://skillicons.dev/icons?i=nextjs,react,ts,postgres,threejs,vercel&theme=dark)](https://skillicons.dev)
+
+</div>
 
 An auditor-first platform for evidence-backed, conservative carbon credits in Bangladesh. Every credit can be traced from the displayed figure to its raw records, method, uncertainty interval and ledger entry.
 
 Status: working platform. Survey data, estimates with bounds, the plot twin, the map, the attack simulator, the emission simulator (cited factors, Tier 1, 95% intervals), the assistant, the credit workflow with its ledgers, station readings, the role workspaces and the analytics page (ledger, consent, benefit shares and stations read from the database) run on the live site. Issuing carbon units waits for a cited carbon method (see the credit pathway). The emission simulator draws the brick kiln, the rice paddy and the factory boiler in 3D. The published soil samples (bulk density and loss on ignition per layer) are in the database, and each surveyed plot's twin shows its soil layers, the core in 3D and a soil organic carbon estimate from the source paper's equation, and colours its trees by biomass carbon worked out with the paper's allometric equations. A stand age slider shows biomass and soil carbon on the paper's regional age curves, with the survey as the only measured point. An evidence view turns the decoration off, draws only the measured stems and traces each one to its row in the published files, with the view and the records downloadable. Sign-in comes last.
+
+## From survey to sale
+
+```mermaid
+sequenceDiagram
+    participant Landowner
+    participant Auditor
+    participant Registry
+    participant Buyer
+    participant Ledger
+
+    Landowner->>Ledger: Send a surveyed plot and the price asked
+    Auditor->>Ledger: Measure in the field and approve the unit
+    Registry->>Ledger: Issue the unit with every party's consent
+    Buyer->>Landowner: Take the price or offer one
+    Landowner-->>Buyer: Accept, counter or refuse
+    Buyer->>Landowner: Pay outside the platform
+    Landowner->>Ledger: Confirm the money, the unit is retired and the plot is Sold
+```
 
 ## Run it
 

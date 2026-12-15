@@ -1,0 +1,130 @@
+<svg width="1200" height="320" viewBox="0 0 1200 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="C6-BD animated banner: survey, audit, issue, sale and retirement linked in a hash chain">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06120d"/>
+      <stop offset="55%" stop-color="#0a2a1f"/>
+      <stop offset="100%" stop-color="#103c2c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d9c28c" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#d9c28c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b5a44"/>
+      <stop offset="100%" stop-color="#123f30"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <circle cx="930" cy="150" r="260" fill="url(#glow)"/>
+
+  <g fill="none" stroke="#d9c28c" stroke-width="1" opacity="0.2">
+    <ellipse cx="930" cy="160" rx="120" ry="64">
+      <animate attributeName="rx" values="120;132;120" dur="9s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="930" cy="160" rx="190" ry="102">
+      <animate attributeName="rx" values="190;178;190" dur="11s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="930" cy="160" rx="270" ry="140">
+      <animate attributeName="rx" values="270;282;270" dur="13s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="930" cy="160" rx="360" ry="186">
+      <animate attributeName="rx" values="360;348;360" dur="15s" repeatCount="indefinite"/>
+    </ellipse>
+  </g>
+
+  <g font-family="'Times New Roman', Times, serif">
+    <text x="60" y="140" fill="#ffffff" font-size="88" font-weight="bold" letter-spacing="-2">C6·BD</text>
+    <rect x="62" y="162" width="0" height="2" fill="#d9c28c">
+      <animate attributeName="width" values="0;380;380" keyTimes="0;0.2;1" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <text x="62" y="204" fill="#d9c28c" font-size="24" font-style="italic">Evidence for Bangladesh's Carbon Future</text>
+    <text x="62" y="244" fill="#bcd0c5" font-size="19">A credit counts only the lower bound of its estimate.</text>
+    <text x="62" y="272" fill="#bcd0c5" font-size="19">Every step is written to a ledger that cannot be rewritten.</text>
+  </g>
+
+  <g font-family="'Times New Roman', Times, serif">
+    <g>
+      <rect x="520" y="110" width="116" height="100" rx="10" fill="url(#blk)" stroke="#3d6a58" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.04;0.1;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </rect>
+      <text x="536" y="140" fill="#d9c28c" font-size="12" letter-spacing="2" opacity="0">ENTRY 1
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.04;0.1;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="536" y="170" fill="#ffffff" font-size="22" opacity="0">Survey
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.04;0.1;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="536" y="194" fill="#9db4aa" font-size="13" opacity="0">Landowner
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.04;0.1;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+    </g>
+    <g>
+      <rect x="656" y="110" width="116" height="100" rx="10" fill="url(#blk)" stroke="#3d6a58" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.24;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </rect>
+      <text x="672" y="140" fill="#d9c28c" font-size="12" letter-spacing="2" opacity="0">ENTRY 2
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.24;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="672" y="170" fill="#ffffff" font-size="22" opacity="0">Audit
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.24;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="672" y="194" fill="#9db4aa" font-size="13" opacity="0">Auditor
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.24;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+    </g>
+    <g>
+      <rect x="792" y="110" width="116" height="100" rx="10" fill="url(#blk)" stroke="#3d6a58" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.32;0.38;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </rect>
+      <text x="808" y="140" fill="#d9c28c" font-size="12" letter-spacing="2" opacity="0">ENTRY 3
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.32;0.38;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="808" y="170" fill="#ffffff" font-size="22" opacity="0">Issue
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.32;0.38;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="808" y="194" fill="#9db4aa" font-size="13" opacity="0">Registry
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.32;0.38;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+    </g>
+    <g>
+      <rect x="928" y="110" width="116" height="100" rx="10" fill="url(#blk)" stroke="#3d6a58" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.46;0.52;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </rect>
+      <text x="944" y="140" fill="#d9c28c" font-size="12" letter-spacing="2" opacity="0">ENTRY 4
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.46;0.52;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="944" y="170" fill="#ffffff" font-size="22" opacity="0">Sale
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.46;0.52;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="944" y="194" fill="#9db4aa" font-size="13" opacity="0">Buyer
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.46;0.52;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+    </g>
+    <g>
+      <rect x="1064" y="110" width="116" height="100" rx="10" fill="url(#blk)" stroke="#d9c28c" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.66;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </rect>
+      <text x="1080" y="140" fill="#d9c28c" font-size="12" letter-spacing="2" opacity="0">ENTRY 5
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.66;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="1080" y="170" fill="#ffffff" font-size="22" opacity="0">Retired
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.66;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+      <text x="1080" y="194" fill="#9db4aa" font-size="13" opacity="0">Sold
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.66;0.94;1" dur="10s" repeatCount="indefinite"/>
+      </text>
+    </g>
+    <g fill="#d9c28c" font-size="26" text-anchor="middle">
+      <text x="646" y="168" opacity="0">&gt;<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.2;0.26;0.94;1" dur="10s" repeatCount="indefinite"/></text>
+      <text x="782" y="168" opacity="0">&gt;<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.34;0.4;0.94;1" dur="10s" repeatCount="indefinite"/></text>
+      <text x="918" y="168" opacity="0">&gt;<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.48;0.54;0.94;1" dur="10s" repeatCount="indefinite"/></text>
+      <text x="1054" y="168" opacity="0">&gt;<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.62;0.68;0.94;1" dur="10s" repeatCount="indefinite"/></text>
+    </g>
+    <text x="520" y="248" fill="#7fd9b2" font-size="20" opacity="0">Chain check: intact
+      <animate attributeName="opacity" values="0;0;0;1;1;0" keyTimes="0;0.7;0.74;0.8;0.94;1" dur="10s" repeatCount="indefinite"/>
+    </text>
+    <text x="520" y="274" fill="#9db4aa" font-size="14" opacity="0">Each entry carries the hash of the one before it.
+      <animate attributeName="opacity" values="0;0;0;1;1;0" keyTimes="0;0.7;0.76;0.82;0.94;1" dur="10s" repeatCount="indefinite"/>
+    </text>
+  </g>
+</svg>
