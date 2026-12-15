@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Bot, Maximize2, X } from "lucide-react";
+import { Bot, Leaf, MessageCircle, Maximize2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ChatPanel } from "./ChatPanel";
 import { useTr } from "@/components/i18n/tr-provider";
@@ -69,12 +69,19 @@ export function ChatLauncher() {
           setOpen(!open);
         }}
         className={cn(
-          "fixed right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 max-sm:right-4",
+          "fixed right-5 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-primary/20 transition-transform hover:scale-105 max-sm:right-4",
           raised ? "bottom-20 lg:bottom-6" : "bottom-6",
           open && "max-sm:hidden",
         )}
       >
-        {open ? <X className="h-6 w-6" /> : <Bot className="h-6 w-6" />}
+        {open ? (
+          <X className="h-6 w-6" />
+        ) : (
+          <span className="relative grid h-8 w-8 place-items-center">
+            <MessageCircle className="h-8 w-8" strokeWidth={1.6} />
+            <Leaf className="absolute h-3.5 w-3.5 -translate-y-px" strokeWidth={2} />
+          </span>
+        )}
       </button>
     </>
   );

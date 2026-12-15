@@ -87,7 +87,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
     "একটি প্লট, এলাকা, খাতা বা পদ্ধতি সম্পর্কে জিজ্ঞেস করুন",
   "Every figure comes from a read-only lookup and every claim cites its record. When the evidence is missing, it says so.":
     "প্রতিটি সংখ্যা শুধু-পড়া অনুসন্ধান থেকে আসে, আর প্রতিটি দাবিতে নথির উৎস দেওয়া থাকে। প্রমাণ না থাকলে সে তা বলে দেয়।",
-  "Looking up the records": "নথি খোঁজা হচ্ছে",
+  Searching: "খোঁজা হচ্ছে",
   "Ask in English or Bangla": "ইংরেজি বা বাংলায় জিজ্ঞেস করুন",
   "Start a new conversation": "নতুন কথোপকথন শুরু করুন",
   Send: "পাঠান",

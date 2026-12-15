@@ -159,7 +159,7 @@ export function ChatPanel({
             <span className="grid h-7 w-7 place-items-center rounded-full bg-primary/10 text-primary">
               <Bot className="h-4 w-4" />
             </span>{" "}
-            {tr("Looking up the records")}{" "}
+            {tr("Searching")}{" "}
             <span className="flex gap-1" aria-hidden>
               {[0, 150, 300].map((d) => (
                 <span
