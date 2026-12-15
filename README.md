@@ -52,3 +52,7 @@ Environment variables (names only; values live in Vercel or a local `.env.local`
 ## Data sources
 
 Published Bangladesh datasets and open satellite data are used with attribution. See the science and data plan for the list and licences.
+
+## Licence
+
+The code is released under the MIT licence, see [LICENSE](LICENSE). Open-source dependencies and the open datasets keep their own licences, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The datasets are not covered by the MIT licence.

@@ -2,6 +2,7 @@
   "name": "@carbon-iq/assistant",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Auditor assistant: routes a question, calls read-only tools, drafts an answer and blocks anything it cannot support.",
   "exports": {

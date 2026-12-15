@@ -7,6 +7,7 @@ name = "carbon-iq-model"
 version = "0.1.0"
 description = "Estimation and conservative lower bounds for Carbon_IQ."
 requires-python = ">=3.12"
+license = "MIT"
 dependencies = [
   "numpy>=2.0",
   "scikit-learn>=1.5",

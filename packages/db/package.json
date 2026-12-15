@@ -2,6 +2,7 @@
   "name": "@carbon-iq/db",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "PostgreSQL schema migrations and the runner that applies them.",
   "exports": {

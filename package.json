@@ -1,6 +1,7 @@
 {
   "name": "carbon-iq",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Auditor-first platform for evidence-backed, conservative carbon credits in Bangladesh.",
   "engines": {

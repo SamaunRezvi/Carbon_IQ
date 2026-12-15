@@ -2,6 +2,7 @@
   "name": "@carbon-iq/core",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Domain rules for the ledger and credit units. Pure functions, no I/O.",
   "exports": {

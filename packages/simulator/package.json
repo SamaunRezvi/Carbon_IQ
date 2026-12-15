@@ -2,6 +2,7 @@
   "name": "@carbon-iq/simulator",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Attack simulator: generates tampered submissions, runs the detection layers and scores them. Emission simulator: sources and a sink worked out from cited factors.",
   "exports": {

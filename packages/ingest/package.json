@@ -2,6 +2,7 @@
   "name": "@carbon-iq/ingest",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Loads published datasets into the database with their source, licence and file checksums.",
   "main": "./dist/index.js",
