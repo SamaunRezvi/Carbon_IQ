@@ -40,19 +40,6 @@ const HALF = 11;
 const SOIL_CM = 100;
 const below = (cm: number): number => -(cm / 100) * E;
 
-/** The page colour as rgb: browsers may report lab() or oklch(), which three.js cannot read. */
-function rgbOf(css: string): string {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1;
-  canvas.height = 1;
-  const g = canvas.getContext("2d", { willReadFrequently: true });
-  if (g === null) return "rgb(90,90,90)";
-  g.fillStyle = css;
-  g.fillRect(0, 0, 1, 1);
-  const [r = 90, gr = 90, b = 90] = g.getImageData(0, 0, 1, 1).data;
-  return `rgb(${String(r)},${String(gr)},${String(b)})`;
-}
-
 /** Text that keeps the same size on screen however far the camera is. */
 interface Tag {
   readonly sprite: THREE.Sprite;
@@ -70,7 +57,7 @@ function label(
   px: number,
 ): Tag {
   const canvas = document.createElement("canvas");
-  const font = "32px 'Times New Roman', serif";
+  const font = "bold 32px 'Times New Roman', serif";
   const g = canvas.getContext("2d");
   let width = 64;
   if (g !== null) {
@@ -96,6 +83,8 @@ function label(
       map: texture,
       transparent: true,
       depthWrite: false,
+      // Always readable: a leaf in front must not hide a depth mark or a tree number.
+      depthTest: false,
       sizeAttenuation: false,
     }),
   );
@@ -165,7 +154,8 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
     tags.push(tag);
     return sprite;
   };
-  const ink = rgbOf(getComputedStyle(host).color || "#444");
+  // Near black on the light panel, near white on the dark one, so the marks read clearly.
+  const ink = document.documentElement.classList.contains("dark") ? "#f4f4f4" : "#0b0b0b";
 
   // Soil: one translucent block per layer, so the drawn roots show through it.
   const front = SLAB_THICKNESS / 2;
@@ -234,7 +224,7 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
         tickLine,
       ),
     );
-    const tag = add(label([text], ink, "right", 15));
+    const tag = add(label([text], ink, "right", 16));
     tag.position.set(-HALF - 0.9, y, front);
   }
 
@@ -267,7 +257,7 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
     crown.rotation.y = r() * Math.PI;
     simple.add(crown);
     if (s.kind === "tree") {
-      const tag = add(label([s.tag], ink, "center", 14));
+      const tag = add(label([s.tag], ink, "center", 16));
       tag.position.set(s.x, s.height + 0.6, s.z);
     }
 
@@ -414,11 +404,12 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
         const m = own(
           new THREE.MeshStandardMaterial({
             map: spray[form.leafShape],
-            color: new THREE.Color(form.leaf).lerp(new THREE.Color("#ffffff"), 0.35),
+            // The species colour pulled toward a fresh leaf green, so the crowns read as green.
+            color: new THREE.Color(form.leaf).lerp(new THREE.Color("#6cc83f"), 0.85),
             alphaTest: 0.5,
             side: THREE.DoubleSide,
             roughness: 0.78 - form.gloss * 0.38,
-            emissive: new THREE.Color(form.leaf).multiplyScalar(0.18),
+            emissive: new THREE.Color("#4fa82f").multiplyScalar(0.55),
             emissiveMap: spray[form.leafShape],
             clippingPlanes: clip,
           }),
@@ -449,8 +440,11 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
           const r = rng(seed + 1);
           built.leaves.forEach((m, i) => {
             foliage.setMatrixAt(i, m);
-            const light = between(r, 0.72, 1.05);
-            foliage.setColorAt(i, tint.setRGB(light, light * between(r, 0.96, 1.04), light * 0.92));
+            const light = between(r, 1.0, 1.3);
+            foliage.setColorAt(
+              i,
+              tint.setRGB(light * 0.95, light * between(r, 1.0, 1.1), light * 0.88),
+            );
           });
           holder.add(foliage);
         }
