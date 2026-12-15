@@ -1,4 +1,5 @@
 import { evaluate, QUESTIONS } from "@carbon-iq/assistant";
+import { requireSignIn } from "@/lib/server/identity";
 import type { Metadata } from "next";
 import { Bot, Check, Info } from "lucide-react";
 import { ChatPanel } from "@/components/assistant/ChatPanel";
@@ -39,6 +40,7 @@ interface Props {
 }
 
 export default async function AssistantPage({ searchParams }: Props) {
+  await requireSignIn("/assistant");
   const tr = tx(await requestLocale());
   const { q } = await searchParams;
   const question = q?.trim().slice(0, 500) ?? "";

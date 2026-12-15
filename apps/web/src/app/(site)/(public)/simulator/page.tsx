@@ -1,4 +1,5 @@
 import { runScoreboard } from "@carbon-iq/simulator";
+import { requireSignIn } from "@/lib/server/identity";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bug, FlaskConical, ShieldAlert, ShieldCheck, Siren } from "lucide-react";
@@ -30,6 +31,7 @@ interface Props {
 }
 
 export default async function SimulatorPage({ searchParams }: Props) {
+  await requireSignIn("/simulator");
   const tr = tx(await requestLocale());
   const { seed: raw } = await searchParams;
   const parsed = raw === undefined ? Number.NaN : Number.parseInt(raw, 10);

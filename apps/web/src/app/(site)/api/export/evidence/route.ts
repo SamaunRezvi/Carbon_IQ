@@ -1,3 +1,4 @@
+import { isSignedIn } from "@/lib/server/identity";
 import { evidenceCsv, plotEvidence } from "@/lib/plot-evidence";
 import { plots } from "@/lib/plots";
 
@@ -6,7 +7,9 @@ import { plots } from "@/lib/plots";
  * field number it comes from. Name plots with `?plot=` (repeatable); without one the file covers
  * the whole published data set. Read from the committed data files, so it needs no database.
  */
-export function GET(request: Request): Response {
+export async function GET(request: Request): Promise<Response> {
+  if (!(await isSignedIn()))
+    return Response.json({ error: "Sign in to download the stem records." }, { status: 401 });
   const asked = new URL(request.url).searchParams
     .getAll("plot")
     .map((p) => p.trim())

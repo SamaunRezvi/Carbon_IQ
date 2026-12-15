@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireSignIn } from "@/lib/server/identity";
 import Link from "next/link";
 import { FlaskConical } from "lucide-react";
 import { BasisBadge } from "@/components/site/bits";
@@ -9,6 +10,7 @@ import { requestLocale } from "@/lib/server/locale";
 export const metadata: Metadata = { title: "Emission simulator" };
 
 export default async function EmissionsPage() {
+  await requireSignIn("/emissions");
   const tr = tx(await requestLocale());
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">

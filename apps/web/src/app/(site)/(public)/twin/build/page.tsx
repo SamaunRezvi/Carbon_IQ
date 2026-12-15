@@ -9,6 +9,7 @@ import { locationOf, plots } from "@/lib/plots";
 import { saplingsOf, treesOf } from "@/lib/trees";
 import data from "@/data/trees.json";
 import { tx } from "@/lib/messages/workspace";
+import { requireSignIn } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 const CONTEXT_LIMIT = 90;
 
 export default async function BuildPage() {
+  await requireSignIn("/twin/build");
   const tr = tx(await requestLocale());
   const estimates = new Map(report.plots.map((p) => [p.id, p]));
   const surveyed = plots.features.map((f) => f.properties);

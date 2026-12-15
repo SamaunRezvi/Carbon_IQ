@@ -1,7 +1,10 @@
+import { isSignedIn } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
 import { MAX_QUESTION, reply } from "@/lib/assistant-reply";
 
 export async function POST(request: Request): Promise<Response> {
+  if (!(await isSignedIn()))
+    return Response.json({ error: "Sign in to ask the assistant." }, { status: 401 });
   let question: unknown;
   try {
     ({ question } = (await request.json()) as { question?: unknown });

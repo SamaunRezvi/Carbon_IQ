@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireSignIn } from "@/lib/server/identity";
 import Link from "next/link";
 import { CircleAlert, CircleCheck, FlaskConical, Stamp } from "lucide-react";
 import { BasisBadge, StatsCard } from "@/components/site/bits";
@@ -55,6 +56,7 @@ interface Props {
 }
 
 export default async function LedgerPage({ searchParams }: Props) {
+  await requireSignIn("/ledger");
   const tr = tx(await requestLocale());
   const { tamper } = await searchParams;
   const requested = tamper === undefined ? null : Number.parseInt(tamper, 10);

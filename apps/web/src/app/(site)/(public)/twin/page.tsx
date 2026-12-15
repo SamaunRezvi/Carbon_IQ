@@ -8,11 +8,14 @@ import { soilOf } from "@/lib/soil";
 import { standHistoryOf } from "@/lib/stand-history";
 import { saplingsOf, treesOf } from "@/lib/trees";
 import { tx, type Tr } from "@/lib/messages/workspace";
+import { isSignedIn, requireSignIn } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
 import { soldPlots } from "@/lib/server/sold";
 import { soldWords } from "@/lib/sold-words";
 
 const CONTEXT_LIMIT = 90;
+/** The one plot a signed-out visitor may open. Every other plot is for signed-in accounts. */
+const SAMPLE_PLOT = "WT5P1SP1";
 
 const tabs = (tr: Tr) =>
   [
@@ -29,6 +32,10 @@ interface Props {
 export default async function TwinPage({ searchParams }: Props) {
   const tr = tx(await requestLocale());
   const { plot: asked, view } = await searchParams;
+  const open = await isSignedIn();
+  if (!open && asked !== undefined && asked !== SAMPLE_PLOT) {
+    await requireSignIn(`/twin?plot=${encodeURIComponent(asked)}`);
+  }
   const sold = await soldPlots();
   const all = plots.features.map((f) => f.properties).filter((p) => treesOf(p.id).length > 0);
   const chosen = all.find((p) => p.id === asked) ?? all.find((p) => p.id === "WT5P1SP1") ?? all[0];
@@ -41,7 +48,8 @@ export default async function TwinPage({ searchParams }: Props) {
     .flatMap((p) => treesOf(p.id))
     .slice(0, CONTEXT_LIMIT);
   const estimate = report.plots.find((p) => p.id === chosen.id) ?? null;
-  const sites = [...new Set(all.map((p) => p.site))].sort();
+  const choices = open ? all : all.filter((p) => p.id === SAMPLE_PLOT);
+  const sites = [...new Set(choices.map((p) => p.site))].sort();
 
   return (
     <div className="mx-auto max-w-[96rem] px-4 pt-6 pb-24 sm:px-6 lg:px-8 lg:pb-10">
@@ -82,7 +90,7 @@ export default async function TwinPage({ searchParams }: Props) {
           >
             {sites.map((site) => (
               <optgroup key={site} label={site}>
-                {all
+                {choices
                   .filter((p) => p.site === site)
                   .map((p) => (
                     <option key={p.id} value={p.id}>
@@ -100,6 +108,14 @@ export default async function TwinPage({ searchParams }: Props) {
             </Link>
           </Button>
         </form>
+        {!open && (
+          <p className="w-full text-sm text-muted-foreground sm:text-right">
+            <Link href="/sign-in?next=/twin" className="underline">
+              {tr("Sign in")}
+            </Link>{" "}
+            {tr("to open the other plots and the plot builder.")}
+          </p>
+        )}
       </div>
 
       <TwinWorkspace

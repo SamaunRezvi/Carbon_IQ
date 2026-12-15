@@ -51,3 +51,16 @@ export async function requireWorkspace(role: Role): Promise<void> {
     redirect(landingFor(account.roles, account.mustChangePassword === true));
   }
 }
+
+/** Whether someone is signed in. Test identities count where they are switched on. */
+export async function isSignedIn(): Promise<boolean> {
+  return testRolesEnabled() || (await sessionAccount()) !== null;
+}
+
+/**
+ * Pages that are not for the open public: a signed-out visitor is sent to sign in and brought
+ * back to `next` afterwards. Any signed-in account may pass; roles are not needed.
+ */
+export async function requireSignIn(next: string): Promise<void> {
+  if (!(await isSignedIn())) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
+}

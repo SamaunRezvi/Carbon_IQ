@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireSignIn } from "@/lib/server/identity";
 import { evaluate, QUESTIONS, type Report } from "@carbon-iq/assistant";
 import { minimumForOwnBound } from "@carbon-iq/core";
 import { assistantRuns, ledgerOverview, recordAssistantRun } from "@carbon-iq/db";
@@ -50,6 +51,7 @@ function platformChecks(report: Report, history: PlatformChecks["history"]): Pla
 }
 
 export default async function AnalyticsPage() {
+  await requireSignIn("/analytics");
   const scored = evaluate(QUESTIONS, evidence);
   const version = deployedVersion();
   const [outcome, runs] = await Promise.all([
