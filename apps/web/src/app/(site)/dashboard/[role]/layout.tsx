@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { ChatLauncher } from "@/components/assistant/ChatLauncher";
 import { LanguageSwitch } from "@/components/site/language-switch";
 import { DashboardSidebar } from "@/components/site/dashboard-sidebar";
 import { DashboardTopbar } from "@/components/site/dashboard-topbar";
@@ -74,6 +75,7 @@ export default async function DashboardLayout({ children, params }: Props) {
           {children}
         </main>
       </div>
+      <ChatLauncher />
     </div>
   );
 }
