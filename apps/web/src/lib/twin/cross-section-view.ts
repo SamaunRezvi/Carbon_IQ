@@ -9,7 +9,11 @@ import {
   type SectionStem,
 } from "../cross-section";
 import { shadeRgb } from "../soil-shade";
+import { loadAssets } from "./assets";
 import { between, hashString, rng } from "./random";
+import { formOf, type Form } from "./species";
+import { leafSpray } from "./textures";
+import { buildTree } from "./tree";
 
 /**
  * A slice through one subplot: its measured stems standing above ground, its soil layers below,
@@ -121,9 +125,9 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
   // What has to stay in frame: the soil block, the axis at its left and the tallest crown.
   const box = {
     left: -HALF - 0.8,
-    right: HALF + 0.4,
+    right: HALF + 1.6,
     bottom: below(SOIL_CM) - 0.6,
-    top: top + 1.2,
+    top: top + 3,
   };
   const aim = new THREE.Vector3((box.left + box.right) / 2, (box.bottom + box.top) / 2, 0);
   const look = new THREE.Vector3(0.22, 0.12, 1).normalize();
@@ -244,6 +248,10 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
   stemShape.translate(0, 0.5, 0);
   const crownShape = keep(new THREE.IcosahedronGeometry(1, 2));
   const roots: THREE.BufferGeometry[] = [];
+  // The plain stems and crowns stand in until the twin's own trees are ready, and stay if their
+  // textures cannot be loaded.
+  const simple = new THREE.Group();
+  scene.add(simple);
   for (const s of o.stems) {
     const r = rng(hashString(`${o.plotId}-${s.tag}-roots`));
     const radius = Math.max(s.dbh / 200, 0.03);
@@ -251,13 +259,13 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
     const stem = new THREE.Mesh(stemShape, bark);
     stem.position.set(s.x, 0, s.z);
     stem.scale.set(radius, s.height - crownDepth * 0.6, radius);
-    scene.add(stem);
+    simple.add(stem);
     const crown = new THREE.Mesh(crownShape, leaves);
     const spread = Math.min(Math.max(0.45 + s.dbh * 0.07, 0.4), 4.5);
     crown.position.set(s.x, s.height - crownDepth / 2, s.z);
     crown.scale.set(spread, crownDepth / 2, Math.min(spread, SLAB_THICKNESS / 2));
     crown.rotation.y = r() * Math.PI;
-    scene.add(crown);
+    simple.add(crown);
     if (s.kind === "tree") {
       const tag = add(label([s.tag], ink, "center", 14));
       tag.position.set(s.x, s.height + 0.6, s.z);
@@ -356,6 +364,106 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
   resize.observe(host);
   fit();
 
+  // The twin's own trees: the same photographed bark and leaves and the same branching by
+  // species, at the measured height and diameter. Cut at the ground so no root flare shows
+  // inside the soil. Branches, crowns and leaves are drawn, as in the twin.
+  let gone = false;
+  loadAssets()
+    .then((assets) => {
+      if (gone) return;
+      const clip = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
+      renderer.localClippingEnabled = true;
+      const spray = {
+        narrow: leafSpray(assets.leaves, "narrow"),
+        broad: leafSpray(assets.leaves, "broad"),
+      };
+      textures.push(spray.narrow, spray.broad);
+      const card = keep(new THREE.PlaneGeometry(1, 1, 4, 4));
+      const pos = card.attributes.position;
+      if (pos !== undefined) {
+        for (let i = 0; i < pos.count; i += 1) {
+          const x = pos.getX(i);
+          const y = pos.getY(i);
+          pos.setZ(i, (0.5 - Math.abs(x)) * 0.2 - (y + 0.5) * (y + 0.5) * 0.16);
+        }
+        card.computeVertexNormals();
+      }
+      const woods = new Map<Form, THREE.MeshStandardMaterial>();
+      const foliages = new Map<Form, THREE.MeshStandardMaterial>();
+      const woodOf = (form: Form, coloured: boolean): THREE.MeshStandardMaterial => {
+        const known = woods.get(form);
+        if (known?.vertexColors === coloured) return known;
+        const m = own(
+          new THREE.MeshStandardMaterial({
+            map: assets.bark.map,
+            normalMap: assets.bark.normal,
+            color: new THREE.Color(form.bark)
+              .lerp(new THREE.Color("#ffffff"), 0.55)
+              .multiplyScalar(1.1),
+            roughness: 1,
+            vertexColors: coloured,
+            clippingPlanes: clip,
+          }),
+        );
+        woods.set(form, m);
+        return m;
+      };
+      const leavesOf = (form: Form): THREE.MeshStandardMaterial => {
+        const known = foliages.get(form);
+        if (known !== undefined) return known;
+        const m = own(
+          new THREE.MeshStandardMaterial({
+            map: spray[form.leafShape],
+            color: new THREE.Color(form.leaf).lerp(new THREE.Color("#ffffff"), 0.35),
+            alphaTest: 0.5,
+            side: THREE.DoubleSide,
+            roughness: 0.78 - form.gloss * 0.38,
+            emissive: new THREE.Color(form.leaf).multiplyScalar(0.18),
+            emissiveMap: spray[form.leafShape],
+            clippingPlanes: clip,
+          }),
+        );
+        foliages.set(form, m);
+        return m;
+      };
+      const real = new THREE.Group();
+      const tint = new THREE.Color();
+      for (const s of o.stems) {
+        const form = formOf(s.species);
+        const seed = hashString(`${o.plotId}-${s.tag}-tree`);
+        const built = buildTree(
+          form,
+          s.height,
+          Math.max(s.dbh, 6),
+          seed,
+          s.kind === "tree" ? "full" : "low",
+          () => 0,
+          new THREE.Vector3(s.x, 0, s.z),
+        );
+        keep(built.wood);
+        const holder = new THREE.Group();
+        holder.position.set(s.x, 0, s.z);
+        holder.add(new THREE.Mesh(built.wood, woodOf(form, "color" in built.wood.attributes)));
+        if (built.leaves.length > 0) {
+          const foliage = new THREE.InstancedMesh(card, leavesOf(form), built.leaves.length);
+          const r = rng(seed + 1);
+          built.leaves.forEach((m, i) => {
+            foliage.setMatrixAt(i, m);
+            const light = between(r, 0.72, 1.05);
+            foliage.setColorAt(i, tint.setRGB(light, light * between(r, 0.96, 1.04), light * 0.92));
+          });
+          holder.add(foliage);
+        }
+        real.add(holder);
+      }
+      scene.remove(simple);
+      scene.add(real);
+      render();
+    })
+    .catch(() => {
+      // Without the textures the plain stems stay, which carry the same measured values.
+    });
+
   return {
     reset() {
       moved = false;
@@ -363,6 +471,7 @@ export function createSectionView(host: HTMLElement, o: SectionOptions): Section
       render();
     },
     dispose() {
+      gone = true;
       resize.disconnect();
       controls.removeEventListener("change", render);
       controls.removeEventListener("start", turned);
