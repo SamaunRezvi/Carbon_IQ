@@ -226,11 +226,6 @@ export function ChatPanel({
             <ArrowUp />
           </Button>
         </div>
-        <p className="mt-2 text-center text-[0.9rem] text-muted-foreground">
-          {tr(
-            "Cited lookups, and when the language model is on, it writes the reply from them. Your question is sent to a language model service run by Google for this, so do not write personal details. It cannot issue, change or retire a credit.",
-          )}
-        </p>
       </form>
     </div>
   );
