@@ -1,5 +1,12 @@
-import { ask, unitById, UNITS_BN } from "@carbon-iq/assistant";
+import { ask, unitById, UNITS_BN, type Answer } from "@carbon-iq/assistant";
 import { evidence } from "./assistant-evidence";
+import {
+  callModel,
+  draftWithModel,
+  modelConfigured,
+  type Generate,
+  type Grounding,
+} from "./assistant-llm";
 
 export const MAX_QUESTION = 500;
 
@@ -19,16 +26,15 @@ export interface Reply {
     readonly found: boolean;
   }[];
   readonly blocked: string | null;
-  /** Which engine wrote the reply. Today only the rule engine exists. */
-  readonly engine: "rules";
+  /** Who wrote the reply: the rule engine, or a language model working from the same lookups. */
+  readonly engine: "rules" | "model";
+  /** True when the reply is a general explanation and not from the survey records. */
+  readonly general: boolean;
+  /** Why the model was not used, when the person should know. */
+  readonly notice: "limit" | "unavailable" | null;
 }
 
-/**
- * The one place a question becomes a reply. A language model will plug in here as the
- * drafter passed to ask(); the lookups and the figure check around it stay the same.
- */
-export function reply(question: string, preferred: "en" | "bn" = "en"): Reply {
-  const a = ask(question.trim().slice(0, MAX_QUESTION), evidence, undefined, preferred);
+function toReply(a: Answer, over: Partial<Reply> = {}): Reply {
   return {
     outcome: a.outcome,
     language: a.language,
@@ -52,5 +58,51 @@ export function reply(question: string, preferred: "en" | "bn" = "en"): Reply {
     })),
     blocked: a.blocked,
     engine: "rules",
+    general: false,
+    notice: null,
+    ...over,
   };
+}
+
+/** The rule engine alone: cited lookups, no model. Used for the checks and as the fallback. */
+export function reply(question: string, preferred: "en" | "bn" = "en"): Reply {
+  return toReply(ask(question.trim().slice(0, MAX_QUESTION), evidence, undefined, preferred));
+}
+
+/**
+ * The reply a person gets. The rule engine looks things up first; a language model then writes
+ * the answer from those lookups and the site guide, in the person's language and in plain
+ * words. Every number it writes must come from the lookups or the guide. If the model is off,
+ * over the daily limit, fails, or writes a number nobody gave it, the rule engine's answer is
+ * returned, so the assistant never goes silent and never invents a figure.
+ */
+export async function replyWithModel(
+  question: string,
+  preferred: "en" | "bn",
+  /** Takes one reply from the person's daily allowance; false when it is used up. */
+  allow: () => Promise<boolean>,
+  generate: Generate = callModel,
+): Promise<Reply> {
+  const q = question.trim().slice(0, MAX_QUESTION);
+  const base = ask(q, evidence, undefined, preferred);
+  const plain = toReply(base);
+  // A request to change something, or an attempt to bend the rules, is answered by the rules.
+  if (base.outcome === "refuse" || !modelConfigured()) return plain;
+  if (!(await allow())) return { ...plain, notice: "limit" };
+  const grounding: Grounding = {
+    facts: base.trace
+      .filter((t) => t.ok)
+      .flatMap((t) => t.facts.map((f) => `${t.cite} ${f.label}: ${f.value}`)),
+    passages: base.units.map((u) => `${u.id} ${u.title}: ${u.text}`),
+  };
+  const text = await draftWithModel(q, grounding, generate, process.env.LLM_API_KEY ?? "");
+  if (text === null) return { ...plain, notice: "unavailable" };
+  const fromRecords = grounding.facts.length > 0 || grounding.passages.length > 0;
+  return toReply(base, {
+    outcome: "answer",
+    text,
+    engine: "model",
+    general: !fromRecords,
+    blocked: null,
+  });
 }

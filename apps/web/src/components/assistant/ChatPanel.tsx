@@ -228,7 +228,7 @@ export function ChatPanel({
         </div>
         <p className="mt-2 text-center text-[0.9rem] text-muted-foreground">
           {tr(
-            "Rule engine with cited lookups. A language model is not connected yet. It cannot issue, change or retire a credit.",
+            "Cited lookups, and when the language model is on, it writes the reply from them. Your question is sent to a language model service run by Google for this, so do not write personal details. It cannot issue, change or retire a credit.",
           )}
         </p>
       </form>
@@ -252,6 +252,18 @@ function AssistantBubble({ reply }: { readonly reply: Reply }) {
             </Badge>
           )}
           <p className="whitespace-pre-line">{reply.text}</p>
+          {reply.general && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              {tr("General explanation, not from the survey records.")}
+            </p>
+          )}
+          {reply.notice !== null && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              {reply.notice === "limit"
+                ? tr("You have used today's model replies. This is the basic answer.")
+                : tr("The language model did not answer, so this is the basic answer.")}
+            </p>
+          )}
           {reply.blocked !== null && (
             <p className="mt-2 text-xs text-muted-foreground">
               {tr("A draft was blocked by the figure check: {blocked}.", {

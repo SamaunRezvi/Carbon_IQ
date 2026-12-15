@@ -32,6 +32,7 @@ Environment variables (names only; values live in Vercel or a local `.env.local`
 - `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`: the Google OAuth client used for sign-in. Without them the sign-in page says sign-in is not switched on.
 - `ADMIN_EMAILS`: comma-separated Google addresses that become administrators when they sign in.
 - `RESEND_API_KEY` and `MAIL_FROM`: optional. With both set, the site emails the link that confirms an address and the link that chooses a new password. Without them nothing is sent, the pages say so, and an administrator hands out a temporary password instead.
+- `LLM_API_KEY` and `LLM_MODEL`: optional. With both set, the assistant uses a language model to write its replies from the read-only lookups and the site guide. Without it the assistant keeps answering with the rule engine alone. Set it only in the Vercel environment settings or in `apps/web/.env.local`, never in the repository. `LLM_MODEL` is the model name from the provider, and `ASSISTANT_DAILY_LIMIT` (default 30) is the number of model replies one person may have per day.
 - `AUTH_ORIGIN`: optional, the site address to build the Google return address from when the site is reached under more than one address.
 
 ## Documents

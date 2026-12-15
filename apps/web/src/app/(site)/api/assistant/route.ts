@@ -1,6 +1,10 @@
 import { isSignedIn } from "@/lib/server/identity";
 import { requestLocale } from "@/lib/server/locale";
-import { MAX_QUESTION, reply } from "@/lib/assistant-reply";
+import { takeAssistantQuota } from "@carbon-iq/db";
+import { dailyLimit } from "@/lib/assistant-llm";
+import { MAX_QUESTION, replyWithModel } from "@/lib/assistant-reply";
+import { database } from "@/lib/server/db";
+import { sessionAccount } from "@/lib/server/session";
 
 export async function POST(request: Request): Promise<Response> {
   if (!(await isSignedIn()))
@@ -20,5 +24,17 @@ export async function POST(request: Request): Promise<Response> {
       { status: 413 },
     );
   }
-  return Response.json(reply(question, await requestLocale()));
+  const account = await sessionAccount();
+  const db = database();
+  const allow = async (): Promise<boolean> => {
+    // Without a database or a signed-in account (local testing) there is nothing to count.
+    if (db === null || account === null) return true;
+    try {
+      return (await takeAssistantQuota(db, account.id, dailyLimit())).allowed;
+    } catch {
+      // The count table may not exist yet; the model is then not used rather than left unlimited.
+      return false;
+    }
+  };
+  return Response.json(await replyWithModel(question, await requestLocale(), allow));
 }

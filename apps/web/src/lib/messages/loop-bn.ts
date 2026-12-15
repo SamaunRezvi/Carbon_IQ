@@ -187,4 +187,11 @@ export const LOOP_BN: Readonly<Record<string, string>> = {
   "you sold": "আপনি বিক্রি করেছেন",
   "you own": "আপনার",
   "to open the other plots and the plot builder.": "অন্য প্লট ও প্লট বানানোর টুল খুলতে।",
+  "Cited lookups, and when the language model is on, it writes the reply from them. Your question is sent to a language model service run by Google for this, so do not write personal details. It cannot issue, change or retire a credit.":
+    "উৎসসহ তথ্য খোঁজা হয়, আর ভাষা-মডেল চালু থাকলে সে সেই তথ্য থেকে উত্তর লেখে। এর জন্য আপনার প্রশ্ন Google-এর চালানো একটি ভাষা-মডেল সেবায় যায়, তাই ব্যক্তিগত তথ্য লিখবেন না। সে ক্রেডিট ইস্যু, বদল বা অবসর দিতে পারে না।",
+  "General explanation, not from the survey records.": "এটা সাধারণ ব্যাখ্যা, জরিপের রেকর্ড থেকে নয়।",
+  "You have used today's model replies. This is the basic answer.":
+    "আজকের মডেল-উত্তরের সীমা শেষ। এটা সাধারণ উত্তর।",
+  "The language model did not answer, so this is the basic answer.":
+    "ভাষা-মডেল উত্তর দেয়নি, তাই এটা সাধারণ উত্তর।",
 };
