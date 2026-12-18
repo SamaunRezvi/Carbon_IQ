@@ -106,6 +106,8 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   Factory: "কারখানা",
   "Boiler on {v}, drawn in 3D": "{v} দিয়ে বয়লার, ত্রিমাত্রিক আঁকা",
   Labels: "লেবেল",
+  "Close-up": "কাছে দেখুন",
+  "Full view": "পুরো দৃশ্য",
   "Reset view": "দৃশ্য আগের অবস্থায়",
   "Drawn three-dimensional view of a factory boiler house burning {v}. Drag to turn it, scroll or pinch to zoom.":
     "{v} পোড়ানো একটি কারখানার বয়লার ঘরের আঁকা ত্রিমাত্রিক দৃশ্য। ঘোরাতে টানুন, বড়-ছোট করতে স্ক্রল বা পিঞ্চ করুন।",

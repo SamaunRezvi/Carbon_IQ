@@ -19,12 +19,12 @@ export function hillGeometry(seed: number, leaves: number): THREE.BufferGeometry
   const positions: number[] = [];
   const colours: number[] = [];
   const index: number[] = [];
-  const segments = 3;
+  const segments = 5;
   for (let i = 0; i < leaves; i += 1) {
     const a = (i / leaves) * Math.PI * 2 + between(r, -0.3, 0.3);
-    const lean = between(r, 0.08, 0.6);
+    const lean = between(r, 0.025, 0.24);
     const length = between(r, 0.72, 1.05);
-    const bend = between(r, 0.08, 0.32) * (0.4 + lean);
+    const bend = between(r, 0.1, 0.46) * (0.35 + lean * 3);
     const out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
     const side = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
     const base = out.clone().multiplyScalar(between(r, 0.004, 0.025));
@@ -32,15 +32,15 @@ export function hillGeometry(seed: number, leaves: number): THREE.BufferGeometry
     const start = positions.length / 3;
     for (let k = 0; k <= segments; k += 1) {
       const s = k / segments;
-      const reach = length * (Math.sin(lean) * s + bend * s * s);
-      const rise = length * (Math.cos(lean) * s - bend * 0.7 * s * s);
+      const reach = length * (Math.sin(lean) * s + bend * s * s * 0.76);
+      const rise = length * (Math.cos(lean) * s - bend * 0.95 * s * s * s);
       const centre = base.clone().addScaledVector(out, reach).setY(rise);
-      const half = 0.007 * (1 - s * 0.85);
+      const half = 0.019 * (0.8 + 0.27 * Math.sin(s * Math.PI) - 0.78 * s * s * s);
       const left = centre.clone().addScaledVector(side, half);
       const right = centre.clone().addScaledVector(side, -half);
       positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
-      const c = (0.5 + 0.5 * s) * shade;
-      colours.push(c, c, c, c, c, c);
+      const c = (0.12 + 1.08 * s) * shade;
+      colours.push(c * (0.8 + s * 0.44), c, c * 0.45, c * 0.85, c * 0.92, c * 0.44);
     }
     for (let k = 0; k < segments; k += 1) {
       const v = start + k * 2;
@@ -60,7 +60,7 @@ export function headGeometry(seed: number): THREE.BufferGeometry {
   const r = rng(seed);
   const positions: number[] = [];
   const index: number[] = [];
-  const segments = 5;
+  const segments = 9;
   for (let i = 0; i < 3; i += 1) {
     const a = between(r, 0, Math.PI * 2);
     const out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
@@ -74,7 +74,7 @@ export function headGeometry(seed: number): THREE.BufferGeometry {
         .clone()
         .multiplyScalar(0.02 + s * 0.16)
         .setY(top + Math.sin(s * Math.PI * 0.8) * 0.08 - s * s * 0.16);
-      const half = 0.012 * Math.sin(Math.PI * (0.15 + s * 0.85));
+      const half = (k % 2 === 0 ? 0.013 : 0.028) * Math.sin(Math.PI * (0.15 + s * 0.85));
       const left = centre.clone().addScaledVector(side, half);
       const right = centre.clone().addScaledVector(side, -half);
       positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
@@ -106,8 +106,18 @@ export function addSway(material: THREE.Material, time: { value: number }): void
       float lift = transformed.y * transformed.y;
       float gust = 0.5 * sin(uTime * 1.6 + hillAt.x * 0.35 + hillAt.z * 0.2)
         + 0.5 * sin(uTime * 0.7 + hillAt.x * 0.09 - hillAt.z * 0.05);
-      transformed.x += lift * (0.04 + 0.05 * gust);
-      transformed.z += lift * 0.025 * gust;`,
+      // Apply wind in field space even though each hill has a different yaw.
+      vec3 wind=vec3(0.08+0.09*gust,0.0,0.035*gust);
+      transformed += lift * transpose(mat3(instanceMatrix))*wind;
+      float lod=1.0-smoothstep(15.0,30.0,length(cameraPosition-hillAt));
+      transformed.xz*=lod;
+      transformed.y*=0.52+0.48*lod;`,
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `
+      outgoingLight += diffuseColor.rgb * (0.34 + 0.46 * pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.0));
+      #include <opaque_fragment>`,
     );
   };
   material.customProgramCacheKey = () => "rice-sway";
@@ -200,30 +210,79 @@ export function stemTexture(seed: number): THREE.CanvasTexture {
   return t;
 }
 
-/**
- * Leaves shown by rank against the canopy's cover: a stroke shows when its rank is above
- * 1 - cover. Far away the texture's small mipmaps soften the ranks, so the bar is lowered with
- * distance and a distant crop stays closed instead of thinning out.
- */
-export function addCover(material: THREE.Material): void {
+/** Feather the individual hills into a filtered canopy. Keep the transition
+ * in world space and use derivatives to retire row detail below a pixel. */
+export function addCover(
+  material: THREE.Material,
+  patch: THREE.Vector4,
+  time: { value: number },
+  channel: { value: number },
+): void {
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.uPatch = { value: patch };
+    shader.uniforms.uFieldTime = time;
+    shader.uniforms.uChannel = channel;
+    const varyings = `varying float vCover;
+      varying vec2 vPlot;
+    `;
     shader.vertexShader =
-      `attribute float cover;\nvarying float vCover;\nvarying float vFar;\n${shader.vertexShader}`.replace(
+      "attribute float cover;\n" +
+      varyings +
+      shader.vertexShader.replace(
         "#include <fog_vertex>",
-        "#include <fog_vertex>\nvCover = cover;\nvFar = -mvPosition.z;",
+        `#include <fog_vertex>
+        vCover=cover;
+        vPlot=position.xz;`,
       );
     shader.fragmentShader =
-      `varying float vCover;\nvarying float vFar;\n${shader.fragmentShader}`.replace(
-        "#include <alphatest_fragment>",
-        `float bar = (1.0 - vCover) * clamp(1.0 - vFar / 220.0, 0.15, 1.0);
-      if (diffuseColor.a < max(bar, 0.04)) discard;
-      diffuseColor.a = 1.0;`,
+      varyings +
+      `uniform vec4 uPatch;
+      uniform float uFieldTime;
+      uniform float uChannel;
+      float cropHash(vec2 p){
+        vec3 q=fract(p.xyx*vec3(0.1031,0.0973,0.1099));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float cropNoise(vec2 p){
+        vec2 i=floor(p);
+        vec2 f=smoothstep(0.0,1.0,fract(p));
+        return mix(mix(cropHash(i),cropHash(i+vec2(1,0)),f.x),
+                   mix(cropHash(i+vec2(0,1)),cropHash(i+1.0),f.x),f.y);
+      }
+    ` +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `vec2 offset=vPlot-uPatch.xy;
+      vec2 boundary=uPatch.xy+sign(offset)*uPatch.z;
+      vec2 edge=abs(offset)*step(abs(boundary),vec2(uPatch.w-0.01));
+      float outer=max(edge.x,edge.y)/uPatch.z;
+      bool ours=max(abs(vPlot.x),abs(vPlot.y))<uPatch.w;
+      float transition=ours?smoothstep(0.56,0.96,outer):1.0;
+      float dist=length(vViewPosition);
+      transition=max(transition,smoothstep(12.0,25.0,dist));
+      float gust=sin(vPlot.x*0.6+vPlot.y*0.32+uFieldTime*1.6);
+      float row=vPlot.y/0.25 + 0.08*gust+0.035*sin(vPlot.x*2.1);
+      float rows=cos(row*6.283185)*(1.0-smoothstep(0.1,0.49,fwidth(row)));
+      vec4 blades=texture2D(map,vMapUv);
+      float grain=mix(0.86+0.66*blades.r,1.05,smoothstep(10.0,46.0,dist));
+      float cloudy=cropNoise(vPlot*0.081+cropNoise(vPlot*0.18)*0.46);
+      float mottled=cropNoise(vPlot*0.41)+cropNoise(vPlot*1.8)*0.66;
+      float dense=cropNoise(vPlot*vec2(0.46,3.1));
+      float patchy=(cloudy-0.5)*0.26+(mottled-0.83)*0.18+(dense-0.5)*0.16+0.13*rows;
+      patchy+=gust*0.032*(1.0-smoothstep(8.0,46.0,dist));
+      float shallow=1.0-abs(normalize(vViewPosition).y);
+      float mature=smoothstep(0.72,1.0,vCover);
+      diffuseColor.rgb *= grain*(0.63+patchy+mature*0.22)*vec3(1.04,1.02,0.62);
+      float density=mix(vCover,1.0,shallow*0.5)+patchy*0.36;
+      float inlet=abs(vPlot.y-uPatch.w+7.0);
+      if(ours && uChannel>0.0 && vPlot.x+uPatch.w<16.0)transition*=smoothstep(uChannel-0.1,uChannel+0.08,inlet);
+      diffuseColor.a=transition*clamp(density+rows*0.14,0.0,1.0);`,
       );
   };
   material.customProgramCacheKey = () => "rice-cover";
 }
 
-/** A ring on the water where a bubble breaks the surface, white on clear, drawn added to light. */
 export function ringTexture(): THREE.CanvasTexture {
   const size = 64;
   const [c, ctx] = canvas(size, size);

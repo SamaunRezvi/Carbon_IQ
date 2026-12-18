@@ -112,7 +112,7 @@ function clumpTexture(
     cc.putImageData(img, 0, 0);
     return copy;
   });
-  const count = 420;
+  const count = 630;
   for (let i = 0; i < count; i += 1) {
     // Inner leaves first, so the outer ones lie over them.
     const t = i / count;
@@ -215,7 +215,12 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
   const paleBark = bark.clone();
   paleBark.color = new THREE.Color("#d2cabd");
   const palmBark = new THREE.MeshStandardMaterial({ color: "#8a8172", roughness: 1 });
-  const bananaStem = new THREE.MeshStandardMaterial({ color: "#7d8a4c", roughness: 0.8 });
+  const bananaStem = new THREE.MeshStandardMaterial({
+    color: "#b1b865",
+    map: barkMap,
+    normalMap: barkNormal,
+    roughness: 0.8,
+  });
   disposables.push(barkMap, barkNormal, bark, paleBark, palmBark, bananaStem);
 
   const broadTexture = clumpTexture(o.leaves, 0.85, o.seed + 1, o.far ? 256 : 512);
@@ -224,17 +229,18 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
     const m = new THREE.MeshStandardMaterial({
       map,
       color: colour,
-      alphaTest: 0.5,
+      alphaTest: 0.31,
+      alphaToCoverage: true,
       side: THREE.DoubleSide,
       roughness: 0.78,
-      envMapIntensity: 0.15,
+      envMapIntensity: 0.52,
       emissive: new THREE.Color("#4f6a35").multiplyScalar(0.18),
       emissiveMap: map,
     });
     foliage(m, o.time, key);
     return m;
   };
-  const broadLeaf = card(broadTexture, "#b9c99c", "grove-broad");
+  const broadLeaf = card(broadTexture, "#e1e3a5", "grove-broad");
   const narrowLeaf = card(narrowTexture, "#b4c2a2", "grove-narrow");
   const frondTexture = frond(o.seed + 3);
   const palmLeaf = card(frondTexture, "#d6dfbc", "grove-frond");
@@ -307,7 +313,7 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
         centre.y + e * radius * flat * d,
         centre.z + out.z * radius * d * side,
       );
-      const size = radius * between(r, 0.95, 1.35);
+      const size = radius * between(r, 1.25, 1.72);
       facing
         .set(0, between(r, 0.15, 1), 0)
         .addScaledVector(out, between(r, 0.4, 1))
@@ -355,7 +361,7 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
     if (s.kind === "broad") {
       // Mango, jackfruit and rain tree: a short trunk and a wide, lumpy dome.
       const h = between(r, 8, 14) * s.size;
-      const radius = h * between(r, 0.3, 0.4);
+      const radius = h * between(r, 0.34, 0.46);
       const trunkTop = new THREE.Vector3(
         s.x + between(r, -0.4, 0.4),
         s.y + h * between(r, 0.3, 0.4),
@@ -363,7 +369,7 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
       );
       limb(wood.dark, base, trunkTop, h * 0.028);
       const lumps = o.far ? 2 : 3 + Math.floor(r() * 3);
-      const per = Math.round((o.far ? 10 : o.light ? 16 : 30) / lumps) + 2;
+      const per = Math.round((o.far ? 10 : o.light ? 19 : 34) / lumps) + 2;
       tone.setRGB(between(r, 0.82, 1.05), between(r, 0.9, 1.1), between(r, 0.78, 0.95));
       for (let k = 0; k < lumps; k += 1) {
         const a = between(r, 0, Math.PI * 2);
@@ -418,11 +424,11 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
         const a = between(r, 0, Math.PI * 2);
         const d = k === 0 ? 0 : between(r, 0.5, 1.2);
         const h = between(r, 2, 3.6) * s.size * (k === 0 ? 1 : 0.8);
-        const foot = new THREE.Vector3(s.x + Math.cos(a) * d, s.y - 0.1, s.z + Math.sin(a) * d);
+        const foot = new THREE.Vector3(s.x + Math.cos(a) * d, s.y - 0.16, s.z + Math.sin(a) * d);
         const top = foot
           .clone()
           .add(new THREE.Vector3(between(r, -0.2, 0.2), h, between(r, -0.2, 0.2)));
-        limb(wood.banana, foot, top, 0.14);
+        limb(wood.banana, foot, top, 0.094);
         tone.setRGB(between(r, 0.9, 1.05), 1, 0.9);
         fan(leaves.banana, top, o.far ? 4 : 7, between(r, 1.8, 2.6) * s.size, [-0.2, 0.9], tone);
       }

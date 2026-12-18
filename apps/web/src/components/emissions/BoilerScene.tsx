@@ -1,13 +1,14 @@
 "use client";
 
 import { FUEL_LABEL, SOURCES, combustionFactors, type Fuel } from "@carbon-iq/simulator/emissions";
-import { RotateCcw, Tags } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { SceneControls } from "./SceneControls";
+import { useEffect, useRef, useState } from "react";
+import { useSceneLabels } from "./use-scene-labels";
 import { BasisBadge } from "@/components/site/bits";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import type { BoilerLabel, BoilerOnScreen, BoilerView } from "@/lib/emissions3d/boiler";
+import type { BoilerLabel, BoilerView } from "@/lib/emissions3d/boiler";
 import { fuelTonnes } from "@/lib/emissions3d/sizes";
 import { useTr } from "@/components/i18n/tr-provider";
 import type { Tr } from "@/lib/messages/workspace";
@@ -61,34 +62,13 @@ export function BoilerScene({
   const tr = useTr();
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<BoilerView | null>(null);
-  const tags = useRef<Map<BoilerLabel, HTMLDivElement>>(new Map());
+  const { tags, onFrame } = useSceneLabels<BoilerLabel>();
   const [status, setStatus] = useState<Status>("waiting");
   const [labels, setLabels] = useState(true);
   const state = useRef({ fuel, tonnes });
   useEffect(() => {
     state.current = { fuel, tonnes };
   }, [fuel, tonnes]);
-
-  const onFrame = useCallback((points: readonly BoilerOnScreen[]) => {
-    const seen = new Set<BoilerLabel>();
-    const placed: { x: number; y: number; w: number; h: number }[] = [];
-    for (const p of points) {
-      const tag = tags.current.get(p.id);
-      if (tag === undefined) continue;
-      seen.add(p.id);
-      const w = tag.offsetWidth || 160;
-      const h = tag.offsetHeight || 40;
-      const box = { x: p.x - w / 2, y: p.y - h, w, h };
-      const clash = placed.some(
-        (o) => box.x < o.x + o.w && o.x < box.x + box.w && box.y < o.y + o.h && o.y < box.y + box.h,
-      );
-      const shown = p.shown && !clash && box.y > 4;
-      if (shown) placed.push(box);
-      tag.style.visibility = shown ? "visible" : "hidden";
-      tag.style.transform = `translate(${String(Math.round(p.x))}px, ${String(Math.round(p.y))}px)`;
-    }
-    for (const [id, tag] of tags.current) if (!seen.has(id)) tag.style.visibility = "hidden";
-  }, []);
 
   useEffect(() => {
     const element = host.current;
@@ -152,29 +132,16 @@ export function BoilerScene({
           </strong>
           <BasisBadge basis="Drawn" />
         </div>
-        <div className="flex overflow-hidden rounded-lg border bg-background text-sm shadow-sm">
-          <button
-            type="button"
-            aria-pressed={labels}
-            onClick={() => {
-              setLabels((v) => !v);
-            }}
-            className={cn(
-              "flex items-center gap-1.5 border-r px-3 py-1.5",
-              labels ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-            )}
-          >
-            <Tags className="h-4 w-4" /> {tr("Labels")}
-          </button>
-          <button
-            type="button"
-            disabled={status !== "ready"}
-            onClick={() => view.current?.frame()}
-            className="flex items-center gap-1.5 px-3 py-1.5 hover:bg-muted disabled:opacity-50"
-          >
-            <RotateCcw className="h-4 w-4" /> {tr("Reset view")}
-          </button>
-        </div>
+        <SceneControls
+          mode="full"
+          ready={status === "ready"}
+          labels={labels}
+          onToggle={() => {
+            setLabels((v) => !v);
+          }}
+          onView={() => view.current?.overview()}
+          onReset={() => view.current?.frame()}
+        />
       </div>
 
       <div className="relative h-[420px] overflow-hidden bg-[#a9aca8] sm:h-[500px]">
@@ -208,7 +175,7 @@ export function BoilerScene({
               style={{ visibility: "hidden" }}
             >
               <div className="-translate-x-1/2 -translate-y-full pb-1">
-                <div className="rounded-md border border-white/30 bg-black/55 px-2 py-1 text-xs whitespace-nowrap text-white backdrop-blur">
+                <div className="translate-x-[var(--caption-offset)] rounded-md border border-white/25 bg-neutral-950/65 px-2 py-1 text-xs whitespace-nowrap text-white shadow-sm backdrop-blur">
                   {labelText(tr, id, fuel)}
                 </div>
                 <div className="mx-auto h-3 w-px bg-white/80" />

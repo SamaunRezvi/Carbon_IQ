@@ -270,14 +270,23 @@ export function buildSite(kit: Kit, model: KilnModel, bricks: number, light: boo
     const x = -34 + k * 26;
     const z = hz - k * 1.5;
     walls.push(box(22, 2.2, 4.2, x, 0, z));
-    const roof = new THREE.PlaneGeometry(23.2, 5.2);
+    add(box(22.6, 0.18, 5.9, x, 0, z + 0.65), kit.brick);
+    ironParts.push(box(23.2, 0.16, 0.13, x, 2.04, z + 3.7));
+    for (let i = 0; i <= 6; i++) {
+      woodParts.push(box(0.11, 2.17, 0.11, x - 10.8 + i * 3.6, 0, z + 3.7));
+      woodParts.push(box(0.12, 0.12, 1.7, x - 10.8 + i * 3.6, 2.1, z + 2.95));
+    }
+    const roof = new THREE.PlaneGeometry(23.2, 6.6);
     roof.rotateX(-Math.PI / 2 + 0.14);
-    roof.translate(x, 2.55, z);
+    roof.translate(x, 2.59, z + 0.56);
     roofs.push(metreUV(roof));
     for (let d = 0; d < 6; d += 1) {
       const door = new THREE.PlaneGeometry(0.85, 1.75);
       door.translate(x - 9 + d * 3.6, 0.88, z + 2.11);
       doors.push(door);
+      doors.push(new THREE.PlaneGeometry(0.95, 0.65).translate(x - 7.8 + d * 3.6, 1.36, z + 2.11));
+      for (let j = 0; j < 4; j++)
+        ironParts.push(box(0.04, 0.69, 0.05, x - 8.1 + d * 3.6 + 0.2 * j, 1.02, z + 2.14));
     }
   }
   add(merge(walls), tinWall);
@@ -293,6 +302,23 @@ export function buildSite(kit: Kit, model: KilnModel, bricks: number, light: boo
   officeWindow.translate(officeX + 1.8, 1.5, officeZ + 2.51);
   add(merge([officeDoor, officeWindow]), kit.hole, false);
 
+  // Bring the supply line down to the works, with slack between the poles.
+  const wires: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 6; i++) {
+    const x = -58 + 23 * i;
+    woodParts.push(box(0.17, 7.4, 0.17, x, 0, hz + 6), box(0.13, 0.14, 1.6, x, 6.9, hz + 6));
+    for (const dz of [-0.62, 0.62]) {
+      steelParts.push(box(0.12, 0.26, 0.12, x, 7.03, hz + 6 + dz));
+      if (i === 0) continue;
+      const path = new THREE.QuadraticBezierCurve3(
+        new THREE.Vector3(x - 23, 7.22, hz + 6 + dz),
+        new THREE.Vector3(x - 11.5, 5.8, hz + 6 + dz),
+        new THREE.Vector3(x, 7.22, hz + 6 + dz),
+      );
+      wires.push(new THREE.TubeGeometry(path, 10, 0.023, 4));
+    }
+  }
+  add(merge(wires), dark, false);
   if (steelParts.length > 0) add(merge(steelParts), kit.steel);
   if (ironParts.length > 0) add(merge(ironParts), kit.iron);
   if (woodParts.length > 0) add(merge(woodParts), wood);

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { SKY_SUN } from "../twin/assets";
-import { createPost } from "../twin/atmosphere";
+import { createFinish } from "./finish";
 
 /**
  * What every emission view shares: a renderer whose resolution follows the frame rate, the
@@ -46,7 +46,7 @@ export interface Stage {
   onTick(tick: (delta: number, now: number) => void): void;
   /** Screen positions of labelled points, for labels laid over the canvas. */
   project<Id extends string>(points: readonly (readonly [Id, THREE.Vector3])[]): OnScreen<Id>[];
-  /** Starts drawing if it is not already. */
+  /** Refresh shadows after a model change and start drawing if idle. */
   start(): void;
   dispose(): void;
 }
@@ -57,69 +57,95 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
     powerPreference: "high-performance",
   });
   // Resolution follows the frame rate, as in the plot twin.
-  const sharpest = Math.min(window.devicePixelRatio, 2);
+  const sharpest = THREE.MathUtils.clamp(
+    window.devicePixelRatio,
+    o.light ? 1 : 1.35,
+    o.light ? 1.5 : 2,
+  );
   const softest = Math.min(sharpest, 1);
-  let pixelRatio = o.light ? Math.min(sharpest, 1.5) : sharpest;
+  let pixelRatio = sharpest;
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.21;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // The moving leaves sway only in the colour pass. All shadow casters are
+  // static until a model is rebuilt or the camera pans to another area.
+  renderer.shadowMap.autoUpdate = false;
   host.appendChild(renderer.domElement);
   renderer.domElement.setAttribute("tabindex", "0");
   renderer.domElement.setAttribute("aria-label", o.label);
   const sharp = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 
   const scene = new THREE.Scene();
-  scene.background = o.sky;
-  scene.backgroundIntensity = 0.85;
-  // Dry-season haze over the plains: it greys the grove line of the far villages, not the fields
-  // in front of them.
-  const haze = new THREE.Fog("#b4bab9", 240, 1350);
+  const haze = new THREE.Fog("#c6d5df", 20, 400);
+  // Fade the photographed sky to the exact fog colour at the tree line.
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(1800, 48, 24),
+    new THREE.ShaderMaterial({
+      uniforms: { panorama: { value: o.sky }, mist: { value: haze.color } },
+      side: THREE.BackSide,
+      depthWrite: false,
+      vertexShader: `varying vec3 direction;
+      void main(){direction=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.0);}`,
+      fragmentShader: `#include <common>
+      varying vec3 direction;
+      uniform sampler2D panorama;
+      uniform vec3 mist;
+      void main(){
+        vec3 ray=normalize(direction);
+        vec3 sky=texture2D(panorama,equirectUv(ray)).rgb*vec3(1.3,1.66,1.85);
+        gl_FragColor=vec4(mix(mist,sky,smoothstep(0.0,0.205,ray.y)),1.0);
+      }`,
+    }),
+  );
+  dome.frustumCulled = false;
+  dome.renderOrder = 10;
+  scene.add(dome);
   scene.fog = haze;
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromEquirectangular(o.sky).texture;
+  const environment = pmrem.fromEquirectangular(o.sky);
   pmrem.dispose();
-  scene.environment = environment;
-  scene.environmentIntensity = 0.9;
+  scene.environment = environment.texture;
+  scene.environmentIntensity = 0.78;
 
-  // The sun where it is in the sky photo, so shadows agree with the sky.
+  // Keep the sky's sun azimuth and lower the key for longer afternoon shadows.
   const azimuth = (SKY_SUN.u - 0.5) * Math.PI * 2;
-  const elevation = (0.5 - SKY_SUN.v) * Math.PI;
+  const elevation = (0.5 - SKY_SUN.v) * Math.PI * 0.72;
   const sun = new THREE.Vector3(
     Math.cos(elevation) * Math.cos(azimuth),
     Math.sin(elevation),
     Math.cos(elevation) * Math.sin(azimuth),
   );
-  scene.add(new THREE.HemisphereLight("#e2e4e6", "#6a5a44", 0.55));
-  const light = new THREE.DirectionalLight("#fff0dc", 2.8);
+  scene.add(new THREE.HemisphereLight("#e1eeff", "#958064", 0.85));
+  const light = new THREE.DirectionalLight("#ffe5ba", 3.45);
   light.castShadow = true;
   const reach = o.shadowReach;
-  light.shadow.mapSize.set(o.light ? 1024 : 2048, o.light ? 1024 : 2048);
+  light.shadow.mapSize.set(o.light ? 1536 : 3072, o.light ? 1536 : 3072);
   light.shadow.camera.left = -reach;
   light.shadow.camera.right = reach;
   light.shadow.camera.top = reach;
   light.shadow.camera.bottom = -reach;
   light.shadow.camera.near = 20;
   light.shadow.camera.far = 420;
-  light.shadow.bias = -0.0005;
-  light.shadow.normalBias = 0.05;
+  light.shadow.bias = -0.00016;
+  light.shadow.radius = 2.4;
+  light.shadow.normalBias = 0.035;
   scene.add(light, light.target);
 
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.3, 3000);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.13, 3000);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.minDistance = o.minDistance;
   controls.maxDistance = o.maxDistance;
   controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.zoomToCursor = true;
-  controls.autoRotate = !o.reducedMotion;
-  controls.autoRotateSpeed = 0.3;
-  const stopTurning = (): void => {
-    controls.autoRotate = false;
+  // Keep the composed shot stable. Dragging during a reset takes control immediately.
+  const stopFlight = (): void => {
+    flight = null;
   };
-  controls.addEventListener("start", stopTurning);
+  controls.addEventListener("start", stopFlight);
 
   interface Flight {
     readonly fromPos: THREE.Vector3;
@@ -133,13 +159,13 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
 
   let width = 1;
   let height = 1;
-  const post = createPost(renderer, scene, camera, o.light);
+  const post = createFinish(renderer, scene, camera, o.light);
   const resize = (): void => {
     const rect = host.getBoundingClientRect();
     width = Math.max(rect.width, 1);
     height = Math.max(rect.height, 1);
     renderer.setSize(width, height);
-    post.setSize(width, height);
+    post.setSize();
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
@@ -167,7 +193,7 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
     sinceChange = 0;
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
-    post.setSize(width, height);
+    post.setSize();
   };
   const loop = (): void => {
     cancelAnimationFrame(raf);
@@ -183,11 +209,23 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
       if (k >= 1) flight = null;
     }
     controls.update(delta);
-    // The shadow box follows the view.
-    light.target.position.set(controls.target.x, 0, controls.target.z);
-    light.position.copy(light.target.position).addScaledVector(sun, 200);
+    camera.updateMatrixWorld();
+    const range = controls.getDistance();
+    haze.near = Math.max(4, range * 0.55);
+    haze.far = 300 + range * 1.8;
+    const sx = Math.round(controls.target.x / 4) * 4;
+    const sz = Math.round(controls.target.z / 4) * 4;
+    if (
+      light.target.position.x !== sx ||
+      light.target.position.z !== sz ||
+      renderer.shadowMap.needsUpdate
+    ) {
+      light.target.position.set(sx, 0, sz);
+      light.position.copy(light.target.position).addScaledVector(sun, 200);
+      renderer.shadowMap.needsUpdate = true;
+    }
     for (const tick of ticks) tick(delta, now);
-    post.render(now);
+    post.render();
     raf = requestAnimationFrame(loop);
   };
 
@@ -235,7 +273,10 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
       return points.map(([id, at]) => {
         projected.copy(at).project(camera);
         const shown =
-          projected.z < 1 && Math.abs(projected.x) < 0.96 && Math.abs(projected.y) < 0.94;
+          projected.z >= -1 &&
+          projected.z < 1 &&
+          Math.abs(projected.x) < 0.96 &&
+          Math.abs(projected.y) < 0.94;
         return {
           id,
           x: (projected.x * 0.5 + 0.5) * width,
@@ -245,6 +286,7 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
       });
     },
     start() {
+      renderer.shadowMap.needsUpdate = true;
       if (running) return;
       running = true;
       timer.reset();
@@ -255,8 +297,11 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
       cancelAnimationFrame(raf);
       observer.disconnect();
       sight.disconnect();
-      controls.removeEventListener("start", stopTurning);
+      controls.removeEventListener("start", stopFlight);
       controls.dispose();
+      dome.material.dispose();
+      dome.geometry.dispose();
+      light.shadow.dispose();
       environment.dispose();
       post.dispose();
       renderer.dispose();

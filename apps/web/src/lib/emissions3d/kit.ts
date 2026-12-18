@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { corrugated } from "../twin/village";
+import { rng } from "../twin/random";
 import { BRICK_TILE, GROUND_TILE, type KilnAssets } from "./assets";
 import {
   PAINT_TILE,
@@ -47,6 +47,36 @@ function repeat<T extends THREE.Texture>(t: T, tile: number): T {
   c.repeat.set(1 / tile, 1 / tile);
   c.needsUpdate = true;
   return c;
+}
+
+/** Galvanised roofing with lapped seams, fine fluting and rain streaks. */
+function zinc(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas unavailable");
+  const r = rng(194);
+  for (let x = 0; x < 512; x++) {
+    const v = Math.floor(
+      184 + 24 * Math.cos((x * Math.PI) / 8) + r() * 10 - (x % 128 < 3 ? 41 : 0),
+    );
+    ctx.fillStyle = `rgb(${String(v - 4)},${String(v)},${String(v + 3)})`;
+    ctx.fillRect(x, 0, 1, 512);
+  }
+  for (let i = 0; i < 3500; i++) {
+    ctx.fillStyle = i % 4 === 0 ? "#38291c23" : "#5331120e";
+    ctx.fillRect(r() * 512, r() * 512, 1 + r() * 3, 1 + Math.pow(r(), 5) * 94);
+  }
+  for (let x = 0; x < 512; x += 48) {
+    for (let y = 18; y < 512; y += 164) {
+      ctx.fillStyle = "#43352cab";
+      ctx.fillRect(x, y, 3, 3);
+    }
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 export function createKit(assets: KilnAssets, sharp: number): Kit {
@@ -141,17 +171,19 @@ export function createKit(assets: KilnAssets, sharp: number): Kit {
     roughness: 0.9,
   });
   const sheet = new THREE.MeshStandardMaterial({
-    map: painted(corrugated(23), SHEET_TILE),
+    map: painted(zinc(), SHEET_TILE),
     color: new THREE.Color(0.6, 0.62, 0.64),
     roughness: 0.5,
     metalness: 0.55,
     side: THREE.DoubleSide,
   });
   // Seen down a stoking hole: coal burning in the bricks. Bright enough to bloom.
+  sheet.bumpMap = sheet.map;
+  sheet.bumpScale = 0.012;
   const glow = new THREE.MeshStandardMaterial({
     color: new THREE.Color(0.1, 0.04, 0.01),
-    emissive: new THREE.Color(1, 0.42, 0.1),
-    emissiveIntensity: 4,
+    emissive: new THREE.Color(1, 0.19, 0.013),
+    emissiveIntensity: 6,
     roughness: 1,
   });
   const hole = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.01, 0.008, 0.006) });

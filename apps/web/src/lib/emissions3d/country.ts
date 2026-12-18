@@ -31,7 +31,7 @@ export interface CountryOptions {
 export interface World {
   readonly group: THREE.Group;
   /** Moves the bare, trodden yard so it surrounds what the view shows. */
-  setYard(centreZ: number, halfX: number, halfZ: number): void;
+  setYard(centreZ: number, halfX: number, halfZ: number, fieldHalf?: number): void;
   /** Wind in the trees and ripples on the ponds. */
   update(now: number): void;
   dispose(): void;
@@ -73,8 +73,17 @@ vec3 fieldColour(vec2 p, vec3 base) {
   yard = mix(yard, yard * vec3(1.06, 0.97, 0.9), (1.0 - smoothstep(-30.0, 6.0, d)) * 0.5);
 
   // Plots on a turned grid, rows shifted and some plots split: holdings are small and uneven.
+  // Fine wheel ruts over larger patches of compacted, wet and dusty clay.
+  float grit = fieldNoise(p*0.45)*0.55 + fieldNoise(p*1.8)*0.28 + fieldNoise(p*5.0)*0.17;
+  float track = abs(abs(p.y - 19.5 - sin(0.098*p.x)*0.8 - p.x*0.02) - 0.85);
+  track = min(track,abs(abs(p.x-43.5-sin(0.09*p.y)*1.8)-0.85));
+  float wear = 1.0-smoothstep(0.1,0.38,track+grit*0.10);
+  yard *= mix(vec3(0.61,0.49,0.41),vec3(1.31,1.11,0.91),smoothstep(0.14,0.86,grit*0.52+macro*0.48));
+  yard *= 1.0-wear*0.32;
+  yard *= mix(0.78,1.07,smoothstep(0.22,0.64,fieldNoise(p*0.112)+grit*0.32));
   float a = 0.18;
   vec2 g = mat2(cos(a), -sin(a), sin(a), cos(a)) * p;
+  g += vec2(5.0*sin(p.y*0.036),3.0*sin(p.x*0.047)) + (fieldNoise(p*0.07)-0.5)*1.6;
   vec2 size = vec2(44.0, 28.0);
   float rowId = floor(g.y / size.y);
   g.x += fieldHash(vec2(rowId, 3.0)) * size.x;
@@ -122,25 +131,25 @@ vec3 fieldColour(vec2 p, vec3 base) {
     crop = fromSrgb(vec3(0.4, 0.47, 0.22)) * (0.8 + patchy * 0.35);
   } else if (h < 0.82) {
     // Stubble left from the monsoon rice.
-    crop = fromSrgb(vec3(0.66, 0.58, 0.42)) * (0.85 + patchy * 0.3);
+    crop = fromSrgb(vec3(0.56, 0.50, 0.35)) * (0.85 + patchy * 0.3);
     crop = mix(crop, crop * 0.82, rowLines * rowsSeen * 0.5);
     rough = 0.02;
   } else if (h < 0.9) {
     // Ploughed earth, furrowed.
     crop = fromSrgb(vec3(0.47, 0.38, 0.29)) * (0.8 + patchy * 0.35);
-    float furrow = 0.5 + 0.5 * sin(g.y * 9.0);
+    float furrow = 0.5 + 0.5 * sin(g.y * 9.0)*(1.0-smoothstep(0.1,0.42,fwidth(g.y)));
     crop *= 0.82 + 0.3 * furrow;
     fieldHeight += furrow * 0.05;
   } else {
     // Mustard in flower over its green stems.
-    crop = mix(fromSrgb(vec3(0.42, 0.5, 0.18)), fromSrgb(vec3(0.78, 0.68, 0.2)), 0.4 + patchy * 0.35);
+    crop = mix(fromSrgb(vec3(0.42, 0.5, 0.18)), fromSrgb(vec3(0.72, 0.63, 0.32)), 0.4 + patchy * 0.35);
   }
   crop *= 0.8 + 0.4 * detail * (1.0 - wet * 0.7);
-  crop *= 0.9 + macro * 0.2;
+  crop *= 0.63 + macro * 0.62;
   vec3 bundColour = fromSrgb(vec3(0.5, 0.47, 0.32)) * (0.85 + patchy * 0.3) * detail;
   vec3 plot = mix(crop, bundColour, bund);
   wet *= 1.0 - bund;
-  fieldHeight += bund * 0.28;
+  fieldHeight += bund * 0.12;
   fieldHeight *= fields;
 
   vec3 c = mix(yard, plot, fields);
@@ -169,6 +178,8 @@ vec3 fieldColour(vec2 p, vec3 base) {
   float worn = 1.0 - smoothstep(1.0, 2.4, abs(p.x - uYard.z * 0.55 + sin(p.y * 0.035) * 7.0));
   worn = max(worn, 1.0 - smoothstep(1.0, 2.4, abs(p.y - uYard.y - uYard.w * 0.62 + sin(p.x * 0.03) * 5.0)));
   c = mix(c, c * vec3(0.8, 0.78, 0.76), worn * (1.0 - fields) * (0.6 + 0.4 * fieldNoise(p * 0.4)));
+  float shade = fieldNoise(p*0.013+3.0)*0.72 + fieldNoise(p*0.05)*0.28;
+  c *= mix(vec3(0.55,0.65,0.72),vec3(1.06),smoothstep(0.24,0.59,shade));
   fieldWet = wet * ground;
   return c;
 }
@@ -579,6 +590,25 @@ export function buildCountry(o: CountryOptions): World {
       );
     }
   }
+  // Uneven shelter belts between the working sites and the far homesteads.
+  // Keep them in the same instanced batches as the village trees.
+  const margin = o.keepClear;
+  for (let k = 0; k < 38; k++) {
+    const a = between(r, 0, Math.PI * 2);
+    const d = between(r, margin * 0.76, margin * 1.12);
+    for (let j = 0; j < (o.light ? 6 : 12); j++) {
+      const x = Math.cos(a) * d + between(r, -14, 14);
+      const z = Math.sin(a) * d + between(r, -12, 12);
+      if (onRoad(x, z, 4) || inPond(x, z, 3) || Math.hypot(x, z) < margin * 0.72) continue;
+      nearTrees.push({
+        x,
+        z,
+        y: raise(x, z),
+        kind: j % 5 === 1 ? "betel" : "broad",
+        size: between(r, 0.35, 1.25),
+      });
+    }
+  }
   const nearGrove = buildGrove(nearTrees, {
     leaves: o.leaves,
     bark: o.bark,
@@ -598,16 +628,73 @@ export function buildCountry(o: CountryOptions): World {
   group.add(nearGrove.group, farGrove.group);
   disposables.push(nearGrove, farGrove);
 
+  let edge: ReturnType<typeof buildGrove> | undefined;
+  let lastBoundary = "";
   return {
     group,
-    setYard(centreZ, halfX, halfZ) {
+    setYard(centreZ, halfX, halfZ, fieldHalf) {
       yard.set(0, centreZ, halfX, halfZ);
+      const key = [centreZ, halfX, halfZ, fieldHalf].join("/");
+      if (key === lastBoundary) return;
+      lastBoundary = key;
+      if (edge) {
+        group.remove(edge.group);
+        edge.dispose();
+      }
+      const spots: TreeSpot[] = [];
+      const random = rng(125);
+      const xLimit = fieldHalf ?? halfX;
+      const zLimit = fieldHalf ?? halfZ;
+      for (let i = 0; i < 21; i++) {
+        const flank = i % 2 === 0;
+        const sign = i % 4 < 2 ? -1 : 1;
+        if (!flank && sign === 1 && fieldHalf === undefined) continue;
+        const stretch = between(random, -1, 1);
+        for (let j = 0; j < (o.light ? 6 : 11); j++) {
+          const gap = between(random, 4, 17);
+          const x = flank ? sign * (xLimit + gap) : stretch * xLimit + between(random, -9, 9);
+          const z =
+            centreZ + (flank ? stretch * zLimit + between(random, -9, 9) : sign * (zLimit + gap));
+          if (fieldHalf !== undefined && z > fieldHalf - 18 && x < -fieldHalf + 9) continue;
+          spots.push({
+            x,
+            z,
+            y: 0,
+            kind: j === 0 ? "betel" : j % 5 === 2 ? "banana" : "broad",
+            size: between(random, 0.32, 1.1),
+          });
+        }
+      }
+      if (fieldHalf !== undefined) {
+        for (const [dx, dz, kind, size] of [
+          [6, 8, "betel", 1.25],
+          [5.7, 10, "betel", 0.88],
+          [8, 11, "broad", 0.86],
+          [5, 4, "banana", 1.35],
+          [4, 10, "banana", 1.1],
+          [2, 11, "banana", 0.92],
+          [3, 13, "banana", 1.2],
+          [6, 6, "banana", 0.9],
+        ] as const) {
+          spots.push({ x: -fieldHalf - dx, y: 0, z: fieldHalf - dz, kind, size });
+        }
+      }
+      edge = buildGrove(spots, {
+        leaves: o.leaves,
+        bark: o.bark,
+        light: o.light,
+        seed: 93,
+        time,
+        far: false,
+      });
+      group.add(edge.group);
     },
     update(now) {
       time.value = now;
       ripples.offset.set(now * 0.005, now * 0.0035);
     },
     dispose() {
+      edge?.dispose();
       for (const g of geometries) g.dispose();
       for (const d of disposables) d.dispose();
     },

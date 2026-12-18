@@ -36,6 +36,7 @@ export interface KilnView {
   show(state: KilnState): void;
   /** Back to the starting view of the kiln shown. */
   frame(): void;
+  closeUp(): void;
   dispose(): void;
 }
 
@@ -59,7 +60,7 @@ export function createKilnView(host: HTMLElement, options: KilnViewOptions): Kil
     reducedMotion: options.reducedMotion,
     label: "Drawn 3D view of the brick kiln; drag to turn it",
     shadowReach: 95,
-    minDistance: 12,
+    minDistance: 5,
     maxDistance: 460,
   });
   const { scene, camera } = stage;
@@ -104,20 +105,20 @@ export function createKilnView(host: HTMLElement, options: KilnViewOptions): Kil
 
   // Seen from the front and to the left, with the sun from the right: lit faces and shadows both
   // show the shape.
-  const viewFrom = new THREE.Vector3(-0.5, 0.25, 0.83).normalize();
+  const viewFrom = new THREE.Vector3(-0.59, 0.27, 0.8).normalize();
   const frame = (instant: boolean): void => {
     if (model === null) return;
     const h = model.layout.chimney.metres;
     // Tall chimneys pull the view up and back so the top and the smoke stay in frame.
     const aim = new THREE.Vector3(
       0,
-      Math.max(5, h * 0.36),
+      model.layout.plan === "oval" ? h * 0.48 : Math.max(5.4, h * 0.36),
       (model.reach.front - model.reach.back) / 2,
     );
     // A narrow frame, as on a phone held upright, backs off until the kiln's length fits.
     const across = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-    const fit = (model.reach.x * 0.95) / across;
-    const distance = Math.max(model.reach.x * 1.5, h * 3.3, 85, fit);
+    const fit = (model.reach.x * 1.04) / across;
+    const distance = Math.max(model.reach.x * 1.58, h * 2.64, 76, fit);
     stage.fly(aim.clone().addScaledVector(viewFrom, distance), aim, instant);
   };
 
@@ -189,6 +190,15 @@ export function createKilnView(host: HTMLElement, options: KilnViewOptions): Kil
     },
     frame() {
       frame(false);
+    },
+    closeUp() {
+      if (!model) return;
+      const at = model.anchors.holes ?? model.anchors.cars ?? model.anchors.fan;
+      if (!at) return;
+      const offset = model.anchors.holes
+        ? new THREE.Vector3(-8, 5.8, 11)
+        : new THREE.Vector3(9, 3.5, 11);
+      stage.fly(at.clone().add(offset), at, false);
     },
     dispose() {
       if (site !== null) site.dispose();

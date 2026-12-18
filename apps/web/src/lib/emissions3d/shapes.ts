@@ -35,6 +35,22 @@ export function metreUV(g: THREE.BufferGeometry): THREE.BufferGeometry {
   return g;
 }
 
+/** Straight round stock between two world-space points. */
+export function bar(
+  a: THREE.Vector3,
+  b: THREE.Vector3,
+  r: number,
+  segments = 8,
+): THREE.BufferGeometry {
+  const axis = b.clone().sub(a);
+  const g = new THREE.CylinderGeometry(r, r, axis.length(), segments);
+  g.applyQuaternion(
+    new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.normalize()),
+  );
+  const centre = a.clone().lerp(b, 0.5);
+  return metreUV(g.translate(centre.x, centre.y, centre.z));
+}
+
 /** A box standing on y, centred on x and z, turned about y, with texture in metres. */
 export function box(
   w: number,

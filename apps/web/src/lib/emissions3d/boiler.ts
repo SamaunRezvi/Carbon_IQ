@@ -4,7 +4,8 @@ import { between, rng } from "../twin/random";
 import type { KilnAssets } from "./assets";
 import { buildCountry } from "./country";
 import { createKit } from "./kit";
-import { box, merge, metreUV, mound, solid } from "./shapes";
+import { fittings, pavement } from "./works";
+import { bar, box, merge, metreUV, mound, solid } from "./shapes";
 import { plumeAmount } from "./sizes";
 import { createPlume, WIND } from "./smoke";
 import { createStage, type OnScreen as Placed } from "./stage";
@@ -37,6 +38,7 @@ export interface BoilerViewOptions {
 export interface BoilerView {
   show(state: BoilerState): void;
   frame(): void;
+  overview(): void;
   dispose(): void;
 }
 
@@ -45,7 +47,7 @@ const PLAN = {
   factory: { x: -16, z: -24, w: 66, d: 22, floors: 4, storey: 3.8 },
   house: { x: 34, z: 8, w: 20, d: 13, eaves: 7.5 },
   stack: { x: 49, z: 8, height: 30, radius: 0.65 },
-  fuel: { x: 34, z: 29 },
+  fuel: { x: 34, z: 36 },
   wall: { halfX: 64, halfZ: 46, height: 2.4 },
 } as const;
 
@@ -111,15 +113,9 @@ function pipe(points: readonly THREE.Vector3[], radius: number): THREE.BufferGeo
     const a = points[i];
     const b = points[i + 1];
     if (a === undefined || b === undefined) continue;
-    const dir = b.clone().sub(a);
-    const length = dir.length();
-    const g = new THREE.CylinderGeometry(radius, radius, length, 10);
-    g.translate(0, length / 2, 0);
-    g.applyQuaternion(
-      new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize()),
-    );
-    g.translate(a.x, a.y, a.z);
-    parts.push(metreUV(g));
+    parts.push(bar(a, b, radius, 10));
+    if (i > 0)
+      parts.push(metreUV(new THREE.SphereGeometry(radius, 12, 8).translate(a.x, a.y, a.z)));
   }
   return parts;
 }
@@ -131,8 +127,8 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
     light,
     reducedMotion: options.reducedMotion,
     label: "Drawn 3D view of a factory boiler house; drag to turn it",
-    shadowReach: 90,
-    minDistance: 8,
+    shadowReach: 70,
+    minDistance: 3,
     maxDistance: 420,
   });
   const { scene, camera } = stage;
@@ -160,14 +156,22 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
   textures.push(facadeMap);
   const facade = made(new THREE.MeshStandardMaterial({ map: facadeMap, roughness: 0.92 }));
   const plaster = made(new THREE.MeshStandardMaterial({ color: "#d7d0bf", roughness: 0.95 }));
+  const pad = made(kit.concrete.clone());
+  pad.map = kit.earth.map;
+  pad.color.setRGB(1.8, 1.8, 1.73);
   const apron = kit.concrete.clone();
   // Weathered concrete, darkened by tyres and spilt oil.
-  apron.color = new THREE.Color(0.3, 0.295, 0.28);
+  apron.color.setRGB(1.9, 1.9, 1.9);
+  pavement(apron, kit.earth);
   made(apron);
   // Aluminium cladding over the boiler's insulation.
   const cladding = made(
     new THREE.MeshStandardMaterial({ color: "#c9ccce", roughness: 0.35, metalness: 0.8 }),
   );
+  const framePaint = made(
+    new THREE.MeshStandardMaterial({ color: "#274d59", metalness: 0.44, roughness: 0.51 }),
+  );
+  const signal = made(new THREE.MeshStandardMaterial({ color: "#ae391e", roughness: 0.51 }));
   const burner = made(new THREE.MeshStandardMaterial({ color: "#2f5f9a", roughness: 0.5 }));
   // Gas pipes are painted yellow.
   const gasPaint = made(new THREE.MeshStandardMaterial({ color: "#d9b21f", roughness: 0.55 }));
@@ -200,7 +204,7 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
     for (const [m, list] of parts) {
       const g = merge(list);
       into.push(g);
-      group.add(solid(new THREE.Mesh(g, m), casts && !light));
+      group.add(solid(new THREE.Mesh(g, m), casts && m !== apron));
     }
     parts.clear();
   };
@@ -235,6 +239,76 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
     const door = new THREE.PlaneGeometry(4, 3.2);
     door.translate(f.x + 10, 1.6, f.z + f.d / 2 + 0.02);
     put(kit.hole, door);
+    const front = f.z + f.d / 2;
+    for (const side of [-1, 1]) {
+      const edge = f.x + side * (f.w / 2);
+      for (let k = 0; k <= f.floors; k++) {
+        const y = k * f.storey;
+        put(kit.concrete, box(0.96, 0.21, f.d + 1.8, edge + side * 0.4, y, f.z));
+        put(kit.concrete, box(f.w + 0.1, 0.21, 1.0, f.x, y, f.z + side * (f.d / 2 + 0.41)));
+        put(framePaint, box(f.w + 0.1, 0.17, 0.18, f.x, y - 0.14, f.z + side * (f.d / 2 + 0.68)));
+      }
+      for (let i = 0; i <= 4; i++)
+        put(plaster, box(0.65, height, 0.38, edge, 0, f.z - f.d / 2 + (i * f.d) / 4));
+      for (let i = 0; i <= 11; i++)
+        put(
+          plaster,
+          box(0.43, height, 0.54, f.x - f.w / 2 + (i * f.w) / 11, 0, f.z + (side * f.d) / 2),
+        );
+    }
+    // Service stair tower, fire riser and rooftop ventilators.
+    const tx = f.x + f.w / 2 - 3.8;
+    for (const dx of [-3.3, 3.3]) {
+      for (const dz of [0.48, 2.9])
+        put(framePaint, box(0.18, height, 0.18, tx + dx, 0, front + dz));
+    }
+    for (let k = 0; k < f.floors; k++) {
+      const py = k * f.storey;
+      for (const sign of [-1, 1]) {
+        const z = front + 1.69 - sign * 0.56;
+        const base = py + (sign === 1 ? 0 : f.storey / 2);
+        put(framePaint, box(1.32, 0.18, 2.82, tx - sign * 2.66, base, front + 1.69));
+        for (let n = 0; n < 11; n++)
+          put(
+            kit.steel,
+            box(0.39, 0.088, 1.12, tx + sign * (n - 5) * 0.37, base + ((n + 1) * f.storey) / 22, z),
+          );
+        for (const rise of [0, 1])
+          put(
+            rise ? signal : framePaint,
+            bar(
+              new THREE.Vector3(tx - sign * 2.05, base + rise, z + 0.53),
+              new THREE.Vector3(tx + sign * 2.05, base + rise + f.storey / 2, z + 0.53),
+              rise ? 0.047 : 0.09,
+            ),
+          );
+        for (let j = 0; j <= 4; j++)
+          put(
+            signal,
+            box(0.044, 1, 0.044, tx + sign * (j - 2), base + (j * f.storey) / 8, z + 0.53),
+          );
+      }
+    }
+    put(
+      signal,
+      bar(
+        new THREE.Vector3(tx - 3.66, 0, front + 0.49),
+        new THREE.Vector3(tx - 3.66, height + 0.28, front + 0.49),
+        0.1,
+      ),
+    );
+    for (let i = 0; i < 6; i++) {
+      const x = f.x - 23 + i * 8;
+      put(framePaint, box(2.8, 0.26, 2.75, x, height + 0.31, f.z + 6));
+      put(
+        kit.steel,
+        new THREE.CylinderGeometry(0.82, 0.99, 1.54, 16).translate(x, height + 1.22, f.z + 6),
+      );
+      put(kit.iron, new THREE.ConeGeometry(1.26, 0.52, 16).translate(x, height + 2.2, f.z + 6));
+    }
+    put(framePaint, box(9, 0.22, 3.2, f.x + 10, 3.49, front + 1.6));
+    for (const dx of [-4, 4])
+      put(framePaint, box(0.17, 3.49, 0.17, f.x + 10 + dx, 0, front + 2.96));
   }
 
   // The boiler house: a steel portal frame, open at the sides for air, under a sheet roof.
@@ -242,7 +316,28 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
   {
     for (const sx of [-1, 1]) {
       for (let k = 0; k <= 3; k += 1) {
-        put(kit.steel, box(0.3, h.eaves, 0.3, h.x + (k / 3 - 0.5) * h.w, 0, h.z + (sx * h.d) / 2));
+        const x = h.x + (k / 3 - 0.5) * h.w - (k === 1 ? 4.56 : 0);
+        const z = h.z + (sx * h.d) / 2;
+        put(framePaint, box(0.22, h.eaves, 0.3, x, 0, z));
+        for (const dx of [-0.14, 0.14]) put(framePaint, box(0.055, h.eaves, 0.39, x + dx, 0, z));
+        put(kit.concrete, box(0.62, 0.57, 0.66, x, 0, z));
+        for (let i = 0; i < 4; i++)
+          put(i % 2 ? tyre : gasPaint, box(0.39, 0.18, 0.43, x, 0.57 + i * 0.18, z));
+        put(
+          framePaint,
+          bar(new THREE.Vector3(x, 5.48, z), new THREE.Vector3(x, 7.13, z - 1.6 * sx), 0.12),
+        );
+        put(framePaint, bar(new THREE.Vector3(x, 7.5, z), new THREE.Vector3(x, 8.72, h.z), 0.11));
+        put(framePaint, box(0.19, 0.17, h.d / 2, x, 7, h.z + (sx * h.d) / 4));
+        for (let i = 0; i < 6; i++) {
+          const za = h.z + (sx * h.d * i) / 12;
+          const zb = h.z + (sx * h.d * (i + 1)) / 12;
+          const y = (j: number) => (j % 2 === 1 ? 7.11 : 8.65 - j * 0.19);
+          put(
+            framePaint,
+            bar(new THREE.Vector3(x, y(i), za), new THREE.Vector3(x, y(i + 1), zb), 0.058),
+          );
+        }
       }
     }
     for (const sx of [-1, 1]) {
@@ -251,10 +346,15 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
       roof.rotateX(sx * 0.18);
       roof.translate(h.x, h.eaves + 0.7, h.z + (sx * (h.d / 2 + 0.8)) / 2);
       put(kit.sheet, metreUV(roof));
+      const z = h.z + sx * (h.d / 2 + 0.72);
+      put(framePaint, box(h.w + 1.33, 0.48, 0.12, h.x, h.eaves - 0.44, z));
+      put(kit.steel, box(h.w + 1.36, 0.087, 0.18, h.x, h.eaves - 0.46, z));
+      for (let j = 0; j <= 4; j++)
+        put(framePaint, box(h.w + 1.2, 0.124, 0.095, h.x, 8.68 - j * 0.29, h.z + sx * j * 1.6));
     }
     // A low brick wall along the back, and the floor slab.
     put(kit.brick, box(h.w, 1.2, 0.25, h.x, 0, h.z - h.d / 2));
-    put(kit.concrete, box(h.w, 0.15, h.d, h.x, 0, h.z));
+    put(pad, box(h.w, 0.15, h.d, h.x, 0, h.z));
   }
 
   // The boiler: a packaged three-pass shell boiler on saddles, burner at the front, the smoke box
@@ -265,6 +365,23 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
   const bx = h.x - 1;
   const bz = h.z + 1.5;
   {
+    fittings(
+      put,
+      kit,
+      {
+        frame: framePaint,
+        yellow: gasPaint,
+        red: signal,
+        jacket: cladding,
+        dial: panel,
+        black: tyre,
+      },
+      bx,
+      boilerY,
+      bz,
+      shellR,
+      shellL,
+    );
     put(cladding, drum(shellR, shellL, bx, boilerY, bz, 32));
     for (const k of [-1, 1]) {
       put(kit.steel, box(0.4, boilerY - 0.4, 2.2, bx + k * (shellL / 2 - 0.8), 0.15, bz));
@@ -286,6 +403,21 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
         bz,
       ),
     );
+    put(
+      stackSteel,
+      box(
+        0.9,
+        0.9,
+        bz - PLAN.stack.z + 0.45,
+        PLAN.stack.x,
+        boilerY + 0.6,
+        (bz + PLAN.stack.z) / 2 + 0.225,
+      ),
+    );
+    for (let x = bx + 4.5; x < PLAN.stack.x; x += 1.84) {
+      put(kit.steel, box(0.09, 1.0, 1.0, x, boilerY + 0.55, bz));
+      put(framePaint, box(0.12, boilerY + 0.55, 0.16, x, 0, bz));
+    }
     // Steam stop valve and header on top.
     put(kit.iron, drum(0.15, 4, bx, boilerY + shellR + 0.45, bz, 12));
     for (const k of [-1, 1]) {
@@ -297,6 +429,51 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
     put(tankPaint, drum(0.8, 3, h.x + 5, 3.5, h.z - 3.5, 20));
     put(kit.steel, box(3, 2.7, 1.2, h.x + 5, 0.15, h.z - 3.5));
     put(panel, box(1.6, 2, 0.5, h.x - 7, 0.15, h.z - 4.5));
+    for (let i = 0; i < 3; i++) {
+      const px = h.x - 7.5 + i * 0.48;
+      put(framePaint, box(0.4, 0.27, 0.05, px, 1.55, h.z - 4.23));
+      for (let j = 0; j < 3; j++)
+        put(
+          i === j ? signal : framePaint,
+          box(0.095, 0.095, 0.066, px - 0.15 + j * 0.15, 1.31, h.z - 4.22),
+        );
+      for (let j = 0; j < 6; j++)
+        put(kit.steel, box(0.34, 0.028, 0.065, px, 0.34 + j * 0.066, h.z - 4.22));
+    }
+    // The pipe rack carries the return line beneath the steam main.
+    for (let i = 0; i < 3; i++) {
+      const px = bx + (i - 1) * 0.42;
+      put(
+        i === 0 ? signal : cladding,
+        bar(
+          new THREE.Vector3(px, 4.59, bz - 2),
+          new THREE.Vector3(px, 4.59, PLAN.factory.z + 3),
+          0.081,
+        ),
+      );
+      put(
+        kit.steel,
+        bar(new THREE.Vector3(px, 4.59, bz - 2), new THREE.Vector3(px, 2.25, bz - 2), 0.09),
+      );
+      put(
+        kit.steel,
+        bar(
+          new THREE.Vector3(px, 4.59, PLAN.factory.z + 3),
+          new THREE.Vector3(PLAN.factory.x + PLAN.factory.w / 2, 4.59, PLAN.factory.z + 3),
+          0.086,
+        ),
+      );
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = h.x + 5.3 + i * 0.74,
+        z = h.z + 3.61;
+      put(
+        i === 0 ? signal : framePaint,
+        new THREE.CylinderGeometry(0.31, 0.31, 0.9, 20).translate(x, 0.6, z),
+      );
+      for (const py of [0.26, 0.97])
+        put(kit.steel, new THREE.CylinderGeometry(0.319, 0.319, 0.05, 20).translate(x, py, z));
+    }
   }
 
   // The stack: welded steel, on a concrete base, with a ladder and a platform near the top.
@@ -314,14 +491,54 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
     );
     shaft.translate(s.x, 0.8 + (s.height - 0.8) / 2, s.z);
     put(stackSteel, metreUV(shaft));
-    const ring = new THREE.TorusGeometry(s.radius * 1.5, 0.05, 6, 24);
-    ring.rotateX(Math.PI / 2);
-    ring.translate(s.x, s.height - 3, s.z);
-    put(kit.steel, ring);
-    const deck = new THREE.CylinderGeometry(s.radius * 1.5, s.radius * 1.5, 0.08, 24);
-    deck.translate(s.x, s.height - 4, s.z);
-    put(kit.steel, metreUV(deck));
-    put(kit.steel, box(0.05, s.height - 5, 0.45, s.x + s.radius + 0.25, 1, s.z));
+    const stackRadius = (y: number) => s.radius * (1.15 - (0.23 * (y - 0.8)) / (s.height - 0.8));
+    for (let i = 0; i < 5; i++) {
+      const y = s.height - 1.2 - i * 2;
+      put(
+        i % 2 ? plaster : signal,
+        new THREE.CylinderGeometry(
+          stackRadius(y) + 0.01,
+          stackRadius(y - 2) + 0.01,
+          2,
+          32,
+          1,
+          true,
+        ).translate(s.x, y - 1, s.z),
+      );
+    }
+    for (const py of [9, s.height - 4]) {
+      const deck = new THREE.RingGeometry(s.radius * 0.9, 1.58, 36);
+      put(framePaint, deck.rotateX(-Math.PI / 2).translate(s.x, py, s.z));
+      for (const dy of [0.55, 1.04])
+        put(
+          gasPaint,
+          new THREE.TorusGeometry(1.52, 0.039, 6, 32)
+            .rotateX(Math.PI / 2)
+            .translate(s.x, py + dy, s.z),
+        );
+      for (let k = 0; k < 12; k++) {
+        const a = (k * Math.PI) / 6;
+        const x = s.x + Math.cos(a) * 1.52,
+          z = s.z + Math.sin(a) * 1.52;
+        put(gasPaint, box(0.044, 1.05, 0.044, x, py, z));
+        put(
+          framePaint,
+          bar(new THREE.Vector3(s.x, py - 1.6, s.z), new THREE.Vector3(x, py, z), 0.057),
+        );
+      }
+    }
+    for (const dx of [-0.26, 0.26]) put(kit.iron, box(0.05, 26, 0.06, s.x + dx, 0.9, s.z + 1.0));
+    for (let i = 0; i < 83; i++) {
+      const y = 1.12 + i * 0.31;
+      put(kit.steel, box(0.56, 0.035, 0.045, s.x, y, s.z + 1));
+      if (i % 5 === 0)
+        put(
+          gasPaint,
+          new THREE.TorusGeometry(0.46, 0.033, 5, 18)
+            .rotateX(Math.PI / 2)
+            .translate(s.x, y, s.z + 1),
+        );
+    }
     // Soot round the lip.
     const lip = new THREE.CylinderGeometry(s.radius * 0.95, s.radius * 0.95, 1.2, 24, 1, true);
     lip.translate(s.x, s.height - 0.6, s.z);
@@ -351,6 +568,7 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
     const bodyParts: THREE.BufferGeometry[] = [];
     const dark: THREE.BufferGeometry[] = [];
     const glassParts: THREE.BufferGeometry[] = [];
+    truck(8, -5, 0.45, paint, bodyParts, dark, glassParts);
     truck(-14, PLAN.wall.halfZ - 9, 0.2, paint, bodyParts, dark, glassParts);
     for (const g of paint) put(truckPaint, g);
     for (const g of bodyParts) put(truckBody, g);
@@ -375,11 +593,37 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
     const feedTo = new THREE.Vector3(bx - shellL / 2 - 1.3, boilerY, bz);
     if (fuel === "natural-gas") {
       // The regulating and metering station inside its fence, and the yellow line to the burner.
-      put(kit.concrete, box(10, 0.2, 6, x, 0, z));
+      put(pad, box(10, 0.2, 6, x, 0, z));
       for (let k = 0; k < 3; k += 1) {
         const filter = new THREE.CylinderGeometry(0.35, 0.35, 1.8, 16);
         filter.translate(x - 3 + k * 1.6, 1.1, z - 1);
         put(gasPaint, metreUV(filter));
+        const px = x - 3 + k * 1.6;
+        for (const dy of [0.43, 1.78, 2.0]) {
+          put(kit.iron, new THREE.CylinderGeometry(0.38, 0.38, 0.068, 16).translate(px, dy, z - 1));
+        }
+        put(
+          gasPaint,
+          new THREE.SphereGeometry(0.35, 18, 8).scale(1, 0.5, 1).translate(px, 2, z - 1),
+        );
+        put(
+          gasPaint,
+          bar(new THREE.Vector3(px, 1.42, z - 1), new THREE.Vector3(px, 1.42, z + 1), 0.093),
+        );
+        put(
+          gasPaint,
+          bar(new THREE.Vector3(px, 0.77, z + 1), new THREE.Vector3(px, 1.45, z + 1), 0.093),
+        );
+        put(
+          kit.iron,
+          bar(new THREE.Vector3(px, 1.39, z + 0.25), new THREE.Vector3(px, 1.83, z + 0.25), 0.035),
+        );
+        put(
+          signal,
+          new THREE.TorusGeometry(0.176, 0.021, 6, 16)
+            .rotateX(Math.PI / 2)
+            .translate(px, 1.81, z + 0.25),
+        );
       }
       for (const g of pipe(
         [new THREE.Vector3(x - 4.5, 0.8, z + 1), new THREE.Vector3(x + 4.5, 0.8, z + 1)],
@@ -393,6 +637,24 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
         put(gasPaint, g);
       put(kit.steel, box(1.2, 1.4, 0.8, x + 3, 0.2, z + 1.8));
       // Chain-link fence, drawn as posts and a fine mesh.
+      for (const sign of [-1, 1]) {
+        put(
+          gasPaint,
+          bar(
+            new THREE.Vector3(x + 4.5 * sign, 0.8, z - 1),
+            new THREE.Vector3(x + 4.5 * sign, 0.8, z + 1),
+            0.12,
+          ),
+        );
+        for (const dy of [0.37, 1.15, 2.13]) {
+          put(framePaint, box(12, 0.044, 0.056, x, dy, z + 4 * sign));
+          put(framePaint, box(0.056, 0.044, 8, x + sign * 6, dy, z));
+        }
+        for (let j = 1; j < 40; j++)
+          put(kit.steel, box(0.017, 1.77, 0.018, x - 6 + j * 0.3, 0.37, z + 4 * sign));
+        for (let j = 1; j < 26; j++)
+          put(kit.steel, box(0.017, 1.77, 0.018, x + 6 * sign, 0.37, z - 4 + j * 0.3));
+      }
       for (let k = 0; k <= 6; k += 1) {
         put(kit.steel, box(0.08, 2.2, 0.08, x - 6 + k * 2, 0, z - 4));
         put(kit.steel, box(0.08, 2.2, 0.08, x - 6 + k * 2, 0, z + 4));
@@ -408,6 +670,13 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
       )) {
         put(gasPaint, g);
       }
+      // Support the supply line on low concrete sleepers between the two pads.
+      for (let pz = feedTo.z + 1.8; pz < z - 0.5; pz += 3) {
+        put(pad, box(0.53, 0.25, 0.31, feedTo.x, 0, pz));
+        put(framePaint, box(0.1, 0.49, 0.1, feedTo.x, 0.25, pz));
+        put(kit.steel, box(0.33, 0.049, 0.13, feedTo.x, 0.685, pz));
+        put(kit.iron, new THREE.TorusGeometry(0.1, 0.015, 6, 16).translate(feedTo.x, 0.8, pz));
+      }
       fuelAt = new THREE.Vector3(x, 3.2, z);
     } else if (fuel === "diesel") {
       // A horizontal storage tank on saddles inside a brick bund, and a small day tank indoors.
@@ -415,9 +684,18 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
       put(kit.brick, box(12, 0.9, 0.3, x, 0, z + 4));
       put(kit.brick, box(0.3, 0.9, 8, x - 6, 0, z));
       put(kit.brick, box(0.3, 0.9, 8, x + 6, 0, z));
-      put(tankPaint, drum(1.5, 8, x, 2.0, z, 28));
+      put(tankPaint, drum(1.5, 8, x, 2.0, z, 32));
+      for (const dx of [-4, 4])
+        put(
+          tankPaint,
+          new THREE.SphereGeometry(1.5, 32, 18).scale(0.32, 1, 1).translate(x + dx, 2, z),
+        );
+      for (let i = -3; i <= 3; i++) put(framePaint, drum(1.521, 0.063, x + i, 2, z, 32));
+      put(framePaint, new THREE.CylinderGeometry(0.46, 0.46, 0.3, 20).translate(x, 3.51, z));
       for (const k of [-1, 1]) put(kit.concrete, box(0.6, 0.9, 2.4, x + k * 2.8, 0, z));
       put(tankPaint, drum(0.5, 1.6, h.x - 6, 2.6, h.z + 4.5, 16));
+      for (const dx of [-0.5, 0.5])
+        put(framePaint, box(0.12, 2.17, 0.66, h.x - 6 + dx, 0.15, h.z + 4.5));
       for (const g of pipe(
         [new THREE.Vector3(x - 4, 1, z), new THREE.Vector3(feedTo.x, 1, z), feedTo],
         0.05,
@@ -434,15 +712,33 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
         const tank = new THREE.CylinderGeometry(3, 3, 6, 32);
         tank.translate(x + k * 4.2, 3, z);
         put(oilTank, metreUV(tank));
+        for (let i = 1; i <= 5; i++)
+          put(
+            kit.steel,
+            new THREE.TorusGeometry(3, 0.043, 6, 32)
+              .rotateX(Math.PI / 2)
+              .translate(x + k * 4.2, i * 1.18, z),
+          );
         const roof = new THREE.ConeGeometry(3.05, 0.6, 32);
         roof.translate(x + k * 4.2, 6.3, z);
         put(oilTank, metreUV(roof));
       }
-      for (let k = 0; k < 12; k += 1) {
-        put(kit.steel, box(0.9, 0.06, 0.3, x - 4.2 + 3.2, k * 0.5, z - 3.1 + k * 0.05));
+      for (const sign of [-1, 1]) {
+        const tx = x + sign * 4.2;
+        for (const dx of [-0.29, 0.29])
+          put(framePaint, box(0.051, 6.67, 0.056, tx + dx, 0, z + 3.17));
+        for (let i = 1; i < 21; i++) put(kit.steel, box(0.6, 0.04, 0.048, tx, i * 0.3, z + 3.17));
+        put(
+          kit.iron,
+          bar(new THREE.Vector3(tx, 0.6, z - 2.8), new THREE.Vector3(tx, 0.6, z - 4.1), 0.11),
+        );
+        put(
+          kit.iron,
+          bar(new THREE.Vector3(tx, 0.6, z - 4.1), new THREE.Vector3(x - 1, 0.6, z - 4.1), 0.11),
+        );
       }
       for (const g of pipe(
-        [new THREE.Vector3(x - 1, 0.6, z), new THREE.Vector3(feedTo.x, 0.6, z), feedTo],
+        [new THREE.Vector3(x - 1, 0.6, z - 4.1), new THREE.Vector3(feedTo.x, 0.6, z - 4.1), feedTo],
         0.08,
       ))
         put(kit.iron, g);
@@ -457,20 +753,26 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
         [-8, 5],
         [8, 5],
       ] as const) {
-        put(kit.steel, box(0.25, 5, 0.25, x + px, 0, z + pz));
+        put(framePaint, box(0.25, 5.3 - pz * Math.tan(0.08), 0.25, x + px, 0, z + pz));
       }
       const roof = new THREE.PlaneGeometry(17, 11);
       roof.rotateX(-Math.PI / 2 + 0.08);
       roof.translate(x, 5.3, z);
       put(kit.sheet, metreUV(roof));
-      put(kit.steel, box(1.6, 1.4, 1.6, feedTo.x - 1.5, 2.4, feedTo.z + 2.5));
-      for (const g of pipe(
-        [
-          new THREE.Vector3(x - 6, 0.6, z - 2),
-          new THREE.Vector3(feedTo.x - 1.5, 3.8, feedTo.z + 2.5),
-        ],
-        0.35,
-      ))
+      for (const dz of [-5, 5]) {
+        put(framePaint, box(16.65, 0.2, 0.22, x, 5.1 - dz * Math.tan(0.08), z + dz));
+      }
+      const hopper = new THREE.Vector3(feedTo.x - 2.7, 3.48, feedTo.z - 0.5);
+      put(
+        stackSteel,
+        new THREE.CylinderGeometry(0.92, 0.26, 1.75, 4)
+          .rotateY(Math.PI / 4)
+          .translate(hopper.x, 2.65, hopper.z),
+      );
+      for (const dx of [-0.53, 0.53])
+        put(framePaint, box(0.1, 3.25, 0.11, hopper.x + dx, 0, hopper.z));
+      put(kit.iron, bar(new THREE.Vector3(hopper.x, 1.83, hopper.z), feedTo, 0.21));
+      for (const g of pipe([new THREE.Vector3(x - 7.5, 0.6, z - 2), hopper], 0.35))
         put(kit.iron, g);
       put(ash, mound(2.4, 1.2, h.x + 9, h.z + 6, 33, 0.2));
       fuelAt = new THREE.Vector3(x, 6.4, z);
@@ -497,12 +799,19 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
   let amount = 0;
   let shown: Fuel | null = null;
 
-  const viewFrom = new THREE.Vector3(-0.42, 0.3, 0.86).normalize();
   const frame = (instant: boolean): void => {
-    const aim = new THREE.Vector3(30, 10, 12);
+    const aim = new THREE.Vector3(bx, 3.17, bz);
+    // Frame the drum through the open bay without backing into the fuel shed.
+    const distance = THREE.MathUtils.clamp(12 + camera.aspect * 4.8, 15.7, 21.9);
+    const direction = new THREE.Vector3(-0.44, 0.14, 0.9).normalize();
+    stage.fly(aim.clone().addScaledVector(direction, distance), aim, instant);
+  };
+
+  const overview = (): void => {
+    const aim = new THREE.Vector3(23, 10.4, 9);
     const across = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-    const distance = Math.max(84, 44 / across);
-    stage.fly(aim.clone().addScaledVector(viewFrom, distance), aim, instant);
+    const from = new THREE.Vector3(-0.45, 0.27, 0.85).normalize();
+    stage.fly(aim.clone().addScaledVector(from, Math.max(78, 36 / across)), aim, false);
   };
 
   const labelPoint = (id: BoilerLabel): THREE.Vector3 | undefined => {
@@ -524,7 +833,7 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
         return new THREE.Vector3(bx, 5.6, (bz + steamEnd.z) / 2);
       case "factory":
         return new THREE.Vector3(
-          PLAN.factory.x,
+          PLAN.factory.x + 12,
           PLAN.factory.floors * PLAN.factory.storey + 3,
           PLAN.factory.z,
         );
@@ -558,6 +867,7 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
       }
       stage.start();
     },
+    overview,
     frame() {
       frame(false);
     },

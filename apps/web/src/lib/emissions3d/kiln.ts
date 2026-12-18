@@ -6,6 +6,8 @@ import type { Kit } from "./kit";
 import { LAYOUT, type KilnLayout } from "./sizes";
 import {
   bank,
+  bar,
+  tint,
   box,
   merge,
   metreUV,
@@ -72,7 +74,7 @@ interface Chimney {
  * side and concrete bands. Its proportions are drawn; its height is the layout's.
  */
 function chimney(parts: Parts, kit: Kit, height: number, x: number, y: number, z: number): Chimney {
-  const rb = THREE.MathUtils.clamp(height * 0.055, 1.1, 2.2);
+  const rb = THREE.MathUtils.clamp(height * 0.064, 1.52, 2.45);
   const rt = rb * 0.55;
   const radiusAt = (t: number): number => rt + (rb - rt) * Math.pow(1 - t, 1.25);
   const rows = Math.ceil(height / 0.6);
@@ -134,6 +136,22 @@ function chimney(parts: Parts, kit: Kit, height: number, x: number, y: number, z
   }
 
   // Rungs up the side facing +z, and a lightning conductor beside them.
+  for (let h = 2; h < height - 0.45; h += 1.85) {
+    const radius = radiusAt(h / height);
+    const hoop = new THREE.TorusGeometry(radius + 0.025, 0.045, 6, 40);
+    parts.add(kit.iron, hoop.rotateX(Math.PI / 2).translate(x, y + h, z));
+    for (const dx of [-0.23, 0.23]) {
+      const end = Math.min(h + 1.85, height);
+      parts.add(
+        kit.iron,
+        bar(
+          new THREE.Vector3(x + dx, y + h, z + radius + 0.11),
+          new THREE.Vector3(x + dx, y + end, z + radiusAt(end / height) + 0.11),
+          0.032,
+        ),
+      );
+    }
+  }
   const rungs: THREE.BufferGeometry[] = [];
   for (let h = 1.9; h < height - 0.4; h += 0.34) {
     const r = radiusAt(h / height) + 0.11;
@@ -189,7 +207,7 @@ function openKiln(kit: Kit, layout: KilnLayout, seed: number, light: boolean): K
   const oval = layout.plan === "oval";
   const trench = oval ? 6 : 10;
   const corner = oval ? W / 2 : 2.5;
-  const top = 2;
+  const top = 2.85;
   const outer: Track = { a: L / 2, b: W / 2, r: corner };
   const inner: Track = { a: L / 2 - trench, b: W / 2 - trench, r: Math.max(corner - trench, 0.4) };
   const islandTop = top + 0.35;
@@ -200,7 +218,7 @@ function openKiln(kit: Kit, layout: KilnLayout, seed: number, light: boolean): K
   const island = ringSolid(inner, null, islandTop);
   geometries.push(island);
   group.add(solid(new THREE.Mesh(island, [oval ? kit.earth : kit.ash, kit.brick])));
-  const slope = bank(outer, top * 0.6, 4.2, seed);
+  const slope = bank(outer, top * 0.26, 3.5, seed);
   geometries.push(slope);
   group.add(solid(new THREE.Mesh(slope, kit.earth), false));
 
@@ -210,6 +228,47 @@ function openKiln(kit: Kit, layout: KilnLayout, seed: number, light: boolean): K
     b: W / 2 - trench / 2,
     r: Math.max(corner - trench / 2, 0.3),
   };
+  // Raised coping, battered buttresses and recessed loading wickets follow the
+  // same curved perimeter as the trench, including the round ends of the FCK.
+  const perimeter = trackLength(outer);
+  const course = Math.ceil(perimeter / 0.65);
+  for (let k = 0; k < course; k++) {
+    const p = trackPoint(outer, ((k + 0.5) * perimeter) / course);
+    const angle = Math.atan2(p.nx, p.nz);
+    const cap = box(
+      perimeter / course - 0.009,
+      between(r, 0.14, 0.18),
+      0.4,
+      p.x - 0.12 * p.nx,
+      top - 0.03,
+      p.z - 0.12 * p.nz,
+      angle,
+    );
+    parts.add(kit.brickTinted, tint(cap, new THREE.Color().setScalar(between(r, 0.6, 1.25))));
+  }
+  const bays = Math.floor(perimeter / 5.8);
+  for (let k = 0; k < bays; k++) {
+    const p = trackPoint(outer, ((k + 0.5) * perimeter) / bays);
+    const turn = Math.atan2(p.nx, p.nz);
+    const local = (g: THREE.BufferGeometry) => g.rotateY(turn).translate(p.x, 0, p.z);
+    const closed = k % 4 !== 1;
+    parts.add(kit.hole, local(box(1.15, 1.42, 0.07, 0, 0.65, 0.04)));
+    if (closed)
+      parts.add(
+        kit.brickTinted,
+        tint(local(box(1.04, 1.32, 0.08, 0, 0.65, 0.05)), new THREE.Color(0.53, 0.44, 0.35)),
+      );
+    for (const dx of [-0.73, 0.73]) {
+      parts.add(kit.brick, local(box(0.34, 1.6, 0.41, dx, 0.5, 0.15)));
+      parts.add(kit.brick, local(box(0.47, 0.63, 0.68, dx, 0.5, 0.2)));
+    }
+    const arch = new THREE.RingGeometry(0.56, 0.91, 18, 1, 0, Math.PI).scale(1, 0.7, 1);
+    parts.add(kit.brick, local(metreUV(arch.translate(0, 2.07, 0.36))));
+    const recess = new THREE.CircleGeometry(0.57, 18, 0, Math.PI).scale(1, 0.7, 1);
+    parts.add(kit.hole, local(recess.translate(0, 2.06, 0.08)));
+    parts.add(kit.iron, local(box(1.9, 0.08, 0.45, 0, 2.04, 0.16)));
+    parts.add(kit.brick, local(box(1.82, 0.19, 0.5, 0, 2.64, 0.16)));
+  }
   const pitch = 1.1;
   const across = Math.floor((trench - 1.2) / 0.95) + 1;
   const rows = Math.floor(trackLength(centre) / pitch);
@@ -252,7 +311,16 @@ function openKiln(kit: Kit, layout: KilnLayout, seed: number, light: boolean): K
   lidMesh.castShadow = !light;
   lidMesh.receiveShadow = true;
   group.add(lidMesh);
-  const glowDisk = new THREE.CircleGeometry(0.12, 14);
+  for (const vent of open) {
+    const rim = new THREE.TorusGeometry(0.205, 0.063, 7, 16);
+    parts.add(kit.iron, rim.rotateX(Math.PI / 2).translate(vent.x, top + 0.05, vent.z));
+    const scorch = new THREE.RingGeometry(0.21, between(r, 0.29, 0.4), 11);
+    parts.add(
+      kit.coal,
+      metreUV(scorch.rotateX(-Math.PI / 2).translate(vent.x, top + 0.011, vent.z)),
+    );
+  }
+  const glowDisk = new THREE.CircleGeometry(0.165, 14);
   glowDisk.rotateX(-Math.PI / 2);
   geometries.push(glowDisk);
   const glowMesh = new THREE.InstancedMesh(glowDisk, kit.glow, open.length);
@@ -284,6 +352,26 @@ function openKiln(kit: Kit, layout: KilnLayout, seed: number, light: boolean): K
     parts.add(kit.ash, box(0.4, 0.22, depth, sx + sl + 0.2, top, zMid));
   }
   // Coal heaped by the stokers beside the fire.
+  // Uneven packs left as the fired chamber is unloaded.
+  for (let row = 0; row < Math.floor(depth / 0.72); row++) {
+    const n = Math.floor(between(r, 1, 6));
+    for (let i = 0; i < n; i++) {
+      const g = box(
+        0.96,
+        between(r, 0.2, 0.95),
+        0.67,
+        ux + 0.55 + i * 1.03,
+        top,
+        zIn + 0.4 + row * 0.72,
+      );
+      parts.add(kit.stack, tint(g, new THREE.Color(0.85, 0.68, 0.56)));
+    }
+  }
+  for (const sx of [ux + ul / 2, lx + ll / 2]) {
+    for (let i = 0; i < 13; i++) {
+      parts.add(kit.brick, box(2.05, top * (1 - i / 14), 0.32, sx, 0, W / 2 + 0.15 + 0.31 * i));
+    }
+  }
   const [fx, fl] = span(fire);
   for (let k = 0; k < 5; k += 1) {
     const cone = new THREE.ConeGeometry(between(r, 0.35, 0.55), between(r, 0.22, 0.36), 10);
@@ -293,6 +381,20 @@ function openKiln(kit: Kit, layout: KilnLayout, seed: number, light: boolean): K
 
   // Chimney: in the middle of the island for the fixed chimney kiln, beside the long back side
   // for the zig-zag (World Bank 2011, sections 3.1 and 3.2).
+  // Stoking platform and loose fuel on the central spine.
+  for (const dx of [-3.8, 4.6]) {
+    const x = fx + fl / 2 + dx;
+    parts.add(kit.brick, box(2.7, 0.45, 1.35, x, islandTop, 0));
+    for (let i = 0; i < 9; i++) {
+      const lump = new THREE.DodecahedronGeometry(between(r, 0.24, 0.51), 0);
+      parts.add(
+        kit.coal,
+        metreUV(
+          lump.translate(x + between(r, -1.05, 1.05), islandTop + 0.47, between(r, -0.42, 0.42)),
+        ),
+      );
+    }
+  }
   const height = layout.chimney.metres;
   let c: Chimney;
   let fanAt: THREE.Vector3 | undefined;
@@ -321,6 +423,8 @@ function openKiln(kit: Kit, layout: KilnLayout, seed: number, light: boolean): K
     },
     reach: { x: L / 2 + 3.4, front: W / 2 + 3.4, back },
     dispose() {
+      lidMesh.dispose();
+      glowMesh.dispose();
       for (const g of geometries) g.dispose();
     },
   };
@@ -346,6 +450,28 @@ function shed(
     parts.add(kit.steel, box(0.16, 0.3, width, px, eave - 0.3, z));
     parts.add(kit.steel, box(0.12, ridge - eave, 0.12, px, eave, z));
   }
+  for (let i = 0; i <= bays; i++) {
+    const px = x - length / 2 + (i * length) / bays;
+    for (const side of [-1, 1]) {
+      parts.add(
+        kit.iron,
+        bar(
+          new THREE.Vector3(px, eave - 0.2, z + (side * width) / 2),
+          new THREE.Vector3(px, ridge - 0.21, z),
+          0.13,
+        ),
+      );
+      parts.add(
+        kit.steel,
+        bar(
+          new THREE.Vector3(px, eave - 1.6, z + (side * width) / 2),
+          new THREE.Vector3(px, eave - 0.1, z + side * (width / 2 - 1.8)),
+          0.095,
+        ),
+      );
+      parts.add(kit.brick, box(0.65, 0.77, 0.65, px, 0, z + (side * width) / 2));
+    }
+  }
   const overhang = 1.2;
   const half = width / 2 + overhang;
   const drop = ((ridge - eave) * half) / (width / 2);
@@ -357,6 +483,23 @@ function shed(
     roof.rotateX(side * angle);
     roof.translate(x, ridge - drop / 2, z + (side * half) / 2);
     parts.add(kit.sheet, metreUV(roof));
+    parts.add(
+      kit.iron,
+      box(length + 2 * overhang, 0.23, 0.15, x, ridge - drop - 0.19, z + side * half),
+    );
+    for (let i = 0; i < 4; i++) {
+      parts.add(
+        kit.steel,
+        box(
+          length + 2 * overhang,
+          0.1,
+          0.1,
+          x,
+          ridge - (drop * i) / 4 - 0.1,
+          z + (side * half * i) / 4,
+        ),
+      );
+    }
   }
 }
 
@@ -440,6 +583,8 @@ function hallKiln(kit: Kit, layout: KilnLayout, seed: number, light: boolean): K
     },
     reach: { x: L / 2 + 12, front: dryZ + 6, back: W / 2 + 6 },
     dispose() {
+      lidMesh.dispose();
+      glowMesh.dispose();
       for (const g of geometries) g.dispose();
     },
   };

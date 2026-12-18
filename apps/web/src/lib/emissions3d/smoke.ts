@@ -66,11 +66,14 @@ varying float vAlpha;
 varying float vAge;
 #include <fog_pars_fragment>
 void main() {
-  float a = texture2D(map, vUv).a;
+  vec2 eddy = vec2(sin(17.0*vUv.y+vAge*7.0),cos(15.0*vUv.x-vAge*6.0));
+  float a = texture2D(map, vUv + 0.028 * eddy).a;
+  float wisp = texture2D(map, 0.15 + 0.7*fract(vUv*2.6+vAge*0.35)).a;
+  a *= 0.56 + wisp * 0.8;
   if (a < 0.01) discard;
   // A rough normal from the puff's round shape, so the sun side of the plume is brighter.
   vec3 n = normalize(vec3((vUv - 0.5) * 2.0, 0.7));
-  float lit = 0.55 + 0.45 * max(dot(n, uSun), 0.0);
+  float lit = 0.46 + 0.58 * max(dot(n, uSun), 0.0) + 0.32*wisp;
   // Fresh smoke is densest; it thins and pales as it spreads.
   vec3 body = mix(uLight, uDark, pow(uDarkness, 0.7) * (1.0 - vAge * 0.5));
   gl_FragColor = vec4(body * lit, a * vAlpha);
@@ -152,7 +155,7 @@ export function createPlume(o: PlumeOptions): Plume {
     alive.push({
       position: new THREE.Vector3(from.x + Math.cos(a) * d, from.y, from.z + Math.sin(a) * d),
       velocity: new THREE.Vector3(
-        (random() - 0.5) * 0.4,
+        (random() - 0.5) * 0.75,
         o.rise * (0.8 + random() * 0.4),
         (random() - 0.5) * 0.4,
       ),
@@ -173,6 +176,10 @@ export function createPlume(o: PlumeOptions): Plume {
       owed = 0;
     },
     setRate(next) {
+      if (next !== rate) {
+        alive.length = 0;
+        owed = 0;
+      }
       rate = Math.max(0, next);
     },
     setDarkness(darkness) {
@@ -181,22 +188,28 @@ export function createPlume(o: PlumeOptions): Plume {
     },
     update(delta, camera, frozen) {
       const step = frozen ? 0 : delta;
-      if (!frozen) {
-        owed += rate * step;
-        while (owed >= 1) {
-          emit();
-          owed -= 1;
-        }
-      } else if (alive.length === 0 && rate > 0) {
-        // Without motion the plume is shown as it would stand, filled out once.
-        for (let k = 0; k < Math.min(o.max, rate * o.life); k += 1) emit();
-        for (const p of alive) {
-          p.age = random() * p.life;
-          const t = p.age;
-          p.position.addScaledVector(p.velocity, Math.min(t, 4));
-          p.position.y += o.rise * 0.25 * Math.max(0, t - 4);
+      // Seed a steady column analytically, using the same drag as the live particles.
+      if (alive.length === 0 && rate > 0) {
+        const count = Math.min(o.max, Math.ceil(rate * o.life));
+        for (let k = 0; k < count; k += 1) emit();
+        alive.forEach((p, i) => {
+          const t = ((i + 0.35) / count) * p.life;
+          p.age = t;
+          const drag = Math.exp(-0.35 * t);
+          const rise = Math.exp(-0.25 * t);
           p.position.addScaledVector(WIND, t);
-        }
+          p.position.x += ((p.velocity.x - WIND.x) * (1 - drag)) / 0.35;
+          p.position.z += ((p.velocity.z - WIND.z) * (1 - drag)) / 0.35;
+          p.position.y += (p.velocity.y * (1 - rise)) / 0.25 + o.rise * 0.18 * Math.max(0, t - 7);
+          p.velocity.x = WIND.x + (p.velocity.x - WIND.x) * drag;
+          p.velocity.z = WIND.z + (p.velocity.z - WIND.z) * drag;
+          p.velocity.y *= rise;
+        });
+      }
+      owed += rate * step;
+      while (owed >= 1) {
+        emit();
+        owed -= 1;
       }
       for (let i = alive.length - 1; i >= 0; i -= 1) {
         const p = alive[i];
@@ -227,15 +240,15 @@ export function createPlume(o: PlumeOptions): Plume {
         const p = alive[index];
         if (p === undefined) return;
         const t = p.age / p.life;
-        const size = (o.startSize + (o.endSize - o.startSize) * Math.sqrt(t)) * p.grow;
-        const fade = Math.min(1, t * 8) * Math.pow(1 - t, 1.6);
+        const size = (o.startSize + (o.endSize - o.startSize) * Math.pow(t, 0.83)) * p.grow;
+        const fade = Math.min(1, t * 48) * Math.pow(1 - t, 1.6);
         offsets[slot * 3] = p.position.x;
         offsets[slot * 3 + 1] = p.position.y;
         offsets[slot * 3 + 2] = p.position.z;
         puffs[slot * 4] = size;
         puffs[slot * 4 + 1] = t;
         puffs[slot * 4 + 2] = p.turn;
-        puffs[slot * 4 + 3] = fade * 0.9;
+        puffs[slot * 4 + 3] = fade * (o.max > 200 ? 0.19 : 0.32);
       });
       geometry.instanceCount = alive.length;
       offsetAttribute.needsUpdate = true;
