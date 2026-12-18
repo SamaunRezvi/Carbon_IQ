@@ -131,6 +131,8 @@ export function TeamGrid({
   const open = (i: number) => {
     setCurrent(i);
     dialog.current?.showModal();
+    // Focus lands on the arrows at the bottom; start the card at its top.
+    if (dialog.current) dialog.current.scrollTop = 0;
   };
   const close = useCallback(() => dialog.current?.close(), []);
   const step = useCallback(
@@ -178,11 +180,22 @@ export function TeamGrid({
           if (e.target === dialog.current) close();
         }}
         aria-label={p?.name}
-        className="m-auto w-[min(94vw,52rem)] overflow-hidden rounded-2xl border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-sm"
+        className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(94vw,52rem)] overflow-y-auto overscroll-contain rounded-2xl border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-sm"
       >
+        {/* Sticky and zero-height, so the button stays in view when a short screen scrolls the card. */}
+        <div className="sticky top-0 z-10 flex h-0 justify-end overflow-visible pr-3 pt-3">
+          <button
+            type="button"
+            onClick={close}
+            aria-label={labels.close}
+            className="h-fit rounded-full bg-background/90 p-2 shadow transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
         {p !== undefined && (
           <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            <div className="relative aspect-[4/5] bg-muted md:aspect-auto md:min-h-[26rem]">
+            <div className="relative h-[34dvh] min-h-40 bg-muted md:h-auto md:min-h-[26rem]">
               <Image
                 key={p.photo}
                 src={p.photo}
@@ -205,7 +218,7 @@ export function TeamGrid({
                   {l}
                 </p>
               ))}
-              <div className="mt-4 flex items-center gap-2">
+              <div className="sticky bottom-0 -mx-7 mt-4 flex items-center gap-2 bg-card px-7 py-3 md:-mx-9 md:px-9">
                 <button
                   type="button"
                   onClick={() => {
@@ -233,14 +246,6 @@ export function TeamGrid({
             </div>
           </div>
         )}
-        <button
-          type="button"
-          onClick={close}
-          aria-label={labels.close}
-          className="absolute right-3 top-3 rounded-full bg-background/90 p-2 shadow transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-primary"
-        >
-          <X className="h-5 w-5" />
-        </button>
       </dialog>
     </>
   );
