@@ -52,8 +52,9 @@ export function emissionRanges(result: Result): Built {
   return {
     option: {
       grid: {
-        left: 140,
-        right: 32,
+        // The labels sit inside the grid, so no extra margin: narrow phones keep room to plot.
+        left: 8,
+        right: 24,
         top: 24,
         bottom: 56,
         outerBoundsMode: "same" as const,
@@ -74,6 +75,7 @@ export function emissionRanges(result: Result): Built {
         nameGap: 32,
         nameTextStyle: { color: MUTED },
         splitLine: { lineStyle: { color: LINE } },
+        axisLabel: { hideOverlap: true },
       },
       yAxis: {
         type: "category",

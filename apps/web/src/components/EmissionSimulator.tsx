@@ -177,7 +177,7 @@ function MethodCard({ source }: { readonly source: SourceResult }) {
           .join(", ")}
         .
       </p>
-      <Table>
+      <Table className="min-w-[42rem]">
         <TableHeader>
           <TableRow>
             <TableHead>{tr("Factor")}</TableHead>

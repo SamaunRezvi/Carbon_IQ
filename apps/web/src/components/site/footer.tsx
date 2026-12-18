@@ -99,7 +99,8 @@ export async function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-sidebar-border px-4 py-5 text-center text-xs text-sidebar-foreground/60 sm:px-6 lg:px-8">
+      {/* Extra room below on phones so the floating assistant button does not cover the links. */}
+      <div className="border-t border-sidebar-border px-4 pt-5 pb-24 text-center sm:pb-5 text-xs text-sidebar-foreground/60 sm:px-6 lg:px-8">
         <p className="mb-3 flex justify-center gap-6">
           {legal(tr).map((l) => (
             <Link

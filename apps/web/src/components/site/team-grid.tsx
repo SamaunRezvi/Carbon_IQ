@@ -76,7 +76,7 @@ function Card({
         onClick={onOpen}
         aria-haspopup="dialog"
         aria-label={`${p.name}, ${p.role}. ${labels.open}`}
-        className="group relative block w-full overflow-hidden rounded-2xl bg-card text-left shadow-sm ring-1 ring-border outline-none transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl bg-card text-left shadow-sm ring-1 ring-border outline-none transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-muted">
           <Image
