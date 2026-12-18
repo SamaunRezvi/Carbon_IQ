@@ -86,13 +86,13 @@ export async function Footer() {
               <MapPin className="h-4 w-4 shrink-0" />
               {tr("Bangladesh")}
             </li>
-            <li>
+            <li className="flex items-center gap-2">
+              <Users className="h-4 w-4 shrink-0" />
               <Link
                 href="/team"
-                className="inline-flex items-center gap-2 rounded-md border border-sidebar-border px-3 py-2 font-medium text-sidebar-foreground/90 transition-colors hover:border-sidebar-primary hover:text-sidebar-primary"
+                className="underline-offset-2 hover:text-sidebar-primary hover:underline"
               >
-                <Users className="h-4 w-4 shrink-0" />
-                {tr("Meet the team")}
+                {tr("Our team")}
               </Link>
             </li>
           </ul>

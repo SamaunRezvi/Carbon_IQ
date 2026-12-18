@@ -7,15 +7,15 @@ import { tx, type Tr } from "@/lib/messages/workspace";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Team" };
 
-function Card({ p, tr, unit }: { readonly p: Person; readonly tr: Tr; readonly unit?: string }) {
+function Card({ p, tr }: { readonly p: Person; readonly tr: Tr }) {
   return (
     <li className="group overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
       <div className="relative aspect-[4/5] overflow-hidden bg-muted">
         <Image
           src={p.photo}
           alt={p.name}
-          width={560}
-          height={700}
+          width={1728}
+          height={2160}
           sizes="(min-width: 1024px) 22rem, (min-width: 640px) 45vw, 90vw"
           className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
         />
@@ -27,9 +27,9 @@ function Card({ p, tr, unit }: { readonly p: Person; readonly tr: Tr; readonly u
       <div className="space-y-1 border-t-2 border-primary/70 p-5">
         <h3 className="text-lg font-semibold leading-snug">{p.name}</h3>
         <p className="text-sm font-medium text-primary">{tr(p.role)}</p>
-        {unit !== undefined && (
+        {p.unit !== undefined && (
           <p className="text-sm text-muted-foreground">
-            {tr(unit)}
+            {tr(p.unit)}
             <br />
             {tr(INSTITUTION)}
           </p>
@@ -56,18 +56,18 @@ export default async function Team() {
 
       <section aria-labelledby="supervisors" className="space-y-6">
         <h2 id="supervisors" className="text-xl font-semibold">
-          {tr("Faculty supervisors")}
+          {tr("Faculty Supervisors")}
         </h2>
         <ul className="grid gap-6 sm:grid-cols-2 lg:max-w-3xl">
           {SUPERVISORS.map((p) => (
-            <Card key={p.name} p={p} tr={tr} unit={p.unit} />
+            <Card key={p.name} p={p} tr={tr} />
           ))}
         </ul>
       </section>
 
       <section aria-labelledby="students" className="space-y-6">
         <h2 id="students" className="text-xl font-semibold">
-          {tr("Student team")}
+          {tr("Student Team")}
         </h2>
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {STUDENTS.map((p) => (

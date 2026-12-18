@@ -11,12 +11,12 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
 
   // Team page
   Team: "টিম",
-  "Meet the team": "টিমের সঙ্গে পরিচিত হন",
+  "Our team": "আমাদের টিম",
   "The people behind C6·BD": "C6·BD-এর পেছনের মানুষেরা",
   "The faculty supervisors and the student team behind the platform.":
     "প্ল্যাটফর্মটির পেছনের শিক্ষক তত্ত্বাবধায়ক ও শিক্ষার্থী দল।",
-  "Faculty supervisors": "শিক্ষক তত্ত্বাবধায়ক",
-  "Student team": "শিক্ষার্থী দল",
+  "Faculty Supervisors": "শিক্ষক তত্ত্বাবধায়ক",
+  "Student Team": "শিক্ষার্থী দল",
   Germany: "জার্মানি",
   "Associate Dean and Professor": "সহযোগী ডিন ও অধ্যাপক",
   "Assistant Professor": "সহকারী অধ্যাপক",
