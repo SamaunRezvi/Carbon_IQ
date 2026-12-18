@@ -22,7 +22,7 @@ export const SUPERVISORS: readonly Person[] = [
     role: "Project Supervisor",
     designation: "Associate Dean and Professor",
     unit: DEPARTMENT,
-    photo: "/team/fernaz-narin-nur-white.webp",
+    photo: "/team/fernaz-narin-nur-hd.webp",
     country: "BD",
   },
   {
@@ -30,7 +30,7 @@ export const SUPERVISORS: readonly Person[] = [
     role: "Project Co-Supervisor",
     designation: "Assistant Professor",
     unit: DEPARTMENT,
-    photo: "/team/hasanuzzaman-dipu-white.webp",
+    photo: "/team/hasanuzzaman-dipu-hd.webp",
     country: "BD",
   },
 ];
@@ -39,14 +39,14 @@ export const STUDENTS: readonly Person[] = [
   {
     name: "Alfi Shahrin Talukder",
     role: "Team Leader",
-    photo: "/team/alfi-shahrin-talukder-photo.webp",
+    photo: "/team/alfi-shahrin-talukder-hd.webp",
     country: "BD",
     unit: DEPARTMENT,
   },
   {
     name: "Samaun Rezvi",
     role: "Project Manager and Senior Developer",
-    photo: "/team/samaun-rezvi-photo.webp",
+    photo: "/team/samaun-rezvi-hd.webp",
     country: "BD",
     unit: DEPARTMENT,
   },
@@ -60,7 +60,7 @@ export const STUDENTS: readonly Person[] = [
   {
     name: "Samia Jahan",
     role: "Product/UX Designer",
-    photo: "/team/samia-jahan-photo.webp",
+    photo: "/team/samia-jahan-hd.webp",
     country: "BD",
     unit: DEPARTMENT,
   },
@@ -74,7 +74,7 @@ export const STUDENTS: readonly Person[] = [
   {
     name: "Noyan Bakal",
     role: "Research and Data Analyst",
-    photo: "/team/noyan-bakal-photo.webp",
+    photo: "/team/noyan-bakal-hd.webp",
     country: "DE",
   },
 ];
