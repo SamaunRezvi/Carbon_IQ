@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin } from "lucide-react";
+import { Mail, MapPin, Users } from "lucide-react";
 import { Logo } from "./logo";
 import { requestLocale } from "@/lib/server/locale";
 import { tx, type Tr } from "@/lib/messages/workspace";
@@ -86,6 +86,15 @@ export async function Footer() {
               <MapPin className="h-4 w-4 shrink-0" />
               {tr("Bangladesh")}
             </li>
+            <li>
+              <Link
+                href="/team"
+                className="inline-flex items-center gap-2 rounded-md border border-sidebar-border px-3 py-2 font-medium text-sidebar-foreground/90 transition-colors hover:border-sidebar-primary hover:text-sidebar-primary"
+              >
+                <Users className="h-4 w-4 shrink-0" />
+                {tr("Meet the team")}
+              </Link>
+            </li>
           </ul>
         </div>
       </div>
@@ -103,7 +112,11 @@ export async function Footer() {
           ))}
         </p>
         <p>
-          &copy; {new Date().getFullYear()} C6&middot;BD. {tr("All rights reserved.")}
+          &copy; {new Date().getFullYear()}{" "}
+          <Link href="/team" className="font-medium hover:text-sidebar-primary hover:underline">
+            C6&middot;BD
+          </Link>
+          . {tr("All rights reserved.")}
         </p>
       </div>
     </footer>
