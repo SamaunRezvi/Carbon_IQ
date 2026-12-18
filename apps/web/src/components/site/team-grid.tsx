@@ -1,0 +1,246 @@
+"use client";
+
+import Image from "next/image";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Flag, type Country } from "@/components/site/flags";
+
+export interface PersonView {
+  readonly name: string;
+  readonly role: string;
+  readonly designation?: string;
+  /** Department and university lines, already in the visitor's language. */
+  readonly lines: readonly string[];
+  readonly photo: string;
+  readonly country: Country;
+  readonly countryLabel: string;
+}
+
+export interface TeamLabels {
+  readonly open: string;
+  readonly close: string;
+  readonly previous: string;
+  readonly next: string;
+}
+
+/** Fades a card in the first time it scrolls into view. Cards stay visible without scripting or with reduced motion. */
+function useReveal() {
+  const ref = useRef<HTMLLIElement>(null);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (el === null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShown(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+    };
+  }, []);
+  return { ref, shown };
+}
+
+function Card({
+  p,
+  index,
+  labels,
+  onOpen,
+}: {
+  readonly p: PersonView;
+  readonly index: number;
+  readonly labels: TeamLabels;
+  readonly onOpen: () => void;
+}) {
+  const { ref, shown } = useReveal();
+  return (
+    <li
+      ref={ref}
+      style={{ transitionDelay: `${String((index % 3) * 80)}ms` }}
+      className={`transition-all duration-700 ease-out motion-reduce:transition-none ${
+        shown ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0 motion-reduce:opacity-100"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        aria-label={`${p.name}, ${p.role}. ${labels.open}`}
+        className="group block w-full overflow-hidden rounded-xl border bg-card text-left shadow-sm outline-none transition-all duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      >
+        <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+          <Image
+            src={p.photo}
+            alt=""
+            width={3072}
+            height={3840}
+            unoptimized
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+          <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium shadow-sm">
+            <Flag country={p.country} />
+            {p.countryLabel}
+          </span>
+        </div>
+        <div className="space-y-1 border-t-2 border-primary/70 p-5 transition-colors group-hover:border-primary">
+          <h3 className="text-lg font-semibold leading-snug">{p.name}</h3>
+          <p className="text-sm font-medium text-primary">{p.role}</p>
+          {p.designation !== undefined && (
+            <p className="text-sm text-foreground/80">{p.designation}</p>
+          )}
+          {p.lines.length > 0 && (
+            <p className="text-sm text-muted-foreground">
+              {p.lines.map((l, i) => (
+                <span key={l}>
+                  {i > 0 && <br />}
+                  {l}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+      </button>
+    </li>
+  );
+}
+
+/** A grid of people. A card opens a larger view of the person; arrows or the arrow keys move to the next one. */
+export function TeamGrid({
+  people,
+  labels,
+  className,
+}: {
+  readonly people: readonly PersonView[];
+  readonly labels: TeamLabels;
+  readonly className?: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [current, setCurrent] = useState<number | null>(null);
+
+  const open = (i: number) => {
+    setCurrent(i);
+    dialog.current?.showModal();
+  };
+  const close = useCallback(() => dialog.current?.close(), []);
+  const step = useCallback(
+    (by: number) => {
+      setCurrent((c) => (c === null ? c : (c + by + people.length) % people.length));
+    },
+    [people.length],
+  );
+
+  useEffect(() => {
+    if (current === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [current, step]);
+
+  const p = current === null ? undefined : people[current];
+  return (
+    <>
+      <ul className={className}>
+        {people.map((person, i) => (
+          <Card
+            key={person.name}
+            p={person}
+            index={i}
+            labels={labels}
+            onOpen={() => {
+              open(i);
+            }}
+          />
+        ))}
+      </ul>
+
+      <dialog
+        ref={dialog}
+        onClose={() => {
+          setCurrent(null);
+        }}
+        onClick={(e) => {
+          if (e.target === dialog.current) close();
+        }}
+        aria-label={p?.name}
+        className="m-auto w-[min(94vw,52rem)] overflow-hidden rounded-2xl border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-sm"
+      >
+        {p !== undefined && (
+          <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="relative aspect-[4/5] bg-muted md:aspect-auto md:min-h-[26rem]">
+              <Image
+                key={p.photo}
+                src={p.photo}
+                alt={p.name}
+                fill
+                unoptimized
+                className="object-cover object-top"
+              />
+            </div>
+            <div className="flex flex-col justify-center gap-3 p-7 md:p-9">
+              <span className="flex w-fit items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium">
+                <Flag country={p.country} />
+                {p.countryLabel}
+              </span>
+              <h2 className="text-2xl font-bold leading-tight tracking-tight">{p.name}</h2>
+              <p className="text-base font-medium text-primary">{p.role}</p>
+              {p.designation !== undefined && <p className="text-foreground/80">{p.designation}</p>}
+              {p.lines.map((l) => (
+                <p key={l} className="text-muted-foreground">
+                  {l}
+                </p>
+              ))}
+              <div className="mt-4 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    step(-1);
+                  }}
+                  aria-label={labels.previous}
+                  className="rounded-full border p-2 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    step(1);
+                  }}
+                  aria-label={labels.next}
+                  className="rounded-full border p-2 transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+                <span className="ml-auto text-sm text-muted-foreground">
+                  {(current ?? 0) + 1} / {people.length}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={close}
+          aria-label={labels.close}
+          className="absolute right-3 top-3 rounded-full bg-background/90 p-2 shadow transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </dialog>
+    </>
+  );
+}
