@@ -76,7 +76,7 @@ function Card({
         onClick={onOpen}
         aria-haspopup="dialog"
         aria-label={`${p.name}, ${p.role}. ${labels.open}`}
-        className="group block w-full overflow-hidden rounded-xl border bg-card text-left shadow-sm outline-none transition-all duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="group relative block w-full overflow-hidden rounded-2xl bg-card text-left shadow-sm ring-1 ring-border outline-none transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <div className="relative aspect-[4/5] overflow-hidden bg-muted">
           <Image
@@ -84,31 +84,32 @@ function Card({
             alt=""
             width={3072}
             height={3840}
-            unoptimized
-            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+            sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
+            className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.05]"
           />
-          <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium shadow-sm">
+          <span className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-background/85 px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur">
             <Flag country={p.country} />
             {p.countryLabel}
           </span>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/55 to-transparent px-5 pb-5 pt-16 text-white">
+            <h3 className="text-xl font-semibold leading-snug">{p.name}</h3>
+            <p className="mt-0.5 text-sm font-medium text-emerald-200">{p.role}</p>
+            {p.designation !== undefined && (
+              <p className="text-sm text-white/85">{p.designation}</p>
+            )}
+            <span className="mt-3 block h-0.5 w-8 rounded bg-emerald-300 transition-all duration-300 group-hover:w-16" />
+          </div>
         </div>
-        <div className="space-y-1 border-t-2 border-primary/70 p-5 transition-colors group-hover:border-primary">
-          <h3 className="text-lg font-semibold leading-snug">{p.name}</h3>
-          <p className="text-sm font-medium text-primary">{p.role}</p>
-          {p.designation !== undefined && (
-            <p className="text-sm text-foreground/80">{p.designation}</p>
-          )}
-          {p.lines.length > 0 && (
-            <p className="text-sm text-muted-foreground">
-              {p.lines.map((l, i) => (
-                <span key={l}>
-                  {i > 0 && <br />}
-                  {l}
-                </span>
-              ))}
-            </p>
-          )}
-        </div>
+        {p.lines.length > 0 && (
+          <p className="px-5 py-3.5 text-xs leading-relaxed text-muted-foreground">
+            {p.lines.map((l, i) => (
+              <span key={l}>
+                {i > 0 && <br />}
+                {l}
+              </span>
+            ))}
+          </p>
+        )}
       </button>
     </li>
   );
@@ -187,7 +188,7 @@ export function TeamGrid({
                 src={p.photo}
                 alt={p.name}
                 fill
-                unoptimized
+                sizes="(min-width: 768px) 26rem, 94vw"
                 className="object-cover object-top"
               />
             </div>
