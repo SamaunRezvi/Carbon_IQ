@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { COUNTRY_NAME } from "@/components/site/flags";
 import { TeamGrid, type PersonView } from "@/components/site/team-grid";
 import { INSTITUTION, STUDENTS, SUPERVISORS, type Person } from "@/lib/team";
@@ -28,26 +29,38 @@ export default async function Team() {
   };
   return (
     <div lang={locale} className="mx-auto max-w-6xl space-y-16 px-4 py-10 sm:px-6 lg:px-8">
-      <header className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-emerald-900 px-6 py-14 text-primary-foreground sm:px-12 sm:py-20">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-25 [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:22px_22px]"
+      <header className="relative isolate overflow-hidden rounded-3xl text-white shadow-xl">
+        <Image
+          src="/site/team-hero.webp"
+          alt=""
+          fill
+          preload
+          sizes="(min-width: 1152px) 1152px, 100vw"
+          className="-z-20 object-cover object-center"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-300/25 blur-3xl"
+          className="absolute inset-0 -z-10 bg-gradient-to-r from-emerald-950/95 via-emerald-950/75 to-emerald-950/20"
         />
-        <div className="relative max-w-3xl space-y-4">
-          <p className="inline-block rounded-full border border-white/30 px-3 py-1 text-xs font-semibold uppercase tracking-widest">
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-black/60 to-transparent"
+        />
+        <div className="relative flex min-h-[22rem] max-w-3xl flex-col justify-center gap-4 px-6 py-16 sm:min-h-[26rem] sm:px-12 sm:py-24">
+          <p className="w-fit rounded-full border border-white/40 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest backdrop-blur">
             {tr("Team")}
           </p>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
+          <h1 className="text-4xl font-bold tracking-tight drop-shadow sm:text-6xl">
             {tr("The people behind C6·BD")}
           </h1>
-          <p className="max-w-2xl text-lg text-primary-foreground/85">
+          <span aria-hidden="true" className="h-1 w-16 rounded bg-emerald-300" />
+          <p className="max-w-2xl text-lg text-white/90">
             {tr("The faculty supervisors and the student team behind the platform.")}
           </p>
         </div>
+        <p className="absolute bottom-2 right-4 text-[11px] text-white/70">
+          Photo: Syed Sajidul Islam, CC BY-SA 4.0
+        </p>
       </header>
 
       <section aria-labelledby="supervisors" className="space-y-6">

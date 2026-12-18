@@ -11,3 +11,5 @@ nijhum-1.webp    Nijum Dip mangrove. Ashiq24, CC BY-SA 4.0
                  https://commons.wikimedia.org/wiki/File:Nijum_Dip_mangrove.jpg
 nijhum-2.webp    Mangrove forest at nijhum dwip. Mghh49, CC BY-SA 4.0
                  https://commons.wikimedia.org/wiki/File:Mangrove_forest_at_nijhum_dwip.jpg
+
+site/team-hero.webp (team page banner) is a crop of the Guliakhali photograph above (6000 x 4000 original), resized to 3840 x 1280. Same licence, CC BY-SA 4.0.
