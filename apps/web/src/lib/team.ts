@@ -53,7 +53,7 @@ export const STUDENTS: readonly Person[] = [
   {
     name: "Md. Samiul Islam",
     role: "Full-Stack Developer",
-    photo: "/team/md-samiul-islam-photo.webp",
+    photo: "/team/md-samiul-islam-hd.webp",
     country: "BD",
     unit: DEPARTMENT,
   },
@@ -67,7 +67,7 @@ export const STUDENTS: readonly Person[] = [
   {
     name: "Arnab Kumar Ghosh",
     role: "Pitch and Communications Manager",
-    photo: "/team/arnab-kumar-ghosh-photo.webp",
+    photo: "/team/arnab-kumar-ghosh-hd.webp",
     country: "BD",
     unit: DEPARTMENT,
   },
