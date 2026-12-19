@@ -87,7 +87,7 @@ function Card({
             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
             className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.05]"
           />
-          <span className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-background/85 px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur">
+          <span className="absolute right-3 top-3 flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-neutral-900 shadow-md ring-1 ring-black/10">
             <Flag country={p.country} />
             {p.countryLabel}
           </span>
@@ -206,7 +206,7 @@ export function TeamGrid({
               />
             </div>
             <div className="flex flex-col justify-center gap-3 p-7 md:p-9">
-              <span className="flex w-fit items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium">
+              <span className="flex w-fit items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-sm font-medium text-neutral-900">
                 <Flag country={p.country} />
                 {p.countryLabel}
               </span>

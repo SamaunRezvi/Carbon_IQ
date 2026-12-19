@@ -16,16 +16,17 @@ export function Flag({
   return (
     <svg
       viewBox="0 0 30 18"
-      width="24"
-      height="14"
+      width="30"
+      height="18"
       role="img"
+      shapeRendering="geometricPrecision"
       aria-label={COUNTRY_NAME[country]}
-      className={className ?? "rounded-[2px] ring-1 ring-black/15"}
+      className={className ?? "rounded-[3px] shadow-sm ring-1 ring-black/25"}
     >
       {country === "BD" ? (
         <>
           <rect width="30" height="18" fill="#006a4e" />
-          <circle cx="13.5" cy="9" r="5.4" fill="#f42a41" />
+          <circle cx="13.5" cy="9" r="6" fill="#f42a41" />
         </>
       ) : (
         <>
