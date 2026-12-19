@@ -10,6 +10,8 @@ export interface Person {
   readonly designation?: string;
   /** The department, shown above the university, when the person belongs to it. */
   readonly unit?: string;
+  /** A single line in place of the department, for a member outside the university. */
+  readonly note?: string;
 }
 
 export const INSTITUTION = "Daffodil International University";
@@ -76,5 +78,6 @@ export const STUDENTS: readonly Person[] = [
     role: "Research and Data Analyst",
     photo: "/team/noyan-bakal-hd.webp",
     country: "DE",
+    note: "Online team member",
   },
 ];

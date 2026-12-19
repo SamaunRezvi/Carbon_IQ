@@ -12,7 +12,8 @@ const view = (p: Person, tr: Tr): PersonView => ({
   name: p.name,
   role: tr(p.role),
   ...(p.designation !== undefined ? { designation: tr(p.designation) } : {}),
-  lines: p.unit !== undefined ? [tr(p.unit), tr(INSTITUTION)] : [],
+  lines:
+    p.unit !== undefined ? [tr(p.unit), tr(INSTITUTION)] : p.note !== undefined ? [tr(p.note)] : [],
   photo: p.photo,
   country: p.country,
   countryLabel: tr(COUNTRY_NAME[p.country]),

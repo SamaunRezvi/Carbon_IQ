@@ -22,6 +22,7 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   "Assistant Professor": "সহকারী অধ্যাপক",
   "Department of Computer Science and Engineering": "কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং বিভাগ",
   "Daffodil International University": "ড্যাফোডিল ইন্টারন্যাশনাল ইউনিভার্সিটি",
+  "Online team member": "অনলাইন টিম সদস্য",
   "Open profile": "প্রোফাইল দেখুন",
   Close: "বন্ধ করুন",
   "Previous person": "আগের জন",
