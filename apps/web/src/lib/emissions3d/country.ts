@@ -716,6 +716,18 @@ export function buildCountry(o: CountryOptions): World {
         light: o.light,
         seed: 93,
         foreground: true,
+        // The paddy's pump house and its water box stand at this corner of the field.
+        avoid:
+          fieldHalf === undefined
+            ? []
+            : [
+                {
+                  minX: -fieldHalf - 5,
+                  maxX: -fieldHalf + 1.2,
+                  minZ: fieldHalf - 9,
+                  maxZ: fieldHalf - 5,
+                },
+              ],
         time,
         far: false,
       });

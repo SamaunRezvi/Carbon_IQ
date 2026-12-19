@@ -32,6 +32,13 @@ export interface GroveOptions {
   readonly far: boolean;
   /** Extra branches, tapered leaf blades and low cover along the site boundary. */
   readonly foreground?: boolean;
+  /** Ground areas, such as a pump house, that no frond or banana leaf may reach into. */
+  readonly avoid?: readonly {
+    readonly minX: number;
+    readonly maxX: number;
+    readonly minZ: number;
+    readonly maxZ: number;
+  }[];
 }
 
 export interface Grove {
@@ -294,6 +301,13 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
           between(r, -0.42, 0.42),
         ),
       );
+      const dir = new THREE.Vector3(1, 0, 0).applyQuaternion(fq);
+      const blocked = [0.3, 0.65, 1].some((t) => {
+        const x = top.x + dir.x * l * t;
+        const z = top.z + dir.z * l * t;
+        return (o.avoid ?? []).some((b) => x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ);
+      });
+      if (blocked) continue;
       list.push({
         m: new THREE.Matrix4().compose(top, fq, new THREE.Vector3(l, l, l)),
         crown: top.clone().setY(top.y - 0.6),

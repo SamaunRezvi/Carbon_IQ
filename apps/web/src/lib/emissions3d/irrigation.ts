@@ -78,6 +78,13 @@ export function irrigation(kit: Kit, water: THREE.Material, light: boolean) {
   }
   add(kit.brick, box(0.15, 0.83, 1.14, 2.4, 0, 0), box(0.15, 0.54, 0.39, 3.69, 0, 0));
   add(water, box(1.24, 0.025, 1.14, 3.07, 0.58, 0));
+  // A sluice plate in the notch holds the water in the box; it lifts by its handle to let
+  // water out to the field.
+  add(kit.steel, box(0.04, 0.37, 0.4, 3.66, 0.53, 0));
+  for (const sign of [-1, 1]) add(kit.iron, box(0.1, 0.46, 0.035, 3.66, 0.5, sign * 0.205));
+  add(kit.iron, bar(v(3.66, 0.89, -0.1), v(3.66, 0.99, -0.1), 0.012, 8));
+  add(kit.iron, bar(v(3.66, 0.89, 0.1), v(3.66, 0.99, 0.1), 0.012, 8));
+  add(kit.iron, bar(v(3.66, 0.99, -0.11), v(3.66, 0.99, 0.11), 0.014, 8));
   add(kit.concrete, box(0.69, 0.065, 0.39, 3.91, 0.485, 0));
   // Grass clumps and scattered reeds at the water's edge, in one mesh.
   const r = rng(718);
