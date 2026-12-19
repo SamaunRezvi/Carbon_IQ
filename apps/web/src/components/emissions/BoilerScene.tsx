@@ -133,8 +133,6 @@ export function BoilerScene({
           <BasisBadge basis="Drawn" />
         </div>
         <SceneControls
-          capture={() => view.current?.snapshot()}
-          filename="boiler"
           mode="full"
           ready={status === "ready"}
           labels={labels}

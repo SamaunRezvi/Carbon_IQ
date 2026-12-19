@@ -38,7 +38,6 @@ export interface BoilerViewOptions {
 export interface BoilerView {
   show(state: BoilerState): void;
   frame(): void;
-  snapshot(): Promise<Blob>;
   overview(): void;
   dispose(): void;
 }
@@ -882,7 +881,6 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
       stage.start();
     },
     overview,
-    snapshot: stage.snapshot,
     frame() {
       frame(false);
     },

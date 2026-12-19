@@ -172,8 +172,6 @@ export function PaddyScene({
           <BasisBadge basis="Drawn" />
         </div>
         <SceneControls
-          capture={() => view.current?.snapshot()}
-          filename="paddy"
           mode="full"
           ready={status === "ready"}
           labels={labels}

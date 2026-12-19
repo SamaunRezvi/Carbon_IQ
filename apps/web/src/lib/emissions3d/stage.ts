@@ -48,7 +48,6 @@ export interface Stage {
   project<Id extends string>(points: readonly (readonly [Id, THREE.Vector3])[]): OnScreen<Id>[];
   /** Refresh shadows after a model change and start drawing if idle. */
   start(): void;
-  readonly snapshot: () => Promise<Blob>;
   dispose(): void;
 }
 
@@ -60,8 +59,8 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
   // Resolution follows the frame rate, as in the plot twin.
   const preferred = THREE.MathUtils.clamp(
     window.devicePixelRatio,
-    o.light ? 1.5 : 2,
-    o.light ? 2 : 3,
+    o.light ? 1.75 : 2.5,
+    o.light ? 2.25 : 3.5,
   );
   let sharpest = preferred;
   let softest = 1;
@@ -183,13 +182,14 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
     const rect = host.getBoundingClientRect();
     width = Math.max(rect.width, 1);
     height = Math.max(rect.height, 1);
-    const budget = o.light ? 1500000 : 5200000;
+    const nativePixels = width * height * window.devicePixelRatio ** 2;
+    const budget = o.light ? 2000000 : THREE.MathUtils.clamp(nativePixels, 8500000, 7680 * 4320);
     sharpest = Math.min(
       preferred,
       Math.sqrt(budget / (width * height)),
-      renderer.capabilities.maxTextureSize / Math.max(width, height),
+      Math.min(7680, renderer.capabilities.maxTextureSize) / Math.max(width, height),
     );
-    softest = Math.min(sharpest, o.light ? 1 : 1.25);
+    softest = Math.min(sharpest, o.light ? 1.1 : 1.45);
     pixelRatio = sharpest;
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
@@ -312,48 +312,6 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
           y: (-projected.y * 0.5 + 0.5) * height,
           shown,
         };
-      });
-    },
-    // Render overlapping tiles at native resolution so a still never needs
-    // a full 8K multisample framebuffer. Freeze animation across all tiles.
-    async snapshot() {
-      const canvas = document.createElement("canvas");
-      const ratio = 7680 / Math.max(width, height);
-      const w = (canvas.width = Math.round(width * ratio));
-      const h = (canvas.height = Math.round(height * ratio));
-      const ctx = canvas.getContext("2d", { alpha: false });
-      if (!ctx) throw new Error("Canvas unavailable");
-      const aspect = camera.aspect;
-      const side = o.light ? 896 : 1440;
-      const pad = 36;
-      const size = side + 2 * pad;
-      try {
-        renderer.setDrawingBufferSize(size, size, 1);
-        for (let y = 0; y < h; y += side) {
-          for (let x = 0; x < w; x += side) {
-            camera.setViewOffset(w, h, x - pad, y - pad, size, size);
-            post.setSize();
-            post.render();
-            ctx.drawImage(renderer.domElement, pad, pad, side, side, x, y, side, side);
-          }
-        }
-      } finally {
-        camera.aspect = aspect;
-        camera.clearViewOffset();
-        renderer.setDrawingBufferSize(width, height, pixelRatio);
-        post.setSize();
-        post.render();
-      }
-      return new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (blob) => {
-            canvas.width = canvas.height = 1;
-            if (blob) resolve(blob);
-            else reject(new Error("Image encoding failed"));
-          },
-          "image/jpeg",
-          0.98,
-        );
       });
     },
     start() {

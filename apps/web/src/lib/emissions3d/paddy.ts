@@ -9,17 +9,9 @@ import { between, rng } from "../twin/random";
 import { waterNormals } from "../twin/textures";
 import { thatch } from "../twin/village";
 import { MUD_TILE, type PaddyAssets } from "./assets";
+import { plantedField } from "./field";
 import { createKit } from "./kit";
-import {
-  addCover,
-  addSway,
-  canopyTexture,
-  headGeometry,
-  hillGeometry,
-  HILL_STEP,
-  ringTexture,
-  stemTexture,
-} from "./rice";
+import { addCover, addSway, canopyTexture, ringTexture, stemTexture } from "./rice";
 import {
   canopyCover,
   fieldSide,
@@ -67,7 +59,6 @@ export interface PaddyViewOptions {
 export interface PaddyView {
   show(state: PaddyState): void;
   frame(): void;
-  snapshot(): Promise<Blob>;
   overview(): void;
   dispose(): void;
 }
@@ -219,12 +210,15 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
   // The water reflects the same sky as the rest of the scene. A soft
   // footprint beneath each planted hill breaks up the specular reflection.
   const fieldExtent = { value: 0 };
+  const channel = { value: 0 };
   water.onBeforeCompile = (shader) => {
+    shader.uniforms.inletWidth = channel;
     shader.uniforms.skyMap = { value: assets.sky };
     shader.uniforms.fieldExtent = fieldExtent;
     shader.fragmentShader =
       `uniform sampler2D skyMap;
       uniform float fieldExtent;
+      uniform float inletWidth;
     ` +
       shader.fragmentShader.replace(
         "#include <opaque_fragment>",
@@ -239,7 +233,8 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
       vec2 radial=fract(cell+0.5)-0.5;
       float contact=1.0-smoothstep(0.025,0.49,length(radial));
       contact*=1.0-smoothstep(0.13,0.65,length(fwidth(cell)));
-      if(max(abs(w.x),abs(w.z))<fieldExtent)outgoingLight*=1.0-0.64*contact;
+      bool inlet=w.x < -fieldExtent+16.0 && abs(w.z-fieldExtent+7.0)<inletWidth;
+      if(!inlet && max(abs(w.x),abs(w.z))<fieldExtent-0.25)outgoingLight*=1.0-0.64*contact;
       #include <opaque_fragment>`,
       );
   };
@@ -252,9 +247,10 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
       roughness: 0.86,
     }),
   );
-  addSway(leaf, time);
+  const growth = new THREE.Vector3();
+  addSway(leaf, time, growth);
   const head = made(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.7 }));
-  addSway(head, time);
+  addSway(head, time, growth, true);
   const canopy = made(
     new THREE.MeshStandardMaterial({
       map: keep(canopyTexture(31)),
@@ -267,9 +263,7 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
       color: new THREE.Color(0.83, 0.81, 0.7),
     }),
   );
-  const canopyPatch = new THREE.Vector4();
-  const channel = { value: 0 };
-  addCover(canopy, canopyPatch, time, channel);
+  addCover(canopy, time);
   const stems = made(
     new THREE.MeshStandardMaterial({
       map: keep(stemTexture(37)),
@@ -303,21 +297,11 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
     }),
   );
 
-  // Fixed pieces: rice hill and head shapes, and the ring card.
-  const hillShape = hillGeometry(3, light ? 9 : 13);
-  const headShape = headGeometry(5);
+  const plants = plantedField(leaf, head, light);
+  scene.add(plants.group);
   const ringShape = new THREE.PlaneGeometry(1, 1);
   ringShape.rotateX(-Math.PI / 2);
-  const patchSize = light ? 17 : 23;
-  const maxHills =
-    Math.ceil(patchSize / HILL_STEP.along + 1) * Math.ceil(patchSize / HILL_STEP.across + 1);
-  const hills = new THREE.InstancedMesh(hillShape, leaf, maxHills);
-  hills.receiveShadow = true;
-  hills.castShadow = false;
-  hills.frustumCulled = false;
-  const heads = new THREE.InstancedMesh(headShape, head, maxHills);
-  heads.frustumCulled = false;
-  scene.add(hills, heads);
+  const bubbleSpan = light ? 17 : 23;
   const maxRings = light ? 120 : 260;
   const rings = new THREE.InstancedMesh(ringShape, ring, maxRings);
   rings.frustumCulled = false;
@@ -333,7 +317,8 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
   let ratio = 0;
   let built: THREE.Group | null = null;
   const builtGeometries: THREE.BufferGeometry[] = [];
-  const patch = { x: Number.NaN, z: Number.NaN };
+  const bubbleCentre = new THREE.Vector2();
+  let bubbleRadius = 0;
   const anchors: Partial<Record<PaddyLabel, THREE.Vector3>> = {};
 
   /** Fields round ours on the same grid, planted a little earlier or later, or lying fallow. */
@@ -410,12 +395,12 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
       const colour = colourOf(p.season);
       const cover = canopyCover(p.season);
       const top = Math.max(h * 0.74, w.depth + 0.08);
-      // The central canopy fades under the individually drawn hills.
+      // The main field has individual plants all the way to its bund.
+      if (ownCanopy) return;
       const margin = deep ? 0 : Math.min(0.29, (p.x1 - p.x0) * 0.4, (p.z1 - p.z0) * 0.4);
       canopies.push(
         canopyPiece(p.x0 + margin, p.z0 + margin, p.x1 - margin, p.z1 - margin, top, colour, cover),
       );
-      if (ownCanopy) return;
       const bottom = Math.max(w.depth, 0);
       const dark = colour.clone().multiplyScalar(0.9);
       const m = 0.3;
@@ -519,90 +504,11 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
     fieldExtent.value = planted ? half : 0;
 
     anchors.field = new THREE.Vector3(0, height + 1.2, 0);
-    leaf.color.set(1, 1, 1);
+    leaf.color.copy(colourOf(season));
+    growth.set(0.15 + 0.45 * canopyCover(season), height, headsShown(season));
+    plants.plant(planted ? side : 0, irrigated);
     const [hr, hg, hb] = leafColour(Math.max(season, 0.8));
     head.color.setRGB(hr * 1.2, hg * 1.2, hb * 1.1);
-  };
-
-  /** The square round the point looked at, inside the field, where hills are drawn one by one. */
-  function nearBox(): THREE.Box2 {
-    const half = side / 2;
-    const size = Math.min(patchSize, side);
-    const cx = THREE.MathUtils.clamp(controls.target.x, -half + size / 2, half - size / 2);
-    const cz = THREE.MathUtils.clamp(controls.target.z, -half + size / 2, half - size / 2);
-    return new THREE.Box2().setFromCenterAndSize(
-      new THREE.Vector2(cx, cz),
-      new THREE.Vector2(size, size),
-    );
-  }
-
-  function setPatch(bounds: THREE.Box2): void {
-    patch.x = (bounds.min.x + bounds.max.x) / 2;
-    patch.z = (bounds.min.y + bounds.max.y) / 2;
-    canopyPatch.set(patch.x, patch.z, Math.min(side, patchSize) / 2, side / 2);
-  }
-
-  const placeHills = (s: PaddyState): void => {
-    const season = s.days > 0 ? Math.min(1, Math.max(0, s.day / s.days)) : 0;
-    const box2 = nearBox();
-    setPatch(box2);
-    if (s.hectares <= 0) {
-      hills.count = 0;
-      heads.count = 0;
-      return;
-    }
-    const spread = 0.15 + 0.45 * canopyCover(season);
-    const shown = headsShown(season);
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const up = new THREE.Vector3(0, 1, 0);
-    const p = new THREE.Vector3();
-    const scale = new THREE.Vector3();
-    const tintColour = new THREE.Color();
-    const [lr, lg, lb] = leafColour(season);
-    let n = 0;
-    const i0 = Math.ceil(box2.min.x / HILL_STEP.along);
-    const j0 = Math.ceil(box2.min.y / HILL_STEP.across);
-    for (let i = i0; i * HILL_STEP.along < box2.max.x && n < maxHills; i += 1) {
-      for (let j = j0; j * HILL_STEP.across < box2.max.y && n < maxHills; j += 1) {
-        // Each hill keeps its own look wherever the patch moves: it is seeded by its place.
-        const r = rng(((i * 73856093) ^ (j * 19349663)) >>> 0);
-        p.set(
-          i * HILL_STEP.along + between(r, -0.03, 0.03),
-          0,
-          j * HILL_STEP.across + between(r, -0.025, 0.025),
-        );
-        if (Math.max(Math.abs(p.x), Math.abs(p.z)) > side / 2 - 0.36) continue;
-        // Leave the inlet channel beneath the distribution box clear of stalks.
-        if (Math.abs(p.z - side / 2 + 7) < channel.value && p.x < -side / 2 + 16) continue;
-        q.setFromAxisAngle(up, between(r, 0, Math.PI * 2));
-        const k = between(r, 0.75, 1.18);
-        // Thin only the internal edges of the moving patch. The edges next
-        // to a bund always retain full-size plants.
-        const edgeX = Math.abs(p.x - patch.x);
-        const edgeZ = Math.abs(p.z - patch.z);
-        const radius = canopyPatch.z;
-        const extent = Math.max(
-          Math.abs(patch.x + Math.sign(p.x - patch.x) * radius) < side / 2 - 0.01 ? edgeX : 0,
-          Math.abs(patch.z + Math.sign(p.z - patch.z) * radius) < side / 2 - 0.01 ? edgeZ : 0,
-        );
-        const growth = 1 - THREE.MathUtils.smoothstep(extent / radius, 0.64, 1);
-        const width = spread * k * growth;
-        scale.set(width, height * between(r, 0.9, 1.06) * (0.67 + 0.33 * growth), width);
-        m.compose(p, q, scale);
-        hills.setMatrixAt(n, m);
-        if (shown > 0) heads.setMatrixAt(n, m.scale(new THREE.Vector3(shown, 1, shown)));
-        const v =
-          between(r, 0.71, 1.14) * (0.95 + 0.16 * Math.sin(p.x * 1.3) * Math.cos(p.z * 0.84));
-        hills.setColorAt(n, tintColour.setRGB(lr * v, lg * v, lb * v));
-        n += 1;
-      }
-    }
-    hills.count = n;
-    heads.count = shown > 0 ? n : 0;
-    hills.instanceMatrix.needsUpdate = true;
-    heads.instanceMatrix.needsUpdate = true;
-    if (hills.instanceColor !== null) hills.instanceColor.needsUpdate = true;
   };
 
   // Bubbles breaking the surface near the point looked at.
@@ -626,12 +532,12 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
       state.hectares > 0;
     const rate = flooded ? ratio * (light ? 9 : 20) : 0;
     owed += rate * step;
-    const size = Math.min(patchSize, side) / 2;
+    const size = bubbleRadius;
     while (owed >= 1 && bubbles.length < maxRings) {
       owed -= 1;
       bubbles.push({
-        x: patch.x + between(random, -size, size),
-        z: patch.z + between(random, -size, size),
+        x: bubbleCentre.x + between(random, -size, size),
+        z: bubbleCentre.y + between(random, -size, size),
         age: 0,
         life: between(random, 1.2, 2.2),
       });
@@ -639,8 +545,8 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
     if (options.reducedMotion && bubbles.length === 0 && rate > 0) {
       for (let k = 0; k < Math.min(maxRings, rate); k += 1) {
         bubbles.push({
-          x: patch.x + between(random, -size, size),
-          z: patch.z + between(random, -size, size),
+          x: bubbleCentre.x + between(random, -size, size),
+          z: bubbleCentre.y + between(random, -size, size),
           age: between(random, 0, 1.5),
           life: 2,
         });
@@ -683,17 +589,17 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
     if (id === "bubbles" && controls.getDistance() > 30) return undefined;
     if (id === "water") {
       return new THREE.Vector3(
-        patch.x - canopyPatch.z + (stage.camera.aspect < 1.25 ? 3.1 : 4.5),
+        bubbleCentre.x - bubbleRadius + (stage.camera.aspect < 1.25 ? 3.1 : 4.5),
         Math.max(fieldWater.depth, 0) + 0.12,
-        patch.z + canopyPatch.z - (channel.value > 0 ? 7 : 5.7),
+        bubbleCentre.y + bubbleRadius - (channel.value > 0 ? 7 : 5.7),
       );
     }
     if (id === "bubbles") {
       if (ratio <= 0 || fieldWater.ground !== "flooded" || fieldWater.depth <= 0) return undefined;
       return new THREE.Vector3(
-        patch.x - canopyPatch.z + 6.2,
+        bubbleCentre.x - bubbleRadius + 6.2,
         Math.max(fieldWater.depth, 0) + 0.2,
-        patch.z + canopyPatch.z - 11.5,
+        bubbleCentre.y + bubbleRadius - 11.5,
       );
     }
     return anchors[id];
@@ -706,17 +612,14 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
       time.value = now;
       ripples.offset.set(now * 0.004, now * 0.003);
     }
-    // The near patch follows the view across the field.
-    const limit = Math.max(0, (side - patchSize) / 2);
-    const centreX = THREE.MathUtils.clamp(controls.target.x, -limit, limit);
-    const centreZ = THREE.MathUtils.clamp(controls.target.z, -limit, limit);
-    if (state !== null && Math.hypot(centreX - patch.x, centreZ - patch.z) > 2) placeHills(state);
-    const eye = stage.camera.position;
-    const close =
-      (eye.x - patch.x) ** 2 + eye.y ** 2 + (eye.z - patch.z) ** 2 < (patchSize + 30) ** 2;
-    hills.visible = close;
-    heads.visible = close && heads.count > 0;
-    rings.visible = close;
+    plants.update(stage.camera.position, growth.z > 0);
+    bubbleRadius = Math.min(bubbleSpan, side) / 2;
+    const limit = side / 2 - bubbleRadius;
+    bubbleCentre.set(
+      THREE.MathUtils.clamp(controls.target.x, -limit, limit),
+      THREE.MathUtils.clamp(controls.target.z, -limit, limit),
+    );
+    rings.visible = controls.getDistance() < 45;
     updateBubbles(delta);
     const points: [PaddyLabel, THREE.Vector3][] = [];
     for (const id of IDS) {
@@ -740,7 +643,6 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
         frame(false);
       }
       build(next);
-      placeHills(next);
       ratio = methaneRatio(
         next.tonnes,
         next.hectares,
@@ -750,7 +652,6 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
       );
       stage.start();
     },
-    snapshot: stage.snapshot,
     frame() {
       frame(false);
     },
@@ -766,11 +667,8 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
     dispose() {
       if (built !== null) for (const g of builtGeometries) g.dispose();
       pump.dispose();
-      hillShape.dispose();
-      headShape.dispose();
+      plants.dispose();
       ringShape.dispose();
-      hills.dispose();
-      heads.dispose();
       rings.dispose();
       for (const m of materials) m.dispose();
       for (const t of textures) t.dispose();

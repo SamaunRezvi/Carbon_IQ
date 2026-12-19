@@ -2,9 +2,8 @@ import * as THREE from "three";
 import { between, rng } from "../twin/random";
 
 /**
- * Rice plants. Near the camera each hill is drawn leaf by leaf; further off the crop is a canopy
- * surface with a painted leaf texture, as a rice field reads from a distance. Plant height,
- * leaf count and colour are drawn and change with the day of the season.
+ * The main field uses planted geometry at every distance. Only neighbouring
+ * plots use the filtered canopy texture.
  */
 
 /** Spacing of hills along and across the rows, in metres, drawn. */
@@ -14,12 +13,11 @@ export const HILL_STEP = { along: 0.2, across: 0.25 } as const;
  * One hill of rice at a height of 1 m: a fan of narrow leaves rising from a tight base, the outer
  * ones arching over. Vertex colours darken towards the base, where the leaves shade each other.
  */
-export function hillGeometry(seed: number, leaves: number): THREE.BufferGeometry {
+export function hillGeometry(seed: number, leaves: number, segments = 5): THREE.BufferGeometry {
   const r = rng(seed);
   const positions: number[] = [];
   const colours: number[] = [];
   const index: number[] = [];
-  const segments = 5;
   for (let i = 0; i < leaves; i += 1) {
     const a = (i / leaves) * Math.PI * 2 + between(r, -0.3, 0.3);
     const lean = between(r, 0.025, 0.24);
@@ -35,7 +33,10 @@ export function hillGeometry(seed: number, leaves: number): THREE.BufferGeometry
       const reach = length * (Math.sin(lean) * s + bend * s * s * 0.76);
       const rise = length * (Math.cos(lean) * s - bend * 0.95 * s * s * s);
       const centre = base.clone().addScaledVector(out, reach).setY(rise);
-      const half = 0.019 * (0.8 + 0.27 * Math.sin(s * Math.PI) - 0.78 * s * s * s);
+      const half =
+        0.019 *
+        Math.pow(13 / leaves, 0.78) *
+        (0.8 + 0.27 * Math.sin(s * Math.PI) - 0.78 * s * s * s);
       const left = centre.clone().addScaledVector(side, half);
       const right = centre.clone().addScaledVector(side, -half);
       positions.push(left.x, left.y, left.z, right.x, right.y, right.z);
@@ -92,35 +93,53 @@ export function headGeometry(seed: number): THREE.BufferGeometry {
 }
 
 /** Leaves stir in the breeze: the higher a point on the plant, the further it moves. */
-export function addSway(material: THREE.Material, time: { value: number }): void {
+export function addSway(
+  material: THREE.Material,
+  time: { value: number },
+  growth: THREE.Vector3,
+  grain = false,
+): void {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = time;
-    shader.vertexShader = `uniform float uTime;\n${shader.vertexShader}`.replace(
-      "#include <begin_vertex>",
-      `#include <begin_vertex>
-      #ifdef USE_INSTANCING
-        vec3 hillAt = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-      #else
-        vec3 hillAt = vec3(0.0);
-      #endif
-      float lift = transformed.y * transformed.y;
-      float gust = 0.5 * sin(uTime * 1.6 + hillAt.x * 0.35 + hillAt.z * 0.2)
-        + 0.5 * sin(uTime * 0.7 + hillAt.x * 0.09 - hillAt.z * 0.05);
-      // Apply wind in field space even though each hill has a different yaw.
-      vec3 wind=vec3(0.08+0.09*gust,0.0,0.035*gust);
-      transformed += lift * transpose(mat3(instanceMatrix))*wind;
-      float lod=1.0-smoothstep(15.0,30.0,length(cameraPosition-hillAt));
-      transformed.xz*=lod;
-      transformed.y*=0.52+0.48*lod;`,
-    );
+    shader.uniforms.uGrowth = { value: growth };
+    shader.vertexShader = `uniform float uTime;
+      uniform vec3 uGrowth;
+      attribute vec4 hill;
+      ${shader.vertexShader}`
+      .replace(
+        "#include <beginnormal_vertex>",
+        `#include <beginnormal_vertex>
+        float angle=hill.z;
+        mat2 yaw=mat2(cos(angle),sin(angle),-sin(angle),cos(angle));
+        objectNormal.xz=yaw*objectNormal.xz;`,
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        float tip=position.y*position.y;
+        float gust=sin(uTime*1.6+hill.x*0.35+hill.y*0.2)*0.54+
+          sin(uTime*0.7+hill.x*0.09-hill.y*0.05)*0.46;
+        float variation=0.88+0.21*hill.w;
+        float spread=uGrowth.x*(0.82+0.32*hill.w);
+        transformed.xz=hill.xy+yaw*position.xz*spread*${grain ? "uGrowth.z*(1.0-smoothstep(10.0,18.0,distance(cameraPosition,vec3(hill.x,0.8,hill.y))))" : "1.0"};
+        transformed.y*=uGrowth.y*variation;
+        transformed.xz+=vec2(0.026+0.055*gust,0.029*gust)*tip*uGrowth.y;
+        #ifdef USE_COLOR
+          vColor.rgb*=(0.76+0.36*hill.w)*(0.98+0.14*sin(hill.x*1.31)*cos(hill.y*0.84));
+          vColor.rgb+=vec3(0.42,0.31,0.04)*tip*uGrowth.z;
+        #endif`,
+      );
     shader.fragmentShader = shader.fragmentShader.replace(
       "#include <opaque_fragment>",
       `
       outgoingLight += diffuseColor.rgb * (0.34 + 0.46 * pow(1.0-abs(dot(normal,normalize(vViewPosition))),2.0));
+      // Unresolved blades scatter daylight across the whole tuft.
+      float distant=smoothstep(18.0,70.0,length(vViewPosition));
+      outgoingLight=mix(outgoingLight, diffuseColor.rgb*vec3(2.1,2.24,1.85),0.52*distant);
       #include <opaque_fragment>`,
     );
   };
-  material.customProgramCacheKey = () => "rice-sway";
+  material.customProgramCacheKey = () => (grain ? "rice-head" : "rice-sway");
 }
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
@@ -210,18 +229,10 @@ export function stemTexture(seed: number): THREE.CanvasTexture {
   return t;
 }
 
-/** Feather the individual hills into a filtered canopy. Keep the transition
- * in world space and use derivatives to retire row detail below a pixel. */
-export function addCover(
-  material: THREE.Material,
-  patch: THREE.Vector4,
-  time: { value: number },
-  channel: { value: number },
-): void {
+/** Filter subpixel row detail on the separate background farms. */
+export function addCover(material: THREE.Material, time: { value: number }): void {
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uPatch = { value: patch };
     shader.uniforms.uFieldTime = time;
-    shader.uniforms.uChannel = channel;
     const varyings = `varying float vCover;
       varying vec2 vPlot;
     `;
@@ -236,9 +247,7 @@ export function addCover(
       );
     shader.fragmentShader =
       varyings +
-      `uniform vec4 uPatch;
-      uniform float uFieldTime;
-      uniform float uChannel;
+      `      uniform float uFieldTime;
       float cropHash(vec2 p){
         vec3 q=fract(p.xyx*vec3(0.1031,0.0973,0.1099));
         q+=dot(q,q.yzx+33.33);
@@ -253,14 +262,7 @@ export function addCover(
     ` +
       shader.fragmentShader.replace(
         "#include <map_fragment>",
-        `vec2 offset=vPlot-uPatch.xy;
-      vec2 boundary=uPatch.xy+sign(offset)*uPatch.z;
-      vec2 edge=abs(offset)*step(abs(boundary),vec2(uPatch.w-0.01));
-      float outer=max(edge.x,edge.y)/uPatch.z;
-      bool ours=max(abs(vPlot.x),abs(vPlot.y))<uPatch.w;
-      float transition=ours?smoothstep(0.56,0.96,outer):1.0;
-      float dist=length(vViewPosition);
-      transition=max(transition,smoothstep(12.0,25.0,dist));
+        `float dist=length(vViewPosition);
       float gust=sin(vPlot.x*0.6+vPlot.y*0.32+uFieldTime*1.6);
       float row=vPlot.y/0.25 + 0.08*gust+0.035*sin(vPlot.x*2.1);
       float rows=cos(row*6.283185)*(1.0-smoothstep(0.1,0.49,fwidth(row)));
@@ -275,9 +277,7 @@ export function addCover(
       float mature=smoothstep(0.72,1.0,vCover);
       diffuseColor.rgb *= grain*(0.63+patchy+mature*0.22)*vec3(1.04,1.02,0.62);
       float density=mix(vCover,1.0,shallow*0.5)+patchy*0.36;
-      float inlet=abs(vPlot.y-uPatch.w+7.0);
-      if(ours && uChannel>0.0 && vPlot.x+uPatch.w<16.0)transition*=smoothstep(uChannel-0.1,uChannel+0.08,inlet);
-      diffuseColor.a=transition*clamp(density+rows*0.14,0.0,1.0);`,
+      diffuseColor.a=clamp(density+rows*0.14,0.0,1.0);`,
       );
   };
   material.customProgramCacheKey = () => "rice-cover";
