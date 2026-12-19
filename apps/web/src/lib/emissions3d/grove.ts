@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { fadeEdgeOn, shadeFoliage } from "../twin/coverage";
-import { LEAF_BOXES } from "../twin/assets";
 import { between, rng } from "../twin/random";
 import { frond, frondGeometry } from "../twin/village";
+import { buildTrees } from "./trees";
 
 /**
  * The trees of the Bangladesh plains, built from cards of photographed leaves: broad crowned
@@ -95,64 +95,6 @@ function foliage(material: THREE.MeshStandardMaterial, time: { value: number }, 
       );
   };
   material.customProgramCacheKey = () => key;
-}
-
-/**
- * A clump of foliage on a clear card: a few hundred photographed leaves packed into a rounded
- * mass, darker towards its centre and underside where leaves shade each other. One card then
- * reads as a full part of a crown, as foliage cards do in game engines, instead of a thin spray.
- */
-function clumpTexture(
-  sheet: HTMLImageElement,
-  narrow: number,
-  seed: number,
-  size: number,
-): THREE.CanvasTexture {
-  const c = document.createElement("canvas");
-  c.width = size;
-  c.height = size;
-  const ctx = c.getContext("2d");
-  if (ctx === null) throw new Error("2D canvas is not available");
-  ctx.imageSmoothingQuality = "high";
-  const r = rng(seed);
-  const k = size / 512;
-  // Layer sprays of paired leaves down small twigs. The sparse tips keep a
-  // broken silhouette as mipmapping reduces the interior into darker masses.
-  const count = narrow < 0.6 ? 105 : 74;
-  for (let i = 0; i < count; i += 1) {
-    // Inner leaves first, so the outer ones lie over them.
-    const t = i / count;
-    const a = between(r, 0, Math.PI * 2);
-    const d = (0.14 + 0.86 * Math.sqrt(t)) * between(r, 133, 197) * k;
-    const x = size / 2 + Math.cos(a) * d,
-      y = size / 2 + Math.sin(a) * d * 0.86;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(a + Math.PI / 2 + between(r, -0.52, 0.52));
-    ctx.strokeStyle = "#574326";
-    ctx.lineWidth = 2 * k;
-    ctx.beginPath();
-    ctx.moveTo(0, 105 * k);
-    ctx.quadraticCurveTo(8 * k, 62 * k, 0, 0);
-    ctx.stroke();
-    for (let j = 0; j < 10; j++) {
-      const [bx, by, bw, bh] = LEAF_BOXES[Math.floor(r() * LEAF_BOXES.length)] ?? [
-        17, 21, 131, 400,
-      ];
-      const len = between(r, 42, 73) * k;
-      const width = ((len * bw) / bh) * narrow * 1.28;
-      ctx.save();
-      ctx.translate(0, j * 10 * k);
-      ctx.rotate(j === 0 ? 0 : (j % 2 ? 1 : -1) * between(r, 0.48, 1.36));
-      ctx.drawImage(sheet, bx, by, bw, bh, -width / 2, -len, width, len);
-      ctx.restore();
-    }
-    ctx.restore();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
 }
 
 /** A banana leaf: long, broad, a pale midrib and the edges torn into strips by the wind. */
@@ -257,8 +199,6 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
   });
   disposables.push(barkMap, barkNormal, bark, paleBark, palmBark, bananaStem);
 
-  const broadTexture = clumpTexture(o.leaves, 0.85, o.seed + 1, o.far ? 256 : 512);
-  const narrowTexture = clumpTexture(o.leaves, 0.4, o.seed + 2, o.far ? 256 : 512);
   const card = (map: THREE.Texture, colour: string, key: string): THREE.MeshStandardMaterial => {
     const m = new THREE.MeshStandardMaterial({
       map,
@@ -274,23 +214,13 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
     foliage(m, o.time, key);
     return m;
   };
-  const broadLeaf = card(broadTexture, "#e1e3a5", "grove-broad");
-  const narrowLeaf = card(narrowTexture, "#b4c2a2", "grove-narrow");
   const frondTexture = frond(o.seed + 3);
   const palmLeaf = card(frondTexture, "#d6dfbc", "grove-frond");
   const bananaTexture = bananaLeaf(o.seed + 5);
   const bananaLeafMaterial = card(bananaTexture, "#d8e4bf", "grove-banana");
-  disposables.push(broadTexture, narrowTexture, frondTexture, bananaTexture);
-  disposables.push(broadLeaf, narrowLeaf, palmLeaf, bananaLeafMaterial);
+  disposables.push(frondTexture, bananaTexture);
+  disposables.push(palmLeaf, bananaLeafMaterial);
 
-  const cardGeometry = new THREE.PlaneGeometry(1, 1, detail ? 4 : 1, detail ? 4 : 1);
-  const crownPoints = cardGeometry.getAttribute("position");
-  for (let i = 0; i < crownPoints.count; i++) {
-    const x = crownPoints.getX(i),
-      y = crownPoints.getY(i);
-    crownPoints.setZ(i, 0.16 - 0.52 * (x * x + y * y) + 0.026 * Math.sin(12 * x + 9 * y));
-  }
-  cardGeometry.computeVertexNormals();
   const frondShape = frondGeometry();
   const bananaShape = bananaGeometry(detail && !o.light);
   const stem = new THREE.CylinderGeometry(0.55, 1, 1, o.far ? 5 : 8, 1, true);
@@ -302,23 +232,16 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
     readonly crown: THREE.Vector3;
     readonly c: THREE.Color;
   }
-  const leaves: Record<"broad" | "narrow" | "frond" | "banana", Placed[]> = {
-    broad: [],
-    narrow: [],
+  const leaves: Record<"frond" | "banana", Placed[]> = {
     frond: [],
     banana: [],
   };
-  const wood: Record<"dark" | "pale" | "palm" | "banana", THREE.Matrix4[]> = {
-    dark: [],
-    pale: [],
+  const wood: Record<"palm" | "banana", THREE.Matrix4[]> = {
     palm: [],
     banana: [],
   };
 
   const q = new THREE.Quaternion();
-  const roll = new THREE.Quaternion();
-  const facing = new THREE.Vector3();
-  const tilt = new THREE.Vector3();
 
   /** A stem or limb from a to b, tapering to its top. */
   const limb = (
@@ -332,44 +255,6 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
     if (length < 0.01) return;
     q.setFromUnitVectors(UP, dir.normalize());
     list.push(new THREE.Matrix4().compose(a, q, new THREE.Vector3(radius, length, radius)));
-  };
-
-  /** Leaf cards spread over a crown lump, most near its surface where the light is. */
-  const sprays = (
-    list: Placed[],
-    centre: THREE.Vector3,
-    radius: number,
-    flat: number,
-    count: number,
-    tone: THREE.Color,
-  ): void => {
-    for (let k = 0; k < count; k += 1) {
-      const a = between(r, 0, Math.PI * 2);
-      const e = between(r, -0.65, 1);
-      const d = Math.pow(r(), 0.3);
-      const out = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
-      const side = Math.sqrt(1 - e * e * 0.6);
-      const at = new THREE.Vector3(
-        centre.x + out.x * radius * d * side,
-        centre.y + e * radius * flat * d,
-        centre.z + out.z * radius * d * side,
-      );
-      const size = radius * between(r, 1.25, 1.72);
-      facing
-        .set(0, between(r, 0.15, 1), 0)
-        .addScaledVector(out, between(r, 0.4, 1))
-        .add(tilt.set(between(r, -0.5, 0.5), between(r, -0.2, 0.2), between(r, -0.5, 0.5)))
-        .normalize();
-      q.setFromUnitVectors(FACE, facing).multiply(
-        roll.setFromAxisAngle(FACE, between(r, 0, Math.PI * 2)),
-      );
-      const light = (0.48 + 0.42 * d) * (0.74 + 0.4 * e);
-      list.push({
-        m: new THREE.Matrix4().compose(at, q, new THREE.Vector3(size, size, size)),
-        crown: centre,
-        c: tone.clone().multiplyScalar(light),
-      });
-    }
   };
 
   /** Fronds or banana leaves fanned from one point. */
@@ -405,70 +290,8 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
   const tone = new THREE.Color();
   for (const s of spots) {
     const base = new THREE.Vector3(s.x, s.y - 0.15, s.z);
-    if (s.kind === "broad") {
-      // Mango, jackfruit and rain tree: a short trunk and a wide, lumpy dome.
-      const h = between(r, 8, 14) * s.size;
-      const radius = h * between(r, 0.34, 0.46);
-      const trunkTop = new THREE.Vector3(
-        s.x + between(r, -0.4, 0.4),
-        s.y + h * between(r, 0.3, 0.4),
-        s.z + between(r, -0.4, 0.4),
-      );
-      limb(wood.dark, base, trunkTop, h * 0.028);
-      const lumps = o.far ? 3 : (detail ? 7 : 4) + Math.floor(r() * 3);
-      const per = Math.round((o.far ? 10 : detail ? (o.light ? 48 : 87) : 30) / lumps) + 2;
-      tone.setRGB(between(r, 0.82, 1.05), between(r, 0.9, 1.1), between(r, 0.78, 0.95));
-      for (let k = 0; k < lumps; k += 1) {
-        const a = between(r, 0, Math.PI * 2);
-        const out = k === 0 ? 0 : radius * between(r, 0.41, 0.91);
-        const lr = radius * (k === 0 ? 0.64 : between(r, 0.36, 0.64));
-        const centre = new THREE.Vector3(
-          s.x + Math.cos(a) * out,
-          s.y + h - radius * (k === 0 ? 0.65 : between(r, 0.67, 1.48)),
-          s.z + Math.sin(a) * out,
-        );
-        if (detail) {
-          const fork = trunkTop.clone().lerp(centre, 0.48);
-          fork.x += Math.cos(a) * lr * 0.34;
-          fork.z += Math.sin(a) * lr * 0.34;
-          limb(wood.dark, trunkTop, fork, h * 0.014);
-          limb(wood.dark, fork, centre, h * 0.008);
-          for (const side of [-1, 1]) {
-            const tip = centre
-              .clone()
-              .add(new THREE.Vector3(Math.cos(a + side) * lr, -lr * 0.32, Math.sin(a + side) * lr));
-            limb(wood.dark, fork, tip, h * 0.005);
-            sprays(leaves.broad, tip, lr * 0.52, 0.78, 4, tone);
-          }
-        } else if (!o.far) limb(wood.dark, trunkTop, centre, h * 0.014);
-        sprays(leaves.broad, centre, lr, 0.72, per, tone);
-      }
-    } else if (s.kind === "tall") {
-      // Eucalyptus and akashmoni planted along roads and round homesteads: a long straight stem
-      // and a thin, high crown of narrow leaves.
-      const h = between(r, 14, 22) * s.size;
-      const top = new THREE.Vector3(
-        s.x + between(r, -0.5, 0.5),
-        s.y + h,
-        s.z + between(r, -0.5, 0.5),
-      );
-      limb(r() < 0.6 ? wood.pale : wood.dark, base, top, h * 0.012);
-      const lumps = o.far ? 3 : 5;
-      const per = Math.round((o.far ? 7 : o.light ? 10 : 18) / lumps) + 1;
-      tone.setRGB(between(r, 0.82, 0.98), between(r, 0.9, 1.04), between(r, 0.85, 0.98));
-      for (let k = 0; k < lumps; k += 1) {
-        const t = (k + 0.5) / lumps;
-        const centre = new THREE.Vector3(
-          s.x + between(r, -1.4, 1.4) * s.size,
-          s.y + h * (0.55 + t * 0.4),
-          s.z + between(r, -1.4, 1.4) * s.size,
-        );
-        const lr = h * between(r, 0.12, 0.17) * (1.2 - t * 0.45);
-        if (!o.far) {
-          limb(wood.pale, new THREE.Vector3(top.x, centre.y - lr, top.z), centre, h * 0.004);
-        }
-        sprays(leaves.narrow, centre, lr, 1, per, tone);
-      }
+    if (s.kind === "broad" || s.kind === "tall") {
+      continue;
     } else if (s.kind === "betel") {
       // Betel nut palm: the slimmest, straightest stem in the homestead and a small crown.
       const h = between(r, 10, 16) * s.size;
@@ -502,6 +325,27 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
     }
   }
 
+  for (const kind of ["broad", "tall"] as const) {
+    const trees = buildTrees(
+      kind,
+      spots.filter((s) => s.kind === kind),
+      {
+        leaves: o.leaves,
+        bark: o.bark,
+        light: o.light,
+        far: o.far,
+        seed: o.seed,
+        casts,
+        detail: detail ? "full" : "low",
+        shade: (m, key) => {
+          foliage(m, o.time, key);
+        },
+      },
+    );
+    group.add(trees.group);
+    disposables.push(trees);
+  }
+
   const stems = (list: THREE.Matrix4[], material: THREE.Material): void => {
     if (list.length === 0) return;
     const mesh = new THREE.InstancedMesh(stem, material, list.length);
@@ -513,8 +357,6 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
     group.add(mesh);
     disposables.push(mesh);
   };
-  stems(wood.dark, bark);
-  stems(wood.pale, paleBark);
   stems(wood.palm, palmBark);
   stems(wood.banana, bananaStem);
 
@@ -527,7 +369,7 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
       geometry.dispose();
       return;
     }
-    const g = geometry === cardGeometry ? geometry.clone() : geometry;
+    const g = geometry;
     const crowns = new Float32Array(list.length * 3);
     const mesh = new THREE.InstancedMesh(g, material, list.length);
     list.forEach((p, i) => {
@@ -541,11 +383,8 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
     group.add(mesh);
     disposables.push(mesh, g);
   };
-  cards(leaves.broad, cardGeometry, broadLeaf);
-  cards(leaves.narrow, cardGeometry, narrowLeaf);
   cards(leaves.frond, frondShape, palmLeaf);
   cards(leaves.banana, bananaShape, bananaLeafMaterial);
-  cardGeometry.dispose();
 
   return {
     group,

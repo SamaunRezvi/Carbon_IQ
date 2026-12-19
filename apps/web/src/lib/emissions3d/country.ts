@@ -3,6 +3,7 @@ import { fbm } from "../twin/noise";
 import { between, rng } from "../twin/random";
 import { waterNormals } from "../twin/textures";
 import { buildVillage, thatch } from "../twin/village";
+import { createFlock } from "./birds";
 import { buildGrove, type TreeKind, type TreeSpot } from "./grove";
 import { merge, metreUV, solid } from "./shapes";
 
@@ -636,6 +637,10 @@ export function buildCountry(o: CountryOptions): World {
   group.add(nearGrove.group, farGrove.group);
   disposables.push(nearGrove, farGrove);
 
+  const flock = createFlock({ seed: 41, light: o.light, span: o.keepClear + 160 });
+  group.add(flock.group);
+  disposables.push(flock);
+
   let edge: ReturnType<typeof buildGrove> | undefined;
   let lastBoundary = "";
   return {
@@ -718,6 +723,7 @@ export function buildCountry(o: CountryOptions): World {
     },
     update(now) {
       time.value = now;
+      flock.update(now);
       ripples.offset.set(now * 0.005, now * 0.0035);
     },
     dispose() {
