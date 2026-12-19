@@ -24,7 +24,10 @@ export function Logo({
 }) {
   const light = tone === "light";
   return (
-    <Link href="/" className={cn("group flex items-center gap-3", className)}>
+    <Link
+      href="/"
+      className={cn("group flex items-center gap-3", !compact && "max-sm:gap-2", className)}
+    >
       <Image
         src="/brand/emblem.webp"
         alt=""
@@ -33,7 +36,7 @@ export function Logo({
         sizes="64px"
         className={cn(
           "h-12 w-12 shrink-0 transition-transform group-hover:scale-105",
-          !compact && "sm:h-[3.75rem] sm:w-[3.75rem]",
+          !compact && "max-sm:h-10 max-sm:w-10 sm:h-[3.75rem] sm:w-[3.75rem]",
           light
             ? "drop-shadow-[0_3px_6px_rgba(13,59,38,0.35)]"
             : "drop-shadow-[0_0_10px_rgba(255,255,255,0.18)]",
@@ -43,7 +46,7 @@ export function Logo({
         <span
           className={cn(
             "flex items-center text-[1.75rem] leading-none font-bold tracking-tight",
-            !compact && "sm:text-[2.15rem]",
+            !compact && "max-sm:text-[1.5rem] sm:text-[2.15rem]",
             light ? "text-[#0d3b26]" : "text-white",
           )}
         >

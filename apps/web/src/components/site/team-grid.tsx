@@ -183,19 +183,19 @@ export function TeamGrid({
         className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(94vw,52rem)] overflow-y-auto overscroll-contain rounded-2xl border bg-card p-0 text-card-foreground shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-sm"
       >
         {/* Sticky and zero-height, so the button stays in view when a short screen scrolls the card. */}
-        <div className="sticky top-0 z-10 flex h-0 justify-end overflow-visible pr-3 pt-3">
+        <div className="sticky top-0 z-10 flex h-0 justify-end overflow-visible">
           <button
             type="button"
             onClick={close}
             aria-label={labels.close}
-            className="h-fit rounded-full bg-background/90 p-2 shadow transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-3 mr-3 h-fit rounded-full bg-background/90 p-2 shadow transition-colors hover:bg-background focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
         {p !== undefined && (
           <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-            <div className="relative h-[34dvh] min-h-40 bg-muted md:h-auto md:min-h-[26rem]">
+            <div className="relative aspect-[4/5] bg-muted md:aspect-auto md:min-h-[26rem]">
               <Image
                 key={p.photo}
                 src={p.photo}
