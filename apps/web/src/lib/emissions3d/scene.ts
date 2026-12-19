@@ -36,6 +36,7 @@ export interface KilnView {
   show(state: KilnState): void;
   /** Back to the starting view of the kiln shown. */
   frame(): void;
+  snapshot(): Promise<Blob>;
   closeUp(): void;
   dispose(): void;
 }
@@ -188,6 +189,7 @@ export function createKilnView(host: HTMLElement, options: KilnViewOptions): Kil
       wisps.setRate(amount > 0 ? (options.light ? 4 : 8) : 0);
       stage.start();
     },
+    snapshot: stage.snapshot,
     frame() {
       frame(false);
     },

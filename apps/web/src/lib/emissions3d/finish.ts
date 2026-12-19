@@ -10,6 +10,7 @@ uniform sampler2D depth;
 uniform vec2 pixel;
 uniform vec2 clip;
 uniform float focal;
+uniform vec4 tile;
 varying vec2 coords;
 float distanceAt(vec2 uv) {
   float d = texture2D(depth,uv).x;
@@ -52,7 +53,7 @@ void main(){
   float lum=dot(c,vec3(0.2126,0.7152,0.0722));
   c *= mix(vec3(0.90,0.98,1.04),vec3(1.05,1.01,0.94),smoothstep(0.0,0.68,lum));
   c = mix(vec3(lum), c, 0.92);
-  vec2 v = coords-0.5;
+  vec2 v = tile.xy+coords*tile.zw-0.5;
   c *= 1.055 - dot(v,v)*0.50;
   gl_FragColor=vec4(max(c,0.0),1.0);
   #include <tonemapping_fragment>
@@ -74,13 +75,16 @@ export function createFinish(
     depthTexture: new THREE.DepthTexture(1, 1),
   });
   const pixel = new THREE.Vector2();
+  const tile = new THREE.Vector4(0, 0, 1, 1);
+  const focal = { value: 0.5 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) };
   const material = new THREE.ShaderMaterial({
     uniforms: {
       colour: { value: target.texture },
       depth: { value: target.depthTexture },
       pixel: { value: pixel },
       clip: { value: new THREE.Vector2(camera.near, camera.far) },
-      focal: { value: 0.5 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) },
+      tile: { value: tile },
+      focal,
     },
     defines: { TAPS: light ? 4 : 9 },
     depthTest: false,
@@ -95,6 +99,16 @@ export function createFinish(
       const { x, y } = renderer.getDrawingBufferSize(pixel);
       target.setSize(x, y);
       pixel.set(1 / x, 1 / y);
+      const view = camera.view;
+      if (view?.enabled) {
+        tile.set(
+          view.offsetX / view.fullWidth,
+          1 - (view.offsetY + y) / view.fullHeight,
+          x / view.fullWidth,
+          y / view.fullHeight,
+        );
+      } else tile.set(0, 0, 1, 1);
+      focal.value = 0.5 / (tile.w * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     },
     render() {
       renderer.setRenderTarget(target);

@@ -106,6 +106,8 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   Factory: "কারখানা",
   "Boiler on {v}, drawn in 3D": "{v} দিয়ে বয়লার, ত্রিমাত্রিক আঁকা",
   Labels: "লেবেল",
+  "Save 8K image": "৮কে ছবি সেভ করুন",
+  "Could not save image": "ছবি সেভ করা যায়নি",
   "Close-up": "কাছে দেখুন",
   "Full view": "পুরো দৃশ্য",
   "Reset view": "দৃশ্য আগের অবস্থায়",

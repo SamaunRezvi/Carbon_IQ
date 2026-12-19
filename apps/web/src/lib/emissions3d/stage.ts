@@ -48,6 +48,7 @@ export interface Stage {
   project<Id extends string>(points: readonly (readonly [Id, THREE.Vector3])[]): OnScreen<Id>[];
   /** Refresh shadows after a model change and start drawing if idle. */
   start(): void;
+  snapshot(): Promise<Blob>;
   dispose(): void;
 }
 
@@ -57,12 +58,13 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
     powerPreference: "high-performance",
   });
   // Resolution follows the frame rate, as in the plot twin.
-  const sharpest = THREE.MathUtils.clamp(
+  const preferred = THREE.MathUtils.clamp(
     window.devicePixelRatio,
-    o.light ? 1 : 1.35,
     o.light ? 1.5 : 2,
+    o.light ? 2 : 3,
   );
-  const softest = Math.min(sharpest, 1);
+  let sharpest = preferred;
+  let softest = 1;
   let pixelRatio = sharpest;
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -79,7 +81,7 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
   const sharp = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
 
   const scene = new THREE.Scene();
-  const haze = new THREE.Fog("#c6d5df", 20, 400);
+  const haze = new THREE.Fog("#ced9dd", 20, 400);
   // Fade the photographed sky to the exact fog colour at the tree line.
   const dome = new THREE.Mesh(
     new THREE.SphereGeometry(1800, 48, 24),
@@ -96,7 +98,7 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
       void main(){
         vec3 ray=normalize(direction);
         vec3 sky=texture2D(panorama,equirectUv(ray)).rgb*vec3(1.3,1.66,1.85);
-        gl_FragColor=vec4(mix(mist,sky,smoothstep(0.0,0.205,ray.y)),1.0);
+        gl_FragColor=vec4(mix(mist,sky,smoothstep(0.0,0.124,ray.y)),1.0);
       }`,
     }),
   );
@@ -119,7 +121,7 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
     Math.cos(elevation) * Math.sin(azimuth),
   );
   scene.add(new THREE.HemisphereLight("#e1eeff", "#958064", 0.85));
-  const light = new THREE.DirectionalLight("#ffe5ba", 3.45);
+  const light = new THREE.DirectionalLight("#ffe2b5", 3.76);
   light.castShadow = true;
   const reach = o.shadowReach;
   light.shadow.mapSize.set(o.light ? 1536 : 3072, o.light ? 1536 : 3072);
@@ -140,7 +142,24 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
   controls.minDistance = o.minDistance;
   controls.maxDistance = o.maxDistance;
   controls.maxPolarAngle = Math.PI / 2 - 0.05;
-  controls.zoomToCursor = true;
+  // Off-centre dolly rays can put the pivot underneath the terrain.
+  // Dolly along the orbit radius and keep right-drag and touch pans horizontal.
+  controls.zoomToCursor = false;
+  controls.screenSpacePanning = false;
+  const confine = (): void => {
+    const target = controls.target;
+    const x = THREE.MathUtils.clamp(target.x, -210, 210);
+    const z = THREE.MathUtils.clamp(target.z, -210, 210);
+    camera.position.x += x - target.x;
+    camera.position.z += z - target.z;
+    target.set(x, Math.max(0.35, target.y), z);
+    // Clear the flooded plain and raised roads even at minimum zoom.
+    const floor = Math.max(1.75, target.y + 0.14);
+    if (camera.position.y < floor) {
+      camera.position.y = floor;
+      camera.lookAt(target);
+    }
+  };
   // Keep the composed shot stable. Dragging during a reset takes control immediately.
   const stopFlight = (): void => {
     flight = null;
@@ -164,6 +183,15 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
     const rect = host.getBoundingClientRect();
     width = Math.max(rect.width, 1);
     height = Math.max(rect.height, 1);
+    const budget = o.light ? 1500000 : 5200000;
+    sharpest = Math.min(
+      preferred,
+      Math.sqrt(budget / (width * height)),
+      renderer.capabilities.maxTextureSize / Math.max(width, height),
+    );
+    softest = Math.min(sharpest, o.light ? 1 : 1.25);
+    pixelRatio = sharpest;
+    renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
     post.setSize();
     camera.aspect = width / height;
@@ -209,10 +237,11 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
       if (k >= 1) flight = null;
     }
     controls.update(delta);
+    confine();
     camera.updateMatrixWorld();
     const range = controls.getDistance();
     haze.near = Math.max(4, range * 0.55);
-    haze.far = 300 + range * 1.8;
+    haze.far = 360 + range * 1.45;
     const sx = Math.round(controls.target.x / 4) * 4;
     const sz = Math.round(controls.target.z / 4) * 4;
     if (
@@ -284,6 +313,48 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
           shown,
         };
       });
+    },
+    // Render overlapping tiles at native resolution so a still never needs
+    // a full 8K multisample framebuffer. Freeze animation across all tiles.
+    async snapshot() {
+      const canvas = document.createElement("canvas");
+      const ratio = 7680 / Math.max(width, height);
+      const w = (canvas.width = Math.round(width * ratio));
+      const h = (canvas.height = Math.round(height * ratio));
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) throw new Error("Canvas unavailable");
+      const aspect = camera.aspect;
+      const side = o.light ? 896 : 1440;
+      const pad = 36;
+      const size = side + 2 * pad;
+      try {
+        renderer.setDrawingBufferSize(size, size, 1);
+        for (let y = 0; y < h; y += side) {
+          for (let x = 0; x < w; x += side) {
+            camera.setViewOffset(w, h, x - pad, y - pad, size, size);
+            post.setSize();
+            post.render();
+            ctx.drawImage(renderer.domElement, pad, pad, side, side, x, y, side, side);
+          }
+        }
+      } finally {
+        camera.aspect = aspect;
+        camera.clearViewOffset();
+        renderer.setDrawingBufferSize(width, height, pixelRatio);
+        post.setSize();
+        post.render();
+      }
+      return new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob(
+          (blob) => {
+            canvas.width = canvas.height = 1;
+            if (blob) resolve(blob);
+            else reject(new Error("Image encoding failed"));
+          },
+          "image/jpeg",
+          0.98,
+        ),
+      );
     },
     start() {
       renderer.shadowMap.needsUpdate = true;

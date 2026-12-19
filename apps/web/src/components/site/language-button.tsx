@@ -18,7 +18,7 @@ export function LanguageButton() {
       <input type="hidden" name="lang" value={other} />
       <input type="hidden" name="back" value={query === "" ? path : `${path}?${query}`} />
       <Button type="submit" variant="outline" size="sm" lang={other} className="max-sm:px-2.5">
-        <Languages aria-hidden="true" className="max-sm:hidden" />
+        <Languages aria-hidden="true" />
         {LANGUAGE_NAME[other]}
       </Button>
     </form>

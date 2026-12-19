@@ -67,6 +67,7 @@ export interface PaddyViewOptions {
 export interface PaddyView {
   show(state: PaddyState): void;
   frame(): void;
+  snapshot(): Promise<Blob>;
   overview(): void;
   dispose(): void;
 }
@@ -749,6 +750,7 @@ export function createPaddyView(host: HTMLElement, options: PaddyViewOptions): P
       );
       stage.start();
     },
+    snapshot: stage.snapshot,
     frame() {
       frame(false);
     },

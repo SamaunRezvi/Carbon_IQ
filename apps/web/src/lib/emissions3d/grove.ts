@@ -30,6 +30,8 @@ export interface GroveOptions {
   readonly time: { value: number };
   /** Far trees get fewer leaf cards and cast no shadow. */
   readonly far: boolean;
+  /** Extra branches, tapered leaf blades and low cover along the site boundary. */
+  readonly foreground?: boolean;
 }
 
 export interface Grove {
@@ -51,13 +53,29 @@ const UP = new THREE.Vector3(0, 1, 0);
 function foliage(material: THREE.MeshStandardMaterial, time: { value: number }, key: string): void {
   material.onBeforeCompile = (shader) => {
     shadeFoliage(shader);
-    fadeEdgeOn(shader);
+    const broad = key === "grove-broad" || key === "grove-narrow";
+    if (broad) fadeEdgeOn(shader);
+    // Light through the underside of thin foliage. Use the actual folded
+    // surface normals for fronds, radial crown normals for groups of leaves.
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      `
+      #if NUM_DIR_LIGHTS > 0
+        vec3 sunDir=directionalLights[0].direction;
+        float through=max(dot(-normal,sunDir),0.0);
+        float forward=pow(max(dot(-normalize(vViewPosition),sunDir),0.0),3.0);
+        outgoingLight+=diffuseColor.rgb*vec3(1.06,0.98,0.44)*(0.14+through*(0.5+forward*0.55));
+      #endif
+      #include <opaque_fragment>`,
+    );
     shader.uniforms.uTime = time;
     shader.vertexShader = `uniform float uTime;\nattribute vec3 aCrown;\n${shader.vertexShader}`
       .replace(
         "#include <beginnormal_vertex>",
-        `vec3 outward = normalize(instanceMatrix[3].xyz - aCrown + vec3(0.0, 0.35, 0.0));
-        vec3 objectNormal = normalize(mix(normalize(transpose(mat3(instanceMatrix)) * outward), normal, 0.25));`,
+        broad
+          ? `vec3 outward = normalize((instanceMatrix*vec4(position,1.0)).xyz - aCrown + vec3(0.0, 0.56, 0.0));
+        vec3 objectNormal = normalize(mix(normalize(transpose(mat3(instanceMatrix)) * outward), normal, 0.14));`
+          : "#include <beginnormal_vertex>",
       )
       .replace(
         "#include <project_vertex>",
@@ -68,7 +86,10 @@ function foliage(material: THREE.MeshStandardMaterial, time: { value: number }, 
         float swayAt = uTime * 1.05 + aCrown.x * 0.07 + aCrown.z * 0.05;
         float sway = sin(swayAt) * 0.6 + sin(swayAt * 2.3 + mvPosition.y * 0.8) * 0.4;
         float reach = clamp((mvPosition.y - aCrown.y) * 0.18 + 0.6, 0.1, 1.4);
-        mvPosition.xz += vec2(0.08, 0.05) * sway * reach;
+        float flex=${broad ? "reach" : "uv.x*uv.x"};
+        float flutter=sin(3.3*uTime+mvPosition.x*3.1+mvPosition.z*2.7);
+        mvPosition.xz += vec2(0.084, 0.047) * sway * flex;
+        mvPosition.y += (0.044*sway+0.032*flutter)*flex;
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`,
       );
@@ -95,42 +116,37 @@ function clumpTexture(
   ctx.imageSmoothingQuality = "high";
   const r = rng(seed);
   const k = size / 512;
-  // The leaf sheet at five brightnesses, darkened pixel by pixel so every browser draws it alike.
-  const shades = [0.45, 0.6, 0.74, 0.87, 1].map((b) => {
-    const copy = document.createElement("canvas");
-    copy.width = sheet.naturalWidth;
-    copy.height = sheet.naturalHeight;
-    const cc = copy.getContext("2d");
-    if (cc === null) throw new Error("2D canvas is not available");
-    cc.drawImage(sheet, 0, 0);
-    const img = cc.getImageData(0, 0, copy.width, copy.height);
-    for (let i = 0; i < img.data.length; i += 4) {
-      img.data[i] = (img.data[i] ?? 0) * b;
-      img.data[i + 1] = (img.data[i + 1] ?? 0) * b;
-      img.data[i + 2] = (img.data[i + 2] ?? 0) * b;
-    }
-    cc.putImageData(img, 0, 0);
-    return copy;
-  });
-  const count = 630;
+  // Layer sprays of paired leaves down small twigs. The sparse tips keep a
+  // broken silhouette as mipmapping reduces the interior into darker masses.
+  const count = narrow < 0.6 ? 105 : 74;
   for (let i = 0; i < count; i += 1) {
     // Inner leaves first, so the outer ones lie over them.
     const t = i / count;
     const a = between(r, 0, Math.PI * 2);
-    const d = Math.sqrt(between(r, 0, 1)) * (0.25 + 0.75 * t) * 205 * k;
-    const x = size / 2 + Math.cos(a) * d;
-    const y = size / 2 + Math.sin(a) * d * 0.9;
-    const box = LEAF_BOXES[Math.floor(r() * LEAF_BOXES.length)] ?? [0, 0, 1, 1];
-    const [bx, by, bw, bh] = box;
-    const length = between(r, 46, 70) * k;
-    const width = (length * bw * narrow) / bh;
+    const d = (0.14 + 0.86 * Math.sqrt(t)) * between(r, 133, 197) * k;
+    const x = size / 2 + Math.cos(a) * d,
+      y = size / 2 + Math.sin(a) * d * 0.86;
     ctx.save();
     ctx.translate(x, y);
-    // Leaves point outwards from the clump, loosely.
-    ctx.rotate(a + Math.PI / 2 + between(r, -0.9, 0.9));
-    const shade = t * (1 - 0.35 * Math.max(0, Math.sin(a)));
-    const source = shades[Math.min(shades.length - 1, Math.floor(shade * shades.length))] ?? sheet;
-    ctx.drawImage(source, bx, by, bw, bh, -width / 2, -length, width, length);
+    ctx.rotate(a + Math.PI / 2 + between(r, -0.52, 0.52));
+    ctx.strokeStyle = "#574326";
+    ctx.lineWidth = 2 * k;
+    ctx.beginPath();
+    ctx.moveTo(0, 105 * k);
+    ctx.quadraticCurveTo(8 * k, 62 * k, 0, 0);
+    ctx.stroke();
+    for (let j = 0; j < 10; j++) {
+      const [bx, by, bw, bh] = LEAF_BOXES[Math.floor(r() * LEAF_BOXES.length)] ?? [
+        17, 21, 131, 400,
+      ];
+      const len = between(r, 42, 73) * k;
+      const width = ((len * bw) / bh) * narrow * 1.28;
+      ctx.save();
+      ctx.translate(0, j * 10 * k);
+      ctx.rotate(j === 0 ? 0 : (j % 2 ? 1 : -1) * between(r, 0.48, 1.36));
+      ctx.drawImage(sheet, bx, by, bw, bh, -width / 2, -len, width, len);
+      ctx.restore();
+    }
     ctx.restore();
   }
   const t = new THREE.CanvasTexture(c);
@@ -150,23 +166,33 @@ function bananaLeaf(seed: number): THREE.CanvasTexture {
   if (ctx === null) throw new Error("2D canvas is not available");
   const r = rng(seed);
   const mid = h / 2;
-  for (let x = 12; x < w - 8; x += 3) {
+  for (let x = 12; x < w - 8; x += 1) {
     const t = (x - 12) / (w - 20);
-    const half = (h * 0.47 * Math.sin(Math.PI * Math.min(1, 0.08 + t * 0.95))) ** 0.9;
+    const half =
+      58 * Math.pow(Math.max(0, Math.sin(Math.PI * t)), 0.54) * (0.96 + 0.027 * Math.sin(x * 0.24));
     // Tears run from the edge towards the midrib.
-    const torn = r() < 0.12 ? between(r, 0.35, 0.9) : 1;
+
     for (const side of [-1, 1]) {
-      const g = Math.round(between(r, 105, 135) - t * 15);
-      ctx.strokeStyle = `rgb(${String(Math.round(g * 0.62))},${String(g + 40)},${String(Math.round(g * 0.32))})`;
-      ctx.lineWidth = 3.2;
+      const torn = r() < 0.029 ? between(r, 0.18, 0.84) : 1;
+      const g = Math.round(
+        123 + between(r, -10, 12) + side * 8 + 9 * Math.sin(x * 0.075) + 6 * Math.cos(x * 1.25),
+      );
+      const gradient = ctx.createLinearGradient(0, mid, 0, mid + side * half);
+      const tone = (f: number) =>
+        `rgb(${String(Math.round(g * f * 0.7))},${String(Math.round(g * f))},${String(Math.round(g * 0.28))})`;
+      gradient.addColorStop(0, tone(0.7));
+      gradient.addColorStop(0.38, tone(1.05));
+      gradient.addColorStop(1, tone(0.88));
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(x, mid);
-      ctx.lineTo(x + 6, mid + side * half * torn);
+      ctx.lineTo(x + 17, mid + side * half * torn);
       ctx.stroke();
     }
   }
   ctx.strokeStyle = "rgb(190, 200, 130)";
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 2.4;
   ctx.beginPath();
   ctx.moveTo(4, mid);
   ctx.lineTo(w - 6, mid);
@@ -177,8 +203,8 @@ function bananaLeaf(seed: number): THREE.CanvasTexture {
 }
 
 /** A bent leaf card from its base along +x, broad and drooping, for banana leaves. */
-function bananaGeometry(): THREE.BufferGeometry {
-  const g = new THREE.PlaneGeometry(1, 0.34, 8, 2);
+function bananaGeometry(detailed: boolean): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(1, 0.365, detailed ? 26 : 8, detailed ? 8 : 2);
   g.translate(0.5, 0, 0);
   g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
@@ -187,7 +213,14 @@ function bananaGeometry(): THREE.BufferGeometry {
       const x = p.getX(i);
       const z = p.getZ(i);
       // Rises from the stem, then hangs, and folds a little along the midrib.
-      p.setY(i, Math.sin(x * 1.9) * 0.3 - x * x * 0.42 - Math.abs(z) * 0.35);
+      p.setY(
+        i,
+        Math.sin(x * 2.25) * 0.33 -
+          x * x * 0.57 -
+          Math.abs(z) * (0.43 + 0.21 * Math.sin(x * 14)) +
+          z * (0.31 * Math.sin(x * 8) + 0.13 * Math.sin(x * 46)),
+      );
+      p.setZ(i, z + 0.043 * x * x);
     }
   }
   g.computeVertexNormals();
@@ -198,7 +231,8 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
   const group = new THREE.Group();
   const disposables: Disposable[] = [];
   const r = rng(o.seed);
-  const casts = !o.light && !o.far;
+  const detail = o.foreground === true;
+  const casts = detail || (!o.light && !o.far);
 
   const barkMap = o.bark.map.clone();
   barkMap.repeat.set(1, 3);
@@ -214,7 +248,7 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
   });
   const paleBark = bark.clone();
   paleBark.color = new THREE.Color("#d2cabd");
-  const palmBark = new THREE.MeshStandardMaterial({ color: "#8a8172", roughness: 1 });
+  const palmBark = paleBark.clone();
   const bananaStem = new THREE.MeshStandardMaterial({
     color: "#b1b865",
     map: barkMap,
@@ -249,9 +283,16 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
   disposables.push(broadTexture, narrowTexture, frondTexture, bananaTexture);
   disposables.push(broadLeaf, narrowLeaf, palmLeaf, bananaLeafMaterial);
 
-  const cardGeometry = new THREE.PlaneGeometry(1, 1);
+  const cardGeometry = new THREE.PlaneGeometry(1, 1, detail ? 4 : 1, detail ? 4 : 1);
+  const crownPoints = cardGeometry.getAttribute("position");
+  for (let i = 0; i < crownPoints.count; i++) {
+    const x = crownPoints.getX(i),
+      y = crownPoints.getY(i);
+    crownPoints.setZ(i, 0.16 - 0.52 * (x * x + y * y) + 0.026 * Math.sin(12 * x + 9 * y));
+  }
+  cardGeometry.computeVertexNormals();
   const frondShape = frondGeometry();
-  const bananaShape = bananaGeometry();
+  const bananaShape = bananaGeometry(detail && !o.light);
   const stem = new THREE.CylinderGeometry(0.55, 1, 1, o.far ? 5 : 8, 1, true);
   stem.translate(0, 0.5, 0);
   disposables.push(stem);
@@ -322,7 +363,7 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
       q.setFromUnitVectors(FACE, facing).multiply(
         roll.setFromAxisAngle(FACE, between(r, 0, Math.PI * 2)),
       );
-      const light = 0.62 + 0.38 * d;
+      const light = (0.48 + 0.42 * d) * (0.74 + 0.4 * e);
       list.push({
         m: new THREE.Matrix4().compose(at, q, new THREE.Vector3(size, size, size)),
         crown: centre,
@@ -346,7 +387,13 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
       const fq = new THREE.Quaternion()
         .setFromAxisAngle(UP, yaw)
         .multiply(new THREE.Quaternion().setFromAxisAngle(FACE, pitch));
-      const l = length * between(r, 0.85, 1.1);
+      const l = length * between(r, 0.72, 1.15);
+      fq.multiply(
+        new THREE.Quaternion().setFromAxisAngle(
+          new THREE.Vector3(1, 0, 0),
+          between(r, -0.42, 0.42),
+        ),
+      );
       list.push({
         m: new THREE.Matrix4().compose(top, fq, new THREE.Vector3(l, l, l)),
         crown: top.clone().setY(top.y - 0.6),
@@ -368,19 +415,32 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
         s.z + between(r, -0.4, 0.4),
       );
       limb(wood.dark, base, trunkTop, h * 0.028);
-      const lumps = o.far ? 2 : 3 + Math.floor(r() * 3);
-      const per = Math.round((o.far ? 10 : o.light ? 19 : 34) / lumps) + 2;
+      const lumps = o.far ? 3 : (detail ? 7 : 4) + Math.floor(r() * 3);
+      const per = Math.round((o.far ? 10 : detail ? (o.light ? 48 : 87) : 30) / lumps) + 2;
       tone.setRGB(between(r, 0.82, 1.05), between(r, 0.9, 1.1), between(r, 0.78, 0.95));
       for (let k = 0; k < lumps; k += 1) {
         const a = between(r, 0, Math.PI * 2);
-        const out = k === 0 ? 0 : radius * between(r, 0.4, 0.7);
-        const lr = radius * (k === 0 ? 0.75 : between(r, 0.5, 0.68));
+        const out = k === 0 ? 0 : radius * between(r, 0.41, 0.91);
+        const lr = radius * (k === 0 ? 0.64 : between(r, 0.36, 0.64));
         const centre = new THREE.Vector3(
           s.x + Math.cos(a) * out,
-          s.y + h - radius * (k === 0 ? 0.75 : between(r, 0.7, 1.1)),
+          s.y + h - radius * (k === 0 ? 0.65 : between(r, 0.67, 1.48)),
           s.z + Math.sin(a) * out,
         );
-        if (k > 0 && !o.far) limb(wood.dark, trunkTop, centre, h * 0.014);
+        if (detail) {
+          const fork = trunkTop.clone().lerp(centre, 0.48);
+          fork.x += Math.cos(a) * lr * 0.34;
+          fork.z += Math.sin(a) * lr * 0.34;
+          limb(wood.dark, trunkTop, fork, h * 0.014);
+          limb(wood.dark, fork, centre, h * 0.008);
+          for (const side of [-1, 1]) {
+            const tip = centre
+              .clone()
+              .add(new THREE.Vector3(Math.cos(a + side) * lr, -lr * 0.32, Math.sin(a + side) * lr));
+            limb(wood.dark, fork, tip, h * 0.005);
+            sprays(leaves.broad, tip, lr * 0.52, 0.78, 4, tone);
+          }
+        } else if (!o.far) limb(wood.dark, trunkTop, centre, h * 0.014);
         sprays(leaves.broad, centre, lr, 0.72, per, tone);
       }
     } else if (s.kind === "tall") {
@@ -416,7 +476,7 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
       const top = base.clone().addScaledVector(lean.normalize(), h);
       limb(wood.palm, base, top, 0.11);
       tone.setRGB(1, 1, 0.95);
-      fan(leaves.frond, top, o.far ? 5 : 8, between(r, 2.2, 2.8) * s.size, [-0.7, 0.55], tone);
+      fan(leaves.frond, top, o.far ? 6 : 14, between(r, 2.45, 3.2) * s.size, [-0.7, 0.55], tone);
     } else {
       // A banana clump: several soft stems, each with a few broad, torn leaves.
       const stems = o.far ? 2 : 3 + Math.floor(r() * 3);
@@ -430,7 +490,14 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
           .add(new THREE.Vector3(between(r, -0.2, 0.2), h, between(r, -0.2, 0.2)));
         limb(wood.banana, foot, top, 0.094);
         tone.setRGB(between(r, 0.9, 1.05), 1, 0.9);
-        fan(leaves.banana, top, o.far ? 4 : 7, between(r, 1.8, 2.6) * s.size, [-0.2, 0.9], tone);
+        fan(
+          leaves.banana,
+          top,
+          o.far ? 4 : 10,
+          between(r, 1.7, 2.56) * s.size,
+          [-0.32, 1.18],
+          tone,
+        );
       }
     }
   }

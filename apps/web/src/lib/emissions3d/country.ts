@@ -75,12 +75,20 @@ vec3 fieldColour(vec2 p, vec3 base) {
   // Plots on a turned grid, rows shifted and some plots split: holdings are small and uneven.
   // Fine wheel ruts over larger patches of compacted, wet and dusty clay.
   float grit = fieldNoise(p*0.45)*0.55 + fieldNoise(p*1.8)*0.28 + fieldNoise(p*5.0)*0.17;
+  float pebbles = fieldNoise(p*14.0);
+  float dust = fieldNoise(p*0.085+grit*0.5);
+  float fine=1.0-smoothstep(0.02,0.17,length(fwidth(p)));
+  yard *= (0.78+0.36*dust)*(1.0+fine*0.42*(pebbles-0.5));
+  yard = mix(yard,yard*vec3(0.58,0.53,0.46),smoothstep(0.61,0.8,0.6*dust+0.4*grit));
   float track = abs(abs(p.y - 19.5 - sin(0.098*p.x)*0.8 - p.x*0.02) - 0.85);
   track = min(track,abs(abs(p.x-43.5-sin(0.09*p.y)*1.8)-0.85));
   float wear = 1.0-smoothstep(0.1,0.38,track+grit*0.10);
   yard *= mix(vec3(0.61,0.49,0.41),vec3(1.31,1.11,0.91),smoothstep(0.14,0.86,grit*0.52+macro*0.48));
   yard *= 1.0-wear*0.32;
   yard *= mix(0.78,1.07,smoothstep(0.22,0.64,fieldNoise(p*0.112)+grit*0.32));
+  // Break up the dusty verge with irregular patches of ground cover.
+  float grassLine = smoothstep(-7.5,2.0,d+grit*5.0-3.0)*smoothstep(0.27,0.63,grit*0.52+dust*0.48);
+  yard=mix(yard,fromSrgb(vec3(0.37,0.41,0.18))*detail,grassLine);
   float a = 0.18;
   vec2 g = mat2(cos(a), -sin(a), sin(a), cos(a)) * p;
   g += vec2(5.0*sin(p.y*0.036),3.0*sin(p.x*0.047)) + (fieldNoise(p*0.07)-0.5)*1.6;
@@ -679,11 +687,30 @@ export function buildCountry(o: CountryOptions): World {
           spots.push({ x: -fieldHalf - dx, y: 0, z: fieldHalf - dz, kind, size });
         }
       }
+      // Bushes and saplings beneath mature crowns avoid a bare line of trunks.
+      const under = rng(809);
+      for (const tree of spots.slice()) {
+        if (tree.kind === "betel" || tree.size < 0.53) continue;
+        for (let k = 0; k < (o.light ? 1 : 3); k++) {
+          const x = tree.x + between(under, -2.5, 2.5);
+          const z = tree.z + between(under, -2.8, 2.8);
+          if (Math.abs(x) < xLimit + 0.9 && Math.abs(z - centreZ) < zLimit + 0.9) continue;
+          if (
+            fieldHalf !== undefined &&
+            z > fieldHalf - 9 &&
+            z < fieldHalf - 5 &&
+            x > -fieldHalf - 5
+          )
+            continue;
+          spots.push({ kind: "broad", x, z, y: -0.12, size: between(under, 0.085, 0.245) });
+        }
+      }
       edge = buildGrove(spots, {
         leaves: o.leaves,
         bark: o.bark,
         light: o.light,
         seed: 93,
+        foreground: true,
         time,
         far: false,
       });

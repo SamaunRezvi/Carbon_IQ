@@ -3,7 +3,7 @@ import type { Fuel } from "@carbon-iq/simulator/emissions";
 import { between, rng } from "../twin/random";
 import type { KilnAssets } from "./assets";
 import { buildCountry } from "./country";
-import { createKit } from "./kit";
+import { createKit, weather } from "./kit";
 import { fittings, pavement } from "./works";
 import { bar, box, merge, metreUV, mound, solid } from "./shapes";
 import { plumeAmount } from "./sizes";
@@ -38,6 +38,7 @@ export interface BoilerViewOptions {
 export interface BoilerView {
   show(state: BoilerState): void;
   frame(): void;
+  snapshot(): Promise<Blob>;
   overview(): void;
   dispose(): void;
 }
@@ -187,6 +188,19 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
   const glass = made(
     new THREE.MeshStandardMaterial({ color: "#20282c", roughness: 0.08, metalness: 0.2 }),
   );
+  for (const m of [
+    plaster,
+    facade,
+    framePaint,
+    cladding,
+    stackSteel,
+    gasPaint,
+    panel,
+    burner,
+    tankPaint,
+    oilTank,
+  ])
+    weather(m, kit.earth.map);
   const ash = kit.clay.clone();
   ash.color = new THREE.Color(0.75, 0.74, 0.72);
   made(ash);
@@ -868,6 +882,7 @@ export function createBoilerView(host: HTMLElement, options: BoilerViewOptions):
       stage.start();
     },
     overview,
+    snapshot: stage.snapshot,
     frame() {
       frame(false);
     },

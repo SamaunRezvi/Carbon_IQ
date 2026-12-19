@@ -145,6 +145,8 @@ export function KilnScene({
           <BasisBadge basis="Drawn" />
         </div>
         <SceneControls
+          capture={() => view.current?.snapshot()}
+          filename="kiln"
           mode="close"
           ready={status === "ready"}
           labels={labels}

@@ -79,6 +79,38 @@ function zinc(): THREE.CanvasTexture {
   return t;
 }
 
+/** Rain streaks, wind-blown dust and dark splash marks at ground level.
+ * Project the dirt in metres across adjoining pieces of the same structure. */
+export function weather(material: THREE.MeshStandardMaterial, soil: THREE.Texture | null): void {
+  if (!soil) return;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.dirt = { value: soil };
+    shader.fragmentShader =
+      "uniform sampler2D dirt;\n" +
+      shader.fragmentShader
+        .replace(
+          "#include <map_fragment>",
+          `
+      #include <map_fragment>
+      vec3 world=(vec4(-vViewPosition,0.0)*viewMatrix).xyz+cameraPosition;
+      vec2 plane=world.xz+world.y*vec2(0.73,0.57);
+      float speckle=texture2D(dirt,plane*0.42).g;
+      float streak=texture2D(dirt,world.xz*1.35+world.y*0.052).g;
+      float dust=texture2D(dirt,plane*0.092).r;
+      float splash=(1.0-smoothstep(0.0,0.7,world.y))*(0.33+streak);
+      float weathering=clamp(splash+(0.32-streak)*0.54+(0.32-speckle)*0.65+(0.36-dust)*0.52,-0.15,0.66);
+      diffuseColor.rgb*=1.0-weathering*vec3(0.78,0.92,1.0);
+      `,
+        )
+        .replace(
+          "#include <roughnessmap_fragment>",
+          `#include <roughnessmap_fragment>
+        roughnessFactor=clamp(roughnessFactor+weathering*0.26,0.19,1.0);`,
+        );
+  };
+  material.customProgramCacheKey = () => "weathered-surface";
+}
+
 export function createKit(assets: KilnAssets, sharp: number): Kit {
   const textures: THREE.Texture[] = [];
   const keep = <T extends THREE.Texture>(t: T): T => {
@@ -188,6 +220,20 @@ export function createKit(assets: KilnAssets, sharp: number): Kit {
   });
   const hole = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.01, 0.008, 0.006) });
 
+  for (const m of [
+    brick,
+    brickTinted,
+    ash,
+    steel,
+    iron,
+    concrete,
+    sheet,
+    stack,
+    hack,
+    greenSetting,
+    firedSetting,
+  ])
+    weather(m, groundMap);
   const materials = [
     brick,
     sooty,
