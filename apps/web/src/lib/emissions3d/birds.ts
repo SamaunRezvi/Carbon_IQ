@@ -70,12 +70,11 @@ export function createFlock(o: FlockOptions): Flock {
   const flocks = o.light ? 1 : 2;
   const perFlock = o.light ? 4 : 6;
   for (let f = 0; f < flocks; f += 1) {
-    const centre = new THREE.Vector2(
-      between(r, -o.span * 0.25, o.span * 0.25),
-      between(r, -o.span * 0.45, -o.span * 0.1),
-    );
-    const radius = between(r, o.span * 0.28, o.span * 0.42) * (f + 1);
-    const height = between(r, 17, 28) + f * 10;
+    // Circles kept wide of the site and above the tallest village trees, so no bird passes
+    // through a chimney, a stack or a crown.
+    const centre = new THREE.Vector2(between(r, -20, 20), between(r, -20, 20));
+    const radius = between(r, o.span * 0.3, o.span * 0.4) * (f === 0 ? 1 : 1.5);
+    const height = between(r, 30, 36) + f * 8;
     for (let i = 0; i < perFlock; i += 1) {
       const root = new THREE.Group();
       const body = new THREE.Mesh(bodyGeometry, white);

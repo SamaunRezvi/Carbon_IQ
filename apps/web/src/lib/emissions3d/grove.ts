@@ -53,8 +53,23 @@ const UP = new THREE.Vector3(0, 1, 0);
 function foliage(material: THREE.MeshStandardMaterial, time: { value: number }, key: string): void {
   material.onBeforeCompile = (shader) => {
     shadeFoliage(shader);
-    const broad = key === "grove-broad" || key === "grove-narrow";
-    if (broad) fadeEdgeOn(shader);
+    // Whole trees merged into one geometry carry each card's facing as an attribute, since the
+    // instance matrix then turns the tree, not the card.
+    const tree = key.startsWith("grove-tree");
+    const broad = tree || key === "grove-broad" || key === "grove-narrow";
+    if (tree) {
+      shader.vertexShader =
+        `attribute vec3 aFace;\nvarying vec3 vCardFace;\n${shader.vertexShader}`.replace(
+          "#include <uv_vertex>",
+          `#include <uv_vertex>
+        vCardFace = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * aFace);`,
+        );
+      shader.fragmentShader = `varying vec3 vCardFace;\n${shader.fragmentShader}`.replace(
+        "#include <map_fragment>",
+        `#include <map_fragment>
+        diffuseColor.a *= smoothstep(0.04, 0.24, abs(dot(normalize(vCardFace), normalize(vViewPosition))));`,
+      );
+    } else if (broad) fadeEdgeOn(shader);
     // Light through the underside of thin foliage. Use the actual folded
     // surface normals for fronds, radial crown normals for groups of leaves.
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -336,7 +351,7 @@ export function buildGrove(spots: readonly TreeSpot[], o: GroveOptions): Grove {
         far: o.far,
         seed: o.seed,
         casts,
-        detail: detail ? "full" : "low",
+        detail: detail && !o.light ? "full" : "low",
         shade: (m, key) => {
           foliage(m, o.time, key);
         },

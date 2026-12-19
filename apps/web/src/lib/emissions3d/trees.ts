@@ -80,8 +80,8 @@ interface Disposable {
 const FLAT = new THREE.Vector3(0, 1, 0);
 
 /** A leaf spray folded along its middle with its tips curled down, as in the twin. */
-function sprayCard(segments: number): THREE.BufferGeometry {
-  const g = new THREE.PlaneGeometry(1, 1, segments, segments);
+function sprayCard(across: number, down: number): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(1, 1, across, down);
   const p = g.attributes.position;
   if (p !== undefined) {
     for (let i = 0; i < p.count; i += 1) {
@@ -108,25 +108,46 @@ function makeVariant(
   dbh: number,
   seed: number,
   style: TreeStyle,
-  every: number,
 ): Variant {
   const built = buildTree(form, height, dbh, seed, style.detail, () => 0, new THREE.Vector3());
-  const card = sprayCard(style.far ? 1 : 2);
+  // Folded down the middle only: two quads keep the fold at a quarter of the full card's cost.
+  const card = sprayCard(2, 1);
   const centre = new THREE.Vector3();
-  const used = built.leaves.filter((_, i) => i % every === 0);
+  const picked = built.leaves;
+  const r = rng(seed + 7);
+  const middle = new THREE.Vector3();
+  for (const m of picked) middle.add(new THREE.Vector3().setFromMatrixPosition(m));
+  middle.divideScalar(Math.max(picked.length, 1));
+  // The low-detail builder hangs its sprays at the shoot tips, which from above reads as an
+  // umbrella of puffs. Copies drawn part way in towards the middle close the crown.
+  const used = [...picked];
+  if (style.detail === "low") {
+    const p = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    const s = new THREE.Vector3();
+    for (const m of picked) {
+      if (r() < 0.35) continue;
+      m.decompose(p, q, s);
+      p.lerp(middle, between(r, 0.25, 0.5));
+      q.premultiply(new THREE.Quaternion().setFromAxisAngle(FLAT, between(r, 0, Math.PI * 2)));
+      used.push(new THREE.Matrix4().compose(p, q, s.multiplyScalar(between(r, 0.85, 1.1))));
+    }
+  }
   for (const m of used) centre.add(new THREE.Vector3().setFromMatrixPosition(m));
   centre.divideScalar(Math.max(used.length, 1));
   let reach = 0.5;
   for (const m of used) {
     reach = Math.max(reach, new THREE.Vector3().setFromMatrixPosition(m).distanceTo(centre));
   }
-  const r = rng(seed + 7);
   const parts: THREE.BufferGeometry[] = [];
   for (const m of used) {
     const g = card.clone();
-    // Thinning the cards for a far tree is made up by growing the ones left.
-    if (every > 1) g.scale(1.25, 1.25, 1.25);
     g.applyMatrix4(m);
+    const face = new THREE.Vector3(0, 0, 1).transformDirection(m);
+    const corners = g.getAttribute("position").count;
+    const faces = new Float32Array(corners * 3);
+    for (let i = 0; i < corners; i += 1) faces.set([face.x, face.y, face.z], i * 3);
+    g.setAttribute("aFace", new THREE.BufferAttribute(faces, 3));
     const at = new THREE.Vector3().setFromMatrixPosition(m);
     const outer = at.distanceTo(centre) / reach;
     // Light on a spray: more at the crown's surface and top, less deep inside, in clumps.
@@ -162,15 +183,19 @@ export function buildTrees(
   const group = new THREE.Group();
   const disposables: Disposable[] = [];
   if (places.length === 0) return { group, dispose: () => undefined };
-  const form = kind === "broad" ? BROAD : TALL;
+  const base = kind === "broad" ? BROAD : TALL;
+  // The low-detail builder carries few shoots; more and larger sprays keep its crown closed.
+  const form: Form =
+    style.detail === "full"
+      ? base
+      : { ...base, leafDensity: base.leafDensity * 2.1, leafSize: base.leafSize * 1.2 };
   const r = rng(style.seed + (kind === "broad" ? 11 : 23));
   const count = style.far ? 3 : style.light ? 4 : 6;
-  const every = style.far || style.light ? 2 : 1;
 
   const texture = leafSpray(style.leaves, form.leafShape, style.far ? 1 : 2);
   const leafMaterial = new THREE.MeshStandardMaterial({
     map: texture,
-    color: kind === "broad" ? "#e1e3a5" : "#c3cfab",
+    color: kind === "broad" ? "#cfdc9c" : "#bccba6",
     vertexColors: true,
     alphaTest: 0.5,
     alphaToCoverage: true,
@@ -180,7 +205,7 @@ export function buildTrees(
     emissive: new THREE.Color("#4f6a35").multiplyScalar(0.16),
     emissiveMap: texture,
   });
-  style.shade(leafMaterial, kind === "broad" ? "grove-broad" : "grove-narrow");
+  style.shade(leafMaterial, kind === "broad" ? "grove-tree-broad" : "grove-tree-narrow");
   const barkMap = style.bark.map;
   const woodMaterial = new THREE.MeshStandardMaterial({
     map: barkMap,
@@ -196,7 +221,7 @@ export function buildTrees(
   for (let v = 0; v < count; v += 1) {
     const height = kind === "broad" ? between(r, 9, 12) : between(r, 16, 20);
     const dbh = height * (kind === "broad" ? 5.2 : 2.2);
-    const variant = makeVariant(form, height, dbh, style.seed * 31 + v * 17 + 3, style, every);
+    const variant = makeVariant(form, height, dbh, style.seed * 31 + v * 17 + 3, style);
     variants.push(variant);
     disposables.push(variant.wood, variant.leaves);
   }
