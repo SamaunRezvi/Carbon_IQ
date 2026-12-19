@@ -48,7 +48,7 @@ export interface Stage {
   project<Id extends string>(points: readonly (readonly [Id, THREE.Vector3])[]): OnScreen<Id>[];
   /** Refresh shadows after a model change and start drawing if idle. */
   start(): void;
-  snapshot(): Promise<Blob>;
+  readonly snapshot: () => Promise<Blob>;
   dispose(): void;
 }
 
@@ -344,7 +344,7 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
         post.setSize();
         post.render();
       }
-      return new Promise<Blob>((resolve, reject) =>
+      return new Promise<Blob>((resolve, reject) => {
         canvas.toBlob(
           (blob) => {
             canvas.width = canvas.height = 1;
@@ -353,8 +353,8 @@ export function createStage(host: HTMLElement, o: StageOptions): Stage {
           },
           "image/jpeg",
           0.98,
-        ),
-      );
+        );
+      });
     },
     start() {
       renderer.shadowMap.needsUpdate = true;

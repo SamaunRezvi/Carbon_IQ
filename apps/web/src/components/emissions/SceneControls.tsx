@@ -39,7 +39,9 @@ export function SceneControls({
       link.href = url;
       link.download = `carbon-iq-${filename}-8k.jpg`;
       link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      window.setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 30000);
     } catch {
       setFailed(true);
     } finally {
