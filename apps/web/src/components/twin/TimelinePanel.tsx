@@ -279,7 +279,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
           onChange={(e) => {
             setAge(Number(e.target.value));
           }}
-          className="w-full accent-primary"
+          className="touch-range w-full accent-primary"
           aria-valuetext={`${String(age)} years`}
         />
         <p className="flex justify-between text-xs text-muted-foreground">

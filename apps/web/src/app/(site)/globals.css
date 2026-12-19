@@ -235,3 +235,43 @@
     width: 100%;
   }
 }
+
+/* On touch screens a slider is a 44 px tall strip with a thumb a fingertip can hold. */
+@media (pointer: coarse) {
+  input[type="range"].touch-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"].touch-range::-webkit-slider-runnable-track {
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: var(--border);
+  }
+  input[type="range"].touch-range::-moz-range-track {
+    height: 0.4rem;
+    border-radius: 9999px;
+    background: var(--border);
+  }
+  input[type="range"].touch-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: -0.675rem;
+    border-radius: 9999px;
+    border: 3px solid var(--card);
+    background: var(--primary);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  input[type="range"].touch-range::-moz-range-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    border: 3px solid var(--card);
+    background: var(--primary);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+}

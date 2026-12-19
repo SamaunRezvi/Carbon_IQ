@@ -27,7 +27,9 @@ const legal = (tr: Tr) =>
     { href: "/terms", label: tr("Terms of service") },
   ] as const;
 
-const LINK = "text-sm text-sidebar-foreground/70 hover:text-sidebar-primary";
+// Taller on phones so a thumb can pick one link out of a list.
+const LINK =
+  "inline-block text-sm text-sidebar-foreground/70 hover:text-sidebar-primary max-sm:py-3";
 const HEAD = "mb-4 text-sm font-semibold uppercase tracking-wide text-sidebar-foreground/90";
 
 export async function Footer() {
@@ -46,7 +48,7 @@ export async function Footer() {
 
         <div>
           <h3 className={HEAD}>{tr("Quick links")}</h3>
-          <ul className="space-y-2">
+          <ul className="space-y-2 max-sm:space-y-0">
             {quick(tr).map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={LINK}>
@@ -59,7 +61,7 @@ export async function Footer() {
 
         <div>
           <h3 className={HEAD}>{tr("Data and method")}</h3>
-          <ul className="space-y-2">
+          <ul className="space-y-2 max-sm:space-y-0">
             {records(tr).map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className={LINK}>
@@ -90,7 +92,7 @@ export async function Footer() {
               <Users className="h-4 w-4 shrink-0" />
               <Link
                 href="/team"
-                className="underline-offset-2 hover:text-sidebar-primary hover:underline"
+                className="inline-block underline-offset-2 hover:text-sidebar-primary hover:underline max-sm:py-2"
               >
                 {tr("Our team")}
               </Link>
@@ -101,12 +103,12 @@ export async function Footer() {
 
       {/* Extra room below on phones so the floating assistant button does not cover the links. */}
       <div className="border-t border-sidebar-border px-4 pt-5 pb-24 text-center sm:pb-5 text-xs text-sidebar-foreground/60 sm:px-6 lg:px-8">
-        <p className="mb-3 flex justify-center gap-6">
+        <p className="mb-1 flex justify-center gap-6 sm:mb-3">
           {legal(tr).map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="underline underline-offset-2 hover:text-sidebar-primary"
+              className="inline-block underline underline-offset-2 hover:text-sidebar-primary max-sm:py-3"
             >
               {l.label}
             </Link>

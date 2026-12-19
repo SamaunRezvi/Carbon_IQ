@@ -259,7 +259,7 @@ export function PaddyScene({
             setPlaying(false);
             setFraction(Number(e.target.value));
           }}
-          className="min-w-40 flex-1 accent-primary"
+          className="touch-range min-w-40 flex-1 accent-primary"
         />
       </div>
 
