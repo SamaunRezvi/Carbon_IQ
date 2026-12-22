@@ -80,7 +80,10 @@ export function ChatPanel({
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({
+          question,
+          history: messages.flatMap((m) => (m.role === "user" ? [m.text] : [])).slice(-3),
+        }),
       });
       const body = (await response.json()) as Reply | { error: string };
       if (!response.ok || "error" in body) {
@@ -247,6 +250,13 @@ function AssistantBubble({ reply }: { readonly reply: Reply }) {
             </Badge>
           )}
           <p className="whitespace-pre-line">{reply.text}</p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {reply.engine === "rules"
+              ? tr("Basic answer from cited lookups.")
+              : reply.general
+                ? tr("General explanation, not taken from the survey records.")
+                : tr("Written by the language model from the cited lookups.")}
+          </p>
           {reply.notice !== null && (
             <p className="mt-2 text-xs text-muted-foreground">
               {reply.notice === "limit"

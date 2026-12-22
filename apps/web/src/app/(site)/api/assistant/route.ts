@@ -10,8 +10,12 @@ export async function POST(request: Request): Promise<Response> {
   if (!(await isSignedIn()))
     return Response.json({ error: "Sign in to ask the assistant." }, { status: 401 });
   let question: unknown;
+  let history: unknown;
   try {
-    ({ question } = (await request.json()) as { question?: unknown });
+    ({ question, history } = (await request.json()) as {
+      question?: unknown;
+      history?: unknown;
+    });
   } catch {
     return Response.json({ error: "Send JSON with a question." }, { status: 400 });
   }
@@ -36,5 +40,10 @@ export async function POST(request: Request): Promise<Response> {
       return false;
     }
   };
-  return Response.json(await replyWithModel(question, await requestLocale(), allow));
+  const earlier = Array.isArray(history)
+    ? history.filter((h): h is string => typeof h === "string" && h.trim() !== "")
+    : [];
+  return Response.json(
+    await replyWithModel(question, await requestLocale(), allow, undefined, earlier),
+  );
 }

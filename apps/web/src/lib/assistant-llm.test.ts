@@ -51,6 +51,22 @@ describe("the figure check on a model reply", () => {
   });
 });
 
+describe("earlier questions", () => {
+  it("are sent to the model as context and their figures are not stray", async () => {
+    let seen = "";
+    const echo = (_system: string, prompt: string): Promise<string> => {
+      seen = prompt;
+      return Promise.resolve("It was 77 at that site.");
+    };
+    const out = await draftWithModel("and now?", grounding, echo, "", [
+      "What is the cover at Hatiya, 77 plots?",
+    ]);
+    expect(seen).toContain("EARLIER QUESTIONS");
+    expect(seen).toContain("Hatiya");
+    expect(out).toBe("It was 77 at that site.");
+  });
+});
+
 describe("the reply when no model key is set", () => {
   it("falls back to the rule engine and never calls the model", async () => {
     let asked = false;

@@ -9,6 +9,8 @@ import {
 } from "./assistant-llm";
 
 export const MAX_QUESTION = 500;
+/** How many earlier questions are given to the model for context. */
+export const MAX_HISTORY = 3;
 
 export interface Reply {
   readonly outcome: "answer" | "abstain" | "refuse";
@@ -82,9 +84,18 @@ export async function replyWithModel(
   /** Takes one reply from the person's daily allowance; false when it is used up. */
   allow: () => Promise<boolean>,
   generate: Generate = callModel,
+  /** The person's own earlier questions in this chat, oldest first. Their answers are not sent. */
+  history: readonly string[] = [],
 ): Promise<Reply> {
   const q = question.trim().slice(0, MAX_QUESTION);
-  const base = ask(q, evidence, undefined, preferred);
+  const earlier = history.slice(-MAX_HISTORY).map((h) => h.trim().slice(0, MAX_QUESTION));
+  let base = ask(q, evidence, undefined, preferred);
+  // A short follow-up such as "and for Hatiya?" finds nothing alone: try it after the last question.
+  const last = earlier[earlier.length - 1];
+  if (last !== undefined && !base.trace.some((t) => t.ok) && base.outcome !== "refuse") {
+    const joined = ask(`${last} ${q}`.slice(0, MAX_QUESTION * 2), evidence, undefined, preferred);
+    if (joined.trace.some((t) => t.ok)) base = joined;
+  }
   const plain = toReply(base);
   // A request to change something, or an attempt to bend the rules, is answered by the rules.
   if (base.outcome === "refuse" || !modelConfigured()) return plain;
@@ -95,7 +106,7 @@ export async function replyWithModel(
       .flatMap((t) => t.facts.map((f) => `${t.cite} ${f.label}: ${f.value}`)),
     passages: base.units.map((u) => `${u.id} ${u.title}: ${u.text}`),
   };
-  const text = await draftWithModel(q, grounding, generate, process.env.LLM_API_KEY ?? "");
+  const text = await draftWithModel(q, grounding, generate, process.env.LLM_API_KEY ?? "", earlier);
   if (text === null) return { ...plain, notice: "unavailable" };
   const fromRecords = grounding.facts.length > 0 || grounding.passages.length > 0;
   return toReply(base, {

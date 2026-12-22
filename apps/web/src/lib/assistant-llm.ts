@@ -101,7 +101,12 @@ export interface Grounding {
   readonly passages: readonly string[];
 }
 
-function promptFor(question: string, g: Grounding, forbid: readonly string[]): string {
+function promptFor(
+  question: string,
+  g: Grounding,
+  forbid: readonly string[],
+  earlier: readonly string[],
+): string {
   const data =
     g.facts.length === 0 && g.passages.length === 0
       ? "(nothing was found for this question)"
@@ -110,13 +115,23 @@ function promptFor(question: string, g: Grounding, forbid: readonly string[]): s
     forbid.length === 0
       ? ""
       : `\nYour last draft had numbers that are not in the DATA or SITE GUIDE (${forbid.join(", ")}). Write it again without them.\n`;
-  return `DATA (from read-only lookups):\n${data}\n\nSITE GUIDE:\n${SITE_GUIDE}\n${warn}\nQUESTION:\n${question}`;
+  const before =
+    earlier.length === 0
+      ? ""
+      : `\nEARLIER QUESTIONS FROM THIS PERSON (oldest first, only for context):\n${earlier.join("\n")}\n`;
+  return `DATA (from read-only lookups):\n${data}\n\nSITE GUIDE:\n${SITE_GUIDE}\n${warn}${before}\nQUESTION:\n${question}`;
 }
 
 /** Numbers in a reply that nothing the model was given contains. */
-export function strayFigures(text: string, question: string, g: Grounding): string[] {
+export function strayFigures(
+  text: string,
+  question: string,
+  g: Grounding,
+  earlier: readonly string[] = [],
+): string[] {
   const known = new Set<string>([
     ...figuresIn(question),
+    ...earlier.flatMap(figuresIn),
     ...figuresIn(SITE_GUIDE),
     ...g.facts.flatMap(figuresIn),
     ...g.passages.flatMap(figuresIn),
@@ -145,15 +160,16 @@ export async function draftWithModel(
   g: Grounding,
   generate: Generate,
   key: string,
+  earlier: readonly string[] = [],
 ): Promise<string | null> {
   let stray: string[] = [];
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const raw = await generate(SYSTEM, promptFor(question, g, stray));
+    const raw = await generate(SYSTEM, promptFor(question, g, stray, earlier));
     if (raw === null) return null;
     const text = clean(raw);
     if (text === "") return null;
     if (key !== "" && text.includes(key)) return null;
-    stray = strayFigures(text, question, g);
+    stray = strayFigures(text, question, g, earlier);
     if (stray.length === 0) return text;
   }
   return null;
