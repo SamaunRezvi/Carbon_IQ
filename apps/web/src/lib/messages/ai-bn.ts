@@ -61,8 +61,8 @@ export const AI_BN: Readonly<Record<string, string>> = {
   "Planned, not built yet": "পরিকল্পিত, এখনো বানানো হয়নি",
   "Retrieval by meaning over the written passages is built but switched off until an embedding model is set and its similarity floor is tuned on real questions. Until then passages are found by English keywords only, and the source papers themselves are not read.":
     "লিখিত অনুচ্ছেদে অর্থ ধরে খোঁজার কোড তৈরি, কিন্তু embedding মডেল ঠিক করা আর সত্যিকারের প্রশ্নে তার মিলের সীমা বসানো না হওয়া পর্যন্ত বন্ধ। তত দিন অনুচ্ছেদ খোঁজা হয় শুধু ইংরেজি শব্দ মিলিয়ে, আর মূল পেপার পড়া হয় না।",
-  "Measurement of microalgae systems, once a published method is chosen.":
-    "মাইক্রোঅ্যালগি ব্যবস্থার মাপ, একটি প্রকাশিত পদ্ধতি বেছে নেওয়ার পর।",
+  "Microalgae calculator: dry biomass times its carbon share times 44/12, from numbers the user enters. It has no microalgae data of its own.":
+    "মাইক্রোঅ্যালগি ক্যালকুলেটর: শুকনো বায়োমাস গুণ তার কার্বনের অংশ গুণ 44/12, ব্যবহারকারীর দেওয়া সংখ্যা থেকে। এর নিজের কোনো মাইক্রোঅ্যালগি তথ্য নেই।",
   "Credit amounts at later ages.": "পরের বয়সে ক্রেডিটের পরিমাণ।",
   "Carbon forecast: the published regional growth curve applied to the measured stems of each plot. It is a formula, not a trained model.":
     "কার্বনের পূর্বাভাস: প্রকাশিত অঞ্চলভিত্তিক বৃদ্ধির রেখা প্রতিটা প্লটের মাপা গাছের ওপর প্রয়োগ করা। এটা একটা সূত্র, প্রশিক্ষিত মডেল নয়।",

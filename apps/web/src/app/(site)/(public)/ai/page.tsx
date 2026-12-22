@@ -88,12 +88,12 @@ export default async function AiPage() {
     "Biomass and soil carbon of the plot twin: published equations applied to the surveyed stems, with each source named. Biomass and soil carbon are never added together.",
     "Emission simulator: published emission factors with their ranges, sampled 5,000 times. It also works out the mangrove area that would balance the emissions.",
     "Carbon forecast: the published regional growth curve applied to the measured stems of each plot. It is a formula, not a trained model.",
+    "Microalgae calculator: dry biomass times its carbon share times 44/12, from numbers the user enters. It has no microalgae data of its own.",
     "Station checks: rules for impossible values, sudden jumps, flat lines and missing or expired calibration. The stations in the demo are simulated.",
   ] as const;
 
   const planned = [
     "Retrieval by meaning over the written passages is built but switched off until an embedding model is set and its similarity floor is tuned on real questions. Until then passages are found by English keywords only, and the source papers themselves are not read.",
-    "Measurement of microalgae systems, once a published method is chosen.",
     "Credit amounts at later ages.",
   ] as const;
 

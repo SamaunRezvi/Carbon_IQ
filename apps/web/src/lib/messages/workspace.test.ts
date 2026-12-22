@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { tx } from "./workspace";
 import { AI_BN } from "./ai-bn";
 import { FORECAST_BN } from "./forecast-bn";
+import { MICROALGAE_BN } from "./microalgae-bn";
 import { REVIEW_BN } from "./review-bn";
 import { ANALYTICS_BN } from "./analytics-bn";
 import { LOOP_BN } from "./loop-bn";
@@ -17,6 +18,7 @@ const ALL: Record<string, string> = {
   ...AI_BN,
   ...FORECAST_BN,
   ...REVIEW_BN,
+  ...MICROALGAE_BN,
   ...ANALYTICS_BN,
   ...TWIN_BN,
   ...OVERVIEW_BN,

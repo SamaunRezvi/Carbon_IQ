@@ -20,6 +20,7 @@ const records = (tr: Tr) =>
     { href: "/ledger", label: tr("Ledger") },
     { href: "/simulator", label: tr("Simulator") },
     { href: "/emissions", label: tr("Emissions") },
+    { href: "/microalgae", label: tr("Microalgae") },
     { href: "/analytics", label: tr("Analytics") },
   ] as const;
 
