@@ -62,3 +62,28 @@ export function driversOf(id: string): PlotDrivers | null {
 
 export const signedPercent = (share: number): string =>
   `${share >= 0 ? "+" : "-"}${Math.abs(share * 100).toFixed(0)}%`;
+
+export interface SamplingPriority {
+  readonly site: string;
+  readonly plots: number;
+  readonly coverage: number;
+  readonly shortfall: number;
+  readonly medianHaircut: number;
+}
+
+/**
+ * Sites ranked for the next measured plots: the further the lower bound fell short of the
+ * target when the site was left out, the earlier it comes. A rule on the measured reliability,
+ * not a trained model, and it has not been shown to beat choosing sites at random.
+ */
+export function samplingPriority(): SamplingPriority[] {
+  return report.sites
+    .map((s) => ({
+      site: s.site,
+      plots: s.plots,
+      coverage: s.coverage,
+      shortfall: Math.max(0, report.level - s.coverage),
+      medianHaircut: s.medianHaircut,
+    }))
+    .sort((a, b) => b.shortfall - a.shortfall || b.medianHaircut - a.medianHaircut);
+}

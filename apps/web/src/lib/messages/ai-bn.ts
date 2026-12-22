@@ -1,5 +1,11 @@
 /** Bangla for the "AI in C6·BD" page. The English sentence is the key. */
 export const AI_BN: Readonly<Record<string, string>> = {
+  "Where to measure next": "পরে কোথায় মাপা উচিত",
+  "Sites are ranked by how far the lower bound fell short of the target when the site was left out. The first rows are where new measured plots would help most. This is a rule on measured reliability, not a trained model, and it has not been shown to do better than picking sites at random.":
+    "সাইটগুলো সাজানো হয়েছে সাইট বাদ দিয়ে পরীক্ষায় নিচের সীমা লক্ষ্যের থেকে কতটা কম পড়েছিল তা দিয়ে। প্রথম সারির সাইটগুলোতে নতুন মাপা প্লট সবচেয়ে বেশি কাজে আসবে। এটা মাপা নির্ভরযোগ্যতার ওপর একটা নিয়ম, প্রশিক্ষিত মডেল নয়, আর দৈবভাবে সাইট বাছার চেয়ে ভালো, তা দেখানো হয়নি।",
+  "Bound held": "সীমা টিকেছে",
+  "Short of target": "লক্ষ্যের থেকে কম",
+  None: "নেই",
   Place: "অবস্থান",
   "The last three columns show what pushed each estimate up or down. For each one, the model that never saw the plot's site is asked again with that driver taken from every plot of the other sites in turn. The percentage is how far the real estimate sits above (+) or below (-) the average of those answers. Place stands for latitude and longitude together, so it mostly reflects the site's coast and soil, not something a planter can change. These are effects inside the model, not proof of cause in the forest.":
     "শেষ তিনটা কলামে দেখানো হয়েছে কী কারণে প্রতিটা অনুমান বাড়ল বা কমল। প্রতিটার জন্য, যে মডেল ওই প্লটের সাইট কখনো দেখেনি, তাকে আবার জিজ্ঞেস করা হয়েছে, এবার ওই কারণের মান একে একে অন্য সাইটগুলোর প্রতিটা প্লট থেকে নিয়ে। শতাংশটা হলো আসল অনুমান ওই উত্তরগুলোর গড়ের চেয়ে কতটা উপরে (+) বা নিচে (-)। অবস্থান মানে অক্ষাংশ আর দ্রাঘিমাংশ একসঙ্গে, তাই এটা বেশির ভাগই সাইটের উপকূল ও মাটির প্রতিফলন, রোপণকারী যা বদলাতে পারেন তা নয়। এগুলো মডেলের ভেতরের প্রভাব, বনে কারণ প্রমাণ নয়।",

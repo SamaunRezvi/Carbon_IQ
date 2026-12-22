@@ -10,7 +10,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { driversOf, percent, plotsOf, report, signedPercent, whole } from "@/lib/estimates";
+import {
+  driversOf,
+  percent,
+  plotsOf,
+  report,
+  samplingPriority,
+  signedPercent,
+  whole,
+} from "@/lib/estimates";
 import { tx } from "@/lib/messages/workspace";
 import { requestLocale } from "@/lib/server/locale";
 
@@ -115,6 +123,42 @@ export default async function EstimatesPage() {
             { level: percent(level), rest: percent(1 - level) },
           )}
         </p>
+      </Card>
+
+      <Card className="gap-4 p-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-xl font-semibold">{tr("Where to measure next")}</h2>
+          <BasisBadge basis="Estimated" />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {tr(
+            "Sites are ranked by how far the lower bound fell short of the target when the site was left out. The first rows are where new measured plots would help most. This is a rule on measured reliability, not a trained model, and it has not been shown to do better than picking sites at random.",
+          )}
+        </p>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{tr("Site")}</TableHead>
+              <TableHead className="text-right">{tr("Plots")}</TableHead>
+              <TableHead className="text-right">{tr("Bound held")}</TableHead>
+              <TableHead className="text-right">{tr("Short of target")}</TableHead>
+              <TableHead className="text-right">{tr("Median share withheld")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {samplingPriority().map((s) => (
+              <TableRow key={s.site}>
+                <TableCell>{s.site}</TableCell>
+                <TableCell className="text-right">{s.plots}</TableCell>
+                <TableCell className="text-right">{percent(s.coverage)}</TableCell>
+                <TableCell className="text-right">
+                  {s.shortfall > 0 ? percent(s.shortfall) : tr("None")}
+                </TableCell>
+                <TableCell className="text-right">{percent(s.medianHaircut)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </Card>
 
       <section className="space-y-3">
