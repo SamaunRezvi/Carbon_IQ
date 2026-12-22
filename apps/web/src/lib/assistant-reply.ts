@@ -1,4 +1,5 @@
 import { ask, unitById, UNITS_BN, type Answer } from "@carbon-iq/assistant";
+import type { KnowledgeUnit } from "@carbon-iq/assistant";
 import { evidence } from "./assistant-evidence";
 import {
   callModel,
@@ -7,6 +8,7 @@ import {
   type Generate,
   type Grounding,
 } from "./assistant-llm";
+import { semanticUnits } from "./semantic";
 
 export const MAX_QUESTION = 500;
 /** How many earlier questions are given to the model for context. */
@@ -86,6 +88,8 @@ export async function replyWithModel(
   generate: Generate = callModel,
   /** The person's own earlier questions in this chat, oldest first. Their answers are not sent. */
   history: readonly string[] = [],
+  /** Passages nearest in meaning to the question; empty when the embedding service is off. */
+  nearest: (question: string) => Promise<KnowledgeUnit[]> = (x) => semanticUnits(x),
 ): Promise<Reply> {
   const q = question.trim().slice(0, MAX_QUESTION);
   const earlier = history.slice(-MAX_HISTORY).map((h) => h.trim().slice(0, MAX_QUESTION));
@@ -100,16 +104,20 @@ export async function replyWithModel(
   // A request to change something, or an attempt to bend the rules, is answered by the rules.
   if (base.outcome === "refuse" || !modelConfigured()) return plain;
   if (!(await allow())) return { ...plain, notice: "limit" };
+  const known = new Set(base.units.map((u) => u.id));
+  const extra = (await nearest(q)).filter((u) => !known.has(u.id));
   const grounding: Grounding = {
     facts: base.trace
       .filter((t) => t.ok)
       .flatMap((t) => t.facts.map((f) => `${t.cite} ${f.label}: ${f.value}`)),
-    passages: base.units.map((u) => `${u.id} ${u.title}: ${u.text}`),
+    passages: [...base.units, ...extra].map((u) => `${u.id} ${u.title}: ${u.text}`),
   };
   const text = await draftWithModel(q, grounding, generate, process.env.LLM_API_KEY ?? "", earlier);
   if (text === null) return { ...plain, notice: "unavailable" };
   const fromRecords = grounding.facts.length > 0 || grounding.passages.length > 0;
+  const shown = toReply({ ...base, citations: [...base.citations, ...extra.map((u) => u.id)] });
   return toReply(base, {
+    sources: shown.sources,
     outcome: "answer",
     text,
     engine: "model",

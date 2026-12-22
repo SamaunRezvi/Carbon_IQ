@@ -59,8 +59,8 @@ export const AI_BN: Readonly<Record<string, string>> = {
   "Station checks: rules for impossible values, sudden jumps, flat lines and missing or expired calibration. The stations in the demo are simulated.":
     "স্টেশনের পরীক্ষা: অসম্ভব মান, হঠাৎ লাফ, সমান রেখা, আর ক্রমাঙ্কন না থাকা বা মেয়াদ শেষের নিয়ম। ডেমোর স্টেশনগুলো নকল।",
   "Planned, not built yet": "পরিকল্পিত, এখনো বানানো হয়নি",
-  "Retrieval by meaning over the source papers, with an embedding model and a vector index, so the assistant can cite the papers directly.":
-    "উৎস পেপারে অর্থ ধরে খোঁজা, embedding মডেল আর vector index দিয়ে, যাতে সহকারী সরাসরি পেপারের সূত্র দিতে পারে।",
+  "Retrieval by meaning over the written passages is built but switched off until an embedding model is set and its similarity floor is tuned on real questions. Until then passages are found by English keywords only, and the source papers themselves are not read.":
+    "লিখিত অনুচ্ছেদে অর্থ ধরে খোঁজার কোড তৈরি, কিন্তু embedding মডেল ঠিক করা আর সত্যিকারের প্রশ্নে তার মিলের সীমা বসানো না হওয়া পর্যন্ত বন্ধ। তত দিন অনুচ্ছেদ খোঁজা হয় শুধু ইংরেজি শব্দ মিলিয়ে, আর মূল পেপার পড়া হয় না।",
   "Measurement of microalgae systems, once a published method is chosen.":
     "মাইক্রোঅ্যালগি ব্যবস্থার মাপ, একটি প্রকাশিত পদ্ধতি বেছে নেওয়ার পর।",
   "Credit amounts at later ages.": "পরের বয়সে ক্রেডিটের পরিমাণ।",

@@ -1,0 +1,106 @@
+import { UNITS, type KnowledgeUnit } from "@carbon-iq/assistant";
+
+/** Same service and key as the answer model. The embedding model is named in LLM_EMBED_MODEL. */
+const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
+const TIMEOUT_MS = 15_000;
+/** Cosine below this is not offered as a passage. Not calibrated on live vectors yet. */
+export const FLOOR = 0.5;
+
+export const embedModel = (): string => (process.env.LLM_EMBED_MODEL ?? "").trim();
+export const semanticConfigured = (): boolean =>
+  (process.env.LLM_API_KEY ?? "").trim() !== "" && embedModel() !== "";
+
+export type Embed = (
+  texts: readonly string[],
+  task: "document" | "query",
+) => Promise<number[][] | null>;
+
+/** One batch call to the embedding service. Null on any failure; the key is never logged. */
+export const embedTexts: Embed = async (texts, task) => {
+  const key = (process.env.LLM_API_KEY ?? "").trim();
+  const model = embedModel();
+  if (key === "" || model === "" || texts.length === 0) return null;
+  try {
+    const response = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:batchEmbedContents`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        requests: texts.map((text) => ({
+          model: `models/${model}`,
+          content: { parts: [{ text }] },
+          taskType: task === "query" ? "RETRIEVAL_QUERY" : "RETRIEVAL_DOCUMENT",
+        })),
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) {
+      console.error("Embedding call failed with status", response.status);
+      return null;
+    }
+    const body = (await response.json()) as { embeddings?: { values?: number[] }[] };
+    const rows = (body.embeddings ?? []).map((e) => e.values ?? []);
+    return rows.length === texts.length && rows.every((r) => r.length > 0) ? rows : null;
+  } catch {
+    console.error("Embedding call failed");
+    return null;
+  }
+};
+
+export function cosine(a: readonly number[], b: readonly number[]): number {
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    const x = a[i] ?? 0;
+    const y = b[i] ?? 0;
+    dot += x * y;
+    na += x * x;
+    nb += y * y;
+  }
+  return na === 0 || nb === 0 ? 0 : dot / Math.sqrt(na * nb);
+}
+
+/** Passage vectors are worked out once per server instance and kept in memory. */
+let cache: { readonly model: string; readonly vectors: Promise<number[][] | null> } | null = null;
+
+function passageVectors(embed: Embed): Promise<number[][] | null> {
+  const model = embedModel();
+  const kept = cache;
+  if (kept?.model === model) return kept.vectors;
+  const vectors = embed(
+    UNITS.map((u) => `${u.title}. ${u.text}`),
+    "document",
+  ).then((v) => {
+    // A failed batch is not remembered, so the next question tries again.
+    if (v === null) cache = null;
+    return v;
+  });
+  cache = { model, vectors };
+  return vectors;
+}
+
+/**
+ * Passages nearest in meaning to the question, in any language the embedding model reads.
+ * Empty when the service is off or fails, so the keyword search still stands on its own.
+ */
+export async function semanticUnits(
+  question: string,
+  limit = 3,
+  embed: Embed = embedTexts,
+  configured: boolean = semanticConfigured(),
+): Promise<KnowledgeUnit[]> {
+  if (!configured) return [];
+  const [passages, query] = await Promise.all([passageVectors(embed), embed([question], "query")]);
+  const q = query?.[0];
+  if (passages === null || q === undefined) return [];
+  return UNITS.map((unit, i) => ({ unit, score: cosine(q, passages[i] ?? []) }))
+    .filter((h) => h.score >= FLOOR)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((h) => h.unit);
+}
+
+/** For tests: forget the kept vectors. */
+export function resetSemanticCache(): void {
+  cache = null;
+}

@@ -92,7 +92,7 @@ export default async function AiPage() {
   ] as const;
 
   const planned = [
-    "Retrieval by meaning over the source papers, with an embedding model and a vector index, so the assistant can cite the papers directly.",
+    "Retrieval by meaning over the written passages is built but switched off until an embedding model is set and its similarity floor is tuned on real questions. Until then passages are found by English keywords only, and the source papers themselves are not read.",
     "Measurement of microalgae systems, once a published method is chosen.",
     "Credit amounts at later ages.",
   ] as const;
