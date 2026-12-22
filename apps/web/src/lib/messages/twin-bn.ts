@@ -57,6 +57,15 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Emitted (t CO2e a year)": "নির্গত (বছরে t CO2e)",
   "Removed (t CO2e a year)": "শুষে নেওয়া (বছরে t CO2e)",
   "Net (t CO2e a year)": "নিট (বছরে t CO2e)",
+  "Mangrove needed to balance the emissions": "নির্গমন সামলাতে যে ম্যানগ্রোভ লাগবে",
+  "To take up the {emitted} t CO2e a year that the kiln, paddy and boiler give off, about {point} hectares of mangrove would be needed, between {least} and {most} when every factor is taken at its low or high end.":
+    "ইটভাটা, ধানক্ষেত আর বয়লার বছরে যে {emitted} t CO2e ছাড়ে, তা শুষে নিতে প্রায় {point} হেক্টর ম্যানগ্রোভ লাগবে। প্রতিটি গুণক সবচেয়ে কম বা বেশি ধরলে {least} থেকে {most} হেক্টর।",
+  "One hectare takes up {per} t CO2e a year, 95% interval {between}.":
+    "এক হেক্টর বছরে {per} t CO2e শুষে নেয়, ৯৫% ব্যবধান {between}।",
+  "The {entered} hectares you entered cover {share}% of the emissions.":
+    "আপনার দেওয়া {entered} হেক্টর নির্গমনের {share}% সামলায়।",
+  "This uses the same published growth, root, carbon and soil factors as the mangrove figure above. It is a yearly balance on paper: it is not a credit, and the platform does not check that such land exists or is planted.":
+    "ওপরের ম্যানগ্রোভের হিসাবে যে প্রকাশিত বৃদ্ধি, মূল, কার্বন আর মাটির গুণক ব্যবহার হয়েছে, এখানেও সেগুলোই। এটি কাগজে বছরের ভারসাম্য: ক্রেডিট নয়, আর এমন জমি আছে বা লাগানো হয়েছে কিনা প্ল্যাটফর্ম যাচাই করে না।",
   "95% intervals: emitted {emissions}, removed": "৯৫% ব্যবধান: নির্গত {emissions}, শুষে নেওয়া",
   "{removals}, net {net}. A negative net means the mangrove takes up more than the three sources give off.":
     "{removals}, নিট {net}। নিট ঋণাত্মক মানে ম্যানগ্রোভ তিন উৎসের নির্গমনের চেয়ে বেশি শুষে নেয়।",

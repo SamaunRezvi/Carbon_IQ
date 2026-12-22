@@ -14,6 +14,7 @@ import {
   SEED,
   SOURCES,
   WATER_LABEL,
+  hectaresToBalance,
   simulate,
   type Amendment,
   type Domain,
@@ -48,6 +49,9 @@ import { BoilerScene } from "./emissions/BoilerScene";
 import { PaddyScene } from "./emissions/PaddyScene";
 import { useTr } from "@/components/i18n/tr-provider";
 import type { Tr } from "@/lib/messages/workspace";
+
+const hectareText = (value: number): string =>
+  value.toLocaleString("en", { maximumSignificantDigits: 3 });
 
 const SELECT = "h-9 w-full rounded-lg border bg-background px-2 text-sm";
 
@@ -229,6 +233,13 @@ export function EmissionSimulator() {
   const start = useMemo(() => simulate(EXAMPLE), []);
   const result = "result" in outcome ? outcome.result : null;
   const chart = useMemo(() => (result === null ? null : emissionRanges(result)), [result]);
+  const balance = useMemo(
+    () =>
+      result === null || result.emissions.point <= 0
+        ? null
+        : hectaresToBalance(result.emissions, form.domain, form.planted),
+    [result, form.domain, form.planted],
+  );
 
   const openMethod = (p: Picked): void => {
     if (result === null) return;
@@ -548,6 +559,46 @@ export function EmissionSimulator() {
                     { change: tonnes(Math.abs(change)) },
                   )}
                 </p>
+              )}
+              {balance !== null && (
+                <Card className="gap-3 p-6">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h3 className="text-lg font-semibold">
+                      {tr("Mangrove needed to balance the emissions")}
+                    </h3>
+                    <BasisBadge basis="Indicative" />
+                  </div>
+                  <p className="text-sm">
+                    {tr(
+                      "To take up the {emitted} t CO2e a year that the kiln, paddy and boiler give off, about {point} hectares of mangrove would be needed, between {least} and {most} when every factor is taken at its low or high end.",
+                      {
+                        emitted: tonnes(result.emissions.point),
+                        point: hectareText(balance.point),
+                        least: hectareText(balance.least),
+                        most: hectareText(balance.most),
+                      },
+                    )}{" "}
+                    {tr("One hectare takes up {per} t CO2e a year, 95% interval {between}.", {
+                      per: tonnes(balance.perHectare.point),
+                      between: between(balance.perHectare),
+                    })}
+                  </p>
+                  {Number(form.mangroveHectares) > 0 && (
+                    <p className="text-sm">
+                      {tr("The {entered} hectares you entered cover {share}% of the emissions.", {
+                        entered: form.mangroveHectares,
+                        share: Math.round(
+                          (Number(form.mangroveHectares) / balance.point) * 100,
+                        ).toLocaleString("en"),
+                      })}
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    {tr(
+                      "This uses the same published growth, root, carbon and soil factors as the mangrove figure above. It is a yearly balance on paper: it is not a credit, and the platform does not check that such land exists or is planted.",
+                    )}
+                  </p>
+                </Card>
               )}
               <Chart
                 title={tr("Emissions by source against the mangrove removal")}
