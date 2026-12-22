@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { percent, plotsOf, report, whole } from "@/lib/estimates";
+import { driversOf, percent, plotsOf, report, signedPercent, whole } from "@/lib/estimates";
 import { tx } from "@/lib/messages/workspace";
 import { requestLocale } from "@/lib/server/locale";
 
@@ -118,7 +118,15 @@ export default async function EstimatesPage() {
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{tr("Plots by Site")}</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-xl font-semibold">{tr("Plots by Site")}</h2>
+          <BasisBadge basis="Estimated" />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {tr(
+            "The last three columns show what pushed each estimate up or down. For each one, the model that never saw the plot's site is asked again with that driver taken from every plot of the other sites in turn. The percentage is how far the real estimate sits above (+) or below (-) the average of those answers. Place stands for latitude and longitude together, so it mostly reflects the site's coast and soil, not something a planter can change. These are effects inside the model, not proof of cause in the forest.",
+          )}
+        </p>
         {report.sites.map((s) => (
           <Card key={s.site} className="p-0">
             <details className="group">
@@ -144,17 +152,32 @@ export default async function EstimatesPage() {
                       <TableHead className="text-right">{tr("Estimate")}</TableHead>
                       <TableHead className="text-right">{tr("Lower bound")}</TableHead>
                       <TableHead className="text-right">{tr("Withheld")}</TableHead>
+                      <TableHead className="text-right">{tr("Stand age")}</TableHead>
+                      <TableHead className="text-right">{tr("Tidal position")}</TableHead>
+                      <TableHead className="text-right">{tr("Place")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {plotsOf(s.site).map((p) => (
-                      <TableRow key={p.id}>
-                        <TableCell className="font-mono">{p.id}</TableCell>
-                        <TableCell className="text-right">{whole(p.point)}</TableCell>
-                        <TableCell className="text-right">{whole(p.lower)}</TableCell>
-                        <TableCell className="text-right">{percent(p.haircut)}</TableCell>
-                      </TableRow>
-                    ))}
+                    {plotsOf(s.site).map((p) => {
+                      const d = driversOf(p.id);
+                      return (
+                        <TableRow key={p.id}>
+                          <TableCell className="font-mono">{p.id}</TableCell>
+                          <TableCell className="text-right">{whole(p.point)}</TableCell>
+                          <TableCell className="text-right">{whole(p.lower)}</TableCell>
+                          <TableCell className="text-right">{percent(p.haircut)}</TableCell>
+                          <TableCell className="text-right">
+                            {d ? signedPercent(d.age) : "-"}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {d ? signedPercent(d.position) : "-"}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {d ? signedPercent(d.location) : "-"}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>

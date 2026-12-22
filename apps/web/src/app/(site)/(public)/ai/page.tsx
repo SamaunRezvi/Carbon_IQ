@@ -33,7 +33,7 @@ export default async function AiPage() {
       basis: "Estimated",
       name: "Plot estimate model",
       kind: "Machine learning: random forest with conformal lower bounds",
-      what: "Gives every surveyed plot an estimate of its stand structure and a lower bound. A credit would rest on the lower bound only, so the estimate is never counted in full.",
+      what: "Gives every surveyed plot an estimate of its stand structure and a lower bound. A credit would rest on the lower bound only, so the estimate is never counted in full. Each plot also shows how far stand age, tidal position and place pushed its estimate up or down.",
       where: { href: "/estimates", label: "Estimates and reliability" },
       check: tr(
         "Tested with each site left out. The lower bound held for {coverage} of the plots against a target of {level}. {short} of {sites} sites are below the target, and for them the platform asks for measured plots first.",

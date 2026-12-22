@@ -1,5 +1,8 @@
 /** Bangla for the "AI in C6·BD" page. The English sentence is the key. */
 export const AI_BN: Readonly<Record<string, string>> = {
+  Place: "অবস্থান",
+  "The last three columns show what pushed each estimate up or down. For each one, the model that never saw the plot's site is asked again with that driver taken from every plot of the other sites in turn. The percentage is how far the real estimate sits above (+) or below (-) the average of those answers. Place stands for latitude and longitude together, so it mostly reflects the site's coast and soil, not something a planter can change. These are effects inside the model, not proof of cause in the forest.":
+    "শেষ তিনটা কলামে দেখানো হয়েছে কী কারণে প্রতিটা অনুমান বাড়ল বা কমল। প্রতিটার জন্য, যে মডেল ওই প্লটের সাইট কখনো দেখেনি, তাকে আবার জিজ্ঞেস করা হয়েছে, এবার ওই কারণের মান একে একে অন্য সাইটগুলোর প্রতিটা প্লট থেকে নিয়ে। শতাংশটা হলো আসল অনুমান ওই উত্তরগুলোর গড়ের চেয়ে কতটা উপরে (+) বা নিচে (-)। অবস্থান মানে অক্ষাংশ আর দ্রাঘিমাংশ একসঙ্গে, তাই এটা বেশির ভাগই সাইটের উপকূল ও মাটির প্রতিফলন, রোপণকারী যা বদলাতে পারেন তা নয়। এগুলো মডেলের ভেতরের প্রভাব, বনে কারণ প্রমাণ নয়।",
   "AI in C6·BD": "C6·BD-তে AI",
   "What is machine learning here, what is a language model, what is plain rules, and how each part was checked. The figures on this page are worked out from the same data as the pages they point to.":
     "এখানে কোনটা মেশিন লার্নিং, কোনটা ভাষা মডেল, কোনটা সাধারণ নিয়ম, আর প্রতিটা অংশ কীভাবে যাচাই হয়েছে। এই পেজের সংখ্যাগুলো যে পেজগুলোর দিকে দেখানো হয়েছে, তাদের একই তথ্য থেকে হিসাব করা।",
@@ -7,8 +10,8 @@ export const AI_BN: Readonly<Record<string, string>> = {
   "Plot estimate model": "প্লটের অনুমান মডেল",
   "Machine learning: random forest with conformal lower bounds":
     "মেশিন লার্নিং: random forest, conformal নিচের সীমাসহ",
-  "Gives every surveyed plot an estimate of its stand structure and a lower bound. A credit would rest on the lower bound only, so the estimate is never counted in full.":
-    "জরিপ করা প্রতিটা প্লটের বনের গড়নের একটা অনুমান আর একটা নিচের সীমা দেয়। ক্রেডিট দাঁড়াবে শুধু নিচের সীমায়, তাই অনুমান কখনো পুরোটা গোনা হয় না।",
+  "Gives every surveyed plot an estimate of its stand structure and a lower bound. A credit would rest on the lower bound only, so the estimate is never counted in full. Each plot also shows how far stand age, tidal position and place pushed its estimate up or down.":
+    "জরিপ করা প্রতিটা প্লটের বনের গড়নের একটা অনুমান আর একটা নিচের সীমা দেয়। ক্রেডিট দাঁড়াবে শুধু নিচের সীমায়, তাই অনুমান কখনো পুরোটা গোনা হয় না প্রতিটা প্লটে আরও দেখানো হয় বনের বয়স, জোয়ারের অবস্থান আর অবস্থান অনুমানটাকে কতটা উপরে বা নিচে ঠেলেছে।",
   "Estimates and reliability": "অনুমান ও নির্ভরযোগ্যতা",
   "Tested with each site left out. The lower bound held for {coverage} of the plots against a target of {level}. {short} of {sites} sites are below the target, and for them the platform asks for measured plots first.":
     "প্রতিবার একটি এলাকা বাদ দিয়ে পরীক্ষা করা হয়েছে। লক্ষ্য {level}-এর বিপরীতে {coverage} প্লটে নিচের সীমা ঠিক ছিল। {sites}টি এলাকার মধ্যে {short}টি লক্ষ্যের নিচে, আর সেগুলোর জন্য প্ল্যাটফর্ম আগে মাপা প্লট চায়।",

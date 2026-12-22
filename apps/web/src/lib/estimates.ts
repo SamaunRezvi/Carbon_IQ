@@ -1,4 +1,5 @@
 import data from "../data/estimates.json";
+import explained from "../data/explanations.json";
 
 export interface SiteReliability {
   readonly site: string;
@@ -39,3 +40,25 @@ export const whole = (value: number): string => Math.round(value).toLocaleString
 export function plotsOf(site: string): PlotEstimate[] {
   return report.plots.filter((p) => p.site === site);
 }
+
+/** Share by which the estimate sits above (+) or below (-) the model answer with one driver swapped out. */
+export interface PlotDrivers {
+  readonly age: number;
+  readonly position: number;
+  readonly location: number;
+}
+
+const DRIVERS = new Map<string, PlotDrivers>(
+  (
+    explained as {
+      drivers: { id: string; age: number; position: number; location: number }[];
+    }
+  ).drivers.map((d) => [d.id, { age: d.age, position: d.position, location: d.location }]),
+);
+
+export function driversOf(id: string): PlotDrivers | null {
+  return DRIVERS.get(id) ?? null;
+}
+
+export const signedPercent = (share: number): string =>
+  `${share >= 0 ? "+" : "-"}${Math.abs(share * 100).toFixed(0)}%`;
