@@ -14,7 +14,8 @@ export interface PlotRecord {
   readonly surveyedAt: string;
 }
 
-export type Layer = "schema" | "duplicate" | "window" | "model" | "spatial" | "batch" | "ledger";
+export type Layer =
+  "schema" | "duplicate" | "window" | "model" | "learned" | "spatial" | "batch" | "ledger";
 export type Verdict = "pass" | "review" | "reject";
 
 /**

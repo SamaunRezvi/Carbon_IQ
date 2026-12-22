@@ -18,6 +18,7 @@ export const LAYERS: readonly { layer: Layer; label: string }[] = [
   { layer: "duplicate", label: "Duplicate" },
   { layer: "window", label: "Survey window" },
   { layer: "model", label: "Model residual" },
+  { layer: "learned", label: "Learned detector" },
   { layer: "spatial", label: "Spatial" },
   { layer: "batch", label: "Batch" },
   { layer: "ledger", label: "Ledger rules" },

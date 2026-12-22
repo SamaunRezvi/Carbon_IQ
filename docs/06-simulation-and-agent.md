@@ -22,6 +22,7 @@ Purpose: show, with numbers, how the platform responds to tampering, and publish
 - Schema and range checks.
 - Duplicate and near-duplicate detection on keys and values.
 - Consistency with the model: residuals far outside the calibrated interval are flagged for review, not rejected.
+- A learned detector (isolation forest) on the distance from the model, from the nearest subplots and from the site: flagged for review, not rejected.
 - Spatial consistency between neighbouring plots.
 - Ledger rules for unit uniqueness and state transitions.
 - Sampling audit: a random plot subset is flagged for field re-measurement.
@@ -39,7 +40,8 @@ The simulator lives in `packages/simulator` and runs on the real plot records an
 - The batch check compares a submitted batch against draws from other sites. A first version drew from all sites and raised false alarms on about 11 percent of honest batches. Drawing within one other site brought it to 1 to 6 percent.
 - The sampling audit is not simulated, because it is a field process and not a software check.
 - The double claim attack found a real gap: a second unit could be proposed for a plot that already had one. The core package now refuses it (`PLOT_ALREADY_CREDITED`), and a test covers it.
-- With seed 2026 on the 199 modelled plots, 2,972 attacks were injected: about 23 percent rejected, 29 percent flagged and 48 percent missed. Value tampering up to a factor of 2 is mostly missed, coordinate shifts under 0.5 km are not detected, and selective reporting is detected for under 10 percent of batches. These misses are shown on the page on purpose.
+- With seed 2026 on the 199 modelled plots, 2,972 attacks were injected: about 23 percent rejected, 34 percent flagged and 43 percent missed. Before the learned layer was added the same run gave 23, 29 and 48 percent. Value tampering up to a factor of 1.5 is still mostly missed (a factor of 2 is flagged for 79 of 199 plots, a factor of 3 for 157), coordinate shifts under 0.5 km are not detected, and selective reporting is detected for under 10 percent of batches. These misses are shown on the page on purpose.
+- The learned layer is an isolation forest (our own seeded implementation, no outside service) trained on honest records of the other sites only. Its features are the distance from the model estimate, from the mean of the two nearest subplots at the same site, and from the site mean. The two-neighbour feature was chosen by looking at honest records only: the nearest two subplots differ by far less than the site as a whole. The flag threshold (the top 1 percent of its training scores) was fixed before any attack was run. On the 199 honest records it flagged 1. The attacks are ours, so this is a result against simulated attacks, not against real fraud.
 
 ### Honest limits
 

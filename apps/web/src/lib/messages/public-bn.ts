@@ -193,8 +193,8 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
     "সিড {seed}। নথি: মাঠ জরিপের {count}টি আসল প্লট।",
   "Value tampering: values multiplied by {factors}. Coordinate shift: {shifts} km in a random direction. Backdating: {from} to {to} days earlier.":
     "মান বদল: মানকে {factors} দিয়ে গুণ করা। স্থানাঙ্ক সরানো: যেকোনো দিকে {shifts} কিমি। তারিখ পিছিয়ে দেওয়া: {from} থেকে {to} দিন আগে।",
-  "Model layer: a record is flagged when its value is further from the model's prediction than 99% of prediction errors at the other sites. Spatial layer: a plot is flagged when it lies farther from every plot at its claimed site than any genuine plot does, plus a quarter.":
-    "মডেল স্তর: অন্য এলাকার ৯৯% পূর্বাভাস-ভুলের চেয়ে বেশি দূরে থাকলে নথি চিহ্নিত হয়। স্থানিক স্তর: দাবি করা এলাকার প্রতিটি প্লট থেকে, যেকোনো আসল প্লটের দূরত্বের চেয়ে সিকিভাগ বেশি দূরে থাকলে প্লট চিহ্নিত হয়।",
+  "Model layer: a record is flagged when its value is further from the model's prediction than 99% of prediction errors at the other sites. Learned layer: an isolation forest, trained only on records from the other sites, flags a record that is easy to isolate from honest ones by its distance from the model's estimate, from its two nearest subplots and from its site. Spatial layer: a plot is flagged when it lies farther from every plot at its claimed site than any genuine plot does, plus a quarter.":
+    "মডেল স্তর: অন্য এলাকার ৯৯% পূর্বাভাস-ভুলের চেয়ে বেশি দূরে থাকলে নথি চিহ্নিত হয়। শেখানো স্তর: শুধু অন্য এলাকার নথিতে শেখানো একটি isolation forest, মডেলের অনুমান, সবচেয়ে কাছের দুটি উপ-প্লট আর নিজের এলাকা থেকে দূরত্ব দেখে সৎ নথি থেকে সহজে আলাদা করা যায় এমন নথি চিহ্নিত করে। স্থানিক স্তর: দাবি করা এলাকার প্রতিটি প্লট থেকে, যেকোনো আসল প্লটের দূরত্বের চেয়ে সিকিভাগ বেশি দূরে থাকলে প্লট চিহ্নিত হয়।",
   "Selective reporting: for each site, the higher half of a random 60% of its plots, ten times over.":
     "বেছে বেছে জানানো: প্রতিটি এলাকার এলোমেলো ৬০% প্লটের উঁচু অর্ধেক, দশবার করে।",
   "What This Does Not Show": "এটি যা দেখায় না",
@@ -223,6 +223,7 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   Duplicate: "নকল",
   "Survey window": "জরিপের সময়সীমা",
   "Model residual": "মডেলের অবশিষ্ট",
+  "Learned detector": "শেখানো শনাক্তকারী",
   Spatial: "স্থানিক",
   Batch: "ব্যাচ",
   "Ledger rules": "খাতার নিয়ম",

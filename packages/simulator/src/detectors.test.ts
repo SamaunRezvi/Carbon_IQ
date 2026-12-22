@@ -41,7 +41,8 @@ describe("detectRecord", () => {
 
   it("flags a value far from the model's prediction for review", () => {
     const result = detectRecord({ ...target, observed: target.observed * 30 }, ctx, others);
-    expect(result).toEqual({ verdict: "review", layers: ["model"] });
+    expect(result.verdict).toBe("review");
+    expect(result.layers).toContain("model");
   });
 
   it("flags a plot far from every plot at its site", () => {

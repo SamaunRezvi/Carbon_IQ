@@ -1,4 +1,5 @@
 import { distanceKm } from "./geo.js";
+import { looksOdd, trainPerSite, type Forest } from "./learned.js";
 import type { Rng } from "./prng.js";
 import { POSITIONS, REJECTING, type Detection, type Layer, type PlotRecord } from "./types.js";
 
@@ -22,6 +23,8 @@ export interface Context {
   readonly windows: ReadonlyMap<string, readonly [string, string]>;
   /** Farthest a genuine plot lies from its nearest neighbour at the same site. */
   readonly neighbourLimitKm: number;
+  /** Per site, an isolation forest trained on the records of the other sites. */
+  readonly learned: ReadonlyMap<string, Forest>;
 }
 
 export const residual = (r: Pick<PlotRecord, "observed" | "point">): number =>
@@ -66,6 +69,7 @@ export function buildContext(records: readonly PlotRecord[]): Context {
     modelLimit,
     windows,
     neighbourLimitKm: gaps.length === 0 ? 0 : Math.max(...gaps) * 1.25,
+    learned: trainPerSite(records),
   };
 }
 
@@ -119,6 +123,7 @@ export function detectRecord(
   if (outsideWindow(submission, ctx)) layers.push("window");
   const limit = ctx.modelLimit.get(submission.site);
   if (limit !== undefined && Math.abs(residual(submission)) > limit) layers.push("model");
+  if (looksOdd(ctx.learned.get(submission.site), submission, others)) layers.push("learned");
   const gap = nearestSameSite(submission, others);
   if (Number.isFinite(gap) && gap > ctx.neighbourLimitKm) layers.push("spatial");
   return verdictOf(layers);

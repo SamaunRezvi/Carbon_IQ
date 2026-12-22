@@ -196,7 +196,7 @@ export default async function SimulatorPage({ searchParams }: Props) {
             </li>
             <li>
               {tr(
-                "Model layer: a record is flagged when its value is further from the model's prediction than 99% of prediction errors at the other sites. Spatial layer: a plot is flagged when it lies farther from every plot at its claimed site than any genuine plot does, plus a quarter.",
+                "Model layer: a record is flagged when its value is further from the model's prediction than 99% of prediction errors at the other sites. Learned layer: an isolation forest, trained only on records from the other sites, flags a record that is easy to isolate from honest ones by its distance from the model's estimate, from its two nearest subplots and from its site. Spatial layer: a plot is flagged when it lies farther from every plot at its claimed site than any genuine plot does, plus a quarter.",
               )}
             </li>
             <li>
