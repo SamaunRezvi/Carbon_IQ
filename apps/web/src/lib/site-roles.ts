@@ -10,6 +10,7 @@ import {
   Factory,
   FlaskConical,
   Box,
+  ListChecks,
   UserPen,
   type LucideIcon,
 } from "lucide-react";
@@ -55,6 +56,11 @@ const auditLog = (role: RoleKey): NavItem => ({
   label: "Audit log",
   icon: History,
 });
+const review = (role: RoleKey): NavItem => ({
+  href: `/dashboard/${role}/review`,
+  label: "Records to review",
+  icon: ListChecks,
+});
 const report = (role: RoleKey): NavItem => ({
   href: `/dashboard/${role}/report`,
   label: "Audit report",
@@ -81,6 +87,7 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
       overview("auditor"),
       readings("auditor"),
       auditLog("auditor"),
+      review("auditor"),
       report("auditor"),
       twin,
       estimates,
@@ -95,6 +102,7 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
       overview("registry"),
       { href: "/ledger", label: "Ledger", icon: ScrollText },
       auditLog("registry"),
+      review("registry"),
       report("registry"),
       estimates,
       assistant,
@@ -106,6 +114,7 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
     nav: [
       overview("regulator"),
       auditLog("regulator"),
+      review("regulator"),
       report("regulator"),
       estimates,
       { href: "/analytics", label: "Analytics", icon: LayoutDashboard },
@@ -123,7 +132,7 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
   admin: {
     label: "Administrator",
     question: "Is the ledger intact? Verify it.",
-    nav: [overview("admin"), readings("admin"), auditLog("admin"), assistant],
+    nav: [overview("admin"), readings("admin"), auditLog("admin"), review("admin"), assistant],
   },
 };
 
