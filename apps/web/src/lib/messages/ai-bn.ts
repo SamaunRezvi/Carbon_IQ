@@ -1,5 +1,9 @@
 /** Bangla for the "AI in C6·BD" page. The English sentence is the key. */
 export const AI_BN: Readonly<Record<string, string>> = {
+  "Ask the assistant to explain in simple words": "সহজ কথায় বুঝিয়ে দিতে সহকারীকে বলুন",
+  "How my plot's carbon is worked out": "আমার প্লটের কার্বনের হিসাব কীভাবে হয়",
+  "Why the credit is lower than the estimate": "ক্রেডিট অনুমানের চেয়ে কম কেন",
+  "What the bound and the haircut mean": "নিচের সীমা আর haircut মানে কী",
   "Basic answer from cited lookups.": "উৎস দেখানো অনুসন্ধান থেকে সাধারণ উত্তর।",
   "General explanation, not taken from the survey records.":
     "সাধারণ ব্যাখ্যা, জরিপের রেকর্ড থেকে নেওয়া নয়।",

@@ -2,7 +2,7 @@ import { ask } from "@carbon-iq/assistant";
 import { ledgerOverview, type LedgerOverview } from "@carbon-iq/db";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Calculator, Map as MapIcon, Percent } from "lucide-react";
+import { Bot, Calculator, Map as MapIcon, Percent } from "lucide-react";
 import { BasisBadge, Split, StatsCard } from "@/components/site/bits";
 import { Button } from "@/components/ui/button";
 import { DatabaseNotice, ReadOnlyNotice, Section } from "@/components/workspace/notices";
@@ -42,6 +42,22 @@ export const dynamic = "force-dynamic";
 interface Props {
   readonly params: Promise<{ role: string }>;
 }
+
+/** Questions a farmer can send to the assistant in one tap. The wording asks for plain Bangla. */
+const EXPLAIN = [
+  {
+    label: "How my plot's carbon is worked out",
+    question: "সহজ ভাষায় বুঝিয়ে বলুন, একটা প্লটের কার্বনের হিসাব এই সাইটে কীভাবে হয়?",
+  },
+  {
+    label: "Why the credit is lower than the estimate",
+    question: "WT1P3SP1 প্লটে ক্রেডিট অনুমানের চেয়ে কম কেন? খুব সহজ ভাষায় বলুন।",
+  },
+  {
+    label: "What the bound and the haircut mean",
+    question: "নিচের সীমা আর haircut মানে কী? সহজ ভাষায় বুঝিয়ে বলুন।",
+  },
+] as const;
 
 function SiteTable({ sort, tr }: { readonly sort: "coverage" | "name"; readonly tr: Tr }) {
   const rows = [...report.sites].sort((a, b) =>
@@ -246,6 +262,20 @@ async function Body({ role }: { readonly role: RoleKey }) {
               <MapIcon /> {landownerText(locale).mapLink}
             </Link>
           </Button>
+          <div className="mt-4 space-y-2">
+            <p className="text-sm font-medium">
+              {tr("Ask the assistant to explain in simple words")}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {EXPLAIN.map((e) => (
+                <Button key={e.label} variant="outline" size="sm" asChild>
+                  <Link href={`/assistant?q=${encodeURIComponent(e.question)}`}>
+                    <Bot /> {tr(e.label)}
+                  </Link>
+                </Button>
+              ))}
+            </div>
+          </div>
         </Section>
       )}
     </>
