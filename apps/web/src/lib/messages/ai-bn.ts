@@ -33,8 +33,8 @@ export const AI_BN: Readonly<Record<string, string>> = {
   "Fraud detection on submitted plots": "জমা দেওয়া প্লটে জালিয়াতি শনাক্ত",
   "Machine learning: isolation forest, with rule checks and the model's own estimate":
     "মেশিন লার্নিং: isolation forest, সাথে নিয়মের পরীক্ষা আর মডেলের নিজের অনুমান",
-  "Every submitted plot record is compared with the model's estimate, with its two nearest subplots and with its site, besides checks of range, dates, duplicates and position. Suspicious records go to a person to review.":
-    "জমা দেওয়া প্রতিটা প্লটের নথি মডেলের অনুমান, সবচেয়ে কাছের দুটি উপ-প্লট আর নিজের এলাকার সাথে মেলানো হয়, তার সাথে সীমা, তারিখ, নকল আর অবস্থানের পরীক্ষা থাকে। সন্দেহজনক নথি একজন মানুষ দেখেন।",
+  "Every submitted plot record is compared with the model's estimate, with its two nearest subplots and with its site, besides checks of range, dates, duplicates and position. Suspicious records go to a person to review, and auditors see the flagged registered records on a Records to review page.":
+    "জমা দেওয়া প্রতিটা প্লটের নথি মডেলের অনুমান, সবচেয়ে কাছের দুটি উপ-প্লট আর নিজের এলাকার সাথে মেলানো হয়, তার সাথে সীমা, তারিখ, নকল আর অবস্থানের পরীক্ষা থাকে। সন্দেহজনক নথি একজন মানুষ দেখেন, আর অডিটররা চিহ্নিত নিবন্ধিত রেকর্ড যাচাইয়ের জন্য রেকর্ড পেজে দেখতে পান।",
   "Attack simulator (sign in)": "আক্রমণ সিমুলেটর (সাইন-ইন লাগে)",
   "Against {injected} simulated attacks (seed 2026): {rejected} rejected, {flagged} flagged for review and {missed} missed. The attacks are ours, so this is a test against simulated fraud, not against real fraud.":
     "{injected}টি নকল আক্রমণের বিপরীতে (সিড ২০২৬): {rejected} প্রত্যাখ্যাত, {flagged} পর্যালোচনার জন্য চিহ্নিত আর {missed} ধরা পড়েনি। আক্রমণগুলো আমাদেরই বানানো, তাই এটি নকল জালিয়াতির বিরুদ্ধে পরীক্ষা, আসল জালিয়াতির বিরুদ্ধে নয়।",

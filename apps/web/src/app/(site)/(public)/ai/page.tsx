@@ -51,7 +51,7 @@ export default async function AiPage() {
       basis: "Simulated",
       name: "Fraud detection on submitted plots",
       kind: "Machine learning: isolation forest, with rule checks and the model's own estimate",
-      what: "Every submitted plot record is compared with the model's estimate, with its two nearest subplots and with its site, besides checks of range, dates, duplicates and position. Suspicious records go to a person to review.",
+      what: "Every submitted plot record is compared with the model's estimate, with its two nearest subplots and with its site, besides checks of range, dates, duplicates and position. Suspicious records go to a person to review, and auditors see the flagged registered records on a Records to review page.",
       where: { href: "/simulator", label: "Attack simulator (sign in)" },
       check: tr(
         "Against {injected} simulated attacks (seed 2026): {rejected} rejected, {flagged} flagged for review and {missed} missed. The attacks are ours, so this is a test against simulated fraud, not against real fraud.",

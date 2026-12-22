@@ -11,6 +11,7 @@ import { StemChart } from "@/components/evidence/StemChart";
 import { DatabaseNotice } from "@/components/workspace/notices";
 import { quantityText } from "@/components/workspace/tables";
 import { PrintButton } from "@/components/workspace/print-button";
+import { ReportDraft } from "@/components/workspace/report-draft";
 import { percent, report } from "@/lib/estimates";
 import { plotEvidence, type PlotEvidence } from "@/lib/plot-evidence";
 import { plots } from "@/lib/plots";
@@ -58,6 +59,8 @@ export default async function AuditReport({ params }: Props) {
         </div>
         <PrintButton />
       </header>
+
+      <ReportDraft />
 
       <section className="space-y-2">
         <h2 className="text-lg font-semibold">1. Integrity</h2>
