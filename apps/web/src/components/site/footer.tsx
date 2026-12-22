@@ -16,6 +16,7 @@ const quick = (tr: Tr) =>
 const records = (tr: Tr) =>
   [
     { href: "/estimates", label: tr("Estimates") },
+    { href: "/forecast", label: tr("Carbon forecast") },
     { href: "/ledger", label: tr("Ledger") },
     { href: "/simulator", label: tr("Simulator") },
     { href: "/emissions", label: tr("Emissions") },

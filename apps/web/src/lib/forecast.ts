@@ -1,0 +1,73 @@
+import { dashPlots } from "./dashboard-data";
+import { AGE_RANGE, BIOMASS_CURVE, biomassAt, regionOf, type Region } from "./growth";
+import { offerablePlots, prototypeTonnes } from "./prototype-credit";
+
+/** Years ahead shown on the forecast page. */
+export const HORIZONS = [0, 5, 10, 20] as const;
+
+const clamp = (age: number): number => Math.min(AGE_RANGE[1], Math.max(AGE_RANGE[0], age));
+
+export interface PlotForecast {
+  readonly id: string;
+  readonly site: string;
+  readonly region: Region;
+  readonly age: number;
+  /** Tonnes of CO2e per hectare from the measured stems, scaled along the regional curve. */
+  readonly tonnes: readonly number[];
+  /** True when the curve stops (42 years) before the horizon is reached. */
+  readonly capped: readonly boolean[];
+}
+
+/**
+ * Scales a plot's measured tonnes by how much the paper's regional biomass curve grows
+ * between its age now and its age later. Trees and saplings only, no soil. The curve is
+ * fitted across plots of different ages surveyed once, so this is an indication, not a
+ * measurement of this plot over time.
+ */
+export function forecastPlot(
+  plotCode: string,
+  age: number,
+  tonnesNow: number,
+): PlotForecast | null {
+  const region = regionOf(plotCode);
+  if (region === null) return null;
+  const base = biomassAt(region, clamp(age));
+  const tonnes = HORIZONS.map((h) => (tonnesNow * biomassAt(region, clamp(age + h))) / base);
+  const capped = HORIZONS.map((h) => age + h > AGE_RANGE[1]);
+  const site = dashPlots.find((p) => p.id === plotCode)?.site ?? "";
+  return { id: plotCode, site, region, age, tonnes, capped };
+}
+
+export interface SiteForecast {
+  readonly site: string;
+  readonly region: Region;
+  readonly plots: number;
+  /** Mean tonnes of CO2e per hectare at each horizon. */
+  readonly mean: readonly number[];
+  readonly cappedAt: readonly boolean[];
+  readonly r2: number;
+}
+
+/** Forecast of the plots a landowner may offer now, grouped by site. */
+export function siteForecasts(): SiteForecast[] {
+  const bySite = new Map<string, PlotForecast[]>();
+  for (const o of offerablePlots()) {
+    const f = forecastPlot(o.id, o.age, prototypeTonnes(o.id) ?? o.tonnes);
+    if (f === null) continue;
+    bySite.set(o.site, [...(bySite.get(o.site) ?? []), f]);
+  }
+  const out: SiteForecast[] = [];
+  for (const [site, list] of bySite) {
+    const first = list[0];
+    if (first === undefined) continue;
+    out.push({
+      site,
+      region: first.region,
+      plots: list.length,
+      mean: HORIZONS.map((_, i) => list.reduce((s, f) => s + (f.tonnes[i] ?? 0), 0) / list.length),
+      cappedAt: HORIZONS.map((_, i) => list.some((f) => f.capped[i])),
+      r2: BIOMASS_CURVE[first.region].r2,
+    });
+  }
+  return out.sort((a, b) => a.site.localeCompare(b.site));
+}

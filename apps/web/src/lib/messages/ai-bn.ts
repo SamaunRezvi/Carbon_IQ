@@ -48,8 +48,9 @@ export const AI_BN: Readonly<Record<string, string>> = {
     "উৎস পেপারে অর্থ ধরে খোঁজা, embedding মডেল আর vector index দিয়ে, যাতে সহকারী সরাসরি পেপারের সূত্র দিতে পারে।",
   "Measurement of microalgae systems, once a published method is chosen.":
     "মাইক্রোঅ্যালগি ব্যবস্থার মাপ, একটি প্রকাশিত পদ্ধতি বেছে নেওয়ার পর।",
-  "Forecasts of stand carbon and credits at later ages, and a company's emissions turned into a removal plan.":
-    "পরের বয়সে বনের কার্বন ও ক্রেডিটের পূর্বাভাস, আর কোম্পানির নির্গমনকে অপসারণ পরিকল্পনায় রূপ দেওয়া।",
+  "Credit amounts at later ages.": "পরের বয়সে ক্রেডিটের পরিমাণ।",
+  "Carbon forecast: the published regional growth curve applied to the measured stems of each plot. It is a formula, not a trained model.":
+    "কার্বনের পূর্বাভাস: প্রকাশিত অঞ্চলভিত্তিক বৃদ্ধির রেখা প্রতিটা প্লটের মাপা গাছের ওপর প্রয়োগ করা। এটা একটা সূত্র, প্রশিক্ষিত মডেল নয়।",
   "Not claimed": "দাবি করা হয় না",
   "Carbon figures from satellite images. The satellite layers were tested and did not improve the estimates, so they are map context only.":
     "স্যাটেলাইট ছবি থেকে কার্বনের সংখ্যা। স্যাটেলাইট স্তর পরীক্ষা করা হয়েছে, অনুমান ভালো করেনি, তাই এগুলো শুধু মানচিত্রের পটভূমি।",
