@@ -10,6 +10,7 @@ const quick = (tr: Tr) =>
     { href: "/twin", label: tr("Plot twin") },
     { href: "/map", label: tr("Map") },
     { href: "/assistant", label: tr("Assistant") },
+    { href: "/ai", label: tr("AI in C6·BD") },
   ] as const;
 
 const records = (tr: Tr) =>

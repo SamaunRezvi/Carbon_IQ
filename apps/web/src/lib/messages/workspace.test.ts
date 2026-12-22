@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { tx } from "./workspace";
+import { AI_BN } from "./ai-bn";
 import { ANALYTICS_BN } from "./analytics-bn";
 import { LOOP_BN } from "./loop-bn";
 import { OVERVIEW_BN } from "./overview-bn";
@@ -11,6 +12,7 @@ import { BN_WORDS } from "./workspace-bn";
 
 const ALL: Record<string, string> = {
   ...PUBLIC_BN,
+  ...AI_BN,
   ...ANALYTICS_BN,
   ...TWIN_BN,
   ...OVERVIEW_BN,

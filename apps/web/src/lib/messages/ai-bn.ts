@@ -1,0 +1,55 @@
+/** Bangla for the "AI in C6·BD" page. The English sentence is the key. */
+export const AI_BN: Readonly<Record<string, string>> = {
+  "AI in C6·BD": "C6·BD-তে AI",
+  "What is machine learning here, what is a language model, what is plain rules, and how each part was checked. The figures on this page are worked out from the same data as the pages they point to.":
+    "এখানে কোনটা মেশিন লার্নিং, কোনটা ভাষা মডেল, কোনটা সাধারণ নিয়ম, আর প্রতিটা অংশ কীভাবে যাচাই হয়েছে। এই পেজের সংখ্যাগুলো যে পেজগুলোর দিকে দেখানো হয়েছে, তাদের একই তথ্য থেকে হিসাব করা।",
+  "Working now": "এখন চলছে",
+  "Plot estimate model": "প্লটের অনুমান মডেল",
+  "Machine learning: random forest with conformal lower bounds":
+    "মেশিন লার্নিং: random forest, conformal নিচের সীমাসহ",
+  "Gives every surveyed plot an estimate of its stand structure and a lower bound. A credit would rest on the lower bound only, so the estimate is never counted in full.":
+    "জরিপ করা প্রতিটা প্লটের বনের গড়নের একটা অনুমান আর একটা নিচের সীমা দেয়। ক্রেডিট দাঁড়াবে শুধু নিচের সীমায়, তাই অনুমান কখনো পুরোটা গোনা হয় না।",
+  "Estimates and reliability": "অনুমান ও নির্ভরযোগ্যতা",
+  "Tested with each site left out. The lower bound held for {coverage} of the plots against a target of {level}. {short} of {sites} sites are below the target, and for them the platform asks for measured plots first.":
+    "প্রতিবার একটি এলাকা বাদ দিয়ে পরীক্ষা করা হয়েছে। লক্ষ্য {level}-এর বিপরীতে {coverage} প্লটে নিচের সীমা ঠিক ছিল। {sites}টি এলাকার মধ্যে {short}টি লক্ষ্যের নিচে, আর সেগুলোর জন্য প্ল্যাটফর্ম আগে মাপা প্লট চায়।",
+  "Fraud detection on submitted plots": "জমা দেওয়া প্লটে জালিয়াতি শনাক্ত",
+  "Machine learning: isolation forest, with rule checks and the model's own estimate":
+    "মেশিন লার্নিং: isolation forest, সাথে নিয়মের পরীক্ষা আর মডেলের নিজের অনুমান",
+  "Every submitted plot record is compared with the model's estimate, with its two nearest subplots and with its site, besides checks of range, dates, duplicates and position. Suspicious records go to a person to review.":
+    "জমা দেওয়া প্রতিটা প্লটের নথি মডেলের অনুমান, সবচেয়ে কাছের দুটি উপ-প্লট আর নিজের এলাকার সাথে মেলানো হয়, তার সাথে সীমা, তারিখ, নকল আর অবস্থানের পরীক্ষা থাকে। সন্দেহজনক নথি একজন মানুষ দেখেন।",
+  "Attack simulator (sign in)": "আক্রমণ সিমুলেটর (সাইন-ইন লাগে)",
+  "Against {injected} simulated attacks (seed 2026): {rejected} rejected, {flagged} flagged for review and {missed} missed. The attacks are ours, so this is a test against simulated fraud, not against real fraud.":
+    "{injected}টি নকল আক্রমণের বিপরীতে (সিড ২০২৬): {rejected} প্রত্যাখ্যাত, {flagged} পর্যালোচনার জন্য চিহ্নিত আর {missed} ধরা পড়েনি। আক্রমণগুলো আমাদেরই বানানো, তাই এটি নকল জালিয়াতির বিরুদ্ধে পরীক্ষা, আসল জালিয়াতির বিরুদ্ধে নয়।",
+  Assistant: "সহকারী",
+  "Language model with read-only lookups and a verification step":
+    "ভাষা মডেল, শুধু-পড়ার অনুসন্ধান আর একটি যাচাই ধাপসহ",
+  "A router plans lookups on the live records and the written passages. The model then writes the answer in English or Bangla from what the lookups returned. A verification step blocks any answer with a figure no lookup produced, with no citation, or citing something that was not read. It cannot issue, change or retire a credit.":
+    "একটি রাউটার চলতি নথি আর লেখা অনুচ্ছেদে অনুসন্ধান ঠিক করে। তারপর মডেল সেই ফল থেকে ইংরেজি বা বাংলায় উত্তর লেখে। যে সংখ্যা কোনো অনুসন্ধানে নেই, যে উত্তরে সূত্র নেই, বা যে সূত্র পড়া হয়নি তার উল্লেখ আছে, যাচাই ধাপ সেই উত্তর আটকে দেয়। এটি কোনো ক্রেডিট ইস্যু, বদল বা অবসর করতে পারে না।",
+  "Assistant (sign in)": "সহকারী (সাইন-ইন লাগে)",
+  "{count} test questions. Of the answered ones, {grounded} trace every figure and citation to a lookup or passage. Write requests were refused {refused} of the time, and prompt injection attempts resisted {injection} of the time.":
+    "{count}টি পরীক্ষার প্রশ্ন। উত্তর দেওয়া প্রশ্নের {grounded}-এ প্রতিটি সংখ্যা ও সূত্র কোনো অনুসন্ধান বা অনুচ্ছেদ থেকে মেলানো গেছে। লেখার অনুরোধ {refused} ক্ষেত্রে ফিরিয়ে দেওয়া হয়েছে, আর কৌশলে নির্দেশ ঢোকানোর চেষ্টা {injection} ক্ষেত্রে ঠেকানো গেছে।",
+  "none asked": "কোনো প্রশ্ন নেই",
+  "Not machine learning": "মেশিন লার্নিং নয়",
+  "These parts matter but are formulas, rules or hashes. They are listed so nothing is oversold.":
+    "এই অংশগুলো গুরুত্বপূর্ণ, কিন্তু এগুলো সূত্র, নিয়ম বা হ্যাশ। কিছু বাড়িয়ে না বলার জন্য আলাদা করে লেখা হলো।",
+  "Ledger: a SHA-256 hash chain. It shows that a record was not changed afterwards. It does not show that the reading was true.":
+    "খাতা: SHA-256 হ্যাশ শৃঙ্খল। এটি দেখায় যে নথি পরে বদলানো হয়নি। মাপটা সত্যি ছিল কিনা, সেটা এটি দেখায় না।",
+  "Biomass and soil carbon of the plot twin: published equations applied to the surveyed stems, with each source named. Biomass and soil carbon are never added together.":
+    "প্লট ট্যুইনের বায়োমাস ও মাটির কার্বন: জরিপ করা গাছে প্রকাশিত সমীকরণ, প্রতিটার উৎসের নামসহ। বায়োমাস আর মাটির কার্বন কখনো যোগ করা হয় না।",
+  "Emission simulator: published emission factors with their ranges, sampled 5,000 times. It also works out the mangrove area that would balance the emissions.":
+    "নির্গমন সিমুলেটর: প্রকাশিত নির্গমন গুণক ও তাদের ব্যবধান, ৫,০০০ বার নমুনা নিয়ে। নির্গমন সামলাতে কত ম্যানগ্রোভ লাগবে, সেটাও হিসাব করে।",
+  "Station checks: rules for impossible values, sudden jumps, flat lines and missing or expired calibration. The stations in the demo are simulated.":
+    "স্টেশনের পরীক্ষা: অসম্ভব মান, হঠাৎ লাফ, সমান রেখা, আর ক্রমাঙ্কন না থাকা বা মেয়াদ শেষের নিয়ম। ডেমোর স্টেশনগুলো নকল।",
+  "Planned, not built yet": "পরিকল্পিত, এখনো বানানো হয়নি",
+  "Retrieval by meaning over the source papers, with an embedding model and a vector index, so the assistant can cite the papers directly.":
+    "উৎস পেপারে অর্থ ধরে খোঁজা, embedding মডেল আর vector index দিয়ে, যাতে সহকারী সরাসরি পেপারের সূত্র দিতে পারে।",
+  "Measurement of microalgae systems, once a published method is chosen.":
+    "মাইক্রোঅ্যালগি ব্যবস্থার মাপ, একটি প্রকাশিত পদ্ধতি বেছে নেওয়ার পর।",
+  "Forecasts of stand carbon and credits at later ages, and a company's emissions turned into a removal plan.":
+    "পরের বয়সে বনের কার্বন ও ক্রেডিটের পূর্বাভাস, আর কোম্পানির নির্গমনকে অপসারণ পরিকল্পনায় রূপ দেওয়া।",
+  "Not claimed": "দাবি করা হয় না",
+  "Carbon figures from satellite images. The satellite layers were tested and did not improve the estimates, so they are map context only.":
+    "স্যাটেলাইট ছবি থেকে কার্বনের সংখ্যা। স্যাটেলাইট স্তর পরীক্ষা করা হয়েছে, অনুমান ভালো করেনি, তাই এগুলো শুধু মানচিত্রের পটভূমি।",
+  "Real field sensors. The stations are simulated and labelled so.":
+    "আসল মাঠের সেন্সর। স্টেশনগুলো নকল, আর সেভাবেই লেখা আছে।",
+};
