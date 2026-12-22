@@ -51,6 +51,23 @@ describe("the figure check on a model reply", () => {
   });
 });
 
+describe("a salam nobody gave", () => {
+  it("is dropped from the opening of a reply", async () => {
+    const wrong = (): Promise<string> =>
+      Promise.resolve("ওয়ালাইকুম আসসালাম।\n\nনিচের সীমা মানে একটা নিরাপদ পরিমাণ।");
+    expect(await draftWithModel("নিচের সীমা মানে কী?", grounding, wrong, "")).toBe(
+      "নিচের সীমা মানে একটা নিরাপদ পরিমাণ।",
+    );
+  });
+
+  it("is kept when the person wrote a salam", async () => {
+    const right = (): Promise<string> => Promise.resolve("ওয়ালাইকুম আসসালাম। বলুন।");
+    expect(await draftWithModel("আসসালামু আলাইকুম", grounding, right, "")).toBe(
+      "ওয়ালাইকুম আসসালাম। বলুন।",
+    );
+  });
+});
+
 describe("earlier questions", () => {
   it("are sent to the model as context and their figures are not stray", async () => {
     let seen = "";

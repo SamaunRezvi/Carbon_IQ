@@ -45,6 +45,8 @@ export function ChatPanel({
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const asked = useRef(false);
+  // State updates are async, so a quick double press would pass the busy check twice.
+  const sending = useRef(false);
 
   useEffect(() => {
     try {
@@ -71,7 +73,8 @@ export function ChatPanel({
 
   const send = async (text: string): Promise<void> => {
     const question = text.trim();
-    if (question === "" || busy) return;
+    if (question === "" || busy || sending.current) return;
+    sending.current = true;
     const id = Date.now();
     setMessages((m) => [...m, { id, role: "user", text: question }]);
     setDraft("");
@@ -101,6 +104,7 @@ export function ChatPanel({
         { id: id + 1, role: "error", text: tr("No connection to the server. Try again.") },
       ]);
     } finally {
+      sending.current = false;
       setBusy(false);
       input.current?.focus();
     }

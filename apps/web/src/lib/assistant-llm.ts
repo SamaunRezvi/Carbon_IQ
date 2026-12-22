@@ -150,6 +150,15 @@ const clean = (text: string): string =>
     .trim()
     .slice(0, MAX_REPLY);
 
+const REPLY_SALAM =
+  /^\s*(ওয়ালাইকুম আসসালাম|ওয়া আলাইকুম আস-?সালাম|wa\s*alaikum\s*(us)?-?\s*salam)[\s.!।,]*/i;
+const ASKED_SALAM = /সালাম|salam|salaam/i;
+
+/** Answering a salam nobody gave is wrong, whatever the model was told: drop that opening. */
+export function withoutStraySalam(text: string, question: string): string {
+  return ASKED_SALAM.test(question) ? text : text.replace(REPLY_SALAM, "").trim();
+}
+
 /**
  * Asks the model to write the reply from what the lookups found and the site guide. A draft
  * with a number nobody gave it is sent back once, and if it still has one the caller falls back
@@ -166,7 +175,7 @@ export async function draftWithModel(
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const raw = await generate(SYSTEM, promptFor(question, g, stray, earlier));
     if (raw === null) return null;
-    const text = clean(raw);
+    const text = withoutStraySalam(clean(raw), question);
     if (text === "") return null;
     if (key !== "" && text.includes(key)) return null;
     stray = strayFigures(text, question, g, earlier);
