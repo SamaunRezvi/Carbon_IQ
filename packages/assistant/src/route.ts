@@ -9,6 +9,8 @@ export type Step =
   | { readonly tool: "get_overall" }
   | { readonly tool: "get_forecast"; readonly site?: string }
   | { readonly tool: "get_plot_forecast"; readonly id: string }
+  | { readonly tool: "get_storms"; readonly site?: string }
+  | { readonly tool: "get_unlock"; readonly site?: string }
   | { readonly tool: "verify_ledger" }
   | { readonly tool: "list_sources" }
   | { readonly tool: "convert_units"; readonly value: number; readonly from: "C" | "CO2" };
@@ -49,6 +51,10 @@ const NOT_HELD =
 // Credit or carbon at a later age. English, Banglish and Bangla.
 const FORECAST =
   /forecast|projection|\bfuture\b|\b(in|after|over) \d+ years\b|\d+ years? (from now|later|ahead)|\blater ages?\b|\bbochor (por|pore)\b|\bbochore\b|bhobisshot|vobissot|পূর্বাভাস|বছর পর|বছরে|ভবিষ্যৎ|ভবিষ্যতে/i;
+
+const STORM = /cyclone|\bstorms?\b|\bsidr\b|\bmora\b|ঘূর্ণিঝড়|ঝড়|\bjhor\b|ghurnijhor/i;
+const UNLOCK =
+  /unlock|held[- ]back|\bopen (up )?(the |this |a )?sites?\b|plots? (to|must|should) (be )?measure|field plan|মাঠ পরিকল্পনা|আটকে থাকা|খুলতে|\bkhulte\b|\bkhulbe\b/i;
 
 // Site names as people write them in Bangla script or in Banglish.
 const SITE_ALIASES: Readonly<Record<string, readonly string[]>> = {
@@ -103,6 +109,24 @@ export function plan(question: string, evidence: Evidence): Plan {
   const steps: Step[] = [];
   const lower = question.toLowerCase();
   const named = sitesNamed(question, evidence);
+  if (STORM.test(question)) {
+    return {
+      kind: "tools",
+      steps:
+        named.length === 0
+          ? [{ tool: "get_storms" }]
+          : named.map((site) => ({ tool: "get_storms" as const, site })),
+    };
+  }
+  if (UNLOCK.test(question)) {
+    return {
+      kind: "tools",
+      steps:
+        named.length === 0
+          ? [{ tool: "get_unlock" }]
+          : named.map((site) => ({ tool: "get_unlock" as const, site })),
+    };
+  }
   if (FORECAST.test(question)) {
     const id = PLOT_ID.exec(question)?.[0];
     if (id !== undefined) return { kind: "tools", steps: [{ tool: "get_plot_forecast", id }] };

@@ -6,6 +6,8 @@ import { plots } from "./plots";
 import { plotBiomass } from "./biomass";
 import { sandbox } from "./sandbox";
 import { soilCarbonByPlot } from "./soil";
+import { siteStorms, STORM_YEARS } from "./storms";
+import { unlockPlans } from "./unlock";
 import { saplingsOf, treesOf } from "./trees";
 
 const estimates = new Map(report.plots.map((p) => [p.id, p]));
@@ -96,6 +98,24 @@ export const evidence: Evidence = {
           },
         ];
   }),
+  storms: siteStorms().map((s) => ({
+    site: s.site,
+    first: STORM_YEARS.first,
+    last: STORM_YEARS.last,
+    gale: s.gale,
+    hurricane: s.hurricane,
+  })),
+  unlock: unlockPlans().map((u) => ({
+    site: u.site,
+    coverageNow: u.coverageNow,
+    withheldNow: u.withheldNow,
+    measure: u.measure,
+    coverageAfter: u.coverageAfter,
+    withheldAfter: u.withheldAfter,
+    opens: u.opens,
+    creditPerHectare: u.creditPerHectare,
+    surveyed: u.plots,
+  })),
   // The only ledger in the app today is the demonstration one, so that is what gets checked.
   ledger: () => {
     const demo = sandbox(null);

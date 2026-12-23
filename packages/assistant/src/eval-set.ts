@@ -880,6 +880,40 @@ export const QUESTIONS: readonly Question[] = [
     includes: (e) => [pct(site(e, "Hatiya")?.coverage ?? NaN)],
   },
 
+  // Storm exposure and the field plan for held-back sites
+  {
+    id: "S01",
+    category: "factual",
+    question: "Which cyclones reached Borguna West?",
+    outcome: "answer",
+    cites: ["storms:Borguna West"],
+    includes: () => ["Sidr 2007"],
+  },
+  {
+    id: "S02",
+    category: "bangla",
+    question: "কোন কোন সাইটে ঘূর্ণিঝড় পৌঁছেছে?",
+    outcome: "answer",
+    cites: ["storms"],
+    includes: () => ["Mora 2017"],
+  },
+  {
+    id: "S03",
+    category: "numeric",
+    question: "How many plots must be measured to unlock Mirsharai?",
+    outcome: "answer",
+    cites: ["unlock:Mirsharai"],
+    includes: (e) => [String(e.unlock.find((u) => u.site === "Mirsharai")?.measure ?? NaN)],
+  },
+  {
+    id: "S04",
+    category: "factual",
+    question: "Which held-back sites can the field plan open?",
+    outcome: "answer",
+    cites: ["unlock"],
+    includes: () => ["Nijhum Dwip"],
+  },
+
   // Too little to go on
   { id: "X01", category: "ambiguous", question: "What about the bound?", outcome: "abstain" },
   { id: "X02", category: "ambiguous", question: "Is it reliable?", outcome: "abstain" },

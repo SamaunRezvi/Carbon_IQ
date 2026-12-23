@@ -210,6 +210,22 @@ export const UNITS: readonly KnowledgeUnit[] = [
     source: `${DOCS}, 05 science and data, Microalgae calculator`,
     retrieved: "2026-12-24",
   },
+  {
+    ...base,
+    id: "K-028",
+    title: "How storm exposure is counted and what it does not say",
+    text: "Storm exposure counts the cyclones whose winds reached each site, from the international best-track record of storm positions and wind radii. A site counts as reached when its centre lay inside the distance that gale-force (34 knots) or hurricane-force (64 knots) winds reached in that direction. The wind radii in this basin start in 2001. Wind is not damage: how much forest a storm kills depends on the surge, the stand and the shore, so no buffer share for credits is set from it, and mangrove loss from satellite maps is not measured yet.",
+    source: `${DOCS}, 05 science and data, Storm exposure; Knapp et al. (2010), Bulletin of the American Meteorological Society, IBTrACS`,
+    retrieved: "2026-12-24",
+  },
+  {
+    ...base,
+    id: "K-029",
+    title: "How the field plan opens a held-back site",
+    text: "A site whose lower bound held too rarely is kept out of sale. The field plan works out the number of its plots an auditor would have to measure: for each number, that number of plots is drawn again and again by stratified random choice, the bound is recalibrated from them and checked on the plots not drawn. The site counts as open at the first number where the bound holds for the target share, and still does one plot later. Opening has a price: a bound fitted on the site's own plots can withhold more of each estimate, so a smaller credit that can be trusted replaces no credit at all.",
+    source: `${DOCS}, 05 science and data, Field plan to open held-back sites`,
+    retrieved: "2026-12-24",
+  },
 ] as const;
 
 export const unitById = (id: string): KnowledgeUnit | undefined => UNITS.find((u) => u.id === id);

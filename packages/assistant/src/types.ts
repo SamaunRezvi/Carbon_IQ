@@ -101,6 +101,29 @@ export interface PlotForecastFact {
   readonly capped: readonly boolean[];
 }
 
+/** Storms whose reported wind radii reached a site, from the best-track record. */
+export interface StormFact {
+  readonly site: string;
+  readonly first: number;
+  readonly last: number;
+  readonly gale: readonly { readonly year: number; readonly name: string }[];
+  readonly hurricane: readonly { readonly year: number; readonly name: string }[];
+}
+
+/** How many plots must be measured before a held-back site can be offered. */
+export interface UnlockFact {
+  readonly site: string;
+  readonly coverageNow: number;
+  readonly withheldNow: number;
+  /** Null when the site does not open within its surveyed plots. */
+  readonly measure: number | null;
+  readonly coverageAfter: number | null;
+  readonly withheldAfter: number | null;
+  readonly opens: number;
+  readonly creditPerHectare: number | null;
+  readonly surveyed: number;
+}
+
 export interface LedgerFact {
   readonly entries: number;
   readonly valid: boolean;
@@ -122,6 +145,8 @@ export interface Evidence {
   readonly biomass: readonly BiomassFact[];
   readonly forecast: readonly ForecastFact[];
   readonly plotForecast: readonly PlotForecastFact[];
+  readonly storms: readonly StormFact[];
+  readonly unlock: readonly UnlockFact[];
   readonly ledger: () => LedgerFact;
 }
 

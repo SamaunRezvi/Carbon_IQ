@@ -101,5 +101,30 @@ export const fixture: Evidence = {
       capped: [false, false, false, false],
     },
   ],
+  storms: [
+    {
+      site: "Hatiya",
+      first: 2001,
+      last: 2026,
+      gale: [
+        { year: 2007, name: "Sidr" },
+        { year: 2009, name: "Aila" },
+      ],
+      hurricane: [{ year: 2007, name: "Sidr" }],
+    },
+  ],
+  unlock: [
+    {
+      site: "Mirsharai",
+      coverageNow: 0.65,
+      withheldNow: 0.5,
+      measure: 7,
+      coverageAfter: 0.92,
+      withheldAfter: 0.66,
+      opens: 12,
+      creditPerHectare: 61.4,
+      surveyed: 12,
+    },
+  ],
   ledger: () => ({ entries: 4, valid: true }),
 };

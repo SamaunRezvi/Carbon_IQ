@@ -270,6 +270,98 @@ export function makeTools(evidence: Evidence) {
       };
     },
 
+    /** Storms that reached one site, or every site. */
+    get_storms(site?: string): ToolResult {
+      const args: Record<string, string> = site === undefined ? {} : { site };
+      const list =
+        site === undefined
+          ? evidence.storms
+          : evidence.storms.filter((s) => s.site.toLowerCase() === site.toLowerCase());
+      const cite = site === undefined ? "storms" : `storms:${list[0]?.site ?? site}`;
+      const first = list[0];
+      if (first === undefined) return fail("get_storms", args, cite);
+      return {
+        tool: "get_storms",
+        args,
+        ok: true,
+        cite,
+        facts: [
+          { label: "Years covered", value: `${String(first.first)} to ${String(first.last)}` },
+          ...list.flatMap((s) => [
+            { label: "Site", value: s.site },
+            { label: "Gale-force storms that reached it", value: String(s.gale.length) },
+            {
+              label: "Hurricane-force storms that reached it",
+              value:
+                s.hurricane.length === 0
+                  ? "none"
+                  : `${String(s.hurricane.length)}: ${s.hurricane.map((h) => `${h.name} ${String(h.year)}`).join(", ")}`,
+            },
+          ]),
+          {
+            label: "Basis",
+            value:
+              "Measured: storm wind radii in the IBTrACS best-track record (Knapp et al. 2010, NOAA). Gale force is 34 knots or more, hurricane force 64 knots or more. Wind is not damage, and no buffer share is set from this.",
+          },
+        ],
+      };
+    },
+
+    /** How many plots must be measured to open a held-back site, for one site or all of them. */
+    get_unlock(site?: string): ToolResult {
+      const args: Record<string, string> = site === undefined ? {} : { site };
+      const list =
+        site === undefined
+          ? evidence.unlock
+          : evidence.unlock.filter((s) => s.site.toLowerCase() === site.toLowerCase());
+      const cite = site === undefined ? "unlock" : `unlock:${list[0]?.site ?? site}`;
+      if (list.length === 0) {
+        const known = evidence.sites.find(
+          (s) => s.site.toLowerCase() === (site ?? "").toLowerCase(),
+        );
+        if (known === undefined) return fail("get_unlock", args, cite);
+        return {
+          tool: "get_unlock",
+          args,
+          ok: true,
+          cite: `unlock:${known.site}`,
+          facts: [
+            { label: "Site", value: known.site },
+            {
+              label: "Field plan",
+              value: `not needed: the lower bound held for ${pct(known.coverage)} of its plots, at or above the ${pct(evidence.overall.level)} target, so its plots may be offered now`,
+            },
+          ],
+        };
+      }
+      return {
+        tool: "get_unlock",
+        args,
+        ok: true,
+        cite,
+        facts: [
+          ...list.flatMap((u) => [
+            { label: "Site", value: u.site },
+            { label: "Bound held now", value: pct(u.coverageNow) },
+            u.measure === null
+              ? {
+                  label: "Plots to measure",
+                  value: `not reached within its ${String(u.surveyed)} surveyed plots: new plots must be surveyed first`,
+                }
+              : {
+                  label: "Plots to measure",
+                  value: `${String(u.measure)}, then the bound holds for ${pct(u.coverageAfter ?? 0)}, ${String(u.opens)} plots open, share withheld goes from ${pct(u.withheldNow)} to ${pct(u.withheldAfter ?? 0)}, credit about ${whole(u.creditPerHectare ?? 0)} tCO2e per hectare`,
+                },
+          ]),
+          {
+            label: "Basis",
+            value:
+              "Estimated: the site's bound recalibrated on repeated stratified draws of its surveyed plots and checked on the plots not drawn. Indicative; a unit still needs the field check, approval and the registry.",
+          },
+        ],
+      };
+    },
+
     verify_ledger(): ToolResult {
       const ledger = evidence.ledger();
       return {
