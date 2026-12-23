@@ -89,5 +89,17 @@ export const fixture: Evidence = {
       citation: "Test authors (2026)",
     },
   ],
+  plotForecast: [
+    {
+      id: "CT1P1SP1",
+      site: "Hatiya",
+      age: 12,
+      horizons: [0, 5, 10, 20],
+      tonnes: [180, 210, 240, 300],
+      credit: [99, 116, 132, 165],
+      withheld: 0.45,
+      capped: [false, false, false, false],
+    },
+  ],
   ledger: () => ({ entries: 4, valid: true }),
 };

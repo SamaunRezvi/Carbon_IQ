@@ -1,6 +1,6 @@
 import type { Evidence } from "@carbon-iq/assistant";
 import { report } from "./estimates";
-import { HORIZONS, siteForecasts } from "./forecast";
+import { forecastPlotCodes, HORIZONS, plotCredit, siteForecasts } from "./forecast";
 import { AGE_RANGE, GROWTH_PAPER } from "./growth";
 import { plots } from "./plots";
 import { plotBiomass } from "./biomass";
@@ -79,6 +79,23 @@ export const evidence: Evidence = {
     maxAge: AGE_RANGE[1],
     citation: GROWTH_PAPER.citation,
   })),
+  plotForecast: forecastPlotCodes().flatMap((id) => {
+    const c = plotCredit(id);
+    return c === null
+      ? []
+      : [
+          {
+            id,
+            site: c.site,
+            age: c.age,
+            horizons: [...HORIZONS],
+            tonnes: c.tonnes,
+            credit: c.credit,
+            withheld: c.withheld,
+            capped: c.capped,
+          },
+        ];
+  }),
   // The only ledger in the app today is the demonstration one, so that is what gets checked.
   ledger: () => {
     const demo = sandbox(null);

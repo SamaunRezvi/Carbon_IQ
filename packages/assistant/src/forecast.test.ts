@@ -32,8 +32,21 @@ describe("credit forecast", () => {
     expect(ask("20 bochor por credit koto hobe", fixture).citations).toContain("forecast");
   });
 
-  it("keeps a plot question on the plot lookups", () => {
+  it("gives one plot its own forecast", () => {
+    const a = ask("CT1P1SP1 20 bochor por credit koto?", fixture);
+    expect(a.citations).toEqual(["forecast:CT1P1SP1"]);
+    expect(a.text).toContain("in 20 years 165");
+  });
+
+  it("says a plot that is not offered has no forecast credit", () => {
     const a = ask("What is the estimate for WT1P3SP1 in 20 years?", fixture);
-    expect(a.citations).not.toContain("forecast");
+    expect(a.citations).toEqual(["forecast:WT1P3SP1"]);
+    expect(a.text).toContain("not offered now");
+  });
+
+  it("reads site names written in Bangla or Banglish", () => {
+    expect(ask("হাতিয়া সাইটের কভারেজ কত?", fixture).citations).toEqual(["site:Hatiya"]);
+    expect(ask("হাতিয়া তে ২০ বছর পর ক্রেডিট কত?", fixture).citations).toEqual(["forecast:Hatiya"]);
+    expect(ask("hatia coverage koto?", fixture).citations).toEqual(["site:Hatiya"]);
   });
 });

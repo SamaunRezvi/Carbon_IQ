@@ -45,6 +45,7 @@ const LABELS_BN: Record<string, string> = {
     "নিচের সীমায় প্রোটোটাইপ ক্রেডিট (হেক্টরপ্রতি tCO2e)",
   "Credit added over the period (tCO2e per hectare)": "এই সময়ে যোগ হওয়া ক্রেডিট (হেক্টরপ্রতি tCO2e)",
   "Forecast credit": "পূর্বাভাসের ক্রেডিট",
+  Plot: "প্লট",
   "Range across the equations of the paper (Mg C/ha)":
     "গবেষণাপত্রের সমীকরণগুলোর মধ্যে পরিসর (Mg C/ha)",
 };
@@ -61,6 +62,7 @@ const HEADINGS: Record<Language, Record<string, string>> = {
     list_sources: "Data source",
     convert_units: "Unit conversion",
     get_forecast: "Credit forecast",
+    get_plot_forecast: "Credit forecast for this plot",
   },
   bn: {
     get_plot: "প্লটের রেকর্ড",
@@ -73,6 +75,7 @@ const HEADINGS: Record<Language, Record<string, string>> = {
     list_sources: "তথ্যের উৎস",
     convert_units: "এককের রূপান্তর",
     get_forecast: "ক্রেডিটের পূর্বাভাস",
+    get_plot_forecast: "এই প্লটের ক্রেডিটের পূর্বাভাস",
   },
 };
 

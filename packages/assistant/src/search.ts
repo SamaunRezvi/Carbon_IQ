@@ -1,4 +1,5 @@
 import { UNITS } from "./knowledge.js";
+import { UNITS_BN } from "./knowledge-bn.js";
 import type { KnowledgeUnit } from "./types.js";
 
 const STOP = new Set(
@@ -7,9 +8,32 @@ const STOP = new Set(
   ),
 );
 
+// Question words and fillers in Bangla, so a Bangla question is matched on its content words.
+const STOP_BN = new Set(
+  "কী কি কেন কীভাবে কিভাবে কত কতটা হয় হবে হলে করে করা আর এবং এই ওই সেই যে না তা একটা একটি আমার আমি আপনি আমাদের বলুন বলো সহজ ভাষায় মানে দিয়ে থেকে জন্য কোন কোনো এর এটা এটি ও বা তো কাজ".split(
+    " ",
+  ),
+);
+
+// Words in nearly every passage: they add to the score but cannot make a match on their own.
+const COMMON = new Set([
+  "carbon",
+  "credit",
+  "plot",
+  "sit",
+  "tre",
+  "year",
+  "কার্বন",
+  "ক্রেডিট",
+  "প্লট",
+  "সাইট",
+  "গাছ",
+  "বছর",
+]);
+
 /** Lower-case words with a crude plural and suffix strip, enough to match inflections. */
 function stems(text: string): string[] {
-  return (text.toLowerCase().match(/[a-z0-9]+/g) ?? [])
+  const english = (text.toLowerCase().match(/[a-z0-9]+/g) ?? [])
     .filter((w) => !STOP.has(w) && w.length > 1)
     .map((w) =>
       w
@@ -17,6 +41,12 @@ function stems(text: string): string[] {
         .replace(/e$/, "")
         .replace(/([a-z])\1$/, "$1"),
     );
+  // Bangla words lose a common case or plural ending, so "প্লটের" and "প্লট" match.
+  const bangla = (text.match(/[\u0980-\u09FF]+/g) ?? [])
+    .filter((w) => !STOP_BN.has(w))
+    .map((w) => w.replace(/(গুলো|গুলি|দের|টা|টি|কে|রা|তে|ের|এর|য়|র|ে)$/u, ""))
+    .filter((w) => w.length > 1 && !STOP_BN.has(w));
+  return [...english, ...bangla];
 }
 
 export interface Hit {
@@ -31,14 +61,21 @@ export function searchKnowledge(query: string, limit = 3, minMatches = MIN_MATCH
   const wanted = new Set(stems(query));
   const hits: Hit[] = [];
   for (const unit of UNITS) {
-    const title = new Set(stems(unit.title));
-    const body = new Set(stems(unit.text));
+    const bn = UNITS_BN[unit.id];
+    const title = new Set(stems(`${unit.title} ${bn?.title ?? ""}`));
+    const body = new Set(stems(`${unit.text} ${bn?.text ?? ""}`));
     let matched = 0;
     let score = 0;
+    let commonCounted = false;
     for (const word of wanted) {
       const inTitle = title.has(word);
       if (inTitle || body.has(word)) {
-        matched += 1;
+        // A common word counts once, and only when the passage is about it (it is in the title).
+        if (!COMMON.has(word)) matched += 1;
+        else if (inTitle && !commonCounted) {
+          matched += 1;
+          commonCounted = true;
+        }
         score += inTitle ? 2 : 1;
       }
     }

@@ -1,4 +1,4 @@
-import type { Evidence, ForecastFact, ToolResult } from "./types.js";
+import type { Evidence, ForecastFact, PlotForecastFact, ToolResult } from "./types.js";
 
 const whole = (v: number): string => Math.round(v).toLocaleString("en");
 const pct = (v: number): string => `${(v * 100).toFixed(1)}%`;
@@ -10,11 +10,15 @@ const fail = (tool: string, args: Record<string, string>, cite: string): ToolRes
   facts: [],
 });
 
-const series = (f: ForecastFact, values: readonly number[]): string =>
+const series = (
+  f: ForecastFact | PlotForecastFact,
+  values: readonly number[],
+  held = "some plots held at the curve's end",
+): string =>
   values
     .map((v, i) => {
       const h = f.horizons[i] ?? 0;
-      return `${h === 0 ? "now" : `in ${String(h)} years`} ${whole(v)}${f.capped[i] === true ? " (some plots held at the curve's end)" : ""}`;
+      return `${h === 0 ? "now" : `in ${String(h)} years`} ${whole(v)}${f.capped[i] === true ? ` (${held})` : ""}`;
     })
     .join(", ");
 
@@ -213,6 +217,54 @@ export function makeTools(evidence: Evidence) {
           {
             label: "Basis",
             value: `Indicative. The regional growth curve of ${basis?.citation ?? ""} applied to each plot's measured stems, then counted at the site's lower bound, the rule a unit is proposed with today. It covers ages up to ${String(basis?.maxAge ?? 0)} years. It assumes the stand is not cut or lost to a storm and the share withheld stays the same. No soil carbon. A credit for growth is never issued in advance: the plot must be measured again, checked by an auditor and issued by the registry.`,
+          },
+        ],
+      };
+    },
+
+    /** Indicative credit later on for one plot that may be offered now. */
+    get_plot_forecast(id: string): ToolResult {
+      const f = evidence.plotForecast.find((p) => p.id.toLowerCase() === id.toLowerCase());
+      const cite = `forecast:${f?.id ?? id.toUpperCase()}`;
+      if (f === undefined) {
+        const plot = evidence.plots.find((p) => p.id.toLowerCase() === id.toLowerCase());
+        if (plot === undefined) return fail("get_plot_forecast", { id }, cite);
+        return {
+          tool: "get_plot_forecast",
+          args: { id },
+          ok: true,
+          cite,
+          facts: [
+            { label: "Plot", value: plot.id },
+            {
+              label: "Forecast credit",
+              value: `none: plot ${plot.id} at ${plot.site} is not offered now, because its site's lower bound held too rarely, it is a reference plot, or it has no measured stems`,
+            },
+          ],
+        };
+      }
+      const last = f.horizons.length - 1;
+      return {
+        tool: "get_plot_forecast",
+        args: { id },
+        ok: true,
+        cite,
+        facts: [
+          { label: "Plot", value: f.id },
+          { label: "Site", value: f.site },
+          { label: "Stand age (years)", value: String(f.age) },
+          { label: "Share withheld", value: pct(f.withheld) },
+          {
+            label: "Trees and saplings (tCO2e per hectare)",
+            value: series(f, f.tonnes, "held at the curve's end"),
+          },
+          {
+            label: "Prototype credit at the lower bound (tCO2e per hectare)",
+            value: series(f, f.credit, "held at the curve's end"),
+          },
+          {
+            label: "Credit added over the period (tCO2e per hectare)",
+            value: `${whole((f.credit[last] ?? 0) - (f.credit[0] ?? 0))} in ${String(f.horizons[last] ?? 0)} years`,
           },
         ],
       };

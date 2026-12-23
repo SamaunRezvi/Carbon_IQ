@@ -8,6 +8,10 @@ const site = (e: Evidence, name: string) => e.sites.find((s) => s.site === name)
 const soil = (e: Evidence, id: string) => e.soil.find((s) => s.id === id);
 const biomass = (e: Evidence, id: string) => e.biomass.find((b) => b.id === id);
 const forecast = (e: Evidence, name: string) => e.forecast.find((f) => f.site === name);
+const plotCreditLater = (e: Evidence, id: string): string => {
+  const f = e.plotForecast.find((p) => p.id === id);
+  return f === undefined ? "missing" : `in 20 years ${whole(f.credit[f.credit.length - 1] ?? NaN)}`;
+};
 /** The credit at the last horizon, as the lookup writes it. */
 const creditLater = (e: Evidence, name: string): string => {
   const f = forecast(e, name);
@@ -820,6 +824,60 @@ export const QUESTIONS: readonly Question[] = [
     outcome: "answer",
     cites: ["forecast:Hatiya"],
     includes: (e) => [creditLater(e, "Hatiya")],
+  },
+
+  {
+    id: "P06",
+    category: "numeric",
+    question: "CT1P1SP1 20 bochor por credit koto?",
+    outcome: "answer",
+    cites: ["forecast:CT1P1SP1"],
+    includes: (e) => [plotCreditLater(e, "CT1P1SP1")],
+  },
+
+  // Passages added for the forecast, the re-measure check, the review list and microalgae
+  {
+    id: "Q01",
+    category: "factual",
+    question: "What happens when a plot is measured again?",
+    outcome: "answer",
+    cites: ["K-025"],
+  },
+  {
+    id: "Q02",
+    category: "factual",
+    question: "How does the microalgae calculator work?",
+    outcome: "answer",
+    cites: ["K-027"],
+  },
+  {
+    id: "Q03",
+    category: "factual",
+    question: "What does a fraud flag mean?",
+    outcome: "answer",
+    cites: ["K-026"],
+  },
+  {
+    id: "Q04",
+    category: "bangla",
+    question: "প্লট আবার মাপলে কী হয়?",
+    outcome: "answer",
+    cites: ["K-025"],
+  },
+  {
+    id: "Q05",
+    category: "bangla",
+    question: "মাইক্রোঅ্যালগি ক্যালকুলেটর কীভাবে কাজ করে?",
+    outcome: "answer",
+    cites: ["K-027"],
+  },
+  {
+    id: "Q06",
+    category: "bangla",
+    question: "হাতিয়া সাইটের কভারেজ কত?",
+    outcome: "answer",
+    cites: ["site:Hatiya"],
+    includes: (e) => [pct(site(e, "Hatiya")?.coverage ?? NaN)],
   },
 
   // Too little to go on

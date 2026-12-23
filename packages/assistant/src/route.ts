@@ -8,6 +8,7 @@ export type Step =
   | { readonly tool: "get_calibration"; readonly site: string }
   | { readonly tool: "get_overall" }
   | { readonly tool: "get_forecast"; readonly site?: string }
+  | { readonly tool: "get_plot_forecast"; readonly id: string }
   | { readonly tool: "verify_ledger" }
   | { readonly tool: "list_sources" }
   | { readonly tool: "convert_units"; readonly value: number; readonly from: "C" | "CO2" };
@@ -49,6 +50,30 @@ const NOT_HELD =
 const FORECAST =
   /forecast|projection|\bfuture\b|\b(in|after|over) \d+ years\b|\d+ years? (from now|later|ahead)|\blater ages?\b|\bbochor (por|pore)\b|\bbochore\b|bhobisshot|vobissot|পূর্বাভাস|বছর পর|বছরে|ভবিষ্যৎ|ভবিষ্যতে/i;
 
+// Site names as people write them in Bangla script or in Banglish.
+const SITE_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  "Borguna East": ["বরগুনা পূর্ব", "বরগুনা ইস্ট", "barguna east"],
+  "Borguna West": ["বরগুনা পশ্চিম", "বরগুনা ওয়েস্ট", "barguna west"],
+  Gorakghata: ["গোরকঘাটা", "গোরখঘাটা"],
+  Hatiya: ["হাতিয়া", "hatia"],
+  Mirsharai: ["মীরসরাই", "মিরসরাই", "mirsarai"],
+  Moheshkhali: ["মহেশখালী", "মহেশখালি", "maheshkhali"],
+  "Nijhum Dwip": ["নিঝুম দ্বীপ", "নিঝুমদ্বীপ", "nijhum dip"],
+  Sitakunda: ["সীতাকুণ্ড", "সীতাকুন্ড", "sitakundo"],
+};
+
+/** Sites the question names, in English, Bangla script or Banglish. */
+export function sitesNamed(question: string, evidence: Evidence): string[] {
+  const lower = question.toLowerCase();
+  return evidence.sites
+    .map((s) => s.site)
+    .filter(
+      (site) =>
+        lower.includes(site.toLowerCase()) ||
+        (SITE_ALIASES[site] ?? []).some((alias) => lower.includes(alias.toLowerCase())),
+    );
+}
+
 const PLOT_ID = /\b[a-z]{2}\d+p\d+(?:sp\d+)?\b/i;
 
 const NUMBER = /(\d[\d,]*(?:\.\d+)?)/;
@@ -77,14 +102,16 @@ export function plan(question: string, evidence: Evidence): Plan {
 
   const steps: Step[] = [];
   const lower = question.toLowerCase();
-  if (FORECAST.test(question) && !PLOT_ID.test(question)) {
-    const named = evidence.sites.filter((s) => lower.includes(s.site.toLowerCase()));
+  const named = sitesNamed(question, evidence);
+  if (FORECAST.test(question)) {
+    const id = PLOT_ID.exec(question)?.[0];
+    if (id !== undefined) return { kind: "tools", steps: [{ tool: "get_plot_forecast", id }] };
     return {
       kind: "tools",
       steps:
         named.length === 0
           ? [{ tool: "get_forecast" }]
-          : named.map((s) => ({ tool: "get_forecast" as const, site: s.site })),
+          : named.map((site) => ({ tool: "get_forecast" as const, site })),
     };
   }
   const plotId = PLOT_ID.exec(question)?.[0];
@@ -99,8 +126,7 @@ export function plan(question: string, evidence: Evidence): Plan {
     if (soil || any) pools.push({ tool: "get_soil", id: known.id });
     return { kind: "tools", steps: pools };
   }
-  const namesPlace =
-    PLOT_ID.test(question) || evidence.sites.some((s) => lower.includes(s.site.toLowerCase()));
+  const namesPlace = PLOT_ID.test(question) || named.length > 0;
   // A plot or site lookup would answer a different question, so say it is not held instead.
   if (namesPlace && NOT_HELD.test(question)) return { kind: "not-held" };
 
@@ -111,10 +137,7 @@ export function plan(question: string, evidence: Evidence): Plan {
     steps.push({ tool: "get_plot", id: known.id }, { tool: "get_estimate", id: known.id });
   }
 
-  for (const site of evidence.sites) {
-    if (lower.includes(site.site.toLowerCase()))
-      steps.push({ tool: "get_calibration", site: site.site });
-  }
+  for (const site of named) steps.push({ tool: "get_calibration", site });
 
   const conversion = convertStep(question);
   if (conversion !== null) steps.push(conversion);

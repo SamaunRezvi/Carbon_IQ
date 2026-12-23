@@ -170,6 +170,46 @@ export const UNITS: readonly KnowledgeUnit[] = [
     source: `${DOCS}, 10 credit pathway, Bangladesh's Article 6 arrangements; UNB news report, 8 December 2026, cabinet approval of the draft Bangladesh Carbon Market Framework`,
     retrieved: "2026-12-14",
   },
+  {
+    ...base,
+    id: "K-023",
+    title: "How the carbon forecast and the credit later on are worked out",
+    text: "The forecast starts from the carbon of a plot's measured trees and saplings, in tonnes of CO2e per hectare, and scales it by how much the published regional growth curve rises between the plot's age now and its age 5, 10 and 20 years later. The curve covers ages 5 to 42 years, so older ages are held there. The credit at each step is those tonnes less the share the site's lower bound withholds, the same rule a unit is proposed with today. Soil carbon is left out. It assumes the stand is not cut or lost and the withheld share stays the same. It is Indicative, not a promise: a credit for growth is never issued in advance, the plot must be measured again, checked by an auditor and issued by the registry.",
+    source: `${DOCS}, 05 science and data, Carbon forecast and credit later on; Uddin, Abdul Aziz and Lovelock (2023), Global Change Biology, doi 10.1111/gcb.16674, Supporting Table S2`,
+    retrieved: "2026-12-24",
+  },
+  {
+    ...base,
+    id: "K-024",
+    title: "Why some sites have no credit forecast and are not offered",
+    text: "A site's plots are offered only where the lower bound held for enough plots when the site was left out of the model. Where it held too rarely, the bound cannot be trusted there yet, so the site is kept out of sale, has no credit forecast, and is first in the list of places to measure more plots.",
+    source: `${DOCS}, 05 science and data, Carbon forecast and credit later on; 05 science and data, Value of measuring extra plots at the new site`,
+    retrieved: "2026-12-24",
+  },
+  {
+    ...base,
+    id: "K-025",
+    title: "What happens when a plot is measured again",
+    text: "When an auditor measures a plot again, the new stand index is compared with its first survey. If it is lower, trees may have been cut or lost, and the plot is flagged for a person to look at. It is also compared with a cautious expectation: the first survey grown along the regional curve to the new date, less the site's withheld share. Both are rules, not a trained model, and a flag does not by itself say the plot was cut.",
+    source: `${DOCS}, 05 science and data, Plots measured again; 06 simulation and agent, Records to review`,
+    retrieved: "2026-12-24",
+  },
+  {
+    ...base,
+    id: "K-026",
+    title: "Records to review and what a fraud flag means",
+    text: "The fraud checks run over every registered plot record, not only over simulated attacks. Flagged records are listed for auditors, the registry, the regulator and the administrator with the reason, such as a near duplicate or a value far from the model. A flag asks a person to look. Nearby subplots can look alike for honest reasons, so a flag is not proof of fraud.",
+    source: `${DOCS}, 06 simulation and agent, Records to review and Detection layers`,
+    retrieved: "2026-12-24",
+  },
+  {
+    ...base,
+    id: "K-027",
+    title: "How the microalgae calculator works",
+    text: "The microalgae calculator multiplies the dry biomass by its carbon share and by 44/12 to give the carbon dioxide taken up. Every number is typed in by the user; the platform has no microalgae data or sensors and makes no credits from it. A shortcut of 1.88 kg of CO2 per kg of dry biomass is shown next to it for comparison, but its source paper has not been confirmed.",
+    source: `${DOCS}, 05 science and data, Microalgae calculator`,
+    retrieved: "2026-12-24",
+  },
 ] as const;
 
 export const unitById = (id: string): KnowledgeUnit | undefined => UNITS.find((u) => u.id === id);

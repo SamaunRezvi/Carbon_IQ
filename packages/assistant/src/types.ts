@@ -89,6 +89,18 @@ export interface ForecastFact {
   readonly citation: string;
 }
 
+/** Indicative forecast of one plot that may be offered now. */
+export interface PlotForecastFact {
+  readonly id: string;
+  readonly site: string;
+  readonly age: number;
+  readonly horizons: readonly number[];
+  readonly tonnes: readonly number[];
+  readonly credit: readonly number[];
+  readonly withheld: number;
+  readonly capped: readonly boolean[];
+}
+
 export interface LedgerFact {
   readonly entries: number;
   readonly valid: boolean;
@@ -109,6 +121,7 @@ export interface Evidence {
   readonly soil: readonly SoilFact[];
   readonly biomass: readonly BiomassFact[];
   readonly forecast: readonly ForecastFact[];
+  readonly plotForecast: readonly PlotForecastFact[];
   readonly ledger: () => LedgerFact;
 }
 

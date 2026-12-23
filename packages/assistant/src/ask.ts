@@ -31,6 +31,8 @@ function run(tools: Tools, step: Step): ToolResult {
       return tools.get_overall();
     case "get_forecast":
       return tools.get_forecast(step.site);
+    case "get_plot_forecast":
+      return tools.get_plot_forecast(step.id);
     case "verify_ledger":
       return tools.verify_ledger();
     case "list_sources":
