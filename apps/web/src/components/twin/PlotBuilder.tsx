@@ -421,14 +421,18 @@ export function PlotBuilder({
                 ? tr(
                     "{position}: shown on the maps of {site} near surveyed plot {id}, {v}, with the ground at the level of a {v2} plot.",
                     {
-                      position: draft.position,
+                      position: tr(draft.position),
                       site: draft.site,
                       id: starter.id,
                       v: tr(STANDS[draft.position]),
-                      v2: draft.position.toLowerCase(),
+                      // English reads "a seaside plot"; Bangla takes the translated word.
+                      v2:
+                        tr(draft.position) === draft.position
+                          ? draft.position.toLowerCase()
+                          : tr(draft.position),
                     },
                   )
-                : settingOf(draft.position)}
+                : settingOf(draft.position, tr)}
             </p>
             {ageProblem !== null && <p className="text-sm text-destructive">{ageProblem}</p>}
           </div>

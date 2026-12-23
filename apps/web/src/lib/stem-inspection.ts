@@ -4,6 +4,10 @@
  * Uddin, Abdul Aziz and Lovelock (2023), Global Change Biology 29: 3331-3346, sections 2.2 and
  * 2.3.
  */
+import { tx, type Tr } from "./messages/workspace";
+
+const english = tx("en");
+
 export const SURVEY_METHOD = {
   cite: "Uddin, Abdul Aziz and Lovelock (2023), sections 2.2 and 2.3",
   /** Trees: diameter at breast height of 10 cm or more, in a 10 m radius plot. */
@@ -17,14 +21,25 @@ export const SURVEY_METHOD = {
 } as const;
 
 /** Lines on how a stem of this kind was measured, each as the paper puts it. */
-export function methodLines(kind: "tree" | "sapling"): string[] {
+export function methodLines(kind: "tree" | "sapling", tr: Tr = english): string[] {
   const m = SURVEY_METHOD;
   return [
     kind === "tree"
-      ? `Trees, stems with a diameter at breast height of ${String(m.treeMinDbh)} cm or more, were recorded in a ${String(m.treeRadius)} m radius plot.`
-      : `Saplings, stems under ${String(m.treeMinDbh)} cm in diameter and taller than ${String(m.saplingMinHeight)} m, were recorded in a ${String(m.saplingRadius)} m radius plot.`,
-    `Diameter was taken at breast height; the plots were measured from ${m.period}, following ${m.protocol}.`,
-    "The paper and the data set do not say at what height on the stem breast height was taken, or how height was measured. The protocol the paper followed takes diameter at 1.37 m above the ground (Kauffman and Donato 2012, pages 12 and 21), and the twin draws the band and the tape there.",
+      ? tr(
+          "Trees, stems with a diameter at breast height of {d} cm or more, were recorded in a {r} m radius plot.",
+          { d: m.treeMinDbh, r: m.treeRadius },
+        )
+      : tr(
+          "Saplings, stems under {d} cm in diameter and taller than {h} m, were recorded in a {r} m radius plot.",
+          { d: m.treeMinDbh, h: m.saplingMinHeight, r: m.saplingRadius },
+        ),
+    tr(
+      "Diameter was taken at breast height; the plots were measured from {period}, following {protocol}.",
+      { period: tr(m.period), protocol: m.protocol },
+    ),
+    tr(
+      "The paper and the data set do not say at what height on the stem breast height was taken, or how height was measured. The protocol the paper followed takes diameter at 1.37 m above the ground (Kauffman and Donato 2012, pages 12 and 21), and the twin draws the band and the tape there.",
+    ),
   ];
 }
 
@@ -38,18 +53,23 @@ export interface Check {
 export function stemChecks(
   kind: "tree" | "sapling",
   stem: { readonly dbh: number; readonly height: number },
+  tr: Tr = english,
 ): Check[] {
   const m = SURVEY_METHOD;
-  const d = `${String(stem.dbh)} cm`;
+  const d = stem.dbh;
+  const min = m.treeMinDbh;
   if (kind === "tree") {
     const ok = stem.dbh >= m.treeMinDbh;
     return [
       {
-        label: "Size class",
+        label: tr("Size class"),
         ok,
         note: ok
-          ? `Diameter ${d}, at least the ${String(m.treeMinDbh)} cm the paper sets for trees.`
-          : `Diameter ${d}, under the ${String(m.treeMinDbh)} cm the paper sets for trees. Kept as published.`,
+          ? tr("Diameter {d} cm, at least the {min} cm the paper sets for trees.", { d, min })
+          : tr("Diameter {d} cm, under the {min} cm the paper sets for trees. Kept as published.", {
+              d,
+              min,
+            }),
       },
     ];
   }
@@ -57,18 +77,27 @@ export function stemChecks(
   const tall = stem.height > m.saplingMinHeight;
   return [
     {
-      label: "Size class",
+      label: tr("Size class"),
       ok: small,
       note: small
-        ? `Diameter ${d}, under the ${String(m.treeMinDbh)} cm that makes a tree.`
-        : `Diameter ${d}, at or over the ${String(m.treeMinDbh)} cm that makes a tree, yet recorded as a sapling. Kept as published.`,
+        ? tr("Diameter {d} cm, under the {min} cm that makes a tree.", { d, min })
+        : tr(
+            "Diameter {d} cm, at or over the {min} cm that makes a tree, yet recorded as a sapling. Kept as published.",
+            { d, min },
+          ),
     },
     {
-      label: "Height",
+      label: tr("Height"),
       ok: tall,
       note: tall
-        ? `${String(stem.height)} m tall, over the ${String(m.saplingMinHeight)} m the paper sets for saplings.`
-        : `Recorded ${String(stem.height)} m tall, not over the ${String(m.saplingMinHeight)} m the paper sets for saplings, so its diameter cannot have been taken at breast height. Kept as published.`,
+        ? tr("{h} m tall, over the {s} m the paper sets for saplings.", {
+            h: stem.height,
+            s: m.saplingMinHeight,
+          })
+        : tr(
+            "Recorded {h} m tall, not over the {s} m the paper sets for saplings, so its diameter cannot have been taken at breast height. Kept as published.",
+            { h: stem.height, s: m.saplingMinHeight },
+          ),
     },
   ];
 }

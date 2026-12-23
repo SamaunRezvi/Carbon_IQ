@@ -101,7 +101,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Start a new conversation": "নতুন কথোপকথন শুরু করুন",
   Send: "পাঠান",
   "Rule engine with cited lookups. A language model is not connected yet. It cannot issue, change or retire a credit.":
-    "উৎস-দেওয়া অনুসন্ধানসহ নিয়মভিত্তিক ব্যবস্থা। ভাষা-মডেল এখনও যুক্ত নেই। এটি ক্রেডিট ইস্যু, বদল বা ব্যবহার হিসেবে বন্ধ করতে পারে না।",
+    "উৎস-দেওয়া অনুসন্ধানসহ নিয়মভিত্তিক ব্যবস্থা। ভাষা-মডেল এখনও যুক্ত নেই। এটি ক্রেডিট ইস্যু, বদল বা রিটায়ার করতে পারে না।",
   Lookup: "অনুসন্ধান",
   "Stack (height drawn)": "চিমনি (উচ্চতা আঁকা)",
   "Smoke: a picture, not a model": "ধোঁয়া: একটি ছবি, মডেল নয়",
@@ -163,11 +163,11 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Shallow tube well and pump": "অগভীর নলকূপ ও পাম্প",
   "Field water tube for wetting and drying": "ভেজা-শুকনো করার জন্য খেতের পানির নল",
   "Drawn three-dimensional view of a rice field, {v}, on day {day} of {season}. Drag to turn it, scroll or pinch to zoom.":
-    "একটি ধানখেতের আঁকা ত্রিমাত্রিক দৃশ্য, {v}, মৌসুমের {season} দিনের {day} দিনে। ঘোরাতে টানুন, বড়-ছোট করতে স্ক্রল বা পিঞ্চ করুন।",
+    "একটি ধানখেতের আঁকা ত্রিমাত্রিক দৃশ্য, {v}, {season} দিনের মৌসুমের {day} নম্বর দিনে। ঘোরাতে টানুন, বড়-ছোট করতে স্ক্রল বা পিঞ্চ করুন।",
   "Planting the field": "খেত রোপণ হচ্ছে",
   Pause: "থামান",
   "Play the season": "মৌসুম চালান",
-  "Day {day} of {season}": "{season} দিনের {day} দিন",
+  "Day {day} of {season}": "{season} দিনের মৌসুমে দিন {day}",
   "Water follows the definition of this regime in the":
     "পানির ব্যবস্থা এই ধরনের সংজ্ঞা মেনে চলে, যা আছে",
   ": “{v}” The depths, the dates of drainage, how the plants grow, the neighbouring fields and the countryside are drawn.":
@@ -194,7 +194,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   Satellite: "স্যাটেলাইট",
   "Surveyed plots": "জরিপ করা প্লট",
   "Hide the list": "তালিকা লুকান",
-  Plantation: "বাগান",
+  Plantation: "রোপিত বন",
   "Reference (Sundarbans)": "তুলনার বন (সুন্দরবন)",
   "Position not recorded": "অবস্থান লেখা নেই",
   ", {trees} trees": ", {trees}টি গাছ",
@@ -257,7 +257,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Carbon is {stem} of above-ground and {root} of root biomass. Trees (diameter 10 cm and up) were measured in a {tree} m circle and saplings in a {sapling} m circle, so each is scaled to a hectare from its own circle.":
     "কার্বন ধরা হয়েছে মাটির ওপরের জীবভরের {stem} আর শিকড়ের জীবভরের {root}। গাছ (ব্যাস ১০ সেমি ও তার বেশি) মাপা হয়েছে {tree} মিটারের বৃত্তে আর চারা {sapling} মিটারের বৃত্তে, তাই প্রতিটি নিজ নিজ বৃত্ত থেকে হেক্টরে রূপান্তর করা।",
   "Check: with these equations the published files give plantation tree carbon of 35.9, 42.2 and 71.9 Mg C ha-1 for the East, Central and West coasts, against 33.4, 41.9 and 68.8 in the paper's Table 1, and sapling carbon of 15.7, 10.6 and 9.1 against 17.9, 10.9 and 8.":
-    "যাচাই: এই সমীকরণে প্রকাশিত ফাইল থেকে বাগানের গাছের কার্বন আসে পূর্ব, মধ্য ও পশ্চিম উপকূলে ৩৫.৯, ৪২.২ ও ৭১.৯ Mg C ha-1, গবেষণাপত্রের Table 1-এর ৩৩.৪, ৪১.৯ ও ৬৮.৮-এর বিপরীতে, আর চারার কার্বন ১৫.৭, ১০.৬ ও ৯.১, বিপরীতে ১৭.৯, ১০.৯ ও ৮।",
+    "যাচাই: এই সমীকরণে প্রকাশিত ফাইল থেকে রোপিত বনের গাছের কার্বন আসে পূর্ব, মধ্য ও পশ্চিম উপকূলে ৩৫.৯, ৪২.২ ও ৭১.৯ Mg C ha-1, গবেষণাপত্রের Table 1-এর ৩৩.৪, ৪১.৯ ও ৬৮.৮-এর বিপরীতে, আর চারার কার্বন ১৫.৭, ১০.৬ ও ৯.১, বিপরীতে ১৭.৯, ১০.৯ ও ৮।",
   "Second source: the same three equations, with the same units (D in cm, rho in g cm-3, biomass in kg), are used by the Bangladesh Forest Inventory (Forest Department and FAO): Estimation Procedures v4, Table 7, and its 2019 analysis R script. The Mahmood et al. (2019) abstract gives the same S. apetala equation, and Kauffman and Donato (2012), the protocol the paper followed, prints the Chave and Komiyama equations with the same coefficients and units (pages 22 and 26), the 0.39 root carbon default (page 26) and the 0.752 site average wood density (Table 5). The full texts of the three papers have not been read.":
     "দ্বিতীয় উৎস: একই তিনটি সমীকরণ, একই এককে (D সেমিতে, rho g cm-3-এ, জীবভর কেজিতে), বাংলাদেশ বন জরিপে (বন অধিদপ্তর ও FAO) ব্যবহৃত হয়: Estimation Procedures v4, Table 7, এবং এর ২০১৯ সালের বিশ্লেষণের R স্ক্রিপ্টে। Mahmood et al. (২০১৯)-এর সারাংশে একই S. apetala সমীকরণ আছে, আর Kauffman ও Donato (২০১২), যে নির্দেশিকা গবেষণাপত্র অনুসরণ করেছে, Chave ও Komiyama সমীকরণ একই সহগ ও এককে ছেপেছে (পৃষ্ঠা ২২ ও ২৬), শিকড়ের কার্বনের ০.৩৯ ডিফল্ট (পৃষ্ঠা ২৬) আর কাঠের ঘনত্বের ০.৭৫২ এলাকার গড় (Table 5)। তিনটি গবেষণাপত্রের পুরো লেখা পড়া হয়নি।",
   "Limits of this estimate": "এই হিসাবের সীমাবদ্ধতা",
@@ -311,16 +311,16 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Mean of all {subplots} {stands} subplots in this data set":
     "এই তথ্যের সব {subplots}টি {stands} উপ-প্লটের গড়",
   "The plantation mean lies within 10% of the inventory's figure for mangrove plantations.":
-    "বাগানের গড় ম্যানগ্রোভ বাগানের জন্য জরিপের সংখ্যার ১০%-এর মধ্যে আছে।",
+    "রোপিত বনের গড় ম্যানগ্রোভ রোপিত বনের জন্য জরিপের সংখ্যার ১০%-এর মধ্যে আছে।",
   "The reference mean is lower than the inventory's Sundarbans zone figure and close to its Sundarban West division.":
     "তুলনার বনের গড় জরিপের সুন্দরবন অঞ্চলের সংখ্যার চেয়ে কম, আর এর সুন্দরবন পশ্চিম বিভাগের কাছাকাছি।",
   "The inventory measured other plots in 2016 to 2019, counted stems from 2 cm diameter, and used each species' own wood density, so this checks scale, not individual plots. A plot-by-plot check needs the inventory's plot data, which are not yet in hand. Source:":
     "জরিপ ২০১৬ থেকে ২০১৯ সালে অন্য প্লট মেপেছে, ২ সেমি ব্যাস থেকে কাণ্ড গুনেছে, আর প্রতিটি প্রজাতির নিজের কাঠের ঘনত্ব ব্যবহার করেছে, তাই এটি মাপ যাচাই করে, আলাদা প্লট নয়। প্লট ধরে যাচাইয়ের জন্য জরিপের প্লটের তথ্য লাগে, যা এখনও হাতে নেই। উৎস:",
   "Checked against trees that were cut and weighed": "কেটে ওজন করা গাছের সঙ্গে যাচাই",
   "The twin's equations on {trees} weighed trees, against their weight":
-    "{trees}টি ওজন করা গাছে টুইনের সমীকরণ, আসল ওজনের তুলনায়",
+    "{trees}টি ওজন করা গাছে ডিজিটাল রূপের সমীকরণ, আসল ওজনের তুলনায়",
   "The twin's equation for Sonneratia apetala on {trees} weighed trees":
-    "{trees}টি ওজন করা গাছে কেওড়ার (Sonneratia apetala) জন্য টুইনের সমীকরণ",
+    "{trees}টি ওজন করা গাছে কেওড়ার (Sonneratia apetala) জন্য ডিজিটাল রূপের সমীকরণ",
   "Species equations on {trees} weighed trees kept aside to test them":
     "যাচাইয়ের জন্য আলাদা রাখা {trees}টি ওজন করা গাছে প্রজাতির সমীকরণ",
   "Mean of the {stands} subplots with species equations, Mg ha-1":
@@ -328,9 +328,9 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Mean of {plots} Sundarbans inventory plots with species equations, Mg ha-1":
     "প্রজাতির সমীকরণ দিয়ে সুন্দরবনের {plots}টি জরিপ প্লটের গড়, Mg ha-1",
   "Most plantation biomass is Sonneratia apetala, where the twin's equation came close to the weighed trees, and the species equations give nearly the same mean, so the plantation figure does not hang on the choice of equation.":
-    "বাগানের বেশিরভাগ জীবভর কেওড়ার, যেখানে টুইনের সমীকরণ ওজন করা গাছের কাছাকাছি এসেছে, আর প্রজাতির সমীকরণেও গড় প্রায় একই আসে, তাই বাগানের সংখ্যা সমীকরণ বাছাইয়ের ওপর নির্ভর করে না।",
+    "রোপিত বনের বেশিরভাগ জীবভর কেওড়ার, যেখানে ডিজিটাল রূপের সমীকরণ ওজন করা গাছের কাছাকাছি এসেছে, আর প্রজাতির সমীকরণেও গড় প্রায় একই আসে, তাই রোপিত বনের সংখ্যা সমীকরণ বাছাইয়ের ওপর নির্ভর করে না।",
   "With species equations the reference mean falls further, so the gap to the inventory does not come from the twin's equations, which run high for most species other than Sonneratia apetala. The reference plots hold much Sonneratia apetala, which points to younger stands nearer the shore than the inventory's plots; that is a likely reason, not a tested one.":
-    "প্রজাতির সমীকরণে তুলনার বনের গড় আরও কমে, তাই জরিপের সঙ্গে ফারাক টুইনের সমীকরণ থেকে আসেনি; কেওড়া ছাড়া বেশিরভাগ প্রজাতিতে ওই সমীকরণ বরং বেশি দেয়। তুলনার প্লটগুলোতে কেওড়া অনেক, যা জরিপের প্লটের চেয়ে তীরের কাছের কমবয়সী বনের ইঙ্গিত দেয়; এটি সম্ভাব্য কারণ, যাচাই করা নয়।",
+    "প্রজাতির সমীকরণে তুলনার বনের গড় আরও কমে, তাই জরিপের সঙ্গে ফারাক ডিজিটাল রূপের সমীকরণ থেকে আসেনি; কেওড়া ছাড়া বেশিরভাগ প্রজাতিতে ওই সমীকরণ বরং বেশি দেয়। তুলনার প্লটগুলোতে কেওড়া অনেক, যা জরিপের প্লটের চেয়ে তীরের কাছের কমবয়সী বনের ইঙ্গিত দেয়; এটি সম্ভাব্য কারণ, যাচাই করা নয়।",
   "Weighed trees and species equations:": "ওজন করা গাছ ও প্রজাতির সমীকরণ:",
   "Stand age must be a whole number from {v} to {v2} years":
     "বনের বয়স {v} থেকে {v2} বছরের মধ্যে একটি পূর্ণ সংখ্যা হতে হবে",
@@ -398,7 +398,8 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "{top} to {bottom} cm bulk density {v}": "{top} থেকে {bottom} সেমি, ঘনত্ব {v}",
   "The soil cores of plot {plotId}, {sampled} of 5 layers kept, to 1 m deep.":
     "প্লট {plotId}-এর মাটির নমুনা, ৫টি স্তরের মধ্যে {sampled}টি রাখা, ১ মিটার গভীর পর্যন্ত।",
-  "bulk density, weights, published loss on ignition": "ঘনত্ব, ওজন, প্রকাশিত পোড়ানোয় ক্ষতি",
+  "bulk density, weights, published loss on ignition":
+    "বাল্ক ঘনত্ব, ওজন, প্রকাশিত পোড়ানোয় ওজন হ্রাস (LOI)",
   "soil organic carbon": "মাটির জৈব কার্বন",
   "the column, to depth scale": "স্তম্ভ, গভীরতার মাপ অনুযায়ী",
   "Soil organic carbon in {estimated} of 5 layers ({keptDepth} cm)":
@@ -417,7 +418,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Layer (cm)": "স্তর (সেমি)",
   "Cored (cm)": "নমুনা নেওয়া (সেমি)",
   "Bulk density (g cm-3)": "ঘনত্ব (g cm-3)",
-  "Loss on ignition, published (%)": "পোড়ানোয় ক্ষতি, প্রকাশিত (%)",
+  "Loss on ignition, published (%)": "পোড়ানোয় ওজন হ্রাস (LOI), প্রকাশিত (%)",
   "From the weights (%)": "ওজন থেকে (%)",
   "Organic carbon (%)": "জৈব কার্বন (%)",
   "Carbon (Mg C ha-1)": "কার্বন (Mg C ha-1)",
@@ -428,9 +429,9 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "beyond fit": "সীমার বাইরে",
   "no estimate": "হিসাব নেই",
   "Organic carbon comes from the published loss on ignition through {equation} of the source paper as printed, %OC = 0.1109 LOI² - 0.4383 LOI + 0.3453, which the authors fitted to 100 samples from these plots run on an elemental analyser (R² 0.72). Each layer's carbon is bulk density times the layer's depth times organic carbon, summed to 1 m as in the paper. Roots and below-ground biomass are not shown. \"From the weights\" is the weight lost on ignition as a share of the dry weight, worked out here from the two published weights.":
-    'জৈব কার্বন আসে প্রকাশিত পোড়ানোয় ক্ষতি থেকে, মূল গবেষণাপত্রের ছাপা {equation} দিয়ে, %OC = 0.1109 LOI² - 0.4383 LOI + 0.3453, যা লেখকেরা এই প্লটগুলোর ১০০টি নমুনায় মৌলিক বিশ্লেষক যন্ত্রে চালিয়ে ফিট করেছেন (R² 0.72)। প্রতিটি স্তরের কার্বন হল ঘনত্ব গুণ স্তরের গভীরতা গুণ জৈব কার্বন, গবেষণাপত্রের মতো ১ মিটার পর্যন্ত যোগ করা। শিকড় আর মাটির নিচের জীবভর দেখানো হয়নি। "ওজন থেকে" হল পোড়ানোয় হারানো ওজন শুকনো ওজনের অংশ হিসেবে, প্রকাশিত দুটি ওজন থেকে এখানে হিসাব করা।',
+    'জৈব কার্বন আসে প্রকাশিত পোড়ানোয় ওজন হ্রাস থেকে, মূল গবেষণাপত্রের ছাপা {equation} দিয়ে, %OC = 0.1109 LOI² - 0.4383 LOI + 0.3453, যা লেখকেরা এই প্লটগুলোর ১০০টি নমুনায় মৌলিক বিশ্লেষক যন্ত্রে চালিয়ে ফিট করেছেন (R² 0.72)। প্রতিটি স্তরের কার্বন হল ঘনত্ব গুণ স্তরের গভীরতা গুণ জৈব কার্বন, গবেষণাপত্রের মতো ১ মিটার পর্যন্ত যোগ করা। শিকড় আর মাটির নিচের জীবভর দেখানো হয়নি। "ওজন থেকে" হল পোড়ানোয় হারানো ওজন শুকনো ওজনের অংশ হিসেবে, প্রকাশিত দুটি ওজন থেকে এখানে হিসাব করা।',
   "The equation was fitted on loss on ignition from {v}% to":
-    "সমীকরণটি ফিট করা হয়েছে পোড়ানোয় ক্ষতি {v}% থেকে",
+    "সমীকরণটি ফিট করা হয়েছে পোড়ানোয় ওজন হ্রাস {v}% থেকে",
   "Below about 2.87% the printed equation gives less than zero, so those layers are counted as zero, although the lab measured about 0.5 to 1% carbon at that level.":
     "প্রায় ২.৮৭%-এর নিচে ছাপা সমীকরণ শূন্যের কম দেয়, তাই সেই স্তরগুলো শূন্য ধরা হয়েছে, যদিও ল্যাব ওই স্তরে প্রায় ০.৫ থেকে ১% কার্বন মেপেছে।",
   "Where the equation gives more carbon than the organic matter itself, which cannot be, the layer gets no estimate.":
@@ -440,7 +441,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "{supplementCons} instead of 0.3453, which would add about 0.74 percentage points of carbon to every layer. The printed form is used because it reproduces the paper's own soil stocks.":
     "{supplementCons}, ০.৩৪৫৩-এর বদলে, যা প্রতিটি স্তরে প্রায় ০.৭৪ শতাংশ-বিন্দু কার্বন যোগ করত। ছাপা রূপটি ব্যবহার করা হয়েছে, কারণ এটি গবেষণাপত্রের নিজের মাটির ভাণ্ডার পুনরুৎপাদন করে।",
   "In this plot the published loss on ignition differs from the figure the weights give. That is so for most plantation samples, while in the Sundarbans reference file the two always agree. Carbon uses the published figure: through the equation it gives the paper's soil carbon for the East coast and the Sundarbans, while the weights give plantation stocks under a fifth of the paper's. Why the weights differ is not explained in the paper.":
-    "এই প্লটে প্রকাশিত পোড়ানোয় ক্ষতি ওজন থেকে পাওয়া সংখ্যার চেয়ে ভিন্ন। বেশিরভাগ বাগানের নমুনার ক্ষেত্রে তাই, অথচ সুন্দরবনের তুলনার ফাইলে দুটি সবসময় মেলে। কার্বন প্রকাশিত সংখ্যা ব্যবহার করে: সমীকরণ দিয়ে এটি পূর্ব উপকূল ও সুন্দরবনের জন্য গবেষণাপত্রের মাটির কার্বন দেয়, আর ওজন থেকে হিসাব করলে বাগানের ভাণ্ডার গবেষণাপত্রের পাঁচ ভাগের এক ভাগের কম আসে। ওজন কেন আলাদা তা গবেষণাপত্রে ব্যাখ্যা করা নেই।",
+    "এই প্লটে প্রকাশিত পোড়ানোয় ওজন হ্রাস ওজন থেকে পাওয়া সংখ্যার চেয়ে ভিন্ন। রোপিত বনের বেশিরভাগ নমুনার ক্ষেত্রে তাই, অথচ সুন্দরবনের তুলনার ফাইলে দুটি সবসময় মেলে। কার্বন প্রকাশিত সংখ্যা ব্যবহার করে: সমীকরণ দিয়ে এটি পূর্ব উপকূল ও সুন্দরবনের জন্য গবেষণাপত্রের মাটির কার্বন দেয়, আর ওজন থেকে হিসাব করলে রোপিত বনের ভাণ্ডার গবেষণাপত্রের পাঁচ ভাগের এক ভাগের কম আসে। ওজন কেন আলাদা তা গবেষণাপত্রে ব্যাখ্যা করা নেই।",
   "Rows carrying this plot's ids left out at import ({length})":
     "এই প্লটের আইডিসহ যে সারিগুলো আমদানির সময় বাদ গেছে ({length})",
   ", {attribution} Soil files. Method and equation:": ", {attribution} মাটির ফাইল। পদ্ধতি ও সমীকরণ:",
@@ -458,8 +459,8 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   Simulated: "সিমুলেটেড",
   Drawn: "আঁকা",
   Entered: "লিখে দেওয়া",
-  Indicative: "আনুমানিক",
-  "lower bound": "নিচের সীমা",
+  Indicative: "ইঙ্গিতমূলক",
+  "lower bound": "নিম্নসীমা",
   Aerial: "আকাশ থেকে",
   "Drone height, whole plot": "ড্রোনের উচ্চতা, পুরো প্লট",
   Ground: "মাটি থেকে",
@@ -509,20 +510,21 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Diameter {dbh} cm": "ব্যাস {dbh} সেমি",
   "Height to scale; the stem is widened so its diameter shows.":
     "উচ্চতা মাপ অনুযায়ী; কাণ্ড চওড়া করা হয়েছে যাতে ব্যাস দেখা যায়।",
-  "{name}, after the survey": "{name}, জরিপের পরে",
+  "{name}, after the survey": "{name}, জরিপের পরের অনুমান",
   "Before the survey: read back from the regional curve.":
-    "জরিপের আগে: আঞ্চলিক রেখা থেকে পিছিয়ে পড়া।",
-  "After the survey: projected on the regional curve.": "জরিপের পরে: আঞ্চলিক রেখায় এগিয়ে ধরা।",
+    "জরিপের আগের বছরগুলো: আঞ্চলিক রেখা থেকে পেছনের দিকে পড়ে নেওয়া।",
+  "After the survey: projected on the regional curve.":
+    "জরিপের পরের বছরগুলো: আঞ্চলিক রেখা ধরে অনুমান করা।",
   "Survey year: the only measured point.": "জরিপের বছর: একমাত্র মাপা বিন্দু।",
   "90% of plots": "৯০% প্লট",
   "Regional curve": "আঞ্চলিক রেখা",
   "Biomass carbon (Mg C ha-1)": "জীবভরের কার্বন (Mg C ha-1)",
-  "Regional curve, after the survey": "আঞ্চলিক রেখা, জরিপের পরে",
-  "90% of plots, low": "৯০% প্লট, নিচে",
-  "90% of plots, high": "৯০% প্লট, ওপরে",
+  "Regional curve, after the survey": "আঞ্চলিক রেখা, জরিপের পরের অনুমান",
+  "90% of plots, low": "৯০% প্লটের নিচের প্রান্ত",
+  "90% of plots, high": "৯০% প্লটের ওপরের প্রান্ত",
   "Regional line": "আঞ্চলিক সরলরেখা",
   "Soil organic carbon, 1 m (Mg C ha-1)": "মাটির জৈব কার্বন, ১ মিটার (Mg C ha-1)",
-  "Regional line, after the survey": "আঞ্চলিক সরলরেখা, জরিপের পরে",
+  "Regional line, after the survey": "আঞ্চলিক সরলরেখা, জরিপের পরের অনুমান",
   "Stand over time": "সময়ের সঙ্গে বন",
   "How carbon changes with stand age on the {region} coast, from the source paper's curves, with plot {plotId} where it was surveyed.":
     "{region} উপকূলে বনের বয়সের সঙ্গে কার্বন কীভাবে বদলায়, মূল গবেষণাপত্রের রেখা থেকে, প্লট {plotId} যেখানে জরিপ হয়েছিল সেখানে চিহ্নিত।",
@@ -618,7 +620,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "The 3D view could not start in this browser. The records below hold the same data.":
     "এই ব্রাউজারে ত্রিমাত্রিক দৃশ্য চালু হয়নি। নিচের নথিতে একই তথ্য আছে।",
   "3D digital twin": "ত্রিমাত্রিক ডিজিটাল রূপ",
-  "Illustrative scene": "দৃষ্টান্ত দৃশ্য",
+  "Illustrative scene": "বোঝানোর জন্য আঁকা দৃশ্য",
   "Diameter {dbh} cm, height {height} m": "ব্যাস {dbh} সেমি, উচ্চতা {height} মি",
   "North of the drawn scene. The seaward side is drawn to the south.":
     "আঁকা দৃশ্যের উত্তর। সমুদ্রের দিক দক্ষিণে আঁকা।",
@@ -678,7 +680,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "The structure index adds up diameter squared times height over the plot. It describes tree size and is not a carbon amount. The estimate comes from a model of stand age, tidal position and location fitted on other sites, and the lower bound is the value the plot is expected to meet nine times in ten. Only the lower bound could back a credit.":
     "কাঠামো সূচক প্লট জুড়ে ব্যাসের বর্গ গুণ উচ্চতা যোগ করে। এটি গাছের আকার বোঝায়, কার্বনের পরিমাণ নয়। হিসাবটি আসে অন্য এলাকায় ফিট করা বনের বয়স, জোয়ারের অবস্থান ও অবস্থানের মডেল থেকে, আর নিম্নসীমা হল সেই মান যা প্লটটি দশবারের মধ্যে নয়বার ছুঁতে পারবে বলে আশা করা হয়। শুধু নিম্নসীমাই ক্রেডিটের পেছনে থাকতে পারে।",
   "How the bound is checked": "সীমা কীভাবে যাচাই হয়",
-  "Source and provenance": "উৎস ও উত্তরাধিকার",
+  "Source and provenance": "উৎস ও তথ্যের সূত্র",
   "Trees: entered by you. Indicative figure: read off the estimates for surveyed stands in {title}, {attribution} {licence}.":
     "গাছ: আপনার দেওয়া। ইঙ্গিতমূলক সংখ্যা: {title}-এ জরিপ করা বনের হিসাব থেকে পড়া, {attribution} {licence}।",
   "Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves (a typical form for each species), roots, the trees standing on the map's mangrove and woodland, the young trees beneath them, the trees and coconut palms where the map shows villages and homestead groves, the tong ghor (huts on stilts) in the forest, wind, cloud shadows, birds and falling leaves. Sky and textures: Poly Haven, CC0.":
@@ -687,11 +689,11 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
     "আঁকা, মাপা নয়: গাছের অবস্থান, ডালপালা, ছাউনি, পাতার চকচক ও রং বদলানো পাতা (প্রতিটি প্রজাতির সাধারণ রূপ), শিকড়, কাদা, আর প্লটের চারপাশের তীর, খাল বা বাঁধ (জোয়ারের অবস্থান অনুযায়ী), বাতাস, মেঘের ছায়া, পাখি আর ঝরা পাতা। আকাশ ও টেক্সচার: Poly Haven, CC0।",
   "Open the dataset": "তথ্য খুলুন",
   "{id} is a natural Sundarbans reference plot with no planting age, so it has no age curve. The timeline is shown for the plantation plots.":
-    "{id} সুন্দরবনের একটি প্রাকৃতিক তুলনার প্লট, যার রোপণের বয়স নেই, তাই বয়সের রেখা নেই। সময়রেখা শুধু বাগানের প্লটগুলোর জন্য দেখানো হয়।",
+    "{id} সুন্দরবনের একটি প্রাকৃতিক তুলনার প্লট, যার রোপণের বয়স নেই, তাই বয়সের রেখা নেই। সময়রেখা শুধু রোপিত বনের প্লটগুলোর জন্য দেখানো হয়।",
   "Tree records ({length} trees, {length2} saplings)":
     "গাছের নথি ({length}টি গাছ, {length2}টি চারা)",
-  "One stem falls": "একটি কাণ্ড পড়ে",
-  "{flaggedCount} stems fall": "{flaggedCount}টি কাণ্ড পড়ে",
+  "One stem falls": "একটি কাণ্ড রয়েছে",
+  "{flaggedCount} stems fall": "{flaggedCount}টি কাণ্ড রয়েছে",
   "outside the size classes of the source paper. They are kept as published and marked; the tree details say why.":
     "মূল গবেষণাপত্রের আকার-শ্রেণির বাইরে। এগুলো যেমন প্রকাশিত তেমনই রাখা ও চিহ্নিত; গাছের বিবরণে কারণ বলা আছে।",
   "Source row: the row of each stem in": "উৎস সারি: প্রতিটি কাণ্ডের সারি",
@@ -734,4 +736,79 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "Walk to {tag}": "{tag}-এ যান",
   ": species, diameter, height. Drawn: where the stems stand.":
     ": প্রজাতি, ব্যাস, উচ্চতা। আঁকা: কাণ্ডগুলো কোথায় দাঁড়িয়ে।",
+  "Seaside: the plot is drawn at the forest edge, with bare mud and then open water a few metres beyond.":
+    "সমুদ্রের দিকে: প্লটটি বনের কিনারায় আঁকা, সামনে খালি কাদা, তার কয়েক মিটার পরে খোলা পানি।",
+  "Landward: the plot is drawn on higher, drier ground, with the embankment and fields behind it and the sea far off.":
+    "ভূমির দিকে: প্লটটি উঁচু ও শুকনো মাটিতে আঁকা, পেছনে বাঁধ আর খেত, সমুদ্র অনেক দূরে।",
+  "Middle: the plot is drawn inside the forest, with a tidal creek behind it and the sea further off.":
+    "মাঝামাঝি: প্লটটি বনের ভেতরে আঁকা, পেছনে জোয়ারের খাল, সমুদ্র আরও দূরে।",
+  "No tidal position is recorded, so the plot is drawn as a middle plot: inside the forest, with a tidal creek behind it.":
+    "জোয়ারের অবস্থান রেকর্ডে নেই, তাই প্লটটি মাঝামাঝি প্লট হিসেবে আঁকা: বনের ভেতরে, পেছনে জোয়ারের খাল।",
+  " of {dates}": ", {dates} তারিখের",
+  " and ": " ও ",
+  "a seaside plot": "সমুদ্রের দিকের প্লট",
+  "a middle plot": "মাঝামাঝি প্লট",
+  "a landward plot": "ভূমির দিকের প্লট",
+  "at the plot's surveyed position": "জরিপে পাওয়া প্লটের জায়গাতেই",
+  "beside open water, as a seaside plot stands": "খোলা পানির পাশে, যেমন সমুদ্রের দিকের প্লট থাকে",
+  "deep inside the forest, as a middle plot stands": "বনের অনেক ভেতরে, যেমন মাঝামাঝি প্লট থাকে",
+  "at the forest edge facing fields and villages, as a landward plot stands":
+    "খেত ও গ্রামের দিকে মুখ করা বনের কিনারায়, যেমন ভূমির দিকের প্লট থাকে",
+  "at the edge of the forest furthest from open water, as a landward plot stands":
+    "খোলা পানি থেকে সবচেয়ে দূরের বনের কিনারায়, যেমন ভূমির দিকের প্লট থাকে",
+  "{m} m from the plot's surveyed position, {why}: at its GPS point the 2021 map does not show that setting":
+    "জরিপে পাওয়া জায়গা থেকে {m} মিটার দূরে, {why}: কারণ GPS বিন্দুতে ২০২১ সালের মানচিত্রে এমন পরিবেশ নেই",
+  "Around the plot: water, mud, mangroves, fields and villages where the maps of this place put them (ESA WorldCover 2021 land cover and a Sentinel-2 image{when}), {where}, with north to the top. The plot itself sits at the level of {level}; the trees on the map, the palms of its villages and the tong ghor (huts on stilts) in the forest are drawn.":
+    "প্লটের চারপাশ: পানি, কাদা, ম্যানগ্রোভ, খেত ও গ্রাম ঠিক সেখানেই, যেখানে এই জায়গার মানচিত্র সেগুলো দেখায় (ESA WorldCover ২০২১ ভূমি-আচ্ছাদন ও Sentinel-2 ছবি{when}), {where}, উত্তর দিক ওপরে। প্লটটি নিজে {level}-এর উচ্চতায় বসানো; মানচিত্রের গাছ, গ্রামের নারকেল-সুপারি গাছ আর বনের টংঘর (খুঁটির ওপর ঘর) আঁকা।",
+  '{v}%. Layers above that are marked "beyond fit": the paper applies the equation to them too, and so does this page.':
+    '{v}% পর্যন্ত। এর ওপরের স্তরগুলো "সীমার বাইরে" চিহ্নিত: গবেষণাপত্র সেগুলোতেও একই সমীকরণ খাটিয়েছে, এই পাতাও তাই করে।',
+  "band floor": "ব্যান্ডের নিচের প্রান্ত",
+  "{region} plots": "{region} অঞ্চলের প্লট",
+  West: "পশ্চিম",
+  Central: "মধ্য",
+  East: "পূর্ব",
+  "Every S. apetala stem here lies inside the range its equation was fitted on.":
+    "এখানকার প্রতিটি S. apetala কাণ্ড তার সমীকরণ যে মাপের গাছ দিয়ে তৈরি, সেই সীমার ভেতরে পড়ে।",
+  "1 S. apetala stem lies outside the range its equation was fitted on; it is still worked out with it.":
+    "১টি S. apetala কাণ্ড তার সমীকরণ যে মাপের গাছ দিয়ে তৈরি, সেই সীমার বাইরে; তবু তার হিসাব এই সমীকরণেই করা হয়েছে।",
+  "{n} S. apetala stems lie outside the range its equation was fitted on; they are still worked out with it.":
+    "{n}টি S. apetala কাণ্ড তাদের সমীকরণ যে মাপের গাছ দিয়ে তৈরি, সেই সীমার বাইরে; তবু তাদের হিসাব এই সমীকরণেই করা হয়েছে।",
+  "Trees, stems with a diameter at breast height of {d} cm or more, were recorded in a {r} m radius plot.":
+    "গাছ, অর্থাৎ বুক-উচ্চতায় ব্যাস {d} সেমি বা তার বেশি এমন কাণ্ড, {r} মিটার ব্যাসার্ধের প্লটে রেকর্ড করা হয়েছে।",
+  "Saplings, stems under {d} cm in diameter and taller than {h} m, were recorded in a {r} m radius plot.":
+    "চারাগাছ, অর্থাৎ ব্যাস {d} সেমির কম ও উচ্চতা {h} মিটারের বেশি এমন কাণ্ড, {r} মিটার ব্যাসার্ধের প্লটে রেকর্ড করা হয়েছে।",
+  "Diameter was taken at breast height; the plots were measured from {period}, following {protocol}.":
+    "ব্যাস মাপা হয়েছে বুক-উচ্চতায়; প্লটগুলো মাপা হয়েছে {period}, {protocol}-এর পদ্ধতি মেনে।",
+  "January to June 2020": "২০২০ সালের জানুয়ারি থেকে জুনে",
+  "The paper and the data set do not say at what height on the stem breast height was taken, or how height was measured. The protocol the paper followed takes diameter at 1.37 m above the ground (Kauffman and Donato 2012, pages 12 and 21), and the twin draws the band and the tape there.":
+    "কাণ্ডের ঠিক কোন উচ্চতাকে বুক-উচ্চতা ধরা হয়েছে, বা গাছের উচ্চতা কীভাবে মাপা হয়েছে, তা গবেষণাপত্র ও ডেটাসেট কোথাও বলে না। গবেষণাপত্র যে পদ্ধতি মেনেছে, তাতে ব্যাস মাপা হয় মাটি থেকে ১.৩৭ মিটার ওপরে (Kauffman ও Donato 2012, পৃষ্ঠা ১২ ও ২১); ডিজিটাল রূপ ফিতা আর দাগ সেখানেই আঁকে।",
+  "Size class": "আকারের শ্রেণি",
+  "Diameter {d} cm, at least the {min} cm the paper sets for trees.":
+    "ব্যাস {d} সেমি, গবেষণাপত্রে গাছের জন্য ধরা কমপক্ষে {min} সেমির সমান বা বেশি।",
+  "Diameter {d} cm, under the {min} cm the paper sets for trees. Kept as published.":
+    "ব্যাস {d} সেমি, গবেষণাপত্রে গাছের জন্য ধরা {min} সেমির কম। প্রকাশিত মানই রাখা হয়েছে।",
+  "Diameter {d} cm, under the {min} cm that makes a tree.":
+    "ব্যাস {d} সেমি, গাছ ধরার সীমা {min} সেমির কম।",
+  "Diameter {d} cm, at or over the {min} cm that makes a tree, yet recorded as a sapling. Kept as published.":
+    "ব্যাস {d} সেমি, গাছ ধরার সীমা {min} সেমির সমান বা বেশি, তবু চারাগাছ হিসেবে রেকর্ড করা। প্রকাশিত মানই রাখা হয়েছে।",
+  "{h} m tall, over the {s} m the paper sets for saplings.":
+    "উচ্চতা {h} মিটার, গবেষণাপত্রে চারাগাছের জন্য ধরা {s} মিটারের বেশি।",
+  "Recorded {h} m tall, not over the {s} m the paper sets for saplings, so its diameter cannot have been taken at breast height. Kept as published.":
+    "রেকর্ডে উচ্চতা {h} মিটার, চারাগাছের জন্য ধরা {s} মিটারের বেশি নয়, তাই এর ব্যাস বুক-উচ্চতায় মাপা সম্ভব ছিল না। প্রকাশিত মানই রাখা হয়েছে।",
+  "Around this plot the flats are drawn as the Barguna coast is described: keora planted at wide spacing, uri grass and algae on the mud between the stems, pools left by the ebb, nipa palms on the creek banks and grey-brown silty water. Where the 2021 map shows the plot in open water, a strip of mud joins it to the nearest forest. The tidal position sets how high and wet the flats are.":
+    "এই প্লটের চারপাশের চর আঁকা হয়েছে বরগুনা উপকূলের বর্ণনা মেনে: অনেক ফাঁকা করে লাগানো কেওড়া, কাণ্ডের ফাঁকে কাদায় উড়িঘাস ও শৈবাল, ভাটায় রেখে যাওয়া ডোবা, খালের পাড়ে গোলপাতা আর ধূসর-বাদামি পলিমাটির পানি। ২০২১ সালের মানচিত্রে যেখানে প্লটটি খোলা পানিতে পড়ে, সেখানে এক ফালি কাদা সেটিকে সবচেয়ে কাছের বনের সঙ্গে জুড়ে দেয়। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
+  "Around this plot the chars are drawn as the Meghna estuary at Hatiya is described: keora planted on risen chars, short grass with a few water buffalo, as herds are kept on the coastal chars nearby, pools on the flats and brown water heavy with Meghna silt. The tidal position sets how high and wet the flats are.":
+    "এই প্লটের চারপাশের চর আঁকা হয়েছে হাতিয়ায় মেঘনা মোহনার বর্ণনা মেনে: নতুন জেগে ওঠা চরে লাগানো কেওড়া, ছোট ঘাসে কয়েকটি মহিষ (আশপাশের উপকূলীয় চরে যেমন মহিষের পাল রাখা হয়), চরে ডোবা আর মেঘনার পলিতে ভারী বাদামি পানি। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
+  "Around this plot the forest is drawn as Nijhum Dwip National Park is described: keora planted on mud and sand flats with gewa and baen beneath, small creeks, and spotted deer grazing at the forest edge. The tidal position sets how high and wet the flats are.":
+    "এই প্লটের চারপাশের বন আঁকা হয়েছে নিঝুম দ্বীপ জাতীয় উদ্যানের বর্ণনা মেনে: কাদা ও বালুর চরে লাগানো কেওড়া, নিচে গেওয়া ও বাইন, ছোট ছোট খাল, আর বনের কিনারায় চরে বেড়ানো চিত্রা হরিণ। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
+  "Around this plot the coast is drawn as Mirsharai is described: wide grey mudflats cut by tidal channels, young keora planted on them, and the Mirsharai hills on the eastern horizon. The tidal position sets how high and wet the flats are.":
+    "এই প্লটের চারপাশের উপকূল আঁকা হয়েছে মীরসরাইয়ের বর্ণনা মেনে: জোয়ারের খালে কাটা চওড়া ধূসর কাদার চর, তাতে লাগানো কচি কেওড়া, আর পুব দিগন্তে মীরসরাইয়ের পাহাড়। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
+  "Around this plot the coast is drawn as Guliakhali at Sitakunda is described: green grass instead of sand, crossed by thin canals that fill at high tide, keora forest on both sides, and the Sitakunda hills on the eastern horizon. The tidal position sets how high and wet the flats are.":
+    "এই প্লটের চারপাশের উপকূল আঁকা হয়েছে সীতাকুণ্ডের গুলিয়াখালীর বর্ণনা মেনে: বালুর বদলে সবুজ ঘাস, তার ভেতর দিয়ে সরু খাল যা জোয়ারে ভরে যায়, দুই পাশে কেওড়ার বন, আর পুব দিগন্তে সীতাকুণ্ডের পাহাড়। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
+  "Around this plot the island is drawn as Moheshkhali is described: baen along the channels, grey mud full of pencil roots, salt pans on the open flats and the island's hills on the horizon. The tidal position sets how high and wet the flats are.":
+    "এই প্লটের চারপাশের দ্বীপ আঁকা হয়েছে মহেশখালীর বর্ণনা মেনে: খালের ধারে বাইন, শ্বাসমূলে ভরা ধূসর কাদা, খোলা চরে লবণের মাঠ আর দিগন্তে দ্বীপের পাহাড়। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
+  "Around this plot the bank is drawn as Gorakghata on the Moheshkhali channel is described: young baen with some keora, country boats moored along the channel and the Moheshkhali hills behind the town. The tidal position sets how high and wet the flats are.":
+    "এই প্লটের চারপাশের পাড় আঁকা হয়েছে মহেশখালী চ্যানেলের পাড়ে গোরকঘাটার বর্ণনা মেনে: কচি বাইন, সাথে কিছু কেওড়া, চ্যানেলের ধারে বাঁধা দেশি নৌকা আর শহরের পেছনে মহেশখালীর পাহাড়। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
+  "Around this plot the forest is drawn as a natural mangrove forest of sundri, gewa and keora: a closed canopy with young trees crowding beneath, a dense web of creeks with nipa palms on their banks, bare shaded mud and dark water. The tidal position sets how high and wet the flats are.":
+    "এই প্লটের চারপাশের বন আঁকা হয়েছে সুন্দরী, গেওয়া ও কেওড়ার প্রাকৃতিক ম্যানগ্রোভ বনের মতো: ঘন বন্ধ চাঁদোয়া, নিচে ঠাসাঠাসি কচি গাছ, পাড়ে গোলপাতাসহ খালের ঘন জাল, ছায়ায় খালি কাদা আর কালচে পানি। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
 };

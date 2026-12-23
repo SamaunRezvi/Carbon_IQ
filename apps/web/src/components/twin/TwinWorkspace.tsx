@@ -224,6 +224,11 @@ export function TwinWorkspace({
   history,
 }: Props) {
   const tr = useTr();
+  // Read through a ref so switching language relabels new tags without rebuilding the scene.
+  const sayRef = useRef(tr);
+  useEffect(() => {
+    sayRef.current = tr;
+  }, [tr]);
   const frame = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   // Stable across renders while the coordinates stay the same, so the scene is not rebuilt.
@@ -358,6 +363,7 @@ export function TwinWorkspace({
           reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           light,
           assets,
+          say: (english, values) => sayRef.current(english, values),
         });
         setStatus("ready");
       })
@@ -1215,7 +1221,7 @@ export function TwinWorkspace({
                     </p>
                   </div>
                 </div>
-                <p className="pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[0.9rem] text-white/60">
+                <p className="pointer-events-none absolute inset-x-0 bottom-[2.5%] text-center text-[0.9rem] text-white/80">
                   {lang === "bn"
                     ? `${userMade ? "আপনার দেওয়া" : "মাপা"}: প্রজাতি, ব্যাস, উচ্চতা। আঁকা: অবস্থান, পাতার ছাউনি, পানি ও প্রাণী।`
                     : `${userMade ? "Entered by you" : "Measured"}: species, diameter, height. Drawn: positions, crowns, water and wildlife.`}
@@ -1243,8 +1249,8 @@ export function TwinWorkspace({
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {mapped
-              ? mappedSettingOf(plot.position, sceneDates(plot.site), placement)
-              : settingOf(plot.position)}
+              ? mappedSettingOf(plot.position, sceneDates(plot.site), placement, tr)
+              : settingOf(plot.position, tr)}
           </p>
         </section>
 
@@ -1443,7 +1449,7 @@ export function TwinWorkspace({
                   "Drawn, not measured: tree positions, branches, crowns, leaf gloss and turning leaves (a typical form for each species), roots, the trees standing on the map's mangrove and woodland, the young trees beneath them, the trees and coconut palms where the map shows villages and homestead groves, the tong ghor (huts on stilts) in the forest, wind, cloud shadows, birds and falling leaves. Sky and textures: Poly Haven, CC0.",
                 )}
               </p>
-              {siteNote !== null && <p className="text-sm text-muted-foreground">{siteNote}</p>}
+              {siteNote !== null && <p className="text-sm text-muted-foreground">{tr(siteNote)}</p>}
               <ul className="space-y-1 text-sm text-muted-foreground">
                 {MAP_SOURCES.map((m) => (
                   <li key={m.layer}>
@@ -1706,7 +1712,7 @@ function TreeDetails({
         {!(own && userMade) && (
           <>
             <ul className="space-y-1.5 text-xs">
-              {stemChecks(picked.kind === "sapling" ? "sapling" : "tree", tree).map((c) => (
+              {stemChecks(picked.kind === "sapling" ? "sapling" : "tree", tree, tr).map((c) => (
                 <li key={c.label} className="flex items-start gap-1.5">
                   {c.ok ? (
                     <CircleCheck className="mt-px h-3.5 w-3.5 shrink-0 text-primary" />
@@ -1722,7 +1728,7 @@ function TreeDetails({
             <details className="text-xs text-muted-foreground">
               <summary className="cursor-pointer">{tr("How it was measured")}</summary>
               <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                {methodLines(picked.kind === "sapling" ? "sapling" : "tree").map((line) => (
+                {methodLines(picked.kind === "sapling" ? "sapling" : "tree", tr).map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ul>

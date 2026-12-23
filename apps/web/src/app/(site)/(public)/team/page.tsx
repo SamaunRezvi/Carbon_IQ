@@ -59,8 +59,8 @@ export default async function Team() {
             {tr("The faculty supervisors and the student team behind the platform.")}
           </p>
         </div>
-        <p className="absolute bottom-2 right-4 text-[11px] text-white/70">
-          Photo: Syed Sajidul Islam, CC BY-SA 4.0
+        <p className="absolute bottom-2 right-4 text-[11px] text-white/85">
+          {tr("Photo:")} Syed Sajidul Islam, CC BY-SA 4.0
         </p>
       </header>
 

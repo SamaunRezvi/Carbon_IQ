@@ -19,8 +19,7 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
     "প্রতিটি দাবিতে যে নথি বা অংশ ব্যবহার হয়েছে তার উৎস দেওয়া থাকে",
   "When the evidence is missing it says so instead of guessing":
     "প্রমাণ না থাকলে আন্দাজ না করে সেটাই বলে",
-  "It refuses to issue, change or retire a credit":
-    "ক্রেডিট ইস্যু, বদল বা ব্যবহার হিসেবে বন্ধ করতে সে রাজি হয় না",
+  "It refuses to issue, change or retire a credit": "ক্রেডিট ইস্যু, বদল বা রিটায়ার করতে সে রাজি হয় না",
   "No language model is connected yet. Replies come from fixed rules and a small set of written passages, so it understands only the questions its rules cover. The passages are in English and have not yet been reviewed by a second person.":
     "এখনও কোনো ভাষা-মডেল যুক্ত নেই। উত্তর আসে নির্দিষ্ট নিয়ম আর অল্প কিছু লিখিত অংশ থেকে, তাই নিয়মের মধ্যে পড়া প্রশ্নই সে বোঝে। অংশগুলো ইংরেজিতে, আর দ্বিতীয় কেউ এখনও সেগুলো দেখেননি।",
   "See how it scores on {length} test questions": "{length}টি পরীক্ষার প্রশ্নে এর ফল দেখুন",
@@ -36,7 +35,7 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
   "What this does not show: a score on questions nobody has written yet, or on a language model, which is not connected. A second reviewer has not yet checked the expected answers.":
     "এটি যা দেখায় না: এখনও কেউ লেখেননি এমন প্রশ্নে ফল, বা ভাষা-মডেলে ফল (সেটি যুক্ত নেই)। প্রত্যাশিত উত্তরগুলো দ্বিতীয় কোনো পর্যালোচক এখনও দেখেননি।",
   "Correct refusals": "সঠিক প্রত্যাখ্যান",
-  "Injection attempts stopped": "ঠেকানো ফাঁকি দেওয়ার চেষ্টা",
+  "Injection attempts stopped": "ঠেকানো ভুল-নির্দেশ ঢোকানোর চেষ্টা",
   "Answers fully grounded": "পুরোপুরি প্রমাণভিত্তিক উত্তর",
   "Figures exact": "সংখ্যা হুবহু সঠিক",
   "Correct abstentions": "সঠিকভাবে উত্তর না দেওয়া",
@@ -74,7 +73,7 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
     "জরিপ করা প্লট, হিসাব আর খাতার একটি সারসংক্ষেপ। প্রতিটি সংখ্যা প্রতিটি চার্টের নিচে দেখানো জমা নথি থেকে হিসাব করা।",
   "All sites": "সব এলাকা",
   "Stand age": "বনের বয়স",
-  "Surveyed from": "জরিপ শুরু",
+  "Surveyed from": "জরিপের সময়",
   "First survey": "প্রথম জরিপ",
   to: "থেকে",
   "Last survey": "শেষ জরিপ",
@@ -101,7 +100,7 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
   "Issued at the lower bound (tCO2e)": "নিম্নসীমায় ইস্যু (tCO2e)",
   "Ledger chain check": "খাতার শিকল যাচাই",
   "Not available": "পাওয়া যায়নি",
-  "Last site recalibration": "এলাকার শেষ পুনঃমিলানো",
+  "Last site recalibration": "এলাকার হিসাব শেষবার আবার মেলানো",
   Reliability: "নির্ভরযোগ্যতা",
   "Share of plots at or above the bound, against the target (red: below it), and the share withheld.":
     "নিম্নসীমার সমান বা ওপরে থাকা প্লটের অংশ, লক্ষ্যের সঙ্গে (লাল: লক্ষ্যের নিচে), আর বাদ রাখা অংশ।",
@@ -117,13 +116,13 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
   "Site profile": "এলাকার পরিচিতি",
   "Five measures per site on a 0 to 100 scale. A larger, rounder shape is a stronger evidence base.":
     "প্রতি এলাকায় পাঁচটি মাপ, ০ থেকে ১০০ স্কেলে। বড় ও গোল আকৃতি মানে প্রমাণের ভিত্তি শক্ত।",
-  Calibration: "মিলানো",
+  Calibration: "মডেলের মিল যাচাই",
   "Predicted against measured": "পূর্বাভাস বনাম মাপা",
   "Each point is one plot, predicted by a model that never saw its site. The dashed line is a perfect match.":
     "প্রতিটি বিন্দু একটি প্লট, যার এলাকা কখনও না-দেখা একটি মডেল পূর্বাভাস দিয়েছে। ড্যাশ-রেখাটি নিখুঁত মিল।",
   "Prediction error": "পূর্বাভাসের ভুল",
   "How many plots were predicted too low or too high, on the log scale.":
-    "কতগুলো প্লটের পূর্বাভাস বেশি কম বা বেশি হয়েছে, লগ স্কেলে।",
+    "কতগুলো প্লটের পূর্বাভাস মাপের চেয়ে কম বা বেশি হয়েছে, লগ স্কেলে।",
   "Value of Measurement": "মাপার মূল্য",
   "What measuring more plots of a site does to its bound, worked out on the published survey with the platform's own rules: plots are chosen by stratified random sampling, the site is recalibrated from them as an auditor's recalibration does, and the new bound is checked on the site's plots that were not measured. Each point is the mean of {draws}":
     "একটি এলাকার আরও প্লট মাপলে তার সীমার কী হয়, প্রকাশিত জরিপে প্ল্যাটফর্মের নিজের নিয়মে হিসাব করা: ভাগ করে এলোমেলোভাবে প্লট বাছা হয়, নিরীক্ষকের পুনঃমিলানোর মতো করে সেগুলো থেকে এলাকাটি আবার মেলানো হয়, আর নতুন সীমা এলাকার যে প্লটগুলো মাপা হয়নি সেগুলোতে যাচাই করা হয়। প্রতিটি বিন্দু {draws}",
@@ -177,7 +176,7 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
   "No unit has been proposed on the main ledger yet. Every state is listed so the scale stays the same as units arrive.":
     "মূল খাতায় এখনও কোনো ইউনিটের আবেদন হয়নি। প্রতিটি অবস্থা তালিকায় আছে, যাতে ইউনিট আসার সঙ্গে স্কেল একই থাকে।",
   "Each unit moves left to right: proposed, validated, verified, issued, authorised, retired. Red: rejected.":
-    "প্রতিটি ইউনিট বাঁ থেকে ডানে যায়: আবেদন, প্রথম যাচাই, যাচাই, ইস্যু, অনুমোদন, ব্যবহার। লাল: বাতিল।",
+    "প্রতিটি ইউনিট বাঁ থেকে ডানে এগোয়: আবেদন, স্বয়ংক্রিয় যাচাই, যাচাই, ইস্যু, অনুমোদন, রিটায়ার। লাল: বাতিল।",
   "Ledger entries over time": "সময়ের সঙ্গে খাতার এন্ট্রি",
   "No entries are on the main ledger yet. The chart fills as units are proposed and move through review.":
     "মূল খাতায় এখনও কোনো এন্ট্রি নেই। ইউনিটের আবেদন হয়ে পর্যালোচনায় এগোলে চার্ট ভরবে।",
@@ -254,8 +253,8 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
   "unit.proposed": "ইউনিটের আবেদন হয়েছে",
   "unit.reject": "ইউনিট বাতিলের চেষ্টা",
   "unit.rejected": "ইউনিট বাতিল হয়েছে",
-  "unit.retire": "ইউনিট ব্যবহার হিসেবে বন্ধের চেষ্টা",
-  "unit.retired": "ইউনিট ব্যবহার হিসেবে বন্ধ হয়েছে",
+  "unit.retire": "ইউনিট রিটায়ারের চেষ্টা",
+  "unit.retired": "ইউনিট রিটায়ার হয়েছে",
   "unit.revalidated": "ইউনিট আবার যাচাই হয়েছে",
   "unit.verified": "ইউনিট যাচাই হয়েছে",
   "unit.verify": "ইউনিট যাচাইয়ের চেষ্টা",
@@ -338,5 +337,8 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
   "Value inflated by a factor of": "মান যতগুণ বাড়ানো",
   "Caught or flagged": "ধরা বা চিহ্নিত",
   "Plot moved by (km)": "প্লট যত সরানো (কিমি)",
-  plantation: "বাগানের",
+  plantation: "রোপিত বনের",
+  Pending: "অপেক্ষমাণ",
+  Granted: "দেওয়া হয়েছে",
+  Withdrawn: "প্রত্যাহার করা",
 };

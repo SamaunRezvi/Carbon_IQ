@@ -85,6 +85,8 @@ export interface TwinOptions {
   /** Lighter settings for phones and small laptops. */
   readonly light: boolean;
   readonly assets: Assets;
+  /** Puts the words drawn inside the scene into the reader's language; English when left out. */
+  readonly say?: (english: string, values: Record<string, number>) => string;
 }
 
 /** One camera move of the plot story. */
@@ -402,25 +404,36 @@ export function scaleColour(share: number): THREE.Color {
   );
 }
 
-/** Small tag drawn on a canvas, used for the tree labels and the measuring staff. */
+/**
+ * Small tag drawn on a canvas, used for the tree labels and the measuring staff. Drawn at three
+ * times its layout size so the letters stay sharp on dense screens and when the view is enlarged.
+ */
 function tagTexture(text: string, width = 128): THREE.CanvasTexture {
+  const k = 3;
   const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = 64;
+  canvas.width = width * k;
+  canvas.height = 64 * k;
   const g = canvas.getContext("2d");
   if (g !== null) {
-    g.fillStyle = "rgba(20, 38, 30, 0.86)";
+    g.scale(k, k);
+    g.fillStyle = "rgba(16, 32, 25, 0.92)";
     g.beginPath();
     g.roundRect(4, 8, width - 8, 48, 12);
     g.fill();
     g.fillStyle = "#ffffff";
-    g.font = "bold 30px 'Times New Roman', Tinos, 'Noto Serif Bengali', serif";
+    let size = 30;
     g.textAlign = "center";
     g.textBaseline = "middle";
+    // Longer Bangla words shrink to fit inside the tag rather than run off its ends.
+    do {
+      g.font = `bold ${String(size)}px 'Times New Roman', Tinos, 'Noto Serif Bengali', serif`;
+      size -= 2;
+    } while (size > 16 && g.measureText(text).width > width - 24);
     g.fillText(text, width / 2, 33);
   }
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
   return t;
 }
 
@@ -469,6 +482,10 @@ interface Placed {
 }
 
 export function createTwin(host: HTMLElement, options: TwinOptions): Twin {
+  const say =
+    options.say ??
+    ((english: string, values: Record<string, number>): string =>
+      english.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? "")));
   // Edges are smoothed by multisampling in the post-processing target, not by the canvas.
   const renderer = new THREE.WebGLRenderer({
     antialias: false,
@@ -1686,9 +1703,12 @@ ${shader.fragmentShader}`.replace(
     const tape = new THREE.Mesh(tapeGeometry, tapeMaterial);
     tape.position.copy(breast.at);
     ruler.add(tape);
-    rulerTag(`Height ${String(p.tree.height)} m`, new THREE.Vector3(foot.x, top, foot.z));
     rulerTag(
-      `Diameter ${String(p.tree.dbh)} cm`,
+      say("Height {height} m", { height: p.tree.height }),
+      new THREE.Vector3(foot.x, top, foot.z),
+    );
+    rulerTag(
+      say("Diameter {dbh} cm", { dbh: p.tree.dbh }),
       breast.at.clone().addScaledVector(side.clone().normalize(), breast.radius + 0.1),
     );
   };

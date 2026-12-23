@@ -105,7 +105,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
     if (hasBand) {
       series.push(
         {
-          name: "band floor",
+          name: tr("band floor"),
           type: "line",
           stack: "band",
           data: range.map((a, i) => [a, bands[i]?.[0] ?? 0]),
@@ -140,7 +140,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
       },
       dashed,
       {
-        name: `${region} plots`,
+        name: tr("{region} plots", { region: tr(region) }),
         type: "scatter",
         data: history.points.map((p) => [p.age, Number(one(p.biomass)), p.plot]),
         itemStyle: { color: OTHERS },
@@ -162,7 +162,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
           ...(hasBand ? [tr("90% of plots")] : []),
           tr("Regional curve"),
           tr("Regional curve, after the survey"),
-          `${region} plots`,
+          tr("{region} plots", { region: tr(region) }),
           plotId,
         ]),
         series,
@@ -199,7 +199,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
       },
       dashed,
       {
-        name: `${region} plots`,
+        name: tr("{region} plots", { region: tr(region) }),
         type: "scatter",
         data: history.points.flatMap((p) =>
           p.soil === null ? [] : [[p.age, Number(one(p.soil)), p.plot]],
@@ -224,7 +224,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
         ...axes(tr, tr("Soil organic carbon, 1 m (Mg C ha-1)"), [
           tr("Regional line"),
           tr("Regional line, after the survey"),
-          `${region} plots`,
+          tr("{region} plots", { region: tr(region) }),
           ...(history.soil === null ? [] : [plotId]),
         ]),
         series,
@@ -249,7 +249,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
           <p className="text-sm text-muted-foreground">
             {tr(
               "How carbon changes with stand age on the {region} coast, from the source paper's curves, with plot {plotId} where it was surveyed.",
-              { region, plotId },
+              { region: tr(region), plotId },
             )}
           </p>
         </div>
@@ -340,7 +340,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
           title={tr("Biomass carbon by stand age")}
           description={tr(
             "{region} coast curve (solid up to the survey, dashed after), the band where 90% of plots would lie, the surveyed {region2} plots as plot means and this subplot.",
-            { region, region2: region },
+            { region: tr(region), region2: tr(region) },
           )}
           source={tr("{citation}; points from the published survey files", {
             citation: GROWTH_PAPER.citation,
@@ -354,7 +354,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
           title={tr("Soil carbon by stand age")}
           description={tr(
             "{region} coast line (solid up to the survey, dashed after), the {region2} plots with a full 1 m core as plot means and this subplot when it has one.",
-            { region, region2: region },
+            { region: tr(region), region2: tr(region) },
           )}
           source={tr("{citation}; points from the published soil files", {
             citation: GROWTH_PAPER.citation,
@@ -400,7 +400,7 @@ export function TimelinePanel({ plotId, history }: { plotId: string; history: St
             )}{" "}
             {tr(
               "{region} plots around the curve, assuming that spread holds at every age. The paper gives no interval for its curves.",
-              { region },
+              { region: tr(region) },
             )}
           </li>
           <li>

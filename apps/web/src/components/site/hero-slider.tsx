@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { useTr } from "@/components/i18n/tr-provider";
 import { PHOTOS } from "@/lib/places";
 
 const SLIDES = [PHOTOS.guliakhali, PHOTOS.barguna2, PHOTOS.nijhum1] as const;
 const SLIDE_MS = 6000;
 
 export function HeroSlider() {
+  const tr = useTr();
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -44,11 +46,11 @@ export function HeroSlider() {
       <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/55 via-40% to-transparent to-75%" />
       <div className="absolute inset-0 bg-gradient-to-t from-primary/40 via-transparent to-transparent" />
       <p className="absolute right-4 bottom-3 z-10 max-w-[70%] text-right text-xs text-primary-foreground/80">
-        Photo: {current.place}, {current.author},{" "}
+        {tr("Photo:")} {current.place}, {current.author},{" "}
         <a href={current.page} className="underline" target="_blank" rel="noreferrer">
           {current.licence}
         </a>
-        . The area, not a surveyed plot.
+        . {tr("The area, not a surveyed plot.")}
       </p>
     </div>
   );

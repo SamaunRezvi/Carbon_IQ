@@ -369,7 +369,7 @@ export function Dashboard({
     select(
       {
         source: "consent",
-        label: tr("Consent {status}", { status }),
+        label: tr("Consent {status}", { status: tr(p.name) }),
         ids: new Set(
           (overview?.plotConsent ?? []).filter((c) => c.status === status).map((c) => c.plot),
         ),

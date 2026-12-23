@@ -219,19 +219,19 @@ export default async function PreviewHome() {
                       )}
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-left text-sm text-muted-foreground">
                     {m?.ageYears != null && <>{tr("{n} years old", { n: m.ageYears })}, </>}
                     {tr("{n} trees measured", { n: treesOf(p.id).length })}
                   </p>
                   <Split
                     estimate={p.point}
                     lower={p.lower}
-                    label={`Plot ${p.id}: counted part against held back part`}
+                    label={tr("Plot {id}: counted part against held back part", { id: p.id })}
                     keptAs={tr("counted")}
                     withheldAs={tr("held back")}
                   />
-                  <p className="text-[0.9rem] text-muted-foreground">
-                    Photo: {photo.place}, {photo.author},{" "}
+                  <p className="text-left text-[0.9rem] text-muted-foreground">
+                    {tr("Photo:")} {photo.place}, {photo.author},{" "}
                     <a href={photo.page} className="underline" target="_blank" rel="noreferrer">
                       {photo.licence}
                     </a>
@@ -257,7 +257,9 @@ export default async function PreviewHome() {
                 <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
                   <step.icon className="h-7 w-7" />
                 </div>
-                <p className="mb-1 text-sm font-semibold text-accent-foreground">Step {i + 1}</p>
+                <p className="mb-1 text-sm font-semibold text-accent-foreground">
+                  {tr("Step {n}", { n: i + 1 })}
+                </p>
                 <h3 className="mb-2 font-semibold">{step.title}</h3>
                 <p className="text-sm text-muted-foreground">{step.desc}</p>
               </div>

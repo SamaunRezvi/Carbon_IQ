@@ -1,11 +1,11 @@
 /** Bangla for the storm exposure page. The English sentence is the key. */
 export const STORMS_BN: Readonly<Record<string, string>> = {
-  "Storm exposure": "ঝড়ের ঝুঁকি",
+  "Storm exposure": "ঝড়ের কবলে পড়া",
   "A credit only lasts while the forest stands. Cyclones are the main threat on this coast, so this page counts the storms whose winds reached each site from {first} to {last}, from the international best-track record.":
     "বন যতদিন টিকে থাকে, ক্রেডিটও ততদিন। এই উপকূলে সবচেয়ে বড় বিপদ ঘূর্ণিঝড়, তাই এই পাতা আন্তর্জাতিক ঝড়ের পথের রেকর্ড থেকে {first} থেকে {last} পর্যন্ত গোনে কোন কোন ঝড়ের বাতাস প্রতিটা সাইটে পৌঁছেছে।",
   "Storms that reached each site": "যে ঝড়গুলো প্রতিটা সাইটে পৌঁছেছে",
   "Gale-force storms": "ঝোড়ো বাতাসের ঝড়",
-  "About once every": "মোটামুটি প্রতি",
+  "About once every": "মোটামুটি কত বছরে একবার",
   "{years} years": "{years} বছরে একবার",
   "Hurricane-force storms": "হারিকেন-শক্তির ঝড়",
   Which: "কোনগুলো",

@@ -10,7 +10,7 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   "Message marked disputed.": "বার্তাটি বিতর্কিত হিসেবে চিহ্নিত হয়েছে।",
   "Message marked verified.": "বার্তাটি যাচাইকৃত হিসেবে চিহ্নিত হয়েছে।",
   "Unit issued.": "ইউনিট ইস্যু হয়েছে।",
-  "Unit retired.": "ইউনিট ব্যবহার হিসেবে বন্ধ করা হয়েছে।",
+  "Unit retired.": "ইউনিট রিটায়ার হয়েছে।",
   "No open entries to seal.": "সিল করার মতো খোলা কোনো এন্ট্রি নেই।",
   "Sealed {count} entries in batch {id}.": "{count}টি এন্ট্রি ব্যাচ {id}-এ সিল করা হয়েছে।",
   "Authorization recorded.": "অনুমোদন লেখা হয়েছে।",
@@ -35,14 +35,14 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   Site: "এলাকা",
   Plots: "প্লট",
   "Bound held": "নিম্নসীমা টিকেছে",
-  "Typical haircut": "সাধারণত বাদ যায়",
+  "Typical haircut": "সাধারণত যতটা বাদ যায়",
   Basis: "ভিত্তি",
   "Plot {id}": "প্লট {id}",
   creditable: "ক্রেডিটযোগ্য",
   withheld: "বাদ রাখা",
   Assistant: "সহকারী",
   "Every answer is a read-only lookup with a citation. It cannot issue, change or retire anything.":
-    "প্রতিটি উত্তর শুধু খুঁজে দেখা, সঙ্গে উৎস দেওয়া থাকে। এটি কিছু ইস্যু, বদল বা বন্ধ করতে পারে না।",
+    "প্রতিটি উত্তর শুধু রেকর্ড পড়ে দেওয়া, সঙ্গে উৎস থাকে। এটি কিছু ইস্যু, বদল বা রিটায়ার করতে পারে না।",
   "Cited: {list}.": "উৎস: {list}।",
   "Rule-based answer, no language model connected yet. Answers are in English.":
     "নিয়মভিত্তিক উত্তর, এখনও কোনো ভাষা-মডেল যুক্ত নেই। উত্তর ইংরেজিতে দেওয়া হয়।",
@@ -111,7 +111,7 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   Messages: "বার্তা",
   Flagged: "চিহ্নিত",
   "Last reading": "শেষ রিডিং",
-  "Calibrated until": "ক্যালিব্রেশন বৈধ",
+  "Calibrated until": "ক্যালিব্রেশনের মেয়াদ",
   Trace: "রেখা",
   ", retired": ", বন্ধ করা",
   Never: "কখনও না",
@@ -184,13 +184,13 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   "Waiting for verification": "যাচাইয়ের অপেক্ষায়",
   "Field checks recorded": "লেখা মাঠ যাচাই",
   "Open station alerts": "খোলা স্টেশন সতর্কবার্তা",
-  "Last recalibration": "শেষ পুনঃমিলানো",
+  "Last recalibration": "শেষবার আবার মেলানো",
   None: "নেই",
   "Units waiting for verification": "যাচাইয়ের অপেক্ষায় থাকা ইউনিট",
   "Verify a unit against your own field check of its plot. The person who verifies cannot issue.":
     "প্লটের নিজের মাঠ যাচাইয়ের সঙ্গে মিলিয়ে ইউনিট যাচাই করুন। যিনি যাচাই করেন তিনি ইস্যু করতে পারেন না।",
   "Nothing is waiting. Validated units appear here.":
-    "কিছুই অপেক্ষায় নেই। প্রথম যাচাই পাস করা ইউনিট এখানে দেখা যাবে।",
+    "কিছুই অপেক্ষায় নেই। স্বয়ংক্রিয় যাচাই পাস করা ইউনিট এখানে দেখা যাবে।",
   "Verify unit": "ইউনিট যাচাই করুন",
   Unit: "ইউনিট",
   "Record a field check of the unit's plot first.": "আগে ইউনিটের প্লটের একটি মাঠ যাচাই লিখুন।",
@@ -237,7 +237,7 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   // Registry
   "Units issued": "ইস্যু হওয়া ইউনিট",
   "Verified, waiting to issue": "যাচাই হয়েছে, ইস্যুর অপেক্ষায়",
-  Retired: "ব্যবহৃত",
+  Retired: "রিটায়ার করা",
   "Main ledger": "মূল খাতা",
   "Verified units": "যাচাই হওয়া ইউনিট",
   "Issue needs granted consent from every party, a unit in tCO2e, and a different person from the verifier.":
@@ -246,11 +246,11 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   "Issue unit": "ইউনিট ইস্যু করুন",
   "Units measured as a stand index cannot be issued. Issue opens once a cited carbon method is loaded (FR-11).":
     "গাছের কাঠামো সূচকে মাপা ইউনিট ইস্যু করা যায় না। উৎস-সহ কার্বন পদ্ধতি যুক্ত হলে ইস্যু চালু হবে (FR-11)।",
-  "Retire a unit": "ইউনিট ব্যবহার হিসেবে বন্ধ করুন",
+  "Retire a unit": "ইউনিট রিটায়ার করুন",
   "Retirement is final. Name who the reduction is claimed for.":
-    "বন্ধ করা শেষ কথা, ফেরানো যায় না। কার পক্ষে হ্রাসটি দাবি করা হচ্ছে তা লিখুন।",
-  "Retire unit": "ইউনিট বন্ধ করুন",
-  "Retired on behalf of": "যার পক্ষে বন্ধ করা হলো",
+    "রিটায়ার করা চূড়ান্ত, ফেরানো যায় না। কার পক্ষে নির্গমন হ্রাসের দাবি করা হচ্ছে তা লিখুন।",
+  "Retire unit": "ইউনিট রিটায়ার করুন",
+  "Retired on behalf of": "যার পক্ষে রিটায়ার করা হলো",
   "Ledger checks": "খাতার যাচাই",
   "Every hash and batch root recomputed from the stored entries just now.":
     "জমা থাকা এন্ট্রি থেকে প্রতিটি হ্যাশ ও ব্যাচের মূল এইমাত্র নতুন করে হিসাব করা হয়েছে।",
@@ -283,7 +283,7 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   "Letter of authorization reference": "অনুমোদনপত্রের নম্বর",
   "Acquiring party": "যে পক্ষ নিচ্ছে",
   "Authorized use": "অনুমোদিত ব্যবহার",
-  "Towards another country's NDC": "অন্য দেশের NDC-র দিকে",
+  "Towards another country's NDC": "অন্য দেশের NDC পূরণে",
   "Other international mitigation purposes": "অন্যান্য আন্তর্জাতিক প্রশমনের উদ্দেশ্য",
   "First transfer is defined as": "প্রথম হস্তান্তর ধরা হবে",
   Authorization: "অনুমোদন",
@@ -295,17 +295,17 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   "No unit has been proposed yet.": "এখনও কোনো ইউনিটের আবেদন হয়নি।",
 
   // Buyer
-  "Available units": "পাওয়া যাওয়া ইউনিট",
+  "Available units": "লভ্য ইউনিট",
   "Each unit links to its plot, validation report and ledger history.":
     "প্রতিটি ইউনিট তার প্লট, যাচাইয়ের প্রতিবেদন ও খাতার ইতিহাসের সঙ্গে যুক্ত।",
   "No unit has been issued, so there is nothing to retire. Units appear here once issued.":
-    "কোনো ইউনিট ইস্যু হয়নি, তাই ব্যবহার হিসেবে বন্ধ করার কিছু নেই। ইস্যু হলে ইউনিট এখানে আসবে।",
+    "কোনো ইউনিট ইস্যু হয়নি, তাই রিটায়ার করার কিছু নেই। ইস্যু হলে ইউনিট এখানে আসবে।",
 
   // Administrator
   Roles: "ভূমিকা",
   Accounts: "অ্যাকাউন্ট",
   "Messages in 24 hours": "২৪ ঘণ্টায় বার্তা",
-  "Audit entries": "নথির এন্ট্রি",
+  "Audit entries": "অডিট লগের এন্ট্রি",
   "Waiting to be checked": "যাচাইয়ের অপেক্ষায়",
   "People who signed in on their own and asked to be a landowner or a buyer. Check who they are (land papers or an NGO or Forest Department referral for landowners, a trade licence for buyers) before approving. A refusal needs a reason; the person sees it.":
     "যাঁরা নিজে সাইন ইন করে জমির মালিক বা ক্রেতা হতে চেয়েছেন। অনুমোদনের আগে তাঁরা কে তা দেখে নিন (জমির মালিকের জন্য জমির কাগজ বা এনজিও বা বন বিভাগের সুপারিশ, ক্রেতার জন্য ট্রেড লাইসেন্স)। নাকচ করতে কারণ লিখতে হয়, ব্যক্তিটি তা দেখতে পান।",
@@ -338,7 +338,7 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   "For someone who signs in with an email and a password. It is shown once.":
     "যিনি ইমেইল ও পাসওয়ার্ড দিয়ে ঢোকেন তাঁর জন্য। এটি একবারই দেখানো হয়।",
   Apply: "প্রয়োগ করুন",
-  Change: "বদল",
+  Change: "বদলান",
   Disable: "বন্ধ করুন",
   Enable: "চালু করুন",
   "Variables a station can report: {list}.": "স্টেশন যেসব মাপ জানাতে পারে: {list}।",
@@ -375,7 +375,7 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   State: "অবস্থা",
   Updated: "হালনাগাদ",
   Proposed: "আবেদন করা",
-  Validated: "প্রথম যাচাই পাস",
+  Validated: "স্বয়ংক্রিয় যাচাই পাস",
   Issued: "ইস্যু হয়েছে",
   Authorized: "অনুমোদিত",
   Rejected: "বাতিল",

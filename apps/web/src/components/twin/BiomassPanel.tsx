@@ -240,8 +240,15 @@ export function BiomassPanel({
           </li>
           <li>
             {outside === 0
-              ? "Every S. apetala stem here lies inside the range its equation was fitted on."
-              : `${String(outside)} S. apetala ${outside === 1 ? "stem lies" : "stems lie"} outside the range its equation was fitted on; ${outside === 1 ? "it is" : "they are"} still worked out with it.`}
+              ? tr("Every S. apetala stem here lies inside the range its equation was fitted on.")
+              : outside === 1
+                ? tr(
+                    "1 S. apetala stem lies outside the range its equation was fitted on; it is still worked out with it.",
+                  )
+                : tr(
+                    "{n} S. apetala stems lie outside the range its equation was fitted on; they are still worked out with it.",
+                    { n: outside },
+                  )}
           </li>
           {saplings.length === 0 && (
             <li>

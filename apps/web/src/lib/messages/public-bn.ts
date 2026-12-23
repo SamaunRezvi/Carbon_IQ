@@ -47,10 +47,10 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
     "একটি মডেল প্লটের হিসাব করে আর কতটা নিশ্চিত তা বলে। শুধু নিম্নসীমা ধরা হয়।",
   "Auditor verifies": "নিরীক্ষক যাচাই করেন",
   "A different person checks the evidence, samples plots, then signs or rejects.":
-    "অন্য একজন প্রমাণ দেখেন, কিছু প্লট বেছে মাপেন, তারপর সই করেন বা বাতিল করেন।",
-  "Issue and retire": "ইস্যু ও ব্যবহার",
+    "অন্য একজন প্রমাণ দেখেন, নমুনা হিসেবে কিছু প্লট বেছে যাচাই করেন, তারপর সই করেন বা বাতিল করেন।",
+  "Issue and retire": "ইস্যু ও রিটায়ার",
   "The registry issues a unit once. A buyer retires it and gets a certificate.":
-    "রেজিস্ট্রি একটি ইউনিট একবারই ইস্যু করে। ক্রেতা সেটি ব্যবহার হিসেবে বন্ধ করে সনদ পান।",
+    "রেজিস্ট্রি একটি ইউনিট একবারই ইস্যু করে। ক্রেতা সেটি রিটায়ার করেন, অর্থাৎ চূড়ান্তভাবে দাবি করে বাতিল করেন, আর সনদ পান।",
   "Conservative by design": "নকশাতেই সাবধানী",
   "A credit never uses more than the lower bound of its estimate.":
     "কোনো ক্রেডিট কখনও হিসাবের নিম্নসীমার বেশি ধরে না।",
@@ -93,7 +93,7 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
     "জরিপ করা প্রতিটি প্লটের জন্য মডেল একটি হিসাব আর একটি নিম্নসীমা দেয়। ক্রেডিট শুধু নিম্নসীমার ওপর দাঁড়াবে। দুটোই হিসাব করা হয় প্লটের নিজের এলাকা বাদ রেখে, তাই সংখ্যাগুলো দেখায় পদ্ধতিটি অচেনা এলাকায় কেমন কাজ করে।",
   "Plots modelled": "মডেলে ধরা প্লট",
   "Bound held (target {level})": "নিম্নসীমা টিকেছে (লক্ষ্য {level})",
-  "Median share withheld": "মধ্যমান বাদ যাওয়া অংশ",
+  "Median share withheld": "বাদ রাখা অংশের মধ্যমান",
   "What is estimated:": "যা হিসাব করা হয়েছে:",
   "Converting to carbon needs species equations that are not in this dataset, so no credit amount is shown.":
     "কার্বনে রূপান্তর করতে প্রজাতির সমীকরণ লাগে, যা এই তথ্যে নেই, তাই ক্রেডিটের কোনো পরিমাণ দেখানো হয়নি।",
@@ -158,7 +158,7 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   "Verification failed at entry {index} ({reason} mismatch). Entries from there on cannot be trusted.":
     "{index} নম্বর এন্ট্রিতে যাচাই ব্যর্থ ({reason} মেলেনি)। সেখান থেকে পরের এন্ট্রিগুলো বিশ্বাস করা যায় না।",
   "Undo the edit": "বদল ফেরান",
-  "Merkle root of the entry hashes:": "এন্ট্রির হ্যাশগুলোর মার্কল মূল:",
+  "Merkle root of the entry hashes:": "এন্ট্রির হ্যাশগুলোর মার্কল রুট:",
   "Publishing this one value lets anyone later prove that a given entry was part of the ledger.":
     "শুধু এই একটি মান প্রকাশ করলেই পরে যে কেউ প্রমাণ করতে পারেন যে একটি এন্ট্রি খাতার অংশ ছিল।",
 
@@ -192,7 +192,7 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   "Seed {seed}. Records: {count} real plots from the field survey.":
     "সিড {seed}। নথি: মাঠ জরিপের {count}টি আসল প্লট।",
   "Value tampering: values multiplied by {factors}. Coordinate shift: {shifts} km in a random direction. Backdating: {from} to {to} days earlier.":
-    "মান বদল: মানকে {factors} দিয়ে গুণ করা। স্থানাঙ্ক সরানো: যেকোনো দিকে {shifts} কিমি। তারিখ পিছিয়ে দেওয়া: {from} থেকে {to} দিন আগে।",
+    "মানে কারসাজি: মানকে {factors} দিয়ে গুণ করা। স্থানাঙ্ক সরানো: যেকোনো দিকে {shifts} কিমি। তারিখ পিছিয়ে দেওয়া: {from} থেকে {to} দিন আগে।",
   "Model layer: a record is flagged when its value is further from the model's prediction than 99% of prediction errors at the other sites. Learned layer: an isolation forest, trained only on records from the other sites, flags a record that is easy to isolate from honest ones by its distance from the model's estimate, from its two nearest subplots and from its site. Spatial layer: a plot is flagged when it lies farther from every plot at its claimed site than any genuine plot does, plus a quarter.":
     "মডেল স্তর: অন্য এলাকার ৯৯% পূর্বাভাস-ভুলের চেয়ে বেশি দূরে থাকলে নথি চিহ্নিত হয়। শেখানো স্তর: শুধু অন্য এলাকার নথিতে শেখানো একটি isolation forest, মডেলের অনুমান, সবচেয়ে কাছের দুটি উপ-প্লট আর নিজের এলাকা থেকে দূরত্ব দেখে সৎ নথি থেকে সহজে আলাদা করা যায় এমন নথি চিহ্নিত করে। স্থানিক স্তর: দাবি করা এলাকার প্রতিটি প্লট থেকে, যেকোনো আসল প্লটের দূরত্বের চেয়ে সিকিভাগ বেশি দূরে থাকলে প্লট চিহ্নিত হয়।",
   "Selective reporting: for each site, the higher half of a random 60% of its plots, ten times over.":
@@ -205,8 +205,8 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   "Near duplicates are only flagged, not rejected. Two genuine subplots in the survey sit less than a metre apart and are flagged in the control run above.":
     "প্রায়-অভিন্ন নথি শুধু চিহ্নিত হয়, বাতিল হয় না। জরিপের দুটি আসল উপ-প্লট এক মিটারের কম দূরে, আর ওপরের নিয়ন্ত্রণ চালনায় সেগুলো চিহ্নিত হয়েছে।",
   "Physical sensor tampering is out of scope, since the platform has no devices.":
-    "সেন্সরে হাত দেওয়া এর আওতার বাইরে, কারণ প্ল্যাটফর্মের নিজের কোনো যন্ত্র নেই।",
-  "Value tampering": "মান বদল",
+    "সেন্সরে সরাসরি কারসাজি এর আওতার বাইরে, কারণ প্ল্যাটফর্মের নিজের কোনো যন্ত্র নেই।",
+  "Value tampering": "মানে কারসাজি",
   "Out-of-range values": "সীমার বাইরের মান",
   "Duplicate submission": "একই জমা আবার",
   Backdating: "তারিখ পিছিয়ে দেওয়া",
@@ -218,11 +218,11 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   "Propose a second unit for a plot that already has one":
     "যে প্লটে ইউনিট আছে সেখানে দ্বিতীয় ইউনিটের আবেদন",
   "Issue a unit twice": "একটি ইউনিট দুবার ইস্যু",
-  "Issue a unit after it was retired": "ব্যবহার হয়ে যাওয়া ইউনিট আবার ইস্যু",
+  "Issue a unit after it was retired": "রিটায়ার হয়ে যাওয়া ইউনিট আবার ইস্যু",
   "Schema and range": "কাঠামো ও সীমা",
-  Duplicate: "নকল",
+  Duplicate: "প্রায় একই রেকর্ড",
   "Survey window": "জরিপের সময়সীমা",
-  "Model residual": "মডেলের অবশিষ্ট",
+  "Model residual": "মডেলের অবশিষ্ট ভুল",
   "Learned detector": "শেখানো শনাক্তকারী",
   Spatial: "স্থানিক",
   Batch: "ব্যাচ",
@@ -247,4 +247,8 @@ export const PUBLIC_BN: Readonly<Record<string, string>> = {
   Bangladesh: "বাংলাদেশ",
   "Survey data: Mohammad Main Uddin and Catherine Lovelock, Figshare 2023, CC BY 4.0. Sky and textures: Poly Haven, CC0. Place photos: Wikimedia Commons, credited on each photo.":
     "জরিপের তথ্য: Mohammad Main Uddin ও Catherine Lovelock, Figshare ২০২৩, CC BY 4.0। আকাশ ও টেক্সচার: Poly Haven, CC0। জায়গার ছবি: Wikimedia Commons, প্রতিটি ছবিতে কৃতজ্ঞতা দেওয়া আছে।",
+  "Plot {id}: counted part against held back part": "প্লট {id}: গোনা অংশ বনাম আটকে রাখা অংশ",
+  "Photo:": "ছবি:",
+  "Step {n}": "ধাপ {n}",
+  "The area, not a surveyed plot.": "এলাকার ছবি, জরিপের প্লট নয়।",
 };

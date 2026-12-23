@@ -15,6 +15,9 @@ import { OVERVIEW_BN } from "./overview-bn";
 import { PUBLIC_BN } from "./public-bn";
 import { TWIN_BN } from "./twin-bn";
 import { BN_WORDS } from "./workspace-bn";
+import { settingOf } from "../../components/twin/setting";
+import { SURVEY_METHOD } from "../stem-inspection";
+import { LOOKED_SITES, lookOf } from "../twin/look";
 
 const ALL: Record<string, string> = {
   ...PUBLIC_BN,
@@ -47,12 +50,38 @@ describe("workspace words", () => {
     const missing = new Set<string>();
     for (const file of files(SRC)) {
       const text = readFileSync(file, "utf8");
-      for (const m of text.matchAll(/\btr\(\s*"((?:[^"\\]|\\.)*)"/g)) {
-        const english = JSON.parse(`"${m[1] ?? ""}"`) as string;
+      // Double-quoted, single-quoted and plain backtick sentences all count.
+      const sentences =
+        /\btr\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`$\\]|\\.)*)`)/g;
+      for (const m of text.matchAll(sentences)) {
+        const english =
+          m[1] !== undefined
+            ? (JSON.parse(`"${m[1]}"`) as string)
+            : (m[2] ?? m[3] ?? "").replace(/\\(.)/g, "$1");
         if (!(english in ALL)) missing.add(english);
       }
     }
     expect([...missing]).toEqual([]);
+  });
+
+  it("has Bangla for sentences that reach tr() from data rather than as written words", () => {
+    const fromData = [
+      ...LOOKED_SITES.map((site) => lookOf(site).note).filter((n): n is string => n !== null),
+      ...["Seaside", "Middle", "Landward", null].map((p) => settingOf(p, (e) => e)),
+      ...["Seaside", "Middle", "Landward"].map((p) => `a ${p.toLowerCase()} plot`),
+      "beside open water, as a seaside plot stands",
+      "deep inside the forest, as a middle plot stands",
+      "at the forest edge facing fields and villages, as a landward plot stands",
+      "at the edge of the forest furthest from open water, as a landward plot stands",
+      SURVEY_METHOD.period,
+      "West",
+      "Central",
+      "East",
+      "Pending",
+      "Granted",
+      "Withdrawn",
+    ];
+    expect(fromData.filter((english) => !(english in ALL))).toEqual([]);
   });
 
   it("uses only placeholders that the English sentence has", () => {

@@ -32,7 +32,7 @@ export function ChatLauncher() {
             </span>
             <div className="flex-1">
               <p className="text-sm font-semibold">{tr("Auditor assistant")}</p>
-              <p className="text-xs opacity-75">{tr("Answers from the platform records")}</p>
+              <p className="text-xs opacity-90">{tr("Answers from the platform records")}</p>
             </div>
             <Link
               href="/assistant"
@@ -63,7 +63,7 @@ export function ChatLauncher() {
       )}
       <button
         type="button"
-        aria-label={open ? "Close the assistant" : "Ask the assistant"}
+        aria-label={open ? tr("Close the assistant") : tr("Ask the assistant")}
         aria-expanded={open}
         onClick={() => {
           setOpen(!open);

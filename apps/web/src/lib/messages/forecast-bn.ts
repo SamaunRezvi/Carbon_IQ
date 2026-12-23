@@ -10,12 +10,12 @@ export const FORECAST_BN: Readonly<Record<string, string>> = {
   "In {years} years": "{years} বছর পরে",
   "Curve fit (R2)": "রেখার মিল (R2)",
   "* At least one plot of the site would be past {max} years, so it is held at the last age the curve covers. Sites listed are those where the lower bound held for enough plots.":
-    "* সাইটের অন্তত একটা প্লট {max} বছর পার করে যাবে, তাই রেখা যে শেষ বয়স পর্যন্ত আছে সেখানেই ধরে রাখা হয়েছে। তালিকায় আছে সেই সাইটগুলো যেখানে যথেষ্ট প্লটে নিচের সীমা টিকেছে।",
-  "See one plot over time in the plot twin": "প্লট টুইনে একটা প্লটকে সময়ের সঙ্গে দেখুন",
+    "* সাইটের অন্তত একটা প্লট {max} বছর পার করে যাবে, তাই রেখা যে শেষ বয়স পর্যন্ত আছে সেখানেই ধরে রাখা হয়েছে। তালিকায় আছে সেই সাইটগুলো যেখানে যথেষ্ট প্লটে নিম্নসীমা টিকেছে।",
+  "See one plot over time in the plot twin": "প্লটের ডিজিটাল রূপে একটা প্লটকে সময়ের সঙ্গে দেখুন",
   "Prototype credit at the lower bound, tCO2e per hectare":
-    "নিচের সীমায় প্রোটোটাইপ ক্রেডিট, হেক্টরপ্রতি tCO2e",
+    "নিম্নসীমায় প্রোটোটাইপ ক্রেডিট, হেক্টরপ্রতি tCO2e",
   "The same rule a unit is proposed with today: the tonnes above, less the share the site's lower bound withholds. Up to {years} years ahead.":
-    "আজ যে নিয়মে ইউনিট প্রস্তাব করা হয় সেই নিয়মই: ওপরের টন থেকে সাইটের নিচের সীমা যে অংশ বাদ রাখে তা বাদ দিয়ে। সামনের {years} বছর পর্যন্ত।",
+    "আজ যে নিয়মে ইউনিট প্রস্তাব করা হয় সেই নিয়মই: ওপরের টন থেকে সাইটের নিম্নসীমা যে অংশ বাদ রাখে তা বাদ দিয়ে। সামনের {years} বছর পর্যন্ত।",
   Withheld: "বাদ রাখা",
   "Added in {years} years": "{years} বছরে যোগ হবে",
   "These amounts assume:": "এই পরিমাণগুলো ধরে নেয়:",
@@ -29,7 +29,7 @@ export const FORECAST_BN: Readonly<Record<string, string>> = {
     "বৃদ্ধির জন্য ক্রেডিট কখনো আগাম ইস্যু হয় না। এর জন্য প্লট আবার মাপতে হবে, অডিটর যাচাই করবেন, তারপর রেজিস্ট্রি ইস্যু করবে।",
   "Your plot over the next 20 years": "আগামী ২০ বছরে আপনার প্লট",
   "Prototype credit at the site's lower bound, in tCO2e per hectare, if the stand grows along the published regional curve and is not cut or lost.":
-    "সাইটের নিচের সীমায় প্রোটোটাইপ ক্রেডিট, হেক্টরপ্রতি tCO2e-তে, যদি বন প্রকাশিত অঞ্চলভিত্তিক রেখা ধরে বাড়ে আর কাটা বা নষ্ট না হয়।",
+    "সাইটের নিম্নসীমায় প্রোটোটাইপ ক্রেডিট, হেক্টরপ্রতি tCO2e-তে, যদি বন প্রকাশিত অঞ্চলভিত্তিক রেখা ধরে বাড়ে আর কাটা বা নষ্ট না হয়।",
   "{site}, stand age {age} years, {withheld} withheld":
     "{site}, বনের বয়স {age} বছর, {withheld} বাদ রাখা",
   "About {added} tCO2e per hectare more in {years} years.":
@@ -40,6 +40,6 @@ export const FORECAST_BN: Readonly<Record<string, string>> = {
     "এটা প্রতিশ্রুতি নয়। বৃদ্ধির ক্রেডিট ইস্যু হয় কেবল প্লট আবার মাপা আর যাচাই হওয়ার পরে।",
   "How this is worked out": "এটা কীভাবে হিসাব হয়",
   "What my plot could give in 20 years": "২০ বছরে আমার প্লট কত দিতে পারে",
-  "See this plot over time in the plot twin": "প্লট টুইনে এই প্লটকে সময়ের সঙ্গে দেখুন",
+  "See this plot over time in the plot twin": "প্লটের ডিজিটাল রূপে এই প্লটকে সময়ের সঙ্গে দেখুন",
   "Print or save as PDF": "প্রিন্ট বা PDF হিসেবে রাখুন",
 };

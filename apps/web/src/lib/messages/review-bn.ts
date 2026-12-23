@@ -18,18 +18,19 @@ export const REVIEW_BN: Readonly<Record<string, string>> = {
     "একই সাইটের সবচেয়ে কাছের দুই প্লটের তুলনায় অস্বাভাবিক।",
   "Far from every other plot at its site.": "সাইটের বাকি সব প্লট থেকে অনেক দূরে।",
   "The batch it came in is off more than chance explains.":
-    "যে ব্যাচে এসেছে সেটা দৈবের ব্যাখ্যার চেয়ে বেশি এদিক-ওদিক।",
-  "Conflicts with a record already in the ledger.": "লেজারে থাকা একটা রেকর্ডের সঙ্গে মেলে না।",
+    "যে ব্যাচে এসেছে, সেটি এতটা বিচ্যুত যে শুধু দৈবক্রমে তা হয় না।",
+  "Conflicts with a record already in the ledger.":
+    "খাতায় আগে থেকে থাকা একটি রেকর্ডের সঙ্গে সাংঘর্ষিক।",
   Duplicate: "প্রায় একই রেকর্ড",
   "Survey window": "জরিপের সময়সীমা",
-  "Model residual": "মডেলের পার্থক্য",
-  "Learned detector": "শেখা শনাক্তকারী",
+  "Model residual": "মডেলের অবশিষ্ট ভুল",
+  "Learned detector": "শেখানো শনাক্তকারী",
   Spatial: "স্থানিক",
   Batch: "ব্যাচ",
-  "Ledger rules": "লেজারের নিয়ম",
+  "Ledger rules": "খাতার নিয়ম",
   "Passage matching": "অনুচ্ছেদ মেলানো",
   "Type a question as a farmer or a judge would. Each written passage gets a closeness score from 0 to 1. The assistant only uses passages at or above {floor}, and at most three. Try several questions that should and should not match, then decide whether the floor is right.":
-    "কৃষক বা বিচারক যেভাবে জিজ্ঞেস করবেন সেভাবে একটা প্রশ্ন লিখুন। প্রতিটা লিখিত অনুচ্ছেদ 0 থেকে 1-এর মধ্যে একটা কাছাকাছি-মান পায়। Assistant শুধু {floor} বা তার বেশি মানের অনুচ্ছেদ নেয়, সর্বোচ্চ তিনটা। যেগুলো মেলা উচিত আর যেগুলো উচিত না, এমন কয়েকটা প্রশ্ন দিয়ে দেখুন, তারপর ঠিক করুন সীমাটা ঠিক আছে কিনা।",
+    "কৃষক বা বিচারক যেভাবে জিজ্ঞেস করবেন সেভাবে একটা প্রশ্ন লিখুন। প্রতিটা লিখিত অনুচ্ছেদ ০ থেকে ১-এর মধ্যে একটা কাছাকাছি-মান পায়। সহকারী শুধু {floor} বা তার বেশি মানের অনুচ্ছেদ নেয়, সর্বোচ্চ তিনটা। যেগুলো মেলা উচিত আর যেগুলো উচিত না, এমন কয়েকটা প্রশ্ন দিয়ে দেখুন, তারপর ঠিক করুন সীমাটা ঠিক আছে কিনা।",
   Score: "মান দেখুন",
   "Retrieval by meaning is off: no embedding model is set.":
     "অর্থ ধরে খোঁজা বন্ধ: কোনো embedding মডেল ঠিক করা নেই।",
@@ -55,5 +56,5 @@ export const REVIEW_BN: Readonly<Record<string, string>> = {
   "No plot has been measured again yet.": "এখনো কোনো প্লট আবার মাপা হয়নি।",
   "The database is not connected, so measurements cannot be read.":
     "ডেটাবেস যুক্ত নেই, তাই মাপ পড়া যাচ্ছে না।",
-  "Stand index, cm2 m.": "বনের সূচক, cm2 m।",
+  "Stand index, cm2 m.": "বনের কাঠামো সূচক, cm2 m।",
 };
