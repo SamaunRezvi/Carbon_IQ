@@ -10,7 +10,13 @@ Labels on figures: Measured means taken in the field. Estimated means worked out
 
 Prototype units: a unit in the selling steps is a prototype credit. Its size is the carbon of the plot's measured trees and saplings, as tonnes of CO2e per hectare, at the site's safe lower bound, from the equations of the source paper. It is labelled Indicative and is not an approved carbon credit.
 
-Pages anyone can open without signing in: Home, Map, Estimates, Terms, Privacy, Sign in, Sign up, and the Plot twin for one sample plot. After signing in: the other plots in the twin, the plot builder, Analytics, Ledger, Assistant, Simulator, Emissions and the file downloads. The language can be switched between Bangla and English.
+Pages anyone can open without signing in: Home, Map, Estimates, Carbon forecast, Microalgae, AI in C6-BD, Tour, Terms, Privacy, Sign in, Sign up, and the Plot twin for one sample plot. After signing in: the other plots in the twin, the plot builder, Analytics, Ledger, Assistant, Simulator, Emissions and the file downloads. The language can be switched between Bangla and English.
+
+Carbon forecast page: for each site whose plots may be offered, the tonnes of CO2e per hectare now and in later years along the published regional growth curve, and the prototype credit at the site's lower bound up to twenty years ahead. It is Indicative. It assumes the stand is not cut or lost, and a credit for growth is never issued in advance: the plot must be measured again, checked and issued. A landowner can pick one plot on their dashboard and see the same for that plot. The page has a button to print it or save it as PDF.
+
+Tour page: a short path through the site in the order a figure travels, from a surveyed plot to the ledger, with why each step can be trusted.
+
+Records to review: auditors, the registry, the regulator and the administrator see plot records flagged by the fraud checks, and plots an auditor measured again. A plot measured lower than its first survey is flagged as possible cutting or loss.
 
 Plot twin: a 3D model of a surveyed plot with several views, such as stand structure, cross-section with soil layers and roots, biomass carbon, a timeline, and the stem records. Heights and diameters are measured. Branches, crowns, roots and positions are drawn.
 

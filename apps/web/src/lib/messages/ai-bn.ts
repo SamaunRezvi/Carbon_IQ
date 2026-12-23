@@ -70,4 +70,6 @@ export const AI_BN: Readonly<Record<string, string>> = {
     "স্যাটেলাইট ছবি থেকে কার্বনের সংখ্যা। স্যাটেলাইট স্তর পরীক্ষা করা হয়েছে, অনুমান ভালো করেনি, তাই এগুলো শুধু মানচিত্রের পটভূমি।",
   "Real field sensors. The stations are simulated and labelled so.":
     "আসল মাঠের সেন্সর। স্টেশনগুলো নকল, আর সেভাবেই লেখা আছে।",
+  "Re-measure check: a plot an auditor measured again is compared with its first survey and with the growth curve, less the site's withheld share. It is a rule, not a trained model.":
+    "আবার মাপার যাচাই: অডিটর কোনো প্লট আবার মাপলে তা প্রথম জরিপের সঙ্গে আর বৃদ্ধির রেখার সঙ্গে, সাইটের বাদ রাখা অংশ বাদ দিয়ে, মেলানো হয়। এটা একটা নিয়ম, প্রশিক্ষিত মডেল নয়।",
 };
