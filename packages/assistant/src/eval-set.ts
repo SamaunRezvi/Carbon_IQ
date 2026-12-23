@@ -914,6 +914,21 @@ export const QUESTIONS: readonly Question[] = [
     includes: () => ["Nijhum Dwip"],
   },
 
+  {
+    id: "S05",
+    category: "factual",
+    question: "Were the biomass equations checked against weighed trees?",
+    outcome: "answer",
+    cites: ["K-030"],
+  },
+  {
+    id: "S06",
+    category: "bangla",
+    question: "কাটা গাছের ওজনের সঙ্গে সমীকরণ যাচাই হয়েছে?",
+    outcome: "answer",
+    cites: ["K-030"],
+  },
+
   // Too little to go on
   { id: "X01", category: "ambiguous", question: "What about the bound?", outcome: "abstain" },
   { id: "X02", category: "ambiguous", question: "Is it reliable?", outcome: "abstain" },

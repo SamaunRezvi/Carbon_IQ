@@ -226,6 +226,14 @@ export const UNITS: readonly KnowledgeUnit[] = [
     source: `${DOCS}, 05 science and data, Field plan to open held-back sites`,
     retrieved: "2026-12-24",
   },
+  {
+    ...base,
+    id: "K-030",
+    title: "How the biomass equations were checked against weighed trees",
+    text: "The twin's biomass equations were checked against Sundarbans trees that were cut and weighed, from an open record that also fits one equation per genus. Summed over all the weighed trees, the twin's equations give more biomass than was weighed, but for Sonneratia apetala, which makes up most plantation biomass, they come close. With the species equations the plantation mean hardly changes, so plantation credits do not hang on the equation. The Sundarbans reference mean falls further, so its gap to the national inventory comes from the stands, likely younger plots near the shore, not from the equations.",
+    source: `${DOCS}, 05 science and data, Checked against trees that were cut and weighed; Rahman (2021), Zenodo, doi:10.5281/zenodo.5544398; Mahmood et al. (2019)`,
+    retrieved: "2026-12-24",
+  },
 ] as const;
 
 export const unitById = (id: string): KnowledgeUnit | undefined => UNITS.find((u) => u.id === id);
