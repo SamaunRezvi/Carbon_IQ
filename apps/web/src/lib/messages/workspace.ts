@@ -2,6 +2,7 @@ import type { Locale } from "@/lib/i18n";
 import { AI_BN } from "./ai-bn";
 import { FORECAST_BN } from "./forecast-bn";
 import { TOUR_BN } from "./tour-bn";
+import { UNLOCK_BN } from "./unlock-bn";
 import { MICROALGAE_BN } from "./microalgae-bn";
 import { REVIEW_BN } from "./review-bn";
 import { ANALYTICS_BN } from "./analytics-bn";
@@ -16,6 +17,7 @@ const WORDS: Readonly<Record<string, string>> = {
   ...AI_BN,
   ...FORECAST_BN,
   ...TOUR_BN,
+  ...UNLOCK_BN,
   ...REVIEW_BN,
   ...MICROALGAE_BN,
   ...ANALYTICS_BN,

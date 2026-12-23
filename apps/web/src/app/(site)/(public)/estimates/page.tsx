@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Calculator, Info, MapPin, Percent, ShieldCheck } from "lucide-react";
 import { BasisBadge, StatsCard } from "@/components/site/bits";
 import { Card } from "@/components/ui/card";
@@ -159,6 +160,11 @@ export default async function EstimatesPage() {
             ))}
           </TableBody>
         </Table>
+        <p className="text-sm">
+          <Link href="/unlock" className="text-primary underline">
+            {tr("See how many plots would open these sites")}
+          </Link>
+        </p>
       </Card>
 
       <section className="space-y-3">
