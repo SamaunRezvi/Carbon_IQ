@@ -19,6 +19,7 @@ const records = (tr: Tr) =>
     { href: "/estimates", label: tr("Estimates") },
     { href: "/forecast", label: tr("Carbon forecast") },
     { href: "/unlock", label: tr("Field plan") },
+    { href: "/storms", label: tr("Storm exposure") },
     { href: "/ledger", label: tr("Ledger") },
     { href: "/simulator", label: tr("Simulator") },
     { href: "/emissions", label: tr("Emissions") },

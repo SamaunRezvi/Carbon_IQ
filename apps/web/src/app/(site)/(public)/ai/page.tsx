@@ -90,6 +90,7 @@ export default async function AiPage() {
     "Carbon forecast: the published regional growth curve applied to the measured stems of each plot, with the prototype credit at the site's lower bound up to 20 years ahead. It is a formula, not a trained model.",
     "Microalgae calculator: dry biomass times its carbon share times 44/12, from numbers the user enters. It has no microalgae data of its own.",
     "Field plan to open held-back sites: how many plots an auditor must measure at each site the model is not yet reliable for, worked out by recalibrating the lower bound on repeated draws of the surveyed plots.",
+    "Storm exposure: storms whose reported wind radii reached each site since 2001, from the international best-track record. It is a count of measured storms, not a model, and it does not set a buffer share.",
     "Re-measure check: a plot an auditor measured again is compared with its first survey and with the growth curve, less the site's withheld share. It is a rule, not a trained model.",
     "Station checks: rules for impossible values, sudden jumps, flat lines and missing or expired calibration. The stations in the demo are simulated.",
   ] as const;

@@ -152,7 +152,10 @@ export default async function ForecastPage() {
             <li>
               {tr(
                 "the stand grows along the regional curve and is not cut, burnt, eroded or lost to a storm;",
-              )}
+              )}{" "}
+              <Link href="/storms" className="text-primary underline">
+                {tr("How often storms reached each site")}
+              </Link>
             </li>
             <li>
               {tr(

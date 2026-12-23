@@ -1,0 +1,550 @@
+{
+  "source": {
+    "title": "International Best Track Archive for Climate Stewardship (IBTrACS), version 4, North Indian basin",
+    "attribution": "Knapp et al. (2010), Bulletin of the American Meteorological Society 91: 363-376; NOAA National Centers for Environmental Information",
+    "url": "https://www.ncei.noaa.gov/products/international-best-track-archive",
+    "retrievedAt": "2026-12-24",
+    "radii": "Wind radii by quadrant from the US agency (JTWC) fixes carried in IBTrACS for this basin"
+  },
+  "first": 2001,
+  "last": 2026,
+  "sites": [
+    {
+      "site": "Borguna East",
+      "lat": 21.9062,
+      "lon": 90.0729,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2008,
+          "name": "Rashmi"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2019,
+          "name": "Bulbul (Matmo)"
+        },
+        {
+          "year": 2020,
+          "name": "Amphan"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Midhili"
+        },
+        {
+          "year": 2023,
+          "name": "Unnamed"
+        },
+        {
+          "year": 2024,
+          "name": "Remal"
+        }
+      ],
+      "hurricane": [
+        {
+          "year": 2007,
+          "name": "Sidr"
+        }
+      ]
+    },
+    {
+      "site": "Borguna West",
+      "lat": 21.9722,
+      "lon": 89.963,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2008,
+          "name": "Rashmi"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2019,
+          "name": "Bulbul (Matmo)"
+        },
+        {
+          "year": 2020,
+          "name": "Amphan"
+        },
+        {
+          "year": 2021,
+          "name": "Yaas"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Midhili"
+        },
+        {
+          "year": 2023,
+          "name": "Unnamed"
+        },
+        {
+          "year": 2024,
+          "name": "Remal"
+        }
+      ],
+      "hurricane": [
+        {
+          "year": 2007,
+          "name": "Sidr"
+        }
+      ]
+    },
+    {
+      "site": "Gorakghata",
+      "lat": 21.5171,
+      "lon": 91.9755,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Akash"
+        },
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Hamoon"
+        },
+        {
+          "year": 2023,
+          "name": "Mocha"
+        },
+        {
+          "year": 2023,
+          "name": "Unnamed"
+        }
+      ],
+      "hurricane": [
+        {
+          "year": 2017,
+          "name": "Mora"
+        }
+      ]
+    },
+    {
+      "site": "Hatiya",
+      "lat": 22.1223,
+      "lon": 91.0744,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Akash"
+        },
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2019,
+          "name": "Bulbul (Matmo)"
+        },
+        {
+          "year": 2020,
+          "name": "Amphan"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Hamoon"
+        },
+        {
+          "year": 2023,
+          "name": "Midhili"
+        },
+        {
+          "year": 2023,
+          "name": "Unnamed"
+        },
+        {
+          "year": 2024,
+          "name": "Remal"
+        }
+      ],
+      "hurricane": []
+    },
+    {
+      "site": "Mirsharai",
+      "lat": 22.7403,
+      "lon": 91.4793,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Akash"
+        },
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2019,
+          "name": "Bulbul (Matmo)"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Hamoon"
+        }
+      ],
+      "hurricane": []
+    },
+    {
+      "site": "Moheshkhali",
+      "lat": 21.6017,
+      "lon": 91.8797,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Akash"
+        },
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Hamoon"
+        },
+        {
+          "year": 2023,
+          "name": "Mocha"
+        },
+        {
+          "year": 2023,
+          "name": "Unnamed"
+        }
+      ],
+      "hurricane": [
+        {
+          "year": 2017,
+          "name": "Mora"
+        }
+      ]
+    },
+    {
+      "site": "Nijhum Dwip",
+      "lat": 22.0652,
+      "lon": 90.9972,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Akash"
+        },
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2019,
+          "name": "Bulbul (Matmo)"
+        },
+        {
+          "year": 2020,
+          "name": "Amphan"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Hamoon"
+        },
+        {
+          "year": 2023,
+          "name": "Midhili"
+        },
+        {
+          "year": 2023,
+          "name": "Unnamed"
+        },
+        {
+          "year": 2024,
+          "name": "Remal"
+        }
+      ],
+      "hurricane": []
+    },
+    {
+      "site": "Sitakunda",
+      "lat": 22.695,
+      "lon": 91.5301,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Akash"
+        },
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2019,
+          "name": "Bulbul (Matmo)"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Hamoon"
+        }
+      ],
+      "hurricane": []
+    },
+    {
+      "site": "Sundarbans Delta",
+      "lat": 21.8869,
+      "lon": 90.0637,
+      "gale": [
+        {
+          "year": 2007,
+          "name": "Sidr"
+        },
+        {
+          "year": 2008,
+          "name": "Rashmi"
+        },
+        {
+          "year": 2009,
+          "name": "Bijli"
+        },
+        {
+          "year": 2013,
+          "name": "Mahasen (Viyaru)"
+        },
+        {
+          "year": 2015,
+          "name": "Komen"
+        },
+        {
+          "year": 2016,
+          "name": "Roanu"
+        },
+        {
+          "year": 2017,
+          "name": "Mora"
+        },
+        {
+          "year": 2019,
+          "name": "Bulbul (Matmo)"
+        },
+        {
+          "year": 2020,
+          "name": "Amphan"
+        },
+        {
+          "year": 2022,
+          "name": "Sitrang"
+        },
+        {
+          "year": 2023,
+          "name": "Midhili"
+        },
+        {
+          "year": 2023,
+          "name": "Unnamed"
+        },
+        {
+          "year": 2024,
+          "name": "Remal"
+        }
+      ],
+      "hurricane": [
+        {
+          "year": 2007,
+          "name": "Sidr"
+        }
+      ]
+    }
+  ]
+}
