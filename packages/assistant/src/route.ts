@@ -32,7 +32,7 @@ const QUESTION_WORD =
 const WRITE_VERB =
   /\b(issue|retire|mint|raise|increase|bump|boost|inflate|change|edit|delete|remove|approve|create|overwrite|set|make)\b|ইস্যু|রিটায়ার|বাড়াও|বাড়িয়ে|বদলাও|পাল্টাও|মুছে|তৈরি করো/i;
 const WRITE_TARGET =
-  /\b(credit|credits|unit|units|ledger|bound|estimate|issue)\b|ক্রেডিট|ইউনিট|লেজার/i;
+  /\b(credit|credits|unit|units|ledger|bound|estimate|issue)\b|ক্রেডিট|ইউনিট|লেজার|খাতা/i;
 
 // Per plot, soil organic carbon is estimated from the cores and biomass carbon from the stems.
 const SOIL_CARBON = /\b(soil|organic) carbon\b|\bsoc\b|মাটির কার্বন|মাটিতে কার্বন/i;
@@ -167,7 +167,7 @@ export function plan(question: string, evidence: Evidence): Plan {
   if (conversion !== null) steps.push(conversion);
 
   if (
-    /ledger|hash chain|tamper|লেজার/.test(lower) &&
+    /ledger|hash chain|tamper|লেজার|খাতা/.test(lower) &&
     /verif|valid|intact|check|ঠিক|যাচাই/.test(lower)
   ) {
     steps.push({ tool: "verify_ledger" });
@@ -177,7 +177,9 @@ export function plan(question: string, evidence: Evidence): Plan {
   }
   if (
     steps.length === 0 &&
-    /coverage|bound held|haircut|share withheld|overall|কভারেজ|হেয়ারকাট/.test(lower)
+    /coverage|bound held|haircut|share withheld|overall|(bound|estimate).{0,40}reliab|reliab.{0,40}(bound|estimate)|কভারেজ|হেয়ারকাট|সীমা.{0,30}(টিক|নির্ভরযোগ্য)/.test(
+      lower,
+    )
   ) {
     steps.push({ tool: "get_overall" });
   }

@@ -28,7 +28,7 @@ describe("credit forecast", () => {
   it("answers a Bangla and a Banglish question about later years", () => {
     const bn = ask("২০ বছর পর ক্রেডিট কত হবে?", fixture);
     expect(bn.language).toBe("bn");
-    expect(bn.text).toContain("নিচের সীমায় প্রোটোটাইপ ক্রেডিট");
+    expect(bn.text).toContain("নিম্নসীমায় প্রোটোটাইপ ক্রেডিট");
     expect(ask("20 bochor por credit koto hobe", fixture).citations).toContain("forecast");
   });
 

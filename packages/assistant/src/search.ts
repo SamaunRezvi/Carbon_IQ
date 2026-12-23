@@ -31,6 +31,14 @@ const COMMON = new Set([
   "বছর",
 ]);
 
+// One Bangla word for a term the passages spell out in two words or in English.
+const SAME_AS_BN: Readonly<Record<string, readonly string[]>> = {
+  নিম্নসীমা: ["নিচ", "সীমা", "lower", "bound"],
+  সীমা: ["নিম্নসীমা", "bound"],
+  খাতা: ["লেজার", "ledger"],
+  লেজার: ["খাতা", "ledger"],
+};
+
 /** Lower-case words with a crude plural and suffix strip, enough to match inflections. */
 function stems(text: string): string[] {
   const english = (text.toLowerCase().match(/[a-z0-9]+/g) ?? [])
@@ -46,7 +54,7 @@ function stems(text: string): string[] {
     .filter((w) => !STOP_BN.has(w))
     .map((w) => w.replace(/(গুলো|গুলি|দের|টা|টি|কে|রা|তে|ের|এর|য়|র|ে)$/u, ""))
     .filter((w) => w.length > 1 && !STOP_BN.has(w));
-  return [...english, ...bangla];
+  return [...english, ...bangla, ...bangla.flatMap((w) => SAME_AS_BN[w] ?? [])];
 }
 
 export interface Hit {
