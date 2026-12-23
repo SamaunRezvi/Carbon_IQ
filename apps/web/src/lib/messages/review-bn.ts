@@ -40,4 +40,20 @@ export const REVIEW_BN: Readonly<Record<string, string>> = {
   "Used by meaning": "অর্থ ধরে নেওয়া",
   "Found by keywords": "শব্দ মিলিয়ে পাওয়া",
   Yes: "হ্যাঁ",
+  "Lower than the first survey: possible cutting or loss":
+    "প্রথম জরিপের চেয়ে কম: গাছ কাটা বা নষ্ট হয়ে থাকতে পারে",
+  "Grew less than the cautious expectation": "সতর্ক প্রত্যাশার চেয়ে কম বেড়েছে",
+  "As expected or better": "প্রত্যাশামতো বা তার বেশি",
+  "No growth curve for this plot": "এই প্লটের জন্য বৃদ্ধির রেখা নেই",
+  "Plots measured again": "আবার মাপা প্লট",
+  "An auditor's new measurement is compared with the plot's first survey. Lower than the survey means trees may have been cut or lost. The expectation scales the survey along the published regional growth curve, which was fitted on biomass carbon, and the cautious value takes off the site's withheld share.":
+    "অডিটরের নতুন মাপ প্লটের প্রথম জরিপের সঙ্গে মেলানো হয়। জরিপের চেয়ে কম মানে গাছ কাটা বা নষ্ট হয়ে থাকতে পারে। প্রত্যাশা হিসাব হয় প্রথম জরিপকে প্রকাশিত অঞ্চলভিত্তিক বৃদ্ধির রেখা ধরে বাড়িয়ে, যে রেখা বায়োমাস কার্বনের ওপর বানানো। সতর্ক মান থেকে সাইটের বাদ রাখা অংশ বাদ দেওয়া হয়।",
+  "Measured again": "আবার মাপার তারিখ",
+  "Cautious expectation": "সতর্ক প্রত্যাশা",
+  "New measurement": "নতুন মাপ",
+  practice: "অনুশীলন",
+  "No plot has been measured again yet.": "এখনো কোনো প্লট আবার মাপা হয়নি।",
+  "The database is not connected, so measurements cannot be read.":
+    "ডেটাবেস যুক্ত নেই, তাই মাপ পড়া যাচ্ছে না।",
+  "Stand index, cm2 m.": "বনের সূচক, cm2 m।",
 };
