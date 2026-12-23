@@ -79,6 +79,26 @@ function passageVectors(embed: Embed): Promise<number[][] | null> {
   return vectors;
 }
 
+export interface Scored {
+  readonly unit: KnowledgeUnit;
+  readonly score: number;
+}
+
+/** Every passage with its cosine to the question, highest first. Null when off or failed. */
+export async function rankPassages(
+  question: string,
+  embed: Embed = embedTexts,
+  configured: boolean = semanticConfigured(),
+): Promise<Scored[] | null> {
+  if (!configured) return null;
+  const [passages, query] = await Promise.all([passageVectors(embed), embed([question], "query")]);
+  const q = query?.[0];
+  if (passages === null || q === undefined) return null;
+  return UNITS.map((unit, i) => ({ unit, score: cosine(q, passages[i] ?? []) })).sort(
+    (a, b) => b.score - a.score,
+  );
+}
+
 /**
  * Passages nearest in meaning to the question, in any language the embedding model reads.
  * Empty when the service is off or fails, so the keyword search still stands on its own.
@@ -89,13 +109,9 @@ export async function semanticUnits(
   embed: Embed = embedTexts,
   configured: boolean = semanticConfigured(),
 ): Promise<KnowledgeUnit[]> {
-  if (!configured) return [];
-  const [passages, query] = await Promise.all([passageVectors(embed), embed([question], "query")]);
-  const q = query?.[0];
-  if (passages === null || q === undefined) return [];
-  return UNITS.map((unit, i) => ({ unit, score: cosine(q, passages[i] ?? []) }))
+  const ranked = await rankPassages(question, embed, configured);
+  return (ranked ?? [])
     .filter((h) => h.score >= FLOOR)
-    .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((h) => h.unit);
 }

@@ -11,6 +11,7 @@ import {
   FlaskConical,
   Box,
   ListChecks,
+  SearchCheck,
   UserPen,
   type LucideIcon,
 } from "lucide-react";
@@ -61,6 +62,11 @@ const review = (role: RoleKey): NavItem => ({
   label: "Records to review",
   icon: ListChecks,
 });
+const retrieval: NavItem = {
+  href: "/dashboard/admin/retrieval",
+  label: "Passage matching",
+  icon: SearchCheck,
+};
 const report = (role: RoleKey): NavItem => ({
   href: `/dashboard/${role}/report`,
   label: "Audit report",
@@ -132,7 +138,14 @@ export const ROLES: Record<RoleKey, RoleConfig> = {
   admin: {
     label: "Administrator",
     question: "Is the ledger intact? Verify it.",
-    nav: [overview("admin"), readings("admin"), auditLog("admin"), review("admin"), assistant],
+    nav: [
+      overview("admin"),
+      readings("admin"),
+      auditLog("admin"),
+      review("admin"),
+      retrieval,
+      assistant,
+    ],
   },
 };
 

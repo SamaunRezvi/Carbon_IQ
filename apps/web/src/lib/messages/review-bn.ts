@@ -27,4 +27,17 @@ export const REVIEW_BN: Readonly<Record<string, string>> = {
   Spatial: "স্থানিক",
   Batch: "ব্যাচ",
   "Ledger rules": "লেজারের নিয়ম",
+  "Passage matching": "অনুচ্ছেদ মেলানো",
+  "Type a question as a farmer or a judge would. Each written passage gets a closeness score from 0 to 1. The assistant only uses passages at or above {floor}, and at most three. Try several questions that should and should not match, then decide whether the floor is right.":
+    "কৃষক বা বিচারক যেভাবে জিজ্ঞেস করবেন সেভাবে একটা প্রশ্ন লিখুন। প্রতিটা লিখিত অনুচ্ছেদ 0 থেকে 1-এর মধ্যে একটা কাছাকাছি-মান পায়। Assistant শুধু {floor} বা তার বেশি মানের অনুচ্ছেদ নেয়, সর্বোচ্চ তিনটা। যেগুলো মেলা উচিত আর যেগুলো উচিত না, এমন কয়েকটা প্রশ্ন দিয়ে দেখুন, তারপর ঠিক করুন সীমাটা ঠিক আছে কিনা।",
+  Score: "মান দেখুন",
+  "Retrieval by meaning is off: no embedding model is set.":
+    "অর্থ ধরে খোঁজা বন্ধ: কোনো embedding মডেল ঠিক করা নেই।",
+  "The embedding service did not answer. Try again in a minute.":
+    "Embedding সেবা উত্তর দেয়নি। এক মিনিট পরে আবার চেষ্টা করুন।",
+  Passage: "অনুচ্ছেদ",
+  Closeness: "কাছাকাছি-মান",
+  "Used by meaning": "অর্থ ধরে নেওয়া",
+  "Found by keywords": "শব্দ মিলিয়ে পাওয়া",
+  Yes: "হ্যাঁ",
 };
