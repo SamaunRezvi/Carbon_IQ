@@ -1,4 +1,5 @@
 import { UNITS, type KnowledgeUnit } from "@carbon-iq/assistant";
+import { apiKeys, pairsFor, rest } from "./llm-pool";
 
 /** Same service and key as the answer model. The embedding model is named in LLM_EMBED_MODEL. */
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -7,19 +8,32 @@ const TIMEOUT_MS = 15_000;
 export const FLOOR = 0.5;
 
 export const embedModel = (): string => (process.env.LLM_EMBED_MODEL ?? "").trim();
-export const semanticConfigured = (): boolean =>
-  (process.env.LLM_API_KEY ?? "").trim() !== "" && embedModel() !== "";
+export const semanticConfigured = (): boolean => apiKeys().length > 0 && embedModel() !== "";
 
 export type Embed = (
   texts: readonly string[],
   task: "document" | "query",
 ) => Promise<number[][] | null>;
 
-/** One batch call to the embedding service. Null on any failure; the key is never logged. */
+/** One batch call to the embedding service, on the first key that answers. Null on any failure. */
 export const embedTexts: Embed = async (texts, task) => {
-  const key = (process.env.LLM_API_KEY ?? "").trim();
   const model = embedModel();
-  if (key === "" || model === "" || texts.length === 0) return null;
+  if (model === "" || texts.length === 0) return null;
+  for (const pair of pairsFor([model]).slice(0, 3)) {
+    const rows = await embedOnce(pair.key, model, texts, task);
+    if (Array.isArray(rows)) return rows;
+    rest(pair, rows);
+  }
+  return null;
+};
+
+/** The vectors, or the failing status (null when there was none) so the pair can rest. */
+async function embedOnce(
+  key: string,
+  model: string,
+  texts: readonly string[],
+  task: "document" | "query",
+): Promise<number[][] | number | null> {
   try {
     const response = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:batchEmbedContents`, {
       method: "POST",
@@ -35,7 +49,7 @@ export const embedTexts: Embed = async (texts, task) => {
     });
     if (!response.ok) {
       console.error("Embedding call failed with status", response.status);
-      return null;
+      return response.status;
     }
     const body = (await response.json()) as { embeddings?: { values?: number[] }[] };
     const rows = (body.embeddings ?? []).map((e) => e.values ?? []);
@@ -44,7 +58,7 @@ export const embedTexts: Embed = async (texts, task) => {
     console.error("Embedding call failed");
     return null;
   }
-};
+}
 
 export function cosine(a: readonly number[], b: readonly number[]): number {
   let dot = 0;

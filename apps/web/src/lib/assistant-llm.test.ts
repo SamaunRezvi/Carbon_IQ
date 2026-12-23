@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { callModel, draftWithModel, strayFigures, type Grounding } from "./assistant-llm";
+import {
+  callModel,
+  draftWithModel,
+  strayFigures,
+  withoutStraySalam,
+  type Grounding,
+} from "./assistant-llm";
 import { replyWithModel } from "./assistant-reply";
+import { resetPool } from "./llm-pool";
 
 const grounding: Grounding = {
   facts: ["plot:A1 Lower bound (cm2 m): 12,345", "plot:A1 Share withheld: 40.0%"],
@@ -103,6 +110,7 @@ describe("the reply when no model key is set", () => {
 
 describe("the model call", () => {
   afterEach(() => {
+    resetPool();
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
   });
@@ -148,5 +156,79 @@ describe("the model call", () => {
   it("returns nothing when no key is set", async () => {
     vi.stubEnv("LLM_API_KEY", "");
     expect(await callModel("s", "p")).toBeNull();
+  });
+});
+
+describe("greetings in a model reply", () => {
+  const reply = "আসসালামু আলাইকুম। মীরসরাই খুলতে ৯টি প্লট মাপতে হবে।";
+
+  it("keeps the greeting in the first reply of a chat", () => {
+    expect(withoutStraySalam(reply, "মীরসরাই খুলতে কয়টা প্লট লাগবে?")).toBe(reply);
+  });
+
+  it("drops it later in the chat unless the person greets again", () => {
+    const earlier = ["hello"];
+    expect(withoutStraySalam(reply, "মীরসরাই খুলতে কয়টা প্লট লাগবে?", earlier)).toBe(
+      "মীরসরাই খুলতে ৯টি প্লট মাপতে হবে।",
+    );
+    expect(withoutStraySalam(reply, "hello again", earlier)).toBe(reply);
+  });
+
+  it("answers a salam with a salam at any point", () => {
+    const back = "ওয়ালাইকুম আসসালাম। কীভাবে সাহায্য করতে পারি?";
+    expect(withoutStraySalam(back, "আসসালামু আলাইকুম", ["hello"])).toBe(back);
+    expect(withoutStraySalam(back, "Mirsharai plots?")).toBe("কীভাবে সাহায্য করতে পারি?");
+  });
+});
+
+describe("several keys", () => {
+  afterEach(() => {
+    resetPool();
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  const ok = (text: string): Response =>
+    Response.json({ candidates: [{ content: { parts: [{ text }] } }] });
+  const keyOf = (init: { headers: Record<string, string> }): string =>
+    init.headers["x-goog-api-key"] ?? "";
+
+  it("moves to the next key when one is at its limit, and rests the busy one", async () => {
+    vi.stubEnv("LLM_API_KEY", "key-a, key-b");
+    vi.stubEnv("LLM_MODEL", "one-model");
+    vi.stubEnv("LLM_FALLBACK_MODEL", "");
+    const used: string[] = [];
+    vi.stubGlobal("fetch", (_url: string, init: { headers: Record<string, string> }) => {
+      used.push(keyOf(init));
+      return Promise.resolve(
+        keyOf(init) === "key-a" ? new Response("busy", { status: 429 }) : ok("from b"),
+      );
+    });
+    expect(await callModel("system", "prompt")).toBe("from b");
+    expect(used).toEqual(["key-a", "key-b"]);
+    used.length = 0;
+    // The next call starts from key-b anyway, and key-a is resting, so it is not asked first.
+    expect(await callModel("system", "prompt")).toBe("from b");
+    expect(used).toEqual(["key-b"]);
+  });
+
+  it("gives up with null when every key and model fails", async () => {
+    vi.stubEnv("LLM_API_KEY", "key-a,key-b");
+    vi.stubEnv("LLM_MODEL", "m1,m2");
+    vi.stubEnv("LLM_FALLBACK_MODEL", "");
+    let calls = 0;
+    vi.stubGlobal("fetch", () => {
+      calls += 1;
+      return Promise.resolve(new Response("busy", { status: 429 }));
+    });
+    expect(await callModel("system", "prompt")).toBeNull();
+    expect(calls).toBe(4);
+  });
+
+  it("drops a reply that contains any of the keys", async () => {
+    vi.stubEnv("LLM_API_KEY", "key-a,secret-b");
+    vi.stubEnv("LLM_MODEL", "one-model");
+    const leak = () => Promise.resolve("the key is secret-b");
+    expect(await draftWithModel("q", grounding, leak, "")).toBeNull();
   });
 });
