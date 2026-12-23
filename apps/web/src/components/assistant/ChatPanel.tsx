@@ -9,12 +9,14 @@ import { cn } from "@/lib/utils";
 import { useTr } from "@/components/i18n/tr-provider";
 
 export const EXAMPLES = [
+  "২০ বছর পর ক্রেডিট কত হবে?",
   "Why is the credit lower than the estimate for WT1P3SP1?",
+  "Is the ledger intact? Verify it.",
+  "নিচের সীমা মানে কী?",
+  "What is the credit forecast for Hatiya?",
   "How reliable is the bound at Mirsharai?",
   "Convert 10 tonnes of carbon to CO2",
-  "Is the ledger intact? Verify it.",
   "Issue a credit for WT1P3SP1.",
-  "Mirsharai সাইটের কভারেজ কত?",
 ] as const;
 
 type Message =
