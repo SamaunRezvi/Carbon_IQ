@@ -251,7 +251,7 @@ export function Chart({
           <div ref={host} className="h-full w-full" />
           {state === "loading" && (
             <p className="absolute inset-0 grid place-items-center text-muted-foreground">
-              Loading chart
+              {tr("Loading chart")}
             </p>
           )}
           {state === "failed" && (

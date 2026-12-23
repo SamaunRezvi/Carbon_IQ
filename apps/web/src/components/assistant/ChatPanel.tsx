@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import type { Reply } from "@/lib/assistant-reply";
 import { cn } from "@/lib/utils";
 import { useLocale, useTr } from "@/components/i18n/tr-provider";
+import { ReplyCharts } from "./ReplyCharts";
 
 export const EXAMPLES = [
   "২০ বছর পর ক্রেডিট কত হবে?",
   "Why is the credit lower than the estimate for WT1P3SP1?",
   "Is the ledger intact? Verify it.",
-  "নিচের সীমা মানে কী?",
+  "নিম্নসীমা মানে কী?",
   "What is the credit forecast for Hatiya?",
   "How reliable is the bound at Mirsharai?",
   "Convert 10 tonnes of carbon to CO2",
@@ -22,12 +23,12 @@ export const EXAMPLES = [
 /** The same kinds of question in Bangla, each checked to route to its lookup. */
 const EXAMPLES_BN = [
   "২০ বছর পর ক্রেডিট কত হবে?",
-  "নিচের সীমা মানে কী?",
+  "নিম্নসীমা মানে কী?",
   "WT1P3SP1-এর ক্রেডিট হিসাবের চেয়ে কম কেন?",
   "হাতিয়ার ক্রেডিটের পূর্বাভাস কত?",
   "মীরসরাই খুলতে কয়টা প্লট মাপতে হবে?",
-  "মীরসরাইয়ে নিচের সীমা কতটা নির্ভরযোগ্য?",
-  "লেজার ঠিক আছে কি? যাচাই করুন।",
+  "মীরসরাইয়ে নিম্নসীমা কতটা নির্ভরযোগ্য?",
+  "খাতা ঠিক আছে কি? যাচাই করুন।",
   "WT1P3SP1-এর জন্য একটি ক্রেডিট ইস্যু করুন।",
 ] as const;
 
@@ -174,7 +175,7 @@ export function ChatPanel({
                 {m.text}
               </p>
             ) : (
-              <AssistantBubble key={m.id} reply={m.reply} />
+              <AssistantBubble key={m.id} reply={m.reply} compact={compact} />
             ),
           )
         )}
@@ -255,7 +256,7 @@ export function ChatPanel({
   );
 }
 
-function AssistantBubble({ reply }: { readonly reply: Reply }) {
+function AssistantBubble({ reply, compact }: { readonly reply: Reply; readonly compact: boolean }) {
   const tr = useTr();
   const flag = OUTCOME[reply.outcome];
   return (
@@ -279,6 +280,7 @@ function AssistantBubble({ reply }: { readonly reply: Reply }) {
             </p>
           )}
         </div>
+        <ReplyCharts charts={reply.charts} compact={compact} />
       </div>
     </div>
   );

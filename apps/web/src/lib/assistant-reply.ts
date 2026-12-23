@@ -1,5 +1,6 @@
 import { ask, unitById, UNITS_BN, type Answer } from "@carbon-iq/assistant";
 import type { KnowledgeUnit } from "@carbon-iq/assistant";
+import { chartsFor, type ReplyChart } from "./assistant-charts";
 import { evidence } from "./assistant-evidence";
 import {
   callModel,
@@ -36,6 +37,8 @@ export interface Reply {
   readonly general: boolean;
   /** Why the model was not used, when the person should know. */
   readonly notice: "limit" | "unavailable" | null;
+  /** Charts of the figures the lookups returned; built here, never written by the model. */
+  readonly charts: readonly ReplyChart[];
 }
 
 function toReply(a: Answer, over: Partial<Reply> = {}): Reply {
@@ -64,6 +67,7 @@ function toReply(a: Answer, over: Partial<Reply> = {}): Reply {
     engine: "rules",
     general: false,
     notice: null,
+    charts: a.outcome === "answer" ? chartsFor(a.trace, evidence) : [],
     ...over,
   };
 }

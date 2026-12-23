@@ -67,4 +67,52 @@ export const AI_BN: Readonly<Record<string, string>> = {
     "আসল মাঠের সেন্সর। স্টেশনগুলো সিমুলেটেড, আর সেভাবেই লেখা আছে।",
   "Re-measure check: a plot an auditor measured again is compared with its first survey and with the growth curve, less the site's withheld share. It is a rule, not a trained model.":
     "আবার মাপার যাচাই: অডিটর কোনো প্লট আবার মাপলে তা প্রথম জরিপের সঙ্গে আর বৃদ্ধির রেখার সঙ্গে, সাইটের বাদ রাখা অংশ বাদ দিয়ে, মেলানো হয়। এটা একটা নিয়ম, প্রশিক্ষিত মডেল নয়।",
+
+  // Charts under assistant replies.
+  "Loading chart": "চার্ট আঁকা হচ্ছে",
+  "Years from now": "এখন থেকে কত বছর পরে",
+  "tCO2e per hectare": "হেক্টরপ্রতি tCO2e",
+  "Mg C per hectare": "হেক্টরপ্রতি Mg C",
+  "Trees and saplings": "গাছ ও চারা",
+  "Prototype credit at the lower bound": "নিম্নসীমায় প্রোটোটাইপ ক্রেডিট",
+  "Credit forecast for {site}": "{site}-এর ক্রেডিটের পূর্বাভাস",
+  "Credit forecast by site": "এলাকা অনুযায়ী ক্রেডিটের পূর্বাভাস",
+  "Credit forecast for plot {id}": "প্লট {id}-এর ক্রেডিটের পূর্বাভাস",
+  "Indicative: the regional growth curve applied to the measured stems, then counted at the lower bound. Assumes the stand is not cut or lost to a storm.":
+    "ইঙ্গিতমূলক: মাপা কাণ্ডগুলোতে আঞ্চলিক বৃদ্ধির রেখা প্রয়োগ করে নিম্নসীমায় গোনা হয়েছে। ধরে নেওয়া হয়েছে বন কাটা পড়বে না বা ঝড়ে নষ্ট হবে না।",
+  "Indicative: prototype credit at each site's lower bound, from the regional growth curve. Sites whose bound held too rarely are not offered and not shown.":
+    "ইঙ্গিতমূলক: আঞ্চলিক বৃদ্ধির রেখা থেকে প্রতিটি এলাকার নিম্নসীমায় প্রোটোটাইপ ক্রেডিট। যেসব এলাকায় নিম্নসীমা খুব কম টিকেছে, সেগুলো দেওয়া হয় না এবং এখানে দেখানো হয়নি।",
+  "Indicative: the regional growth curve applied to this plot's measured stems, then counted at its site's lower bound.":
+    "ইঙ্গিতমূলক: এই প্লটের মাপা কাণ্ডগুলোতে আঞ্চলিক বৃদ্ধির রেখা প্রয়োগ করে এলাকার নিম্নসীমায় গোনা হয়েছে।",
+  "Biomass carbon of plot {id}": "প্লট {id}-এর জীবভরের কার্বন",
+  "Estimated from the measured stems with the equations of Uddin, Abdul Aziz and Lovelock (2023). The equations of the paper give a range around this.":
+    "মাপা কাণ্ড থেকে Uddin, Abdul Aziz ও Lovelock (2023)-এর সমীকরণ দিয়ে হিসাব করা। গবেষণাপত্রের অন্য সমীকরণগুলো এর আশপাশে একটা পরিসর দেয়।",
+  "Estimate and lower bound for plot {id}": "প্লট {id}-এর হিসাব ও নিম্নসীমা",
+  "Estimated: the model's point estimate and the lower bound a credit is counted at. The gap is the share withheld.":
+    "হিসাব করা: মডেলের মূল হিসাব আর যে নিম্নসীমায় ক্রেডিট গোনা হয়। দুটির ফারাকই বাদ রাখা অংশ।",
+  "Point estimate": "মূল হিসাব",
+  Structure: "কাঠামো",
+  "cm2 m": "cm2 m",
+  "How often the lower bound held, by site": "এলাকা অনুযায়ী নিম্নসীমা কতবার টিকেছে",
+  "Estimated: the share of a site's plots whose measured value was at or above the lower bound. The line is the target.":
+    "হিসাব করা: এলাকার যত ভাগ প্লটে মাপা মান নিম্নসীমার সমান বা বেশি ছিল। দাগটি লক্ষ্য।",
+  "Storms that reached each site, {first} to {last}":
+    "{first} থেকে {last} সালের মধ্যে কোন এলাকায় কয়টি ঝড় পৌঁছেছে",
+  "Measured: storm wind radii in the best-track record. Gale force is 34 knots or more, hurricane force 64 knots or more. Wind is not damage.":
+    "মাপা: বেস্ট-ট্র্যাক রেকর্ডে ঝড়ের বাতাসের বিস্তার। ঝোড়ো বাতাস মানে 34 নট বা তার বেশি, হারিকেন-শক্তি মানে 64 নট বা তার বেশি। বাতাস মানেই ক্ষতি নয়।",
+  Storms: "ঝড়",
+  "Gale force": "ঝোড়ো বাতাস",
+  "Hurricane force": "হারিকেন-শক্তি",
+  "Bound held now and after the extra plots are measured":
+    "এখন আর বাড়তি প্লট মাপার পরে নিম্নসীমা কতটা টিকে",
+  "Estimated: the site's bound recalibrated on repeated draws of its surveyed plots. Indicative until the plots are measured, checked and issued.":
+    "হিসাব করা: জরিপ করা প্লট থেকে বারবার নমুনা নিয়ে এলাকার সীমা নতুন করে মেলানো হয়েছে। প্লট মাপা, যাচাই ও ইস্যু না হওয়া পর্যন্ত এটা ইঙ্গিতমূলক।",
+  "After measuring": "মাপার পরে",
+  Target: "লক্ষ্য",
+  "estimates.json, from the model service run on the Figshare tree surveys":
+    "estimates.json, Figshare গাছ জরিপের ওপর মডেল চালিয়ে পাওয়া",
+  "plots.json, from the Figshare tree surveys (Uddin and Lovelock, 2023)":
+    "plots.json, Figshare গাছ জরিপ থেকে (Uddin ও Lovelock, 2023)",
+  "IBTrACS best-track record (Knapp et al. 2010, NOAA)":
+    "IBTrACS বেস্ট-ট্র্যাক রেকর্ড (Knapp et al. 2010, NOAA)",
 };
