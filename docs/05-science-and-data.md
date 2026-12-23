@@ -138,6 +138,20 @@ Source: the same paper, Supporting Tables S2 and S3, taken as printed.
 - The expectation scales the first survey along the regional biomass curve to the new date. The curve was fitted on biomass carbon and is used here only to scale the stand index, so the expectation is indicative. The cautious expectation takes off the site's withheld share. A plot below it is also flagged.
 - Both are rules, not a trained model, and neither uses a threshold chosen by hand. A flag asks a person to look; it does not say the plot was cut.
 
+### Field plan to open held-back sites
+
+- Sites where the lower bound held for fewer than the target share of plots, with the site left out, are not offered. For each, the value-of-measurement simulation above is read as a plan: for each number of plots, that many are drawn by stratified random choice 40 times, the site's bound is recalibrated from them with the auditor's recalibration rule, and it is checked on the plots not drawn.
+- A site counts as open at the first number where the bound holds for the target share and still does one plot later, so a lucky draw does not open it. One stratified draw of that size is listed as the plots to measure.
+- With the published survey: Sitakunda opens after 6 plots, Mirsharai after 9, Borguna West after 12. Nijhum Dwip does not open within its 17 surveyed plots, so new plots have to be surveyed there first.
+- Opening has a price: the bound fitted on the site's own plots withholds more at the hardest sites (Sitakunda about 46 to 65 percent, Mirsharai about 44 to 69 percent). Choosing plots by model uncertainty was not better than random in the research runs, so it is not used.
+
+### Storm exposure
+
+- Source: IBTrACS version 4, North Indian basin (Knapp et al. 2010; NOAA NCEI), downloaded 24 December 2026. Wind radii by quadrant come from the US agency (JTWC) fixes, which start in 2001 in this basin.
+- Each track is followed in quarter-hour steps between fixes, with position and radii interpolated. A site counts as reached when its centre (the mean of its surveyed plots) lay inside the 34 knot or 64 knot radius for that direction. No distance is chosen by hand.
+- 2001 to 2026: gale-force winds reached each site 10 to 14 times, about once every 2 to 2.6 years. Hurricane-force winds reached Borguna East, Borguna West and the Sundarbans reference in Sidr (2007) and Gorakghata and Moheshkhali in Mora (2017).
+- Wind is not damage: forest loss depends on surge, stand and shore. No buffer share is set from this yet, and mangrove loss from satellite maps is not measured yet.
+
 ### Microalgae calculator
 
 - Carbon dioxide taken up = dry biomass times its carbon share times 44/12. Every number is entered by the user; the platform holds no microalgae data and makes no credits from it.
