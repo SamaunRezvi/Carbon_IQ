@@ -87,3 +87,26 @@ export function siteForecasts(): SiteForecast[] {
   }
   return out.sort((a, b) => a.site.localeCompare(b.site));
 }
+
+export interface PlotCredit extends PlotForecast {
+  readonly withheld: number;
+  /** tCO2e per hectare at the site's lower bound at each horizon. */
+  readonly credit: readonly number[];
+}
+
+/** One plot that may be offered now, with its credit at the lower bound over the horizons. */
+export function plotCredit(plotCode: string): PlotCredit | null {
+  const offer = offerablePlots().find((o) => o.id === plotCode);
+  if (offer === undefined) return null;
+  const f = forecastPlot(offer.id, offer.age, prototypeTonnes(offer.id) ?? offer.tonnes);
+  const withheld = report.sites.find((s) => s.site === offer.site)?.medianHaircut;
+  if (f === null || withheld === undefined) return null;
+  return { ...f, withheld, credit: f.tonnes.map((t) => t * (1 - withheld)) };
+}
+
+/** Plot codes that have a credit forecast, in order. */
+export const forecastPlotCodes = (): string[] =>
+  offerablePlots()
+    .filter((o) => regionOf(o.id) !== null)
+    .map((o) => o.id)
+    .sort();

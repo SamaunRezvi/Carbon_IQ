@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AGE_RANGE } from "./growth";
-import { forecastPlot, HORIZONS, siteForecasts } from "./forecast";
+import { forecastPlot, forecastPlotCodes, HORIZONS, plotCredit, siteForecasts } from "./forecast";
 
 describe("forecast", () => {
   it("starts from the measured value and rises with age", () => {
@@ -37,5 +37,18 @@ describe("forecast", () => {
       });
       expect(s.credit[3] ?? 0).toBeGreaterThanOrEqual(s.credit[0] ?? 0);
     }
+  });
+});
+
+describe("plot credit", () => {
+  it("gives one offered plot its credit at the lower bound", () => {
+    const code = forecastPlotCodes()[0] ?? "";
+    const c = plotCredit(code);
+    expect(c?.credit.length).toBe(HORIZONS.length);
+    expect(c?.credit[0] ?? 0).toBeCloseTo((c?.tonnes[0] ?? 0) * (1 - (c?.withheld ?? 0)), 6);
+  });
+
+  it("has none for a plot that is not offered", () => {
+    expect(plotCredit("NT5P1SP1")).toBeNull();
   });
 });

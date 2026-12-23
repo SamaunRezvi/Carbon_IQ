@@ -26,6 +26,7 @@ import { OverviewExtra } from "@/components/workspace/overview-extra";
 import { OverviewCharts } from "@/components/workspace/overview-charts";
 import { LoopPanel } from "@/components/workspace/loop-panel";
 import { LandownerWork } from "@/components/workspace/landowner-view";
+import { PlotForecast } from "@/components/workspace/plot-forecast";
 import { evidence } from "@/lib/assistant-evidence";
 import { percent, report, whole } from "@/lib/estimates";
 import { read } from "@/lib/server/db";
@@ -41,6 +42,7 @@ export const dynamic = "force-dynamic";
 
 interface Props {
   readonly params: Promise<{ role: string }>;
+  readonly searchParams: Promise<{ plot?: string | string[] }>;
 }
 
 /** Questions a farmer can send to the assistant in one tap. The wording asks for plain Bangla. */
@@ -52,6 +54,10 @@ const EXPLAIN = [
   {
     label: "Why the credit is lower than the estimate",
     question: "WT1P3SP1 প্লটে ক্রেডিট অনুমানের চেয়ে কম কেন? খুব সহজ ভাষায় বলুন।",
+  },
+  {
+    label: "What my plot could give in 20 years",
+    question: "২০ বছর পর ক্রেডিট কত হবে? খুব সহজ ভাষায় বলুন।",
   },
   {
     label: "What the bound and the haircut mean",
@@ -150,7 +156,7 @@ function Assistant({ question, tr }: { readonly question: string; readonly tr: T
   );
 }
 
-async function Body({ role }: { readonly role: RoleKey }) {
+async function Body({ role, plot }: { readonly role: RoleKey; readonly plot: string | null }) {
   const tr = tx(await requestLocale());
   // The workspace and the overview figures are read together, not one after the other.
   const [outcome, overviewRead] = await Promise.all([
@@ -252,6 +258,7 @@ async function Body({ role }: { readonly role: RoleKey }) {
           <SiteTable tr={tr} sort="name" />
         </Section>
       )}
+      {role === "landowner" && <PlotForecast plot={plot} tr={tr} />}
       {role === "landowner" && (
         <Section
           title={landownerText(locale).provideTitle}
@@ -282,8 +289,10 @@ async function Body({ role }: { readonly role: RoleKey }) {
   );
 }
 
-export default async function RoleDashboard({ params }: Props) {
+export default async function RoleDashboard({ params, searchParams }: Props) {
   const { role } = await params;
+  const asked = (await searchParams).plot;
+  const plot = typeof asked === "string" ? asked.toUpperCase() : null;
   if (!isRole(role)) notFound();
   await requireWorkspace(role);
   const config = ROLES[role];
@@ -310,7 +319,7 @@ export default async function RoleDashboard({ params }: Props) {
           </p>
         </div>
       )}
-      <Body role={role} />
+      <Body role={role} plot={plot} />
       {role !== "landowner" && <Assistant tr={tr} question={config.question} />}
     </div>
   );

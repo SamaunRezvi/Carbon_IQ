@@ -27,4 +27,17 @@ export const FORECAST_BN: Readonly<Record<string, string>> = {
     "শুধু গাছ ও চারা, হেক্টরপ্রতি, মাটির কার্বন ছাড়া, আর লিকেজ বা বাফার পুলের জন্য কোনো বাদ ছাড়া।",
   "A credit for growth is never issued in advance. It would need the plot measured again, checked by an auditor and issued by the registry.":
     "বৃদ্ধির জন্য ক্রেডিট কখনো আগাম ইস্যু হয় না। এর জন্য প্লট আবার মাপতে হবে, অডিটর যাচাই করবেন, তারপর রেজিস্ট্রি ইস্যু করবে।",
+  "Your plot over the next 20 years": "আগামী ২০ বছরে আপনার প্লট",
+  "Prototype credit at the site's lower bound, in tCO2e per hectare, if the stand grows along the published regional curve and is not cut or lost.":
+    "সাইটের নিচের সীমায় প্রোটোটাইপ ক্রেডিট, হেক্টরপ্রতি tCO2e-তে, যদি বন প্রকাশিত অঞ্চলভিত্তিক রেখা ধরে বাড়ে আর কাটা বা নষ্ট না হয়।",
+  "{site}, stand age {age} years, {withheld} withheld":
+    "{site}, বনের বয়স {age} বছর, {withheld} বাদ রাখা",
+  "About {added} tCO2e per hectare more in {years} years.":
+    "{years} বছরে হেক্টরপ্রতি প্রায় {added} tCO2e বেশি।",
+  "* Held at the last age the growth curve covers.":
+    "* বৃদ্ধির রেখা যে শেষ বয়স পর্যন্ত আছে সেখানে ধরে রাখা।",
+  "This is not a promise. A credit for growth is issued only after the plot is measured again and checked.":
+    "এটা প্রতিশ্রুতি নয়। বৃদ্ধির ক্রেডিট ইস্যু হয় কেবল প্লট আবার মাপা আর যাচাই হওয়ার পরে।",
+  "How this is worked out": "এটা কীভাবে হিসাব হয়",
+  "What my plot could give in 20 years": "২০ বছরে আমার প্লট কত দিতে পারে",
 };
