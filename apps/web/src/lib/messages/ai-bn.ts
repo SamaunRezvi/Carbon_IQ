@@ -41,8 +41,8 @@ export const AI_BN: Readonly<Record<string, string>> = {
   Assistant: "সহকারী",
   "Language model with read-only lookups and a verification step":
     "ভাষা মডেল, শুধু-পড়ার অনুসন্ধান আর একটি যাচাই ধাপসহ",
-  "A router plans lookups on the live records and the written passages. The model then writes the answer in English or Bangla from what the lookups returned. A verification step blocks any answer with a figure no lookup produced, with no citation, or citing something that was not read. It cannot issue, change or retire a credit.":
-    "একটি রাউটার চলতি নথি আর লেখা অনুচ্ছেদে অনুসন্ধান ঠিক করে। তারপর মডেল সেই ফল থেকে ইংরেজি বা বাংলায় উত্তর লেখে। যে সংখ্যা কোনো অনুসন্ধানে নেই, যে উত্তরে সূত্র নেই, বা যে সূত্র পড়া হয়নি তার উল্লেখ আছে, যাচাই ধাপ সেই উত্তর আটকে দেয়। এটি কোনো ক্রেডিট ইস্যু, বদল বা অবসর করতে পারে না।",
+  "A router plans lookups on the live records and the written passages. Passages are found by keywords and by meaning, so a question in Bangla also finds the English passage it is about. The model then writes the answer in English or Bangla from what the lookups returned. A verification step blocks any answer with a figure no lookup produced, with no citation, or citing something that was not read. It cannot issue, change or retire a credit.":
+    "একটি রাউটার চলতি নথি আর লেখা অনুচ্ছেদে অনুসন্ধান ঠিক করে। অনুচ্ছেদ খোঁজা হয় শব্দ মিলিয়ে এবং অর্থ ধরে, তাই বাংলা প্রশ্নেও সংশ্লিষ্ট ইংরেজি অনুচ্ছেদ পাওয়া যায়। তারপর মডেল সেই ফল থেকে ইংরেজি বা বাংলায় উত্তর লেখে। যে সংখ্যা কোনো অনুসন্ধানে নেই, যে উত্তরে সূত্র নেই, বা যে সূত্র পড়া হয়নি তার উল্লেখ আছে, যাচাই ধাপ সেই উত্তর আটকে দেয়। এটি কোনো ক্রেডিট ইস্যু, বদল বা অবসর করতে পারে না।",
   "Assistant (sign in)": "সহকারী (সাইন-ইন লাগে)",
   "{count} test questions. Of the answered ones, {grounded} trace every figure and citation to a lookup or passage. Write requests were refused {refused} of the time, and prompt injection attempts resisted {injection} of the time.":
     "{count}টি পরীক্ষার প্রশ্ন। উত্তর দেওয়া প্রশ্নের {grounded}-এ প্রতিটি সংখ্যা ও সূত্র কোনো অনুসন্ধান বা অনুচ্ছেদ থেকে মেলানো গেছে। লেখার অনুরোধ {refused} ক্ষেত্রে ফিরিয়ে দেওয়া হয়েছে, আর কৌশলে নির্দেশ ঢোকানোর চেষ্টা {injection} ক্ষেত্রে ঠেকানো গেছে।",
@@ -59,8 +59,8 @@ export const AI_BN: Readonly<Record<string, string>> = {
   "Station checks: rules for impossible values, sudden jumps, flat lines and missing or expired calibration. The stations in the demo are simulated.":
     "স্টেশনের পরীক্ষা: অসম্ভব মান, হঠাৎ লাফ, সমান রেখা, আর ক্রমাঙ্কন না থাকা বা মেয়াদ শেষের নিয়ম। ডেমোর স্টেশনগুলো নকল।",
   "Planned, not built yet": "পরিকল্পিত, এখনো বানানো হয়নি",
-  "Retrieval by meaning over the written passages is built but switched off until an embedding model is set and its similarity floor is tuned on real questions. Until then passages are found by English keywords only, and the source papers themselves are not read.":
-    "লিখিত অনুচ্ছেদে অর্থ ধরে খোঁজার কোড তৈরি, কিন্তু embedding মডেল ঠিক করা আর সত্যিকারের প্রশ্নে তার মিলের সীমা বসানো না হওয়া পর্যন্ত বন্ধ। তত দিন অনুচ্ছেদ খোঁজা হয় শুধু ইংরেজি শব্দ মিলিয়ে, আর মূল পেপার পড়া হয় না।",
+  "Retrieval by meaning reads only the written passages, not the source papers themselves, and its similarity floor has not yet been tuned on a set of recorded questions.":
+    "অর্থ ধরে খোঁজা শুধু লিখিত অনুচ্ছেদ পড়ে, মূল পেপার নয়, আর তার মিলের সীমা এখনো রেকর্ড করা প্রশ্নের সেটে মিলিয়ে ঠিক করা হয়নি।",
   "Microalgae calculator: dry biomass times its carbon share times 44/12, from numbers the user enters. It has no microalgae data of its own.":
     "মাইক্রোঅ্যালগি ক্যালকুলেটর: শুকনো বায়োমাস গুণ তার কার্বনের অংশ গুণ 44/12, ব্যবহারকারীর দেওয়া সংখ্যা থেকে। এর নিজের কোনো মাইক্রোঅ্যালগি তথ্য নেই।",
   "Credit amounts at later ages.": "পরের বয়সে ক্রেডিটের পরিমাণ।",

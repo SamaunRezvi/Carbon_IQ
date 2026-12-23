@@ -69,7 +69,7 @@ export default async function AiPage() {
       basis: null,
       name: "Assistant",
       kind: "Language model with read-only lookups and a verification step",
-      what: "A router plans lookups on the live records and the written passages. The model then writes the answer in English or Bangla from what the lookups returned. A verification step blocks any answer with a figure no lookup produced, with no citation, or citing something that was not read. It cannot issue, change or retire a credit.",
+      what: "A router plans lookups on the live records and the written passages. Passages are found by keywords and by meaning, so a question in Bangla also finds the English passage it is about. The model then writes the answer in English or Bangla from what the lookups returned. A verification step blocks any answer with a figure no lookup produced, with no citation, or citing something that was not read. It cannot issue, change or retire a credit.",
       where: { href: "/assistant", label: "Assistant (sign in)" },
       check: tr(
         "{count} test questions. Of the answered ones, {grounded} trace every figure and citation to a lookup or passage. Write requests were refused {refused} of the time, and prompt injection attempts resisted {injection} of the time.",
@@ -93,7 +93,7 @@ export default async function AiPage() {
   ] as const;
 
   const planned = [
-    "Retrieval by meaning over the written passages is built but switched off until an embedding model is set and its similarity floor is tuned on real questions. Until then passages are found by English keywords only, and the source papers themselves are not read.",
+    "Retrieval by meaning reads only the written passages, not the source papers themselves, and its similarity floor has not yet been tuned on a set of recorded questions.",
     "Credit amounts at later ages.",
   ] as const;
 
