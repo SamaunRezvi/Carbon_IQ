@@ -536,7 +536,7 @@ export function composition(
           top: 8,
           bottom: 8,
           label: {
-            fontFamily: '"Times New Roman", Times, serif',
+            fontFamily: '"Times New Roman", Times, Tinos, "Noto Serif Bengali", serif',
             fontSize: 14,
             color: "#fff",
             overflow: "truncate",
@@ -552,7 +552,7 @@ export function composition(
                 show: true,
                 height: 22,
                 color: "#fff",
-                fontFamily: '"Times New Roman", Times, serif',
+                fontFamily: '"Times New Roman", Times, Tinos, "Noto Serif Bengali", serif',
                 fontWeight: "bold",
               },
             },

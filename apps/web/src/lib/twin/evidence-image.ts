@@ -29,8 +29,8 @@ export async function evidenceImage(
   const line = 20 * unit;
   const pad = 16 * unit;
   const fonts = {
-    title: `bold ${String(15 * unit)}px 'Times New Roman', serif`,
-    body: `${String(13 * unit)}px 'Times New Roman', serif`,
+    title: `bold ${String(15 * unit)}px 'Times New Roman', Tinos, 'Noto Serif Bengali', serif`,
+    body: `${String(13 * unit)}px 'Times New Roman', Tinos, 'Noto Serif Bengali', serif`,
   };
   const canvas = document.createElement("canvas");
   const g = canvas.getContext("2d");

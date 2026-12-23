@@ -69,7 +69,7 @@ export const PALETTE: string[] = [
   "#7a7a7a",
   "#332288",
 ];
-const FONT = '"Times New Roman", Times, "Noto Serif Bengali", serif';
+const FONT = '"Times New Roman", Times, Tinos, "Noto Serif Bengali", serif';
 
 export interface DataTable {
   readonly columns: readonly string[];

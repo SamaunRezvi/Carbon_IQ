@@ -99,7 +99,10 @@ export function sankey(rows: readonly AttackRow[]): Built {
           nodeWidth: 14,
           emphasis: { focus: "adjacency" },
           lineStyle: { color: "gradient", opacity: 0.45 },
-          label: { color: "#17261e", fontFamily: '"Times New Roman", Times, serif' },
+          label: {
+            color: "#17261e",
+            fontFamily: '"Times New Roman", Times, Tinos, "Noto Serif Bengali", serif',
+          },
           data: [
             ...rows.map((r) => ({ name: r.label })),
             ...outcomes.map((o) => ({ name: o.name, itemStyle: { color: o.color } })),

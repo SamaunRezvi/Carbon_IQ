@@ -57,7 +57,7 @@ function label(
   px: number,
 ): Tag {
   const canvas = document.createElement("canvas");
-  const font = "bold 32px 'Times New Roman', serif";
+  const font = "bold 32px 'Times New Roman', Tinos, 'Noto Serif Bengali', serif";
   const g = canvas.getContext("2d");
   let width = 64;
   if (g !== null) {

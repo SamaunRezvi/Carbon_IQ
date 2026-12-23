@@ -82,7 +82,7 @@ function textSprite(text: string, color: string): THREE.Sprite {
   canvas.height = 48;
   const g = canvas.getContext("2d");
   if (g !== null) {
-    g.font = "30px 'Times New Roman', serif";
+    g.font = "30px 'Times New Roman', Tinos, 'Noto Serif Bengali', serif";
     g.fillStyle = color;
     g.textAlign = "right";
     g.textBaseline = "middle";

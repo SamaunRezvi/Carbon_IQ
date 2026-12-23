@@ -414,7 +414,7 @@ function tagTexture(text: string, width = 128): THREE.CanvasTexture {
     g.roundRect(4, 8, width - 8, 48, 12);
     g.fill();
     g.fillStyle = "#ffffff";
-    g.font = "bold 30px 'Times New Roman', serif";
+    g.font = "bold 30px 'Times New Roman', Tinos, 'Noto Serif Bengali', serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.fillText(text, width / 2, 33);
