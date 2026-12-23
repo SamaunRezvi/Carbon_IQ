@@ -4,11 +4,6 @@ export const AI_BN: Readonly<Record<string, string>> = {
   "How my plot's carbon is worked out": "আমার প্লটের কার্বনের হিসাব কীভাবে হয়",
   "Why the credit is lower than the estimate": "ক্রেডিট অনুমানের চেয়ে কম কেন",
   "What the bound and the haircut mean": "নিচের সীমা আর haircut মানে কী",
-  "Basic answer from cited lookups.": "উৎস দেখানো অনুসন্ধান থেকে সাধারণ উত্তর।",
-  "General explanation, not taken from the survey records.":
-    "সাধারণ ব্যাখ্যা, জরিপের রেকর্ড থেকে নেওয়া নয়।",
-  "Written by the language model from the cited lookups.":
-    "ভাষা মডেল লিখেছে, উৎস দেখানো অনুসন্ধান থেকে।",
   "Where to measure next": "পরে কোথায় মাপা উচিত",
   "Sites are ranked by how far the lower bound fell short of the target when the site was left out. The first rows are where new measured plots would help most. This is a rule on measured reliability, not a trained model, and it has not been shown to do better than picking sites at random.":
     "সাইটগুলো সাজানো হয়েছে সাইট বাদ দিয়ে পরীক্ষায় নিচের সীমা লক্ষ্যের থেকে কতটা কম পড়েছিল তা দিয়ে। প্রথম সারির সাইটগুলোতে নতুন মাপা প্লট সবচেয়ে বেশি কাজে আসবে। এটা মাপা নির্ভরযোগ্যতার ওপর একটা নিয়ম, প্রশিক্ষিত মডেল নয়, আর দৈবভাবে সাইট বাছার চেয়ে ভালো, তা দেখানো হয়নি।",

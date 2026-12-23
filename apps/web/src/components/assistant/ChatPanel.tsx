@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, Bot, ChevronDown, RotateCcw, ShieldAlert, ShieldQuestion } from "lucide-react";
+import { ArrowUp, Bot, RotateCcw, ShieldAlert, ShieldQuestion } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Reply } from "@/lib/assistant-reply";
@@ -256,13 +256,6 @@ function AssistantBubble({ reply }: { readonly reply: Reply }) {
             </Badge>
           )}
           <p className="whitespace-pre-line">{reply.text}</p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            {reply.engine === "rules"
-              ? tr("Basic answer from cited lookups.")
-              : reply.general
-                ? tr("General explanation, not taken from the survey records.")
-                : tr("Written by the language model from the cited lookups.")}
-          </p>
           {reply.notice !== null && (
             <p className="mt-2 text-xs text-muted-foreground">
               {reply.notice === "limit"
@@ -270,45 +263,7 @@ function AssistantBubble({ reply }: { readonly reply: Reply }) {
                 : tr("The language model did not answer, so this is the basic answer.")}
             </p>
           )}
-          {reply.blocked !== null && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {tr("A draft was blocked by the figure check: {blocked}.", {
-                blocked: reply.blocked,
-              })}
-            </p>
-          )}
         </div>
-        {(reply.sources.length > 0 || reply.lookups.length > 0) && (
-          <details className="group text-xs text-muted-foreground">
-            <summary className="flex cursor-pointer list-none items-center gap-1 hover:text-foreground">
-              <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />{" "}
-              {tr("{length} cited, {length2} lookups", {
-                length: reply.sources.length,
-                length2: reply.lookups.length,
-              })}
-            </summary>
-            <ul className="mt-2 space-y-1 border-l-2 pl-3">
-              {reply.sources.map((s) => (
-                <li key={s.id}>
-                  <code className="font-mono text-foreground">{s.id}</code>
-                  {s.source !== null && (
-                    <>
-                      {" "}
-                      {s.source}.{" "}
-                      {s.reviewed ? tr("Reviewed.") : tr("Not yet reviewed by a second person.")}
-                    </>
-                  )}
-                </li>
-              ))}
-              {reply.lookups.map((l) => (
-                <li key={`${l.tool}-${l.args}`}>
-                  {tr("Lookup")} <code className="font-mono text-foreground">{l.tool}</code> (
-                  {l.args}): {l.found ? "found" : "nothing found"}
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
       </div>
     </div>
   );

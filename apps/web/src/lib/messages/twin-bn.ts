@@ -102,11 +102,6 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   Send: "পাঠান",
   "Rule engine with cited lookups. A language model is not connected yet. It cannot issue, change or retire a credit.":
     "উৎস-দেওয়া অনুসন্ধানসহ নিয়মভিত্তিক ব্যবস্থা। ভাষা-মডেল এখনও যুক্ত নেই। এটি ক্রেডিট ইস্যু, বদল বা ব্যবহার হিসেবে বন্ধ করতে পারে না।",
-  "A draft was blocked by the figure check: {blocked}.":
-    "সংখ্যা যাচাইয়ে একটি খসড়া আটকে গেছে: {blocked}।",
-  "{length} cited, {length2} lookups": "{length}টি উৎস, {length2}টি অনুসন্ধান",
-  "Reviewed.": "পর্যালোচিত।",
-  "Not yet reviewed by a second person.": "দ্বিতীয় কেউ এখনও পর্যালোচনা করেননি।",
   Lookup: "অনুসন্ধান",
   "Stack (height drawn)": "চিমনি (উচ্চতা আঁকা)",
   "Smoke: a picture, not a model": "ধোঁয়া: একটি ছবি, মডেল নয়",
