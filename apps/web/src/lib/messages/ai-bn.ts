@@ -68,6 +68,13 @@ export const AI_BN: Readonly<Record<string, string>> = {
   "Re-measure check: a plot an auditor measured again is compared with its first survey and with the growth curve, less the site's withheld share. It is a rule, not a trained model.":
     "আবার মাপার যাচাই: অডিটর কোনো প্লট আবার মাপলে তা প্রথম জরিপের সঙ্গে আর বৃদ্ধির রেখার সঙ্গে, সাইটের বাদ রাখা অংশ বাদ দিয়ে, মেলানো হয়। এটা একটা নিয়ম, প্রশিক্ষিত মডেল নয়।",
 
+  // Errors the assistant route sends back.
+  "Sign in to ask the assistant.": "সহকারীকে প্রশ্ন করতে সাইন ইন করুন।",
+  "Send JSON with a question.": "প্রশ্নটি ঠিকভাবে পাঠানো যায়নি। আবার চেষ্টা করুন।",
+  "The question is empty.": "প্রশ্নের ঘর খালি।",
+  "Keep the question under 500 characters.": "প্রশ্ন ৫০০ অক্ষরের মধ্যে রাখুন।",
+  "The message is too long.": "বার্তাটি অনেক লম্বা।",
+
   // Charts under assistant replies.
   "Loading chart": "চার্ট আঁকা হচ্ছে",
   "Years from now": "এখন থেকে কত বছর পরে",

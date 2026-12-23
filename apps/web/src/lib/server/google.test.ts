@@ -53,7 +53,16 @@ describe("google sign-in helpers", () => {
 
   it("only goes on to a path on this site", () => {
     expect(safeNext("/dashboard/auditor")).toBe("/dashboard/auditor");
-    for (const bad of ["https://evil.invalid", "//evil.invalid", "/\\evil.invalid", "evil", ""])
+    for (const bad of [
+      "https://evil.invalid",
+      "//evil.invalid",
+      "/\\evil.invalid",
+      "/\t/evil.invalid",
+      "/\n/evil.invalid",
+      "/ /evil.invalid",
+      "evil",
+      "",
+    ])
       expect(safeNext(bad)).toBe("/account");
     expect(safeNext(null)).toBe("/account");
   });

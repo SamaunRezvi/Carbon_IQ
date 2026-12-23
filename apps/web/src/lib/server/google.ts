@@ -56,6 +56,11 @@ export function newPending(next: string | null): Pending {
 export function safeNext(next: string | null | undefined): string {
   if (next === null || next === undefined) return "/account";
   if (!next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return "/account";
+  // Browsers drop tabs and line breaks from a link, so "/\t/host" would become "//host".
+  for (let i = 0; i < next.length; i += 1) {
+    const code = next.charCodeAt(i);
+    if (code < 0x21 || code === 0x7f || /\s/.test(next.charAt(i))) return "/account";
+  }
   return next;
 }
 

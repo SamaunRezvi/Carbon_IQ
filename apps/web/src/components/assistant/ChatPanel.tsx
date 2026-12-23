@@ -108,7 +108,7 @@ export function ChatPanel({
       if (!response.ok || "error" in body) {
         const reason =
           "error" in body
-            ? body.error
+            ? tr(body.error)
             : tr("The server answered {status}.", { status: String(response.status) });
         setMessages((m) => [...m, { id: id + 1, role: "error", text: reason }]);
       } else {

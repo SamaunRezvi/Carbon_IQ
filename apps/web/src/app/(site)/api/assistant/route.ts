@@ -6,13 +6,19 @@ import { MAX_QUESTION, replyWithModel } from "@/lib/assistant-reply";
 import { database } from "@/lib/server/db";
 import { sessionAccount } from "@/lib/server/session";
 
+// A question and three earlier ones fit easily; a far larger body is not a chat message.
+const MAX_BYTES = 16 * 1024;
+
 export async function POST(request: Request): Promise<Response> {
   if (!(await isSignedIn()))
     return Response.json({ error: "Sign in to ask the assistant." }, { status: 401 });
   let question: unknown;
   let history: unknown;
   try {
-    ({ question, history } = (await request.json()) as {
+    const body = await request.text();
+    if (body.length > MAX_BYTES)
+      return Response.json({ error: "The message is too long." }, { status: 413 });
+    ({ question, history } = JSON.parse(body) as {
       question?: unknown;
       history?: unknown;
     });
@@ -23,10 +29,7 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json({ error: "The question is empty." }, { status: 400 });
   }
   if (question.length > MAX_QUESTION) {
-    return Response.json(
-      { error: `Keep the question under ${String(MAX_QUESTION)} characters.` },
-      { status: 413 },
-    );
+    return Response.json({ error: "Keep the question under 500 characters." }, { status: 413 });
   }
   const account = await sessionAccount();
   const db = database();
@@ -41,7 +44,7 @@ export async function POST(request: Request): Promise<Response> {
     }
   };
   const earlier = Array.isArray(history)
-    ? history.filter((h): h is string => typeof h === "string" && h.trim() !== "")
+    ? history.slice(-3).filter((h): h is string => typeof h === "string" && h.trim() !== "")
     : [];
   return Response.json(
     await replyWithModel(question, await requestLocale(), allow, undefined, earlier),
