@@ -1,6 +1,5 @@
-from test_report import make_collection
-
 from carbon_iq_model.explain import build_explanations
+from test_report import make_collection
 
 
 def test_every_modelled_plot_gets_three_effects_above_minus_one():
