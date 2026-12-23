@@ -981,7 +981,7 @@ export function TwinWorkspace({
                 ))}
               </div>
 
-              <div className="pointer-events-none absolute bottom-3 left-3 hidden rounded-md bg-black/45 px-2 py-1 text-white backdrop-blur sm:block">
+              <div className="pointer-events-none absolute bottom-14 left-3 hidden rounded-md bg-black/45 px-2 py-1 text-white backdrop-blur sm:block [@media(pointer:coarse)]:hidden">
                 <div
                   ref={scaleBar}
                   className="h-1.5 border-x-2 border-b-2 border-white"
