@@ -68,7 +68,7 @@ export default async function AssistantPage({ searchParams }: Props) {
             </span>
             <div>
               <h1 className="font-semibold">{tr("Auditor assistant")}</h1>
-              <p className="text-xs opacity-75">
+              <p className="text-xs opacity-90">
                 {tr("Answers from the platform records, in English or Bangla")}
               </p>
             </div>

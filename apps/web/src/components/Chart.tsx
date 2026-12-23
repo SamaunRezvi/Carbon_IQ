@@ -33,8 +33,8 @@ import {
   TooltipComponent,
   VisualMapComponent,
 } from "echarts/components";
-import { init, use, type EChartsCoreOption, type EChartsType } from "echarts/core";
-import { CanvasRenderer } from "echarts/renderers";
+import { init, registerTheme, use, type EChartsCoreOption, type EChartsType } from "echarts/core";
+import { CanvasRenderer, SVGRenderer } from "echarts/renderers";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 use([
@@ -56,7 +56,32 @@ use([
   TooltipComponent,
   VisualMapComponent,
   CanvasRenderer,
+  SVGRenderer,
 ]);
+
+const INK = "#1c2a23";
+const AXIS = "#55655c";
+const GRID = "#e2e8e4";
+const axis = {
+  axisLabel: { color: INK },
+  nameTextStyle: { color: INK },
+  axisLine: { lineStyle: { color: AXIS } },
+  axisTick: { lineStyle: { color: AXIS } },
+  splitLine: { lineStyle: { color: GRID } },
+};
+// The library's default greys are too faint for small serif text, so labels use the page ink.
+registerTheme("site", {
+  textStyle: { color: INK },
+  legend: { textStyle: { color: INK } },
+  categoryAxis: axis,
+  valueAxis: axis,
+  logAxis: axis,
+  timeAxis: axis,
+  radar: { axisName: { color: INK } },
+  parallelAxis: axis,
+  visualMap: { textStyle: { color: INK } },
+  tooltip: { textStyle: { color: INK } },
+});
 
 /** Okabe-Ito colours, which stay distinguishable for colour-blind viewers. */
 export const PALETTE: string[] = [
@@ -142,7 +167,8 @@ export function Chart({
     const element = host.current;
     if (element === null) return;
     try {
-      const instance = init(element, undefined, { renderer: "canvas" });
+      // SVG keeps text and lines sharp at any screen density or zoom.
+      const instance = init(element, "site", { renderer: "svg" });
       chart.current = instance;
       instance.on(
         "click",
@@ -177,18 +203,42 @@ export function Chart({
     }
   }, []);
 
-  useEffect(() => {
-    chart.current?.setOption(
-      {
-        animation: false,
-        color: PALETTE,
-        textStyle: { fontFamily: FONT, fontSize: 17 },
-        aria: { enabled: true, decal: { show: false } },
-        ...option,
+  const full = useMemo(
+    (): EChartsCoreOption => ({
+      animation: false,
+      color: PALETTE,
+      textStyle: { fontFamily: FONT, fontSize: 17, color: INK },
+      // Screen readers hear the chart's own title and summary, in the page language.
+      aria: {
+        enabled: true,
+        label: { description: `${title}. ${description}` },
+        decal: { show: false },
       },
-      true,
-    );
-  }, [option, state]);
+      ...option,
+    }),
+    [option, title, description],
+  );
+
+  useEffect(() => {
+    chart.current?.setOption(full, true);
+  }, [full, state]);
+
+  /** Draws the chart once more off screen as a bitmap at three times its size for the download. */
+  const png = (): string | undefined => {
+    const element = host.current;
+    if (element === null) return undefined;
+    const box = document.createElement("div");
+    box.style.cssText = `position:fixed;left:-10000px;top:0;width:${String(element.clientWidth)}px;height:${String(element.clientHeight)}px`;
+    document.body.append(box);
+    const still = init(box, "site", { renderer: "canvas" });
+    try {
+      still.setOption(full, true);
+      return still.getDataURL({ type: "png", pixelRatio: 3, backgroundColor: "#ffffff" });
+    } finally {
+      still.dispose();
+      box.remove();
+    }
+  };
 
   return (
     <Card className="gap-3 p-5">
@@ -236,11 +286,7 @@ export function Chart({
             variant="outline"
             size="sm"
             onClick={() => {
-              const url = chart.current?.getDataURL({
-                type: "png",
-                pixelRatio: 2,
-                backgroundColor: "#ffffff",
-              });
+              const url = png();
               if (url !== undefined) download(url, `${filename}.png`);
             }}
           >

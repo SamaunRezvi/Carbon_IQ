@@ -64,9 +64,12 @@ function label(
     g.font = font;
     width = Math.ceil(Math.max(...lines.map((t) => g.measureText(t).width))) + 8;
   }
-  canvas.width = width;
-  canvas.height = ROW * lines.length;
+  // Drawn at three times the layout size so the letters stay sharp when the view is enlarged.
+  const k = 3;
+  canvas.width = width * k;
+  canvas.height = ROW * lines.length * k;
   if (g !== null) {
+    g.scale(k, k);
     g.font = font;
     g.fillStyle = colour;
     g.textAlign = align;
@@ -89,7 +92,7 @@ function label(
     }),
   );
   sprite.center.set(align === "left" ? 0 : align === "right" ? 1 : 0.5, 0.5);
-  return { sprite, px: px * lines.length, aspect: width / canvas.height };
+  return { sprite, px: px * lines.length, aspect: width / (ROW * lines.length) };
 }
 
 export function createSectionView(host: HTMLElement, o: SectionOptions): SectionView {

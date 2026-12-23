@@ -212,7 +212,7 @@ export function TeamGrid({
               </span>
               <h2 className="text-2xl font-bold leading-tight tracking-tight">{p.name}</h2>
               <p className="text-base font-medium text-primary">{p.role}</p>
-              {p.designation !== undefined && <p className="text-foreground/80">{p.designation}</p>}
+              {p.designation !== undefined && <p className="text-foreground/90">{p.designation}</p>}
               {p.lines.map((l) => (
                 <p key={l} className="text-muted-foreground">
                   {l}

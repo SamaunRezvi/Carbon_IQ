@@ -43,12 +43,12 @@ function histogram(
         nameGap: 30,
         axisTick: { alignWithLabel: true },
         axisLine: { lineStyle: { color: "#9aa5a0" } },
-        axisLabel: { color: "#56695e" },
+        axisLabel: { color: "#1f2d26" },
       },
       yAxis: {
         type: "value",
         minInterval: 1,
-        axisLabel: { color: "#56695e" },
+        axisLabel: { color: "#1f2d26" },
         splitLine: { lineStyle: { color: "#e6e9e7" } },
       },
       series: series.map((s) => ({

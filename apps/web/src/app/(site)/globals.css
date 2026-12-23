@@ -107,17 +107,18 @@
 
 :root {
   --background: oklch(0.985 0.006 110);
-  --foreground: oklch(0.22 0.03 160);
+  --foreground: oklch(0.18 0.03 160);
   --card: oklch(0.997 0.003 110);
-  --card-foreground: oklch(0.22 0.03 160);
+  --card-foreground: oklch(0.18 0.03 160);
   --popover: oklch(0.997 0.003 110);
-  --popover-foreground: oklch(0.22 0.03 160);
+  --popover-foreground: oklch(0.18 0.03 160);
   --primary: oklch(0.36 0.07 158);
   --primary-foreground: oklch(0.985 0.01 120);
   --secondary: oklch(0.95 0.02 140);
   --secondary-foreground: oklch(0.3 0.06 158);
   --muted: oklch(0.96 0.01 130);
-  --muted-foreground: oklch(0.47 0.025 150);
+  /* Dark enough that small serif text stays sharp on plain screens. */
+  --muted-foreground: oklch(0.38 0.025 150);
   --accent: oklch(0.88 0.17 125);
   --accent-foreground: oklch(0.32 0.07 145);
   --destructive: oklch(0.577 0.245 27.325);
@@ -153,7 +154,7 @@
   --secondary: oklch(0.28 0.03 235);
   --secondary-foreground: oklch(0.96 0.006 235);
   --muted: oklch(0.28 0.03 235);
-  --muted-foreground: oklch(0.68 0.02 235);
+  --muted-foreground: oklch(0.76 0.02 235);
   --accent: oklch(0.74 0.16 60);
   --accent-foreground: oklch(0.2 0.05 60);
   --destructive: oklch(0.704 0.191 22.216);
@@ -251,6 +252,35 @@
   textarea {
     font-family: inherit;
   }
+  html {
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+  }
+  /* Running text is set flush on both sides; a class such as text-center still wins. */
+  p {
+    text-align: justify;
+    hyphens: auto;
+  }
+  /* Captions and credits are too short to justify without wide gaps. */
+  p.text-xs {
+    text-align: start;
+  }
+  /* A block laid out centred or to the right keeps that for its paragraphs. */
+  :is(.text-center, .text-right, .text-end) p {
+    text-align: inherit;
+  }
+}
+
+/*
+ * Bangla letters hang from one top line (matra). Any letter spacing pulls that line apart or
+ * piles it up, so Bangla keeps the font's own spacing, and headings get room for vowel signs
+ * above and below the line. Unlayered so it wins over the tracking and leading utilities.
+ */
+:lang(bn) {
+  letter-spacing: normal;
+}
+:lang(bn) :is(h1, h2, h3, h4) {
+  line-height: 1.4;
 }
 
 /* Map credits and scale in the site font. */

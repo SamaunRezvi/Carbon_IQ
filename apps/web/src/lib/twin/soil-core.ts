@@ -78,10 +78,12 @@ function hatchTexture(): THREE.CanvasTexture {
 
 function textSprite(text: string, color: string): THREE.Sprite {
   const canvas = document.createElement("canvas");
-  canvas.width = 160;
-  canvas.height = 48;
+  // Three times the layout size, for sharp letters on dense screens.
+  canvas.width = 160 * 3;
+  canvas.height = 48 * 3;
   const g = canvas.getContext("2d");
   if (g !== null) {
+    g.scale(3, 3);
     g.font = "30px 'Times New Roman', Tinos, 'Noto Serif Bengali', serif";
     g.fillStyle = color;
     g.textAlign = "right";
