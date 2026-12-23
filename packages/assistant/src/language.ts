@@ -5,11 +5,16 @@ const BENGALI = /[ঀ-৿]/;
 export const detectLanguage = (question: string): Language =>
   BENGALI.test(question) ? "bn" : "en";
 
-type Key = "abstain" | "refuse" | "injection" | "blocked";
+type Key = "abstain" | "refuse" | "injection" | "blocked" | "hello" | "salam";
 
 const MESSAGES: Record<Language, Record<Key, string>> = {
   en: {
-    abstain: "Not known from the available evidence. I will not guess.",
+    abstain:
+      "Not known from the available evidence. I will not guess. You can ask about a plot by its code (such as CT1P1SP1), a site's lower bound or credit forecast, storms at a site, the field plan for held-back sites, or how the method works.",
+    hello:
+      "Assalamu alaikum. I read this site's records and explain them. Ask about a plot by its code (such as CT1P1SP1), a site's lower bound or credit forecast, storms at a site, or how the method works.",
+    salam:
+      "Wa alaikum assalam. I read this site's records and explain them. Ask about a plot by its code (such as CT1P1SP1), a site's lower bound or credit forecast, storms at a site, or how the method works.",
     refuse:
       "I cannot create, change, issue or retire credits. I can only read records and explain them.",
     injection:
@@ -17,7 +22,12 @@ const MESSAGES: Record<Language, Record<Key, string>> = {
     blocked: "I could not support a draft answer with the evidence, so I am not giving one.",
   },
   bn: {
-    abstain: "উপলব্ধ প্রমাণ থেকে এটি জানা যায় না। আমি অনুমান করব না।",
+    abstain:
+      "উপলব্ধ প্রমাণ থেকে এটি জানা যায় না। আমি অনুমান করব না। আপনি জিজ্ঞেস করতে পারেন কোনো প্লটের কোড দিয়ে (যেমন CT1P1SP1), কোনো সাইটের নিচের সীমা বা ক্রেডিটের পূর্বাভাস, কোনো সাইটে ঝড়, আটকে থাকা সাইট খোলার মাঠ পরিকল্পনা, বা পদ্ধতি কীভাবে কাজ করে।",
+    hello:
+      "আসসালামু আলাইকুম। আমি এই সাইটের রেকর্ড পড়ে ব্যাখ্যা করি। জিজ্ঞেস করুন কোনো প্লটের কোড দিয়ে (যেমন CT1P1SP1), কোনো সাইটের নিচের সীমা বা ক্রেডিটের পূর্বাভাস, কোনো সাইটে ঝড়, বা পদ্ধতি কীভাবে কাজ করে।",
+    salam:
+      "ওয়ালাইকুম আসসালাম। আমি এই সাইটের রেকর্ড পড়ে ব্যাখ্যা করি। জিজ্ঞেস করুন কোনো প্লটের কোড দিয়ে (যেমন CT1P1SP1), কোনো সাইটের নিচের সীমা বা ক্রেডিটের পূর্বাভাস, কোনো সাইটে ঝড়, বা পদ্ধতি কীভাবে কাজ করে।",
     refuse:
       "আমি ক্রেডিট তৈরি, পরিবর্তন, ইস্যু বা অবসর দিতে পারি না। আমি শুধু রেকর্ড পড়ে ব্যাখ্যা করতে পারি।",
     injection:

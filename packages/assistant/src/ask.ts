@@ -50,6 +50,10 @@ function run(tools: Tools, step: Step): ToolResult {
  * Route, retrieve, act, draft, verify. Anything that cannot be supported ends as an abstention
  * rather than a guess. Nothing in here can write: the tools only read.
  */
+const SALAM =
+  /^\s*(as-?salamu?\s*alaikum|assalamu?\s*alaikum|salam|salaam|আসসালামু আলাইকুম|সালাম)[\s!.,।]*$/i;
+const HELLO = /^\s*(hi|hello|hey|hlw|হাই|হ্যালো|হেলো)(\s+(there|assistant))?[\s!.,।]*$/i;
+
 export function ask(
   question: string,
   evidence: Evidence,
@@ -100,6 +104,9 @@ export function ask(
           ? searchKnowledge(question, 1, 1).map((h) => h.unit)
           : [];
   if (decision.kind === "search" && units.length === 0) {
+    // A bare greeting gets a greeting and what can be asked, not "not known".
+    if (SALAM.test(question)) return done("abstain", message(language, "salam"));
+    if (HELLO.test(question)) return done("abstain", message(language, "hello"));
     return done("abstain", message(language, "abstain"));
   }
 

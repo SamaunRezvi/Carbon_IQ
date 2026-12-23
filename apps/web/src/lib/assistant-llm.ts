@@ -40,7 +40,8 @@ async function request(
       body: JSON.stringify({
         ...(plain ? {} : { systemInstruction: { parts: [{ text: system }] } }),
         contents: [{ role: "user", parts: [{ text: plain ? `${system}\n\n${prompt}` : prompt }] }],
-        generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
+        // Room for models that think before they write; the reply itself is clipped to MAX_REPLY.
+        generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
