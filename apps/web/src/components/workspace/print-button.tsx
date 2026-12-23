@@ -2,8 +2,10 @@
 
 import { Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTr } from "@/components/i18n/tr-provider";
 
 export function PrintButton() {
+  const tr = useTr();
   return (
     <Button
       variant="outline"
@@ -12,7 +14,7 @@ export function PrintButton() {
         window.print();
       }}
     >
-      <Printer /> Print or save as PDF
+      <Printer /> {tr("Print or save as PDF")}
     </Button>
   );
 }

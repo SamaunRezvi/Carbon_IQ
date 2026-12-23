@@ -78,6 +78,9 @@ export function PlotForecast({ plot, tr }: { readonly plot: string | null; reado
             )}{" "}
             <Link href="/forecast" className="text-primary underline">
               {tr("How this is worked out")}
+            </Link>{" "}
+            <Link href={`/twin?plot=${c.id}#timeline`} className="text-primary underline">
+              {tr("See this plot over time in the plot twin")}
             </Link>
           </p>
         </div>

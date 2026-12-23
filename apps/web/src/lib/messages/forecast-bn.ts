@@ -40,4 +40,6 @@ export const FORECAST_BN: Readonly<Record<string, string>> = {
     "এটা প্রতিশ্রুতি নয়। বৃদ্ধির ক্রেডিট ইস্যু হয় কেবল প্লট আবার মাপা আর যাচাই হওয়ার পরে।",
   "How this is worked out": "এটা কীভাবে হিসাব হয়",
   "What my plot could give in 20 years": "২০ বছরে আমার প্লট কত দিতে পারে",
+  "See this plot over time in the plot twin": "প্লট টুইনে এই প্লটকে সময়ের সঙ্গে দেখুন",
+  "Print or save as PDF": "প্রিন্ট বা PDF হিসেবে রাখুন",
 };

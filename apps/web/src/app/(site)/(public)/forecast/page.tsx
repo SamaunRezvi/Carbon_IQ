@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Coins, Info, TrendingUp } from "lucide-react";
 import { BasisBadge } from "@/components/site/bits";
+import { PrintButton } from "@/components/workspace/print-button";
 import { Card } from "@/components/ui/card";
 import {
   Table,
@@ -28,6 +29,9 @@ export default async function ForecastPage() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-3xl font-bold tracking-tight">{tr("Carbon forecast")}</h1>
           <BasisBadge basis="Indicative" />
+          <div className="ml-auto">
+            <PrintButton />
+          </div>
         </div>
         <p className="mt-2 max-w-3xl text-muted-foreground">
           {tr(
