@@ -7,6 +7,7 @@ export type Step =
   | { readonly tool: "get_biomass"; readonly id: string }
   | { readonly tool: "get_calibration"; readonly site: string }
   | { readonly tool: "get_overall" }
+  | { readonly tool: "get_forecast"; readonly site?: string }
   | { readonly tool: "verify_ledger" }
   | { readonly tool: "list_sources" }
   | { readonly tool: "convert_units"; readonly value: number; readonly from: "C" | "CO2" };
@@ -44,6 +45,10 @@ const TOTAL = /\btotal carbon\b|\becosystem\b|\bdead wood\b|\blitter\b/i;
 const NOT_HELD =
   /\btotal carbon\b|\becosystem\b|\b(soil|organic) carbon\b|\bcarbon stocks?\b|\bbiomass\b|how much carbon|\bcarbon (content|density)\b|\bsequester|মাটির কার্বন|কার্বন মজুদ|বায়োমাস/i;
 
+// Credit or carbon at a later age. English, Banglish and Bangla.
+const FORECAST =
+  /forecast|projection|\bfuture\b|\b(in|after|over) \d+ years\b|\d+ years? (from now|later|ahead)|\blater ages?\b|\bbochor (por|pore)\b|\bbochore\b|bhobisshot|vobissot|পূর্বাভাস|বছর পর|বছরে|ভবিষ্যৎ|ভবিষ্যতে/i;
+
 const PLOT_ID = /\b[a-z]{2}\d+p\d+(?:sp\d+)?\b/i;
 
 const NUMBER = /(\d[\d,]*(?:\.\d+)?)/;
@@ -72,6 +77,16 @@ export function plan(question: string, evidence: Evidence): Plan {
 
   const steps: Step[] = [];
   const lower = question.toLowerCase();
+  if (FORECAST.test(question) && !PLOT_ID.test(question)) {
+    const named = evidence.sites.filter((s) => lower.includes(s.site.toLowerCase()));
+    return {
+      kind: "tools",
+      steps:
+        named.length === 0
+          ? [{ tool: "get_forecast" }]
+          : named.map((s) => ({ tool: "get_forecast" as const, site: s.site })),
+    };
+  }
   const plotId = PLOT_ID.exec(question)?.[0];
   const soil = SOIL_CARBON.test(question);
   const biomass = BIOMASS.test(question);

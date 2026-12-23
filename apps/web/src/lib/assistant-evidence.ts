@@ -1,5 +1,7 @@
 import type { Evidence } from "@carbon-iq/assistant";
 import { report } from "./estimates";
+import { HORIZONS, siteForecasts } from "./forecast";
+import { AGE_RANGE, GROWTH_PAPER } from "./growth";
 import { plots } from "./plots";
 import { plotBiomass } from "./biomass";
 import { sandbox } from "./sandbox";
@@ -67,6 +69,16 @@ export const evidence: Evidence = {
       spread: b.spread,
     };
   }),
+  forecast: siteForecasts().map((f) => ({
+    site: f.site,
+    horizons: [...HORIZONS],
+    tonnes: f.mean,
+    credit: f.credit,
+    withheld: f.withheld,
+    capped: f.cappedAt,
+    maxAge: AGE_RANGE[1],
+    citation: GROWTH_PAPER.citation,
+  })),
   // The only ledger in the app today is the demonstration one, so that is what gets checked.
   ledger: () => {
     const demo = sandbox(null);

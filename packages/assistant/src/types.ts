@@ -72,6 +72,23 @@ export interface BiomassFact {
   readonly spread: readonly [number, number];
 }
 
+/** Indicative forecast of one site whose plots may be offered now, per hectare. */
+export interface ForecastFact {
+  readonly site: string;
+  /** Years ahead, starting with 0 for now. */
+  readonly horizons: readonly number[];
+  /** Mean tCO2e per hectare of trees and saplings at each horizon. */
+  readonly tonnes: readonly number[];
+  /** The same, counted at the site's lower bound: the prototype credit. */
+  readonly credit: readonly number[];
+  readonly withheld: number;
+  /** True at a horizon where some plot is past the last age the growth curve covers. */
+  readonly capped: readonly boolean[];
+  /** The last age the growth curve covers, in years. */
+  readonly maxAge: number;
+  readonly citation: string;
+}
+
 export interface LedgerFact {
   readonly entries: number;
   readonly valid: boolean;
@@ -91,6 +108,7 @@ export interface Evidence {
   readonly sources: readonly SourceFact[];
   readonly soil: readonly SoilFact[];
   readonly biomass: readonly BiomassFact[];
+  readonly forecast: readonly ForecastFact[];
   readonly ledger: () => LedgerFact;
 }
 

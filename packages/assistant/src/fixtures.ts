@@ -77,5 +77,17 @@ export const fixture: Evidence = {
       spread: [90.1, 140.6],
     },
   ],
+  forecast: [
+    {
+      site: "Hatiya",
+      horizons: [0, 5, 10, 20],
+      tonnes: [200, 220, 240, 280],
+      credit: [110, 121, 132, 154],
+      withheld: 0.45,
+      capped: [false, false, false, true],
+      maxAge: 42,
+      citation: "Test authors (2026)",
+    },
+  ],
   ledger: () => ({ entries: 4, valid: true }),
 };

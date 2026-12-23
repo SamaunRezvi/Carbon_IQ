@@ -1,4 +1,4 @@
-import type { Evidence, ToolResult } from "./types.js";
+import type { Evidence, ForecastFact, ToolResult } from "./types.js";
 
 const whole = (v: number): string => Math.round(v).toLocaleString("en");
 const pct = (v: number): string => `${(v * 100).toFixed(1)}%`;
@@ -9,6 +9,31 @@ const fail = (tool: string, args: Record<string, string>, cite: string): ToolRes
   cite,
   facts: [],
 });
+
+const series = (f: ForecastFact, values: readonly number[]): string =>
+  values
+    .map((v, i) => {
+      const h = f.horizons[i] ?? 0;
+      return `${h === 0 ? "now" : `in ${String(h)} years`} ${whole(v)}${f.capped[i] === true ? " (some plots held at the curve's end)" : ""}`;
+    })
+    .join(", ");
+
+function forecastFacts(f: ForecastFact): { label: string; value: string }[] {
+  const last = f.horizons.length - 1;
+  return [
+    { label: "Site", value: f.site },
+    { label: "Share withheld", value: pct(f.withheld) },
+    { label: "Trees and saplings (tCO2e per hectare)", value: series(f, f.tonnes) },
+    {
+      label: "Prototype credit at the lower bound (tCO2e per hectare)",
+      value: series(f, f.credit),
+    },
+    {
+      label: "Credit added over the period (tCO2e per hectare)",
+      value: `${whole((f.credit[last] ?? 0) - (f.credit[0] ?? 0))} in ${String(f.horizons[last] ?? 0)} years`,
+    },
+  ];
+}
 
 /** Carbon to carbon dioxide: molar masses 44 and 12. */
 export const CO2_PER_C = 44 / 12;
@@ -144,6 +169,50 @@ export function makeTools(evidence: Evidence) {
             label: "Basis",
             value:
               "Estimated with the equations Uddin, Abdul Aziz and Lovelock (2023) used: Mahmood et al. (2019) for Sonneratia apetala, Chave et al. (2005) for other species, Komiyama et al. (2008) for roots",
+          },
+        ],
+      };
+    },
+
+    /** Indicative credit later on, for one site or for every site whose plots may be offered. */
+    get_forecast(site?: string): ToolResult {
+      const args: Record<string, string> = site === undefined ? {} : { site };
+      const list =
+        site === undefined
+          ? evidence.forecast
+          : evidence.forecast.filter((f) => f.site.toLowerCase() === site.toLowerCase());
+      const cite = site === undefined ? "forecast" : `forecast:${list[0]?.site ?? site}`;
+      const first = evidence.forecast[0];
+      if (list.length === 0) {
+        const known = evidence.sites.find(
+          (s) => s.site.toLowerCase() === (site ?? "").toLowerCase(),
+        );
+        if (known === undefined || first === undefined) return fail("get_forecast", args, cite);
+        return {
+          tool: "get_forecast",
+          args,
+          ok: true,
+          cite: `forecast:${known.site}`,
+          facts: [
+            { label: "Site", value: known.site },
+            {
+              label: "Forecast credit",
+              value: `none: the lower bound held for ${pct(known.coverage)} of its plots, below the ${pct(evidence.overall.level)} target, so its plots are not offered now`,
+            },
+          ],
+        };
+      }
+      const basis = list[0];
+      return {
+        tool: "get_forecast",
+        args,
+        ok: true,
+        cite,
+        facts: [
+          ...list.flatMap(forecastFacts),
+          {
+            label: "Basis",
+            value: `Indicative. The regional growth curve of ${basis?.citation ?? ""} applied to each plot's measured stems, then counted at the site's lower bound, the rule a unit is proposed with today. It covers ages up to ${String(basis?.maxAge ?? 0)} years. It assumes the stand is not cut or lost to a storm and the share withheld stays the same. No soil carbon. A credit for growth is never issued in advance: the plot must be measured again, checked by an auditor and issued by the registry.`,
           },
         ],
       };
