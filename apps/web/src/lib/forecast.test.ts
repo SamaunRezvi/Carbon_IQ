@@ -25,4 +25,17 @@ describe("forecast", () => {
     expect(sites.length).toBeGreaterThan(0);
     for (const s of sites) expect(s.mean[0]).toBeGreaterThan(0);
   });
+
+  it("counts the credit at the site's lower bound, up to 20 years", () => {
+    expect(HORIZONS.at(-1)).toBe(20);
+    for (const s of siteForecasts()) {
+      expect(s.withheld).toBeGreaterThan(0);
+      expect(s.withheld).toBeLessThan(1);
+      s.credit.forEach((c, i) => {
+        expect(c).toBeCloseTo((s.mean[i] ?? 0) * (1 - s.withheld), 6);
+        expect(c).toBeLessThan(s.mean[i] ?? 0);
+      });
+      expect(s.credit[3] ?? 0).toBeGreaterThanOrEqual(s.credit[0] ?? 0);
+    }
+  });
 });

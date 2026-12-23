@@ -63,9 +63,8 @@ export const AI_BN: Readonly<Record<string, string>> = {
     "অর্থ ধরে খোঁজা শুধু লিখিত অনুচ্ছেদ পড়ে, মূল পেপার নয়, আর তার মিলের সীমা এখনো রেকর্ড করা প্রশ্নের সেটে মিলিয়ে ঠিক করা হয়নি।",
   "Microalgae calculator: dry biomass times its carbon share times 44/12, from numbers the user enters. It has no microalgae data of its own.":
     "মাইক্রোঅ্যালগি ক্যালকুলেটর: শুকনো বায়োমাস গুণ তার কার্বনের অংশ গুণ 44/12, ব্যবহারকারীর দেওয়া সংখ্যা থেকে। এর নিজের কোনো মাইক্রোঅ্যালগি তথ্য নেই।",
-  "Credit amounts at later ages.": "পরের বয়সে ক্রেডিটের পরিমাণ।",
-  "Carbon forecast: the published regional growth curve applied to the measured stems of each plot. It is a formula, not a trained model.":
-    "কার্বনের পূর্বাভাস: প্রকাশিত অঞ্চলভিত্তিক বৃদ্ধির রেখা প্রতিটা প্লটের মাপা গাছের ওপর প্রয়োগ করা। এটা একটা সূত্র, প্রশিক্ষিত মডেল নয়।",
+  "Carbon forecast: the published regional growth curve applied to the measured stems of each plot, with the prototype credit at the site's lower bound up to 20 years ahead. It is a formula, not a trained model.":
+    "কার্বনের পূর্বাভাস: প্রকাশিত অঞ্চলভিত্তিক বৃদ্ধির রেখা প্রতিটা প্লটের মাপা গাছের ওপর প্রয়োগ করা, সঙ্গে সাইটের নিচের সীমায় সামনের ২০ বছর পর্যন্ত প্রোটোটাইপ ক্রেডিট। এটা একটা সূত্র, প্রশিক্ষিত মডেল নয়।",
   "Not claimed": "দাবি করা হয় না",
   "Carbon figures from satellite images. The satellite layers were tested and did not improve the estimates, so they are map context only.":
     "স্যাটেলাইট ছবি থেকে কার্বনের সংখ্যা। স্যাটেলাইট স্তর পরীক্ষা করা হয়েছে, অনুমান ভালো করেনি, তাই এগুলো শুধু মানচিত্রের পটভূমি।",

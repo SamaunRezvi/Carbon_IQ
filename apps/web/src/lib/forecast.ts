@@ -1,5 +1,6 @@
 import { dashPlots } from "./dashboard-data";
 import { AGE_RANGE, BIOMASS_CURVE, biomassAt, regionOf, type Region } from "./growth";
+import { report } from "./estimates";
 import { offerablePlots, prototypeTonnes } from "./prototype-credit";
 
 /** Years ahead shown on the forecast page. */
@@ -46,6 +47,14 @@ export interface SiteForecast {
   readonly mean: readonly number[];
   readonly cappedAt: readonly boolean[];
   readonly r2: number;
+  /** Share the site's lower bound withholds today (median haircut of its calibration). */
+  readonly withheld: number;
+  /**
+   * Prototype credit in tCO2e per hectare at each horizon: the forecast tonnes counted at the
+   * site's lower bound, the same rule a unit is proposed with today. It assumes the withheld
+   * share stays as it is and the stand is not cut or lost.
+   */
+  readonly credit: readonly number[];
 }
 
 /** Forecast of the plots a landowner may offer now, grouped by site. */
@@ -60,13 +69,20 @@ export function siteForecasts(): SiteForecast[] {
   for (const [site, list] of bySite) {
     const first = list[0];
     if (first === undefined) continue;
+    const withheld = report.sites.find((r) => r.site === site)?.medianHaircut;
+    if (withheld === undefined) continue;
+    const mean = HORIZONS.map(
+      (_, i) => list.reduce((s, f) => s + (f.tonnes[i] ?? 0), 0) / list.length,
+    );
     out.push({
       site,
       region: first.region,
       plots: list.length,
-      mean: HORIZONS.map((_, i) => list.reduce((s, f) => s + (f.tonnes[i] ?? 0), 0) / list.length),
+      mean,
       cappedAt: HORIZONS.map((_, i) => list.some((f) => f.capped[i])),
       r2: BIOMASS_CURVE[first.region].r2,
+      withheld,
+      credit: mean.map((t) => t * (1 - withheld)),
     });
   }
   return out.sort((a, b) => a.site.localeCompare(b.site));

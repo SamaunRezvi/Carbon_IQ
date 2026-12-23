@@ -87,14 +87,13 @@ export default async function AiPage() {
     "Ledger: a SHA-256 hash chain. It shows that a record was not changed afterwards. It does not show that the reading was true.",
     "Biomass and soil carbon of the plot twin: published equations applied to the surveyed stems, with each source named. Biomass and soil carbon are never added together.",
     "Emission simulator: published emission factors with their ranges, sampled 5,000 times. It also works out the mangrove area that would balance the emissions.",
-    "Carbon forecast: the published regional growth curve applied to the measured stems of each plot. It is a formula, not a trained model.",
+    "Carbon forecast: the published regional growth curve applied to the measured stems of each plot, with the prototype credit at the site's lower bound up to 20 years ahead. It is a formula, not a trained model.",
     "Microalgae calculator: dry biomass times its carbon share times 44/12, from numbers the user enters. It has no microalgae data of its own.",
     "Station checks: rules for impossible values, sudden jumps, flat lines and missing or expired calibration. The stations in the demo are simulated.",
   ] as const;
 
   const planned = [
     "Retrieval by meaning reads only the written passages, not the source papers themselves, and its similarity floor has not yet been tuned on a set of recorded questions.",
-    "Credit amounts at later ages.",
   ] as const;
 
   const notClaimed = [

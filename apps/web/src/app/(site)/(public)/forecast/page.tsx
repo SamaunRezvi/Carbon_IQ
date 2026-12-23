@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Info, TrendingUp } from "lucide-react";
+import { Coins, Info, TrendingUp } from "lucide-react";
 import { BasisBadge } from "@/components/site/bits";
 import { Card } from "@/components/ui/card";
 import {
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/table";
 import { HORIZONS, siteForecasts } from "@/lib/forecast";
 import { AGE_RANGE, GROWTH_PAPER } from "@/lib/growth";
-import { whole } from "@/lib/estimates";
+import { percent, whole } from "@/lib/estimates";
 import { tx } from "@/lib/messages/workspace";
 import { requestLocale } from "@/lib/server/locale";
 
@@ -40,7 +40,7 @@ export default async function ForecastPage() {
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <p>
           {tr(
-            "Each plot starts from its measured stems. Its tonnes are then scaled by how much the regional biomass curve of {paper} rises between the plot's age now and its age later. The curve was fitted on plots of different ages surveyed once, not on one plot followed over time, and it stops at {max} years, so nothing is drawn beyond that. Soil carbon is left out because its link with age is not significant. This is a formula applied to measured data, not machine learning, and no credit amount is promised: a credit would still rest on a lower bound and a verified record.",
+            "Each plot starts from its measured stems. Its tonnes are then scaled by how much the regional biomass curve of {paper} rises between the plot's age now and its age later. The curve was fitted on plots of different ages surveyed once, not on one plot followed over time, and it stops at {max} years, so nothing is drawn beyond that. Soil carbon is left out because its link with age is not significant. This is a formula applied to measured data, not machine learning. The credit amounts below are indicative and not promised: a credit would still need new measurements and a verified record.",
             { paper: GROWTH_PAPER.citation, max: AGE_RANGE[1] },
           )}
         </p>
@@ -93,6 +93,80 @@ export default async function ForecastPage() {
             {tr("See one plot over time in the plot twin")}
           </Link>
         </p>
+      </Card>
+
+      <Card className="gap-4 p-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <Coins className="h-5 w-5 text-primary" />
+          <h2 className="text-xl font-semibold">
+            {tr("Prototype credit at the lower bound, tCO2e per hectare")}
+          </h2>
+          <BasisBadge basis="Indicative" />
+        </div>
+        <p className="text-sm text-muted-foreground">
+          {tr(
+            "The same rule a unit is proposed with today: the tonnes above, less the share the site's lower bound withholds. Up to {years} years ahead.",
+            { years: HORIZONS[HORIZONS.length - 1] ?? 0 },
+          )}
+        </p>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{tr("Site")}</TableHead>
+              <TableHead className="text-right">{tr("Withheld")}</TableHead>
+              {HORIZONS.map((h) => (
+                <TableHead key={h} className="text-right">
+                  {h === 0 ? tr("Now") : tr("In {years} years", { years: h })}
+                </TableHead>
+              ))}
+              <TableHead className="text-right">
+                {tr("Added in {years} years", { years: HORIZONS[HORIZONS.length - 1] ?? 0 })}
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sites.map((s) => (
+              <TableRow key={s.site}>
+                <TableCell>{s.site}</TableCell>
+                <TableCell className="text-right">{percent(s.withheld)}</TableCell>
+                {s.credit.map((v, i) => (
+                  <TableCell key={HORIZONS[i]} className="text-right">
+                    {whole(v)}
+                    {s.cappedAt[i] ? " *" : ""}
+                  </TableCell>
+                ))}
+                <TableCell className="text-right">
+                  {whole((s.credit[s.credit.length - 1] ?? 0) - (s.credit[0] ?? 0))}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <div className="space-y-1 text-sm text-muted-foreground">
+          <p>{tr("These amounts assume:")}</p>
+          <ul className="list-disc space-y-1 pl-5">
+            <li>
+              {tr(
+                "the stand grows along the regional curve and is not cut, burnt, eroded or lost to a storm;",
+              )}
+            </li>
+            <li>
+              {tr(
+                "the share withheld stays as the site's calibration sets it today, although a later recalibration in the registry can change it;",
+              )}
+            </li>
+            <li>
+              {tr(
+                "trees and saplings only, per hectare, with no soil carbon and no deduction for leakage or a buffer pool.",
+              )}
+            </li>
+          </ul>
+          <p>
+            {tr(
+              "A credit for growth is never issued in advance. It would need the plot measured again, checked by an auditor and issued by the registry.",
+            )}
+          </p>
+        </div>
       </Card>
     </div>
   );
