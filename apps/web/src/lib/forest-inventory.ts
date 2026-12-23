@@ -67,3 +67,12 @@ export const DATASET_AGB: Record<StandKind, { readonly mean: number; readonly su
     plantation: { mean: 79.2, subplots: 199 },
     reference: { mean: 77.6, subplots: 45 },
   };
+
+/**
+ * The same means with the Sundarbans species equations in place of the twin's, keeping the twin's
+ * equation only for genera the species record does not cover. A test recomputes these too.
+ */
+export const DATASET_AGB_SPECIES: Record<StandKind, number> = {
+  plantation: 78.3,
+  reference: 70.1,
+};

@@ -1,9 +1,29 @@
 import { BasisBadge } from "@/components/site/bits";
 import { Table, TableBody, TableCell, TableHead, TableRow } from "@/components/ui/table";
-import { DATASET_AGB, FOREST_INVENTORY, INVENTORY_AGB, standKind } from "@/lib/forest-inventory";
+import {
+  DATASET_AGB,
+  DATASET_AGB_SPECIES,
+  FOREST_INVENTORY,
+  INVENTORY_AGB,
+  standKind,
+} from "@/lib/forest-inventory";
+import { HARVEST_CHECK, SPECIES_SOURCE } from "@/lib/species-allometry";
 import { useTr } from "@/components/i18n/tr-provider";
 
 const one = (v: number): string => v.toFixed(1);
+const above = (ratio: number): string =>
+  `${ratio >= 1 ? "+" : ""}${((ratio - 1) * 100).toFixed(1)}%`;
+
+function Row({ label, value }: { readonly label: string; readonly value: string }) {
+  return (
+    <TableRow>
+      <TableHead scope="row" className="h-auto py-2 font-normal whitespace-normal">
+        {label}
+      </TableHead>
+      <TableCell className="text-right tabular-nums">{value}</TableCell>
+    </TableRow>
+  );
+}
 
 /** This plot's above-ground biomass next to the data set mean and the national inventory. */
 export function InventoryCheck({ plotId, agb }: { readonly plotId: string; readonly agb: number }) {
@@ -74,6 +94,66 @@ export function InventoryCheck({ plotId, agb }: { readonly plotId: string; reado
           rel="noreferrer"
         >
           {FOREST_INVENTORY.citation}
+        </a>
+        .
+      </p>
+
+      <h4 className="pt-2 text-sm font-semibold">
+        {tr("Checked against trees that were cut and weighed")}
+      </h4>
+      <Table className="max-w-2xl text-sm">
+        <TableBody>
+          <Row
+            label={tr("The twin's equations on {trees} weighed trees, against their weight", {
+              trees: HARVEST_CHECK.trees,
+            })}
+            value={above(HARVEST_CHECK.twinOverWeighed)}
+          />
+          <Row
+            label={tr("The twin's equation for Sonneratia apetala on {trees} weighed trees", {
+              trees: HARVEST_CHECK.apetalaTrees,
+            })}
+            value={above(HARVEST_CHECK.apetalaTwinOverWeighed)}
+          />
+          <Row
+            label={tr("Species equations on {trees} weighed trees kept aside to test them", {
+              trees: HARVEST_CHECK.validationTrees,
+            })}
+            value={above(HARVEST_CHECK.speciesOverWeighed)}
+          />
+          <Row
+            label={tr("Mean of the {stands} subplots with species equations, Mg ha-1", { stands })}
+            value={one(DATASET_AGB_SPECIES[kind])}
+          />
+          {kind === "reference" ? (
+            <Row
+              label={tr(
+                "Mean of {plots} Sundarbans inventory plots with species equations, Mg ha-1",
+                {
+                  plots: HARVEST_CHECK.inventoryPlots,
+                },
+              )}
+              value={one(HARVEST_CHECK.inventoryMeanAgb)}
+            />
+          ) : null}
+        </TableBody>
+      </Table>
+      <p className="max-w-3xl text-xs text-muted-foreground">
+        {kind === "plantation"
+          ? tr(
+              "Most plantation biomass is Sonneratia apetala, where the twin's equation came close to the weighed trees, and the species equations give nearly the same mean, so the plantation figure does not hang on the choice of equation.",
+            )
+          : tr(
+              "With species equations the reference mean falls further, so the gap to the inventory does not come from the twin's equations, which run high for most species other than Sonneratia apetala. The reference plots hold much Sonneratia apetala, which points to younger stands nearer the shore than the inventory's plots; that is a likely reason, not a tested one.",
+            )}{" "}
+        {tr("Weighed trees and species equations:")}{" "}
+        <a
+          href={SPECIES_SOURCE.url}
+          className="underline underline-offset-2"
+          target="_blank"
+          rel="noreferrer"
+        >
+          {SPECIES_SOURCE.citation}
         </a>
         .
       </p>

@@ -321,6 +321,22 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
     "তুলনার বনের গড় জরিপের সুন্দরবন অঞ্চলের সংখ্যার চেয়ে কম, আর এর সুন্দরবন পশ্চিম বিভাগের কাছাকাছি।",
   "The inventory measured other plots in 2016 to 2019, counted stems from 2 cm diameter, and used each species' own wood density, so this checks scale, not individual plots. A plot-by-plot check needs the inventory's plot data, which are not yet in hand. Source:":
     "জরিপ ২০১৬ থেকে ২০১৯ সালে অন্য প্লট মেপেছে, ২ সেমি ব্যাস থেকে কাণ্ড গুনেছে, আর প্রতিটি প্রজাতির নিজের কাঠের ঘনত্ব ব্যবহার করেছে, তাই এটি মাপ যাচাই করে, আলাদা প্লট নয়। প্লট ধরে যাচাইয়ের জন্য জরিপের প্লটের তথ্য লাগে, যা এখনও হাতে নেই। উৎস:",
+  "Checked against trees that were cut and weighed": "কেটে ওজন করা গাছের সঙ্গে যাচাই",
+  "The twin's equations on {trees} weighed trees, against their weight":
+    "{trees}টি ওজন করা গাছে টুইনের সমীকরণ, আসল ওজনের তুলনায়",
+  "The twin's equation for Sonneratia apetala on {trees} weighed trees":
+    "{trees}টি ওজন করা গাছে কেওড়ার (Sonneratia apetala) জন্য টুইনের সমীকরণ",
+  "Species equations on {trees} weighed trees kept aside to test them":
+    "যাচাইয়ের জন্য আলাদা রাখা {trees}টি ওজন করা গাছে প্রজাতির সমীকরণ",
+  "Mean of the {stands} subplots with species equations, Mg ha-1":
+    "প্রজাতির সমীকরণ দিয়ে {stands} উপ-প্লটের গড়, Mg ha-1",
+  "Mean of {plots} Sundarbans inventory plots with species equations, Mg ha-1":
+    "প্রজাতির সমীকরণ দিয়ে সুন্দরবনের {plots}টি জরিপ প্লটের গড়, Mg ha-1",
+  "Most plantation biomass is Sonneratia apetala, where the twin's equation came close to the weighed trees, and the species equations give nearly the same mean, so the plantation figure does not hang on the choice of equation.":
+    "বাগানের বেশিরভাগ জীবভর কেওড়ার, যেখানে টুইনের সমীকরণ ওজন করা গাছের কাছাকাছি এসেছে, আর প্রজাতির সমীকরণেও গড় প্রায় একই আসে, তাই বাগানের সংখ্যা সমীকরণ বাছাইয়ের ওপর নির্ভর করে না।",
+  "With species equations the reference mean falls further, so the gap to the inventory does not come from the twin's equations, which run high for most species other than Sonneratia apetala. The reference plots hold much Sonneratia apetala, which points to younger stands nearer the shore than the inventory's plots; that is a likely reason, not a tested one.":
+    "প্রজাতির সমীকরণে তুলনার বনের গড় আরও কমে, তাই জরিপের সঙ্গে ফারাক টুইনের সমীকরণ থেকে আসেনি; কেওড়া ছাড়া বেশিরভাগ প্রজাতিতে ওই সমীকরণ বরং বেশি দেয়। তুলনার প্লটগুলোতে কেওড়া অনেক, যা জরিপের প্লটের চেয়ে তীরের কাছের কমবয়সী বনের ইঙ্গিত দেয়; এটি সম্ভাব্য কারণ, যাচাই করা নয়।",
+  "Weighed trees and species equations:": "ওজন করা গাছ ও প্রজাতির সমীকরণ:",
   "Stand age must be a whole number from {v} to {v2} years":
     "বনের বয়স {v} থেকে {v2} বছরের মধ্যে একটি পূর্ণ সংখ্যা হতে হবে",
   "The stand": "বন",
