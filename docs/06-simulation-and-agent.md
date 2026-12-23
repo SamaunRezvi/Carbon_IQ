@@ -27,6 +27,10 @@ Purpose: show, with numbers, how the platform responds to tampering, and publish
 - Ledger rules for unit uniqueness and state transitions.
 - Sampling audit: a random plot subset is flagged for field re-measurement.
 
+### Records to review
+
+The same layers run over every registered plot record, not only over simulated attacks. Records a layer flags are listed on the Records to review page for auditors, the registry, the regulator and the administrator, with the reason. A flag asks a person to look; nearby subplots can look alike for honest reasons. The same page lists plots an auditor measured again that fell below their first survey or below the cautious growth expectation.
+
 ### Scoreboard
 
 Per attack type: number injected, caught, missed, flagged for review; false alarm rate on a clean control set. Misses are shown. The scoreboard states the attack parameters and random seed.

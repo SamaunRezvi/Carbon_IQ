@@ -123,6 +123,26 @@ Source: the same paper, Supporting Tables S2 and S3, taken as printed.
 - Refit check: fitting log(biomass) on age over the published plot means gives West 14.57 and 0.0530 (25 plots), East 23.03 and 0.0289 (20 plots), Central 21.47 and 0.0323 (24 plots), close to but not equal to the paper. A test checks that at least 80% of each coast's plots fall inside the band.
 - The soil points on the chart use the soil estimate above, which does not reproduce the paper's Central and West soil figures; they sit below the paper's line on those coasts.
 
+### Carbon forecast and credit later on (forecast page)
+
+- Each plot that may be offered starts from the carbon of its measured trees and saplings, as tonnes of CO2e per hectare. It is scaled by how much the regional biomass curve above rises between the plot's age now and its age 5, 10 and 20 years later. Ages are held between 5 and 42 years, the range the curve was fitted on.
+- The prototype credit at each horizon is those tonnes less the share the site's lower bound withholds today, the same rule a unit is proposed with.
+- Only sites where the lower bound held for enough plots are listed. Soil carbon is left out because its link with age is not significant.
+- Assumptions: the stand is not cut, burnt, eroded or lost to a storm; the withheld share stays as it is; no deduction for leakage or a buffer pool. It is labelled Indicative. A credit for growth is never issued in advance: the plot has to be measured again, checked by an auditor and issued by the registry.
+- A landowner can choose one plot on the dashboard and see the same figures for that plot. The assistant reads the site figures through a read-only forecast lookup.
+
+### Plots measured again (re-measure check)
+
+- When an auditor measures a plot again, the new stand index is compared with the plot's first survey.
+- Lower than the first survey is flagged as possible cutting or loss and goes to a person.
+- The expectation scales the first survey along the regional biomass curve to the new date. The curve was fitted on biomass carbon and is used here only to scale the stand index, so the expectation is indicative. The cautious expectation takes off the site's withheld share. A plot below it is also flagged.
+- Both are rules, not a trained model, and neither uses a threshold chosen by hand. A flag asks a person to look; it does not say the plot was cut.
+
+### Microalgae calculator
+
+- Carbon dioxide taken up = dry biomass times its carbon share times 44/12. Every number is entered by the user; the platform holds no microalgae data and makes no credits from it.
+- The shortcut of 1.88 kg CO2 per kg of dry biomass is shown for comparison. It matches the elemental formula CO0.48H1.83N0.11P0.01 when all its carbon counts, but its source paper has not been confirmed.
+
 ### Kushtia agricultural soil
 
 - Organic matter 1.2 to 2.7 percent. Correlation of organic matter with moisture in the top layer was about -0.06, so moisture does not predict organic matter in this data.
