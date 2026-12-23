@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Reply } from "@/lib/assistant-reply";
 import { cn } from "@/lib/utils";
-import { useTr } from "@/components/i18n/tr-provider";
+import { useLocale, useTr } from "@/components/i18n/tr-provider";
 
 export const EXAMPLES = [
   "২০ বছর পর ক্রেডিট কত হবে?",
@@ -17,6 +17,18 @@ export const EXAMPLES = [
   "How reliable is the bound at Mirsharai?",
   "Convert 10 tonnes of carbon to CO2",
   "Issue a credit for WT1P3SP1.",
+] as const;
+
+/** The same kinds of question in Bangla, each checked to route to its lookup. */
+const EXAMPLES_BN = [
+  "২০ বছর পর ক্রেডিট কত হবে?",
+  "নিচের সীমা মানে কী?",
+  "WT1P3SP1-এর ক্রেডিট হিসাবের চেয়ে কম কেন?",
+  "হাতিয়ার ক্রেডিটের পূর্বাভাস কত?",
+  "মীরসরাই খুলতে কয়টা প্লট মাপতে হবে?",
+  "মীরসরাইয়ে নিচের সীমা কতটা নির্ভরযোগ্য?",
+  "লেজার ঠিক আছে কি? যাচাই করুন।",
+  "WT1P3SP1-এর জন্য একটি ক্রেডিট ইস্যু করুন।",
 ] as const;
 
 type Message =
@@ -41,6 +53,7 @@ export function ChatPanel({
   readonly initial?: string | null;
 }) {
   const tr = useTr();
+  const locale = useLocale();
   const [messages, setMessages] = useState<readonly Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -125,22 +138,24 @@ export function ChatPanel({
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {tr(
-                "Every figure comes from a read-only lookup and every claim cites its record. When the evidence is missing, it says so.",
+                "Every figure comes from a read-only lookup of the site's records. When the evidence is missing, it says so.",
               )}
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              {EXAMPLES.slice(0, compact ? 4 : EXAMPLES.length).map((e) => (
-                <button
-                  key={e}
-                  type="button"
-                  onClick={() => {
-                    void send(e);
-                  }}
-                  className="rounded-full border bg-background px-3 py-1.5 text-left text-xs hover:bg-muted"
-                >
-                  {e}
-                </button>
-              ))}
+              {(locale === "bn" ? EXAMPLES_BN : EXAMPLES)
+                .slice(0, compact ? 4 : EXAMPLES.length)
+                .map((e) => (
+                  <button
+                    key={e}
+                    type="button"
+                    onClick={() => {
+                      void send(e);
+                    }}
+                    className="rounded-full border bg-background px-3 py-1.5 text-left text-xs hover:bg-muted"
+                  >
+                    {e}
+                  </button>
+                ))}
             </div>
           </div>
         ) : (

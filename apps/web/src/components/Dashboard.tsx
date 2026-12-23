@@ -497,7 +497,7 @@ export function Dashboard({
               <option value="none">{tr("No unit yet")}</option>
               {Object.entries(STATE_LABEL).map(([key, label]) => (
                 <option key={key} value={key}>
-                  {label}
+                  {tr(label)}
                 </option>
               ))}
             </select>

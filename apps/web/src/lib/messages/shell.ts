@@ -1,5 +1,6 @@
 import type { Locale } from "@/lib/i18n";
 import type { RoleKey } from "@/lib/site-roles";
+import { bangla } from "./workspace";
 
 /** Words of the workspace frame: the top bar and the side menu. */
 const BN_ROLE: Readonly<Record<RoleKey, string>> = {
@@ -71,4 +72,4 @@ export const roleName = (locale: Locale, key: RoleKey, english: string): string 
   locale === "bn" ? BN_ROLE[key] : english;
 
 export const navName = (locale: Locale, english: string): string =>
-  locale === "bn" ? (BN_NAV[english] ?? english) : english;
+  locale === "bn" ? (BN_NAV[english] ?? bangla(english) ?? english) : english;

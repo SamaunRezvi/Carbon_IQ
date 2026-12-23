@@ -30,7 +30,7 @@ export function InventoryCheck({ plotId, agb }: { readonly plotId: string; reado
   const tr = useTr();
   const kind = standKind(plotId);
   const dataset = DATASET_AGB[kind];
-  const stands = kind === "reference" ? tr("Sundarbans reference") : "plantation";
+  const stands = kind === "reference" ? tr("Sundarbans reference") : tr("plantation");
 
   return (
     <section aria-labelledby="inventory-check" className="space-y-2 rounded-md border p-4">
