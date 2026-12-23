@@ -142,6 +142,34 @@ export function createPost(
   };
 }
 
+/**
+ * The evidence view's pass: the scene multisampled for smooth edges, with no glow or grading, so
+ * every stem keeps the colour of its height. The caller turns tone mapping off while it is used.
+ */
+export function createPlainPost(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+): Post {
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, target);
+  composer.addPass(new RenderPass(scene, camera));
+  composer.addPass(new OutputPass());
+  return {
+    render() {
+      composer.render();
+    },
+    setSize(width, height) {
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(width, height);
+    },
+    dispose() {
+      composer.dispose();
+      target.dispose();
+    },
+  };
+}
+
 export interface Life {
   readonly group: THREE.Group;
   update(time: number, delta: number): void;

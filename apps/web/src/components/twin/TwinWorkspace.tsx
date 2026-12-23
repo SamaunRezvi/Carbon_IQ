@@ -289,7 +289,7 @@ export function TwinWorkspace({
       scaleBar.current.style.width = `${String(Math.round(metres / state.metresPerPixel))}px`;
     }
     if (scaleText.current !== null) {
-      const text = `${String(metres)} m`;
+      const text = sayRef.current("{height} m", { height: metres });
       if (scaleText.current.textContent !== text) scaleText.current.textContent = text;
     }
     const where =
@@ -597,8 +597,11 @@ export function TwinWorkspace({
         tr(
           "{measured}{v}: species, diameter at breast height and height of {length} trees and {length2} saplings.",
           {
-            measured,
-            v: plot.surveyedAt === null || userMade ? "" : ` in the survey of ${plot.surveyedAt}`,
+            measured: tr(measured),
+            v:
+              plot.surveyedAt === null || userMade
+                ? ""
+                : tr(" in the survey of {date}", { date: plot.surveyedAt }),
             length: String(trees.length),
             length2: String(saplings.length),
           },
@@ -716,15 +719,15 @@ export function TwinWorkspace({
                   style={{ background: `linear-gradient(90deg, ${HEIGHT_SCALE.join(", ")})` }}
                 />
                 <p className="flex justify-between text-xs text-muted-foreground">
-                  <span>0 m</span>
+                  <span>{tr("{height} m", { height: 0 })}</span>
                   <span>{tr("{tallest} m, tallest stem", { tallest: tallest.toFixed(1) })}</span>
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {tr("Only this plot's stems, each from the ground to its")}{" "}
-                  {userMade ? "entered" : "measured"}{" "}
-                  {tr("height and as wide as its diameter (at least")} {MIN_DRAWN_DIAMETER * 100}{" "}
                   {tr(
-                    "cm, so saplings show), coloured by height. Crowns, ground, water and the setting are off.",
+                    userMade
+                      ? "Only this plot's stems, each from the ground to its entered height and as wide as its diameter (at least {min} cm, so saplings show), coloured by height, on a 1 m grid with a height staff beside the plot. Crowns, ground, water and the setting are off."
+                      : "Only this plot's stems, each from the ground to its measured height and as wide as its diameter (at least {min} cm, so saplings show), coloured by height, on a 1 m grid with a height staff beside the plot. Crowns, ground, water and the setting are off.",
+                    { min: MIN_DRAWN_DIAMETER * 100 },
                   )}
                 </p>
                 <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -1240,7 +1243,7 @@ export function TwinWorkspace({
               {evidence
                 ? tr(
                     "Evidence view. {measured}: species, diameter, height. Drawn: positions and the plot outline.",
-                    { measured },
+                    { measured: tr(measured) },
                   )
                 : userMade
                   ? tr("Conceptual visualization. Sizes are your entries, positions are drawn.")

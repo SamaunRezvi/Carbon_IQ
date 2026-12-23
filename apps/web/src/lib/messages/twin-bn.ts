@@ -586,10 +586,11 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   Evidence: "প্রমাণ",
   "Evidence view": "প্রমাণ দৃশ্য",
   "{tallest} m, tallest stem": "{tallest} মি, সবচেয়ে উঁচু কাণ্ড",
-  "Only this plot's stems, each from the ground to its": "শুধু এই প্লটের কাণ্ড, প্রতিটি মাটি থেকে তার",
-  "height and as wide as its diameter (at least": "উচ্চতা পর্যন্ত আর তার ব্যাসের মতো চওড়া (অন্তত",
-  "cm, so saplings show), coloured by height. Crowns, ground, water and the setting are off.":
-    "সেমি, যাতে চারা দেখা যায়), উচ্চতা অনুযায়ী রং করা। পাতার ছাউনি, মাটি, পানি আর পরিবেশ বন্ধ।",
+  "Only this plot's stems, each from the ground to its measured height and as wide as its diameter (at least {min} cm, so saplings show), coloured by height, on a 1 m grid with a height staff beside the plot. Crowns, ground, water and the setting are off.":
+    "শুধু এই প্লটের কাণ্ড: প্রতিটি মাটি থেকে তার মাপা উচ্চতা পর্যন্ত, আর তার ব্যাসের মতো চওড়া (অন্তত {min} সেমি, যাতে চারাও দেখা যায়), উচ্চতা অনুযায়ী রং করা। নিচে ১ মিটারের গ্রিড, পাশে উচ্চতা মাপার দণ্ড। পাতার ছাউনি, মাটি, পানি আর আশপাশের দৃশ্য বন্ধ।",
+  "Only this plot's stems, each from the ground to its entered height and as wide as its diameter (at least {min} cm, so saplings show), coloured by height, on a 1 m grid with a height staff beside the plot. Crowns, ground, water and the setting are off.":
+    "শুধু এই প্লটের কাণ্ড: প্রতিটি মাটি থেকে আপনার দেওয়া উচ্চতা পর্যন্ত, আর তার ব্যাসের মতো চওড়া (অন্তত {min} সেমি, যাতে চারাও দেখা যায়), উচ্চতা অনুযায়ী রং করা। নিচে ১ মিটারের গ্রিড, পাশে উচ্চতা মাপার দণ্ড। পাতার ছাউনি, মাটি, পানি আর আশপাশের দৃশ্য বন্ধ।",
+  " in the survey of {date}": ", {date} তারিখের জরিপে",
   "positions, plot outline": "অবস্থান, প্লটের রেখা",
   "Saving the view": "দৃশ্য সংরক্ষণ হচ্ছে",
   "Save the view as an image": "দৃশ্যটি ছবি হিসেবে সংরক্ষণ করুন",

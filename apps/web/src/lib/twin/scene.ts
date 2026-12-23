@@ -4,7 +4,14 @@ import { Water } from "three/examples/jsm/objects/Water.js";
 import { type Assets, SKY_SUN } from "./assets";
 import { spacingFor, TREE_COUNTS } from "./density";
 import { createExplorer, type Drive } from "./explorer";
-import { addClouds, addTranslucency, createLife, createPost, type Weather } from "./atmosphere";
+import {
+  addClouds,
+  addTranslucency,
+  createLife,
+  createPlainPost,
+  createPost,
+  type Weather,
+} from "./atmosphere";
 import { boats } from "./boats";
 import { fauna } from "./fauna";
 import { hills } from "./hills";
@@ -434,6 +441,45 @@ function tagTexture(text: string, width = 128): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
+  return t;
+}
+
+/** A soft round light, white in the middle and clear at the edge, tinted by the material. */
+function glowTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const g = canvas.getContext("2d");
+  if (g !== null) {
+    const light = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    light.addColorStop(0, "rgba(255,255,255,0.9)");
+    light.addColorStop(0.25, "rgba(255,255,255,0.35)");
+    light.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = light;
+    g.fillRect(0, 0, size, size);
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** The evidence view's backdrop: lighter at the horizon, darker overhead, like a studio sweep. */
+function sweepTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 4;
+  canvas.height = 256;
+  const g = canvas.getContext("2d");
+  if (g !== null) {
+    const sweep = g.createLinearGradient(0, 0, 0, canvas.height);
+    sweep.addColorStop(0, "#101513");
+    sweep.addColorStop(0.62, EVIDENCE_BACKGROUND);
+    sweep.addColorStop(1, "#2a3530");
+    g.fillStyle = sweep;
+    g.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  const t = new THREE.CanvasTexture(canvas);
+  t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
@@ -1731,6 +1777,7 @@ ${shader.fragmentShader}`.replace(
   // Viewpoints: a drone above and to one side, a person at the rope, and straight down.
   const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1200);
   const post = createPost(renderer, scene, camera, options.light);
+  const plainPost = createPlainPost(renderer, scene, camera);
   const explorer = createExplorer({
     camera,
     canvas: renderer.domElement,
@@ -1933,6 +1980,7 @@ ${shader.fragmentShader}`.replace(
     height = Math.max(box.height, 1);
     renderer.setSize(width, height);
     post.setSize(width, height);
+    plainPost.setSize(width, height);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
   };
@@ -2024,10 +2072,12 @@ ${shader.fragmentShader}`.replace(
       if (s.visible) shown.push({ x: projected.x, y: projected.y });
     }
   };
-  // Evidence view: each measured stem of this plot as a plain cylinder from the ground to its
-  // recorded height, as wide as its recorded diameter (never under MIN_DRAWN_DIAMETER, so
-  // saplings show), coloured by height, with a ball on top to point at. A metre grid replaces
-  // the ground. Unlit colours, so what is seen is the colour of the scale.
+  // Evidence view: each measured stem of this plot as a cylinder from the ground to its recorded
+  // height, as wide as its recorded diameter (never under MIN_DRAWN_DIAMETER, so saplings show),
+  // in the colour of its height. The colour is mostly emitted, so the scale reads true; the sun
+  // only shades the sides and casts each stem's shadow. A glow marks the top and foot of each
+  // stem. A metre grid that follows the ground replaces the photographed ground and fades out
+  // past the plot, and a staff beside the plot marks every metre up to the tallest stem.
   let evidenceOn = false;
   const evidence = new THREE.Group();
   evidence.visible = false;
@@ -2036,40 +2086,154 @@ ${shader.fragmentShader}`.replace(
   evidence.add(evidenceStems);
   const ownPlants = placed.filter((p) => p.group !== "context");
   const highest = Math.max(...ownPlants.map((p) => p.tree.height), 1);
-  const stemGeometry = new THREE.CylinderGeometry(1, 1, 1, 16);
+  const stemGeometry = new THREE.CylinderGeometry(1, 1, 1, 24);
   stemGeometry.translate(0, 0.5, 0);
-  const tipGeometry = new THREE.SphereGeometry(1, 16, 10);
-  disposables.push(stemGeometry, tipGeometry);
+  const tipGeometry = new THREE.SphereGeometry(1, 24, 16);
+  const footGeometry = new THREE.PlaneGeometry(1, 1);
+  footGeometry.rotateX(-Math.PI / 2);
+  const stemGlow = glowTexture();
+  disposables.push(stemGeometry, tipGeometry, footGeometry, stemGlow);
   for (const p of ownPlants) {
-    const material = new THREE.MeshBasicMaterial({
-      color: heightColour(p.tree.height / highest),
-      toneMapped: false,
+    const colour = new THREE.Color(heightColour(p.tree.height / highest));
+    const material = new THREE.MeshStandardMaterial({
+      color: colour.clone().multiplyScalar(0.3),
+      emissive: colour,
+      emissiveIntensity: 0.78,
+      roughness: 0.55,
     });
-    disposables.push(material);
+    const halo = new THREE.SpriteMaterial({
+      map: stemGlow,
+      color: colour,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+    });
+    const pool = new THREE.MeshBasicMaterial({
+      map: stemGlow,
+      color: colour,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      transparent: true,
+      opacity: 0.55,
+    });
+    disposables.push(material, halo, pool);
     const radius = Math.max(p.tree.dbh / 100, MIN_DRAWN_DIAMETER) / 2;
     const stem = new THREE.Mesh(stemGeometry, material);
     stem.position.copy(p.at);
     stem.scale.set(radius, p.tree.height, radius);
+    stem.castShadow = true;
+    const focus = p.group === "focus";
     const tip = new THREE.Mesh(tipGeometry, material);
     tip.position.set(p.at.x, p.at.y + p.tree.height, p.at.z);
-    tip.scale.setScalar(p.group === "focus" ? 0.22 : 0.12);
-    evidenceStems.add(stem, tip);
+    tip.scale.setScalar(focus ? 0.22 : 0.12);
+    const shine = new THREE.Sprite(halo);
+    shine.position.copy(tip.position);
+    shine.scale.setScalar(focus ? 1.5 : 0.8);
+    const foot = new THREE.Mesh(footGeometry, pool);
+    foot.position.set(p.at.x, p.at.y + 0.02, p.at.z);
+    foot.scale.setScalar(Math.max(radius * 8, focus ? 1.1 : 0.6));
+    evidenceStems.add(stem, tip, shine, foot);
     pickable.set(stem, p);
     pickable.set(tip, p);
   }
   const gridSpan = Math.ceil((ring + 4) / 5) * 10;
-  const gridLevel = groundAt(0, 0) + 0.01;
-  for (const [cells, colour] of [
-    [gridSpan, "#3a4540"],
-    [gridSpan / 5, "#66756d"],
-  ] as const) {
-    const grid = new THREE.GridHelper(gridSpan, cells, colour, colour);
-    grid.position.y = gridLevel;
-    for (const m of [grid.material].flat()) m.toneMapped = false;
-    evidence.add(grid);
-    disposables.push(grid.geometry, ...[grid.material].flat());
+  {
+    // The surface the grid is drawn on bends with the drawn ground, so every stem stands on it.
+    const cells = Math.round(gridSpan / 0.5);
+    const surface = new THREE.PlaneGeometry(gridSpan, gridSpan, cells, cells);
+    surface.rotateX(-Math.PI / 2);
+    const at = surface.getAttribute("position");
+    for (let i = 0; i < at.count; i += 1) at.setY(i, groundAt(at.getX(i), at.getZ(i)) + 0.01);
+    surface.computeVertexNormals();
+    const gridMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uRing: { value: ring },
+        uEdge: { value: gridSpan / 2 },
+        uFloor: { value: new THREE.Color("#2b3732") },
+        uMinor: { value: new THREE.Color("#4c5f56") },
+        uMajor: { value: new THREE.Color("#8fa89b") },
+      },
+      vertexShader: `
+        varying vec3 vWorld;
+        void main() {
+          vec4 world = modelMatrix * vec4(position, 1.0);
+          vWorld = world.xyz;
+          gl_Position = projectionMatrix * viewMatrix * world;
+        }`,
+      fragmentShader: `
+        uniform float uRing;
+        uniform float uEdge;
+        uniform vec3 uFloor;
+        uniform vec3 uMinor;
+        uniform vec3 uMajor;
+        varying vec3 vWorld;
+        // Lines one pixel wide at any distance, so the grid neither shimmers nor thickens.
+        float lines(vec2 p, float step) {
+          vec2 c = p / step;
+          vec2 d = abs(fract(c - 0.5) - 0.5) / fwidth(c);
+          return 1.0 - min(min(d.x, d.y), 1.0);
+        }
+        void main() {
+          float r = length(vWorld.xz);
+          float fade = 1.0 - smoothstep(uRing, uEdge, r);
+          float inside = 1.0 - smoothstep(uRing - 0.25, uRing + 0.25, r);
+          float minor = lines(vWorld.xz, 1.0);
+          float major = lines(vWorld.xz, 5.0);
+          vec3 colour = mix(mix(uFloor, uMinor, minor), uMajor, major);
+          float alpha = max(max(minor * 0.8, major), inside * 0.6) * fade;
+          gl_FragColor = vec4(colour, alpha);
+          #include <colorspace_fragment>
+        }`,
+    });
+    const grid = new THREE.Mesh(surface, gridMaterial);
+    const catcher = new THREE.ShadowMaterial({ opacity: 0.5, depthWrite: false });
+    const shadows = new THREE.Mesh(surface, catcher);
+    shadows.receiveShadow = true;
+    shadows.renderOrder = 1;
+    evidence.add(grid, shadows);
+    disposables.push(surface, gridMaterial, catcher);
+
+    // The staff: a pole beside the plot with a tick every metre and a tag every five.
+    const staffMaterial = new THREE.MeshBasicMaterial({ color: "#dfe7e2" });
+    // Behind the plot as first seen, a little to the left, so it never stands in front of a stem.
+    const angle = viewAngle + Math.PI - 1.25;
+    const sx = Math.cos(angle) * (ring + 1.4);
+    const sz = Math.sin(angle) * (ring + 1.4);
+    const base = groundAt(sx, sz);
+    const top = Math.ceil(highest);
+    const staff = new THREE.Group();
+    const pole = new THREE.Mesh(stemGeometry, staffMaterial);
+    pole.scale.set(0.035, top, 0.035);
+    staff.add(pole);
+    const tick = new THREE.BoxGeometry(1, 0.035, 0.035);
+    disposables.push(staffMaterial, tick);
+    for (let h = 1; h <= top; h += 1) {
+      const mark = new THREE.Mesh(tick, staffMaterial);
+      const long = h % 5 === 0;
+      mark.scale.x = long ? 0.6 : 0.3;
+      mark.position.set(mark.scale.x / 2, h, 0);
+      staff.add(mark);
+      if (!long && h !== top) continue;
+      const map = tagTexture(say("{height} m", { height: h }));
+      const tag = new THREE.SpriteMaterial({ map, depthTest: false, transparent: true });
+      const sprite = new THREE.Sprite(tag);
+      sprite.position.set(0.75, h, 0);
+      sprite.center.set(0, 0.5);
+      sprite.scale.set(TAG * 1.7, TAG * 0.85, 1);
+      sprite.material.sizeAttenuation = false;
+      sprite.renderOrder = 10;
+      staff.add(sprite);
+      disposables.push(map, tag);
+    }
+    staff.position.set(sx, base, sz);
+    // Ticks point away from the plot so they never cross a stem.
+    staff.rotation.y = -angle;
+    evidence.add(staff);
   }
-  const plainBackground = new THREE.Color(EVIDENCE_BACKGROUND);
+  const plainBackground = sweepTexture();
+  disposables.push(plainBackground);
   // Hidden in the evidence view: the photographed ground, the water, the drawn crowns and the
   // paint bands.
   const decoration: THREE.Object3D[] = [
@@ -2221,15 +2385,17 @@ ${shader.fragmentShader}`.replace(
     renderer.clippingPlanes = cut ? blockPlanes : [];
     waterMesh.geometry = cut ? blockWater : seaWater;
     scene.background = evidenceOn ? plainBackground : cut ? blockBackground : assets.sky;
+    renderer.toneMapping = evidenceOn ? THREE.NoToneMapping : THREE.NeutralToneMapping;
     scene.fog = evidenceOn || cut ? null : haze;
     roam = cut ? blockHalf : ROAM;
     applyLayer("surroundings");
     applyLayer("context");
   };
 
-  // Unlit stems need no grading; the evidence view is drawn straight to the screen.
+  // The evidence view skips the glow and grading and the tone curve, so each stem keeps the
+  // colour of its height on the scale.
   const draw = (): void => {
-    if (evidenceOn) renderer.render(scene, camera);
+    if (evidenceOn) plainPost.render(now);
     else post.render(now);
   };
 
@@ -2252,6 +2418,7 @@ ${shader.fragmentShader}`.replace(
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
     post.setSize(width, height);
+    plainPost.setSize(width, height);
   };
   const loop = (): void => {
     timer.update();
@@ -2497,6 +2664,7 @@ ${shader.fragmentShader}`.replace(
       life.dispose();
       explorer.dispose();
       post.dispose();
+      plainPost.dispose();
       scene.traverse((o) => {
         if (o instanceof THREE.InstancedMesh) o.dispose();
       });
