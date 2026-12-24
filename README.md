@@ -5,6 +5,7 @@
 # C6·BD (Carbon_IQ)
 
 [![Live site](https://img.shields.io/badge/Live_site-14604A?style=for-the-badge&logoColor=white)](https://carbon-iq-fawn.vercel.app)
+[![Full system demonstration](https://img.shields.io/badge/Full_system_demonstration-YouTube-C4302B?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/z9uvdEEFaOA)
 [![YouTube video](https://img.shields.io/badge/Demo_video-YouTube-C4302B?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=_L7ugKWw088)
 [![Facebook video](https://img.shields.io/badge/Demo_video-Facebook-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://www.facebook.com/share/v/1K1rQoLBnA/)
 [![Run it](https://img.shields.io/badge/Run_it-0F172A?style=for-the-badge)](#run-it)
@@ -23,6 +24,12 @@
 An auditor-first platform for evidence-backed, conservative carbon credits in Bangladesh. Every credit can be traced from the displayed figure to its raw records, method, uncertainty interval and ledger entry.
 
 Status: working platform. Survey data, estimates with bounds, the plot twin, the map, the attack simulator, the emission simulator (cited factors, Tier 1, 95% intervals), the assistant, the credit workflow with its ledgers, station readings, the role workspaces and the analytics page (ledger, consent, benefit shares and stations read from the database) run on the live site. Issuing carbon units waits for a cited carbon method (see the credit pathway). The emission simulator draws the brick kiln, the rice paddy and the factory boiler in 3D. The published soil samples (bulk density and loss on ignition per layer) are in the database, and each surveyed plot's twin shows its soil layers, the core in 3D and a soil organic carbon estimate from the source paper's equation, and colours its trees by biomass carbon worked out with the paper's allometric equations. A stand age slider shows biomass and soil carbon on the paper's regional age curves, with the survey as the only measured point. An evidence view turns the decoration off, draws only the measured stems and traces each one to its row in the published files, with the view and the records downloadable. Sign-in comes last.
+
+## Full system demonstration
+
+A 16 minute 37 second walk through the whole platform, in 24 chapters with English subtitles: the six role workspaces, the 3D plot twin, emission and carbon calculations, the credit lifecycle, trading, the assistant, the architecture and the current limits. It was recorded on a local copy with demo accounts and sample sales. Units are prototype credits, not approved carbon credits.
+
+- YouTube: https://youtu.be/z9uvdEEFaOA
 
 ## Demo video
 
