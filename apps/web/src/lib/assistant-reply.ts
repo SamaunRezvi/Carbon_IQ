@@ -3,9 +3,10 @@ import type { KnowledgeUnit } from "@carbon-iq/assistant";
 import { chartsFor, type ReplyChart } from "./assistant-charts";
 import { evidence } from "./assistant-evidence";
 import {
-  callModel,
+  callModelUntil,
   draftWithModel,
   modelConfigured,
+  REPLY_BUDGET_MS,
   type Generate,
   type Grounding,
 } from "./assistant-llm";
@@ -72,6 +73,93 @@ function toReply(a: Answer, over: Partial<Reply> = {}): Reply {
   };
 }
 
+/** Longest wait for passages found by meaning; the keyword search stands alone after that. */
+const NEAREST_MS = 6_000;
+
+const SALAM =
+  /^(as+[\s-]*s?alam+u?[\s-]*a?l[ae]i?kum+|salam+|slm|আস+সালাম+ু?\s*আলাই?কুম|আসসালামু আলাইকুম|সালাম)/;
+const HELLO =
+  /^(hi+|hello+|hey+|hiya|good (morning|afternoon|evening)|হাই|হ্যালো|হেলো|শুভ (সকাল|দুপুর|বিকাল|সন্ধ্যা)|নমস্কার|nomoskar|adab|আদাব)$/;
+const THANKS = /^(thanks?( you)?|thank u|thx|ধন্যবাদ|dhonnobad|শুকরিয়া|shukriya)$/;
+const HOW_ARE_YOU =
+  /^(how are you|how r u|kemon achen?|kemon acho|ki obostha|কেমন আছেন|কেমন আছো|কী অবস্থা|কি অবস্থা)$/;
+
+const BANGLA = /[\u0980-\u09FF]/;
+const BANGLISH = /\b(kemon|achen|acho|apni|ami|dhonnobad|nomoskar|adab|obostha)\b/;
+
+/**
+ * A message that is only a greeting, a thank-you or "how are you" is answered at once, without
+ * any lookup or model, so a plain "hi" never waits on the network. Anything with a question in it
+ * goes the usual way.
+ */
+export function smallTalk(question: string, preferred: "en" | "bn"): Reply | null {
+  const t = question
+    .toLowerCase()
+    .replace(/[!?.,।:;'"()]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (t === "" || t.length > 60) return null;
+  // Split a greeting followed by "how are you" into its parts, so both forms are caught.
+  const parts = t
+    .split(/\s(?=how are you|how r u|kemon|কেমন|কী অবস্থা|কি অবস্থা|ki obostha)/)
+    .map((x) => x.trim());
+  const kinds = parts.map((x) =>
+    SALAM.test(x) &&
+    x
+      .replace(SALAM, "")
+      .trim()
+      .replace(/^(wa|o)\s*/, "") === ""
+      ? "salam"
+      : HELLO.test(x)
+        ? "hello"
+        : THANKS.test(x)
+          ? "thanks"
+          : HOW_ARE_YOU.test(x)
+            ? "how"
+            : null,
+  );
+  if (kinds.some((k) => k === null)) return null;
+  const bn = BANGLA.test(question) || BANGLISH.test(t) || preferred === "bn";
+  const has = (k: string): boolean => kinds.includes(k as (typeof kinds)[number]);
+  const lines: string[] = [];
+  if (has("salam")) lines.push(bn ? "ওয়ালাইকুম আসসালাম।" : "Wa alaikum assalam.");
+  else if (has("hello")) lines.push(bn ? "আসসালামু আলাইকুম।" : "Assalamu alaikum.");
+  if (has("how")) lines.push(bn ? "আলহামদুলিল্লাহ, ভালো আছি।" : "I am well, thank you.");
+  if (has("thanks") && lines.length === 0) lines.push(bn ? "আপনাকেও ধন্যবাদ।" : "You are welcome.");
+  lines.push(
+    bn
+      ? "প্লট, এলাকা, কার্বন ইউনিট, ২০ বছরের হিসাব বা খাতা নিয়ে যা জানতে চান, জিজ্ঞেস করুন।"
+      : "Ask me about a plot, a site, a carbon unit, the 20-year outlook or the ledger.",
+  );
+  return {
+    outcome: "answer",
+    language: bn ? "bn" : "en",
+    text: lines.join(" "),
+    sources: [],
+    lookups: [],
+    blocked: null,
+    engine: "rules",
+    general: true,
+    notice: null,
+    charts: [],
+  };
+}
+
+/** Waits for a promise only so long, then goes on with the fallback value. */
+async function within<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<T>((resolve) => {
+    timer = setTimeout(() => {
+      resolve(fallback);
+    }, ms);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** The rule engine alone: cited lookups, no model. Used for the checks and as the fallback. */
 export function reply(question: string, preferred: "en" | "bn" = "en"): Reply {
   return toReply(ask(question.trim().slice(0, MAX_QUESTION), evidence, undefined, preferred));
@@ -89,13 +177,15 @@ export async function replyWithModel(
   preferred: "en" | "bn",
   /** Takes one reply from the person's daily allowance; false when it is used up. */
   allow: () => Promise<boolean>,
-  generate: Generate = callModel,
+  generate: Generate = callModelUntil(Date.now() + REPLY_BUDGET_MS),
   /** The person's own earlier questions in this chat, oldest first. Their answers are not sent. */
   history: readonly string[] = [],
   /** Passages nearest in meaning to the question; empty when the embedding service is off. */
   nearest: (question: string) => Promise<KnowledgeUnit[]> = (x) => semanticUnits(x),
 ): Promise<Reply> {
   const q = question.trim().slice(0, MAX_QUESTION);
+  const chat = smallTalk(q, preferred);
+  if (chat !== null) return chat;
   const earlier = history.slice(-MAX_HISTORY).map((h) => h.trim().slice(0, MAX_QUESTION));
   let base = ask(q, evidence, undefined, preferred);
   // A short follow-up such as "and for Hatiya?" finds nothing alone: try it after the last question.
@@ -109,7 +199,7 @@ export async function replyWithModel(
   if (base.outcome === "refuse" || !modelConfigured()) return plain;
   if (!(await allow())) return { ...plain, notice: "limit" };
   const known = new Set(base.units.map((u) => u.id));
-  const extra = (await nearest(q)).filter((u) => !known.has(u.id));
+  const extra = (await within(nearest(q), NEAREST_MS, [])).filter((u) => !known.has(u.id));
   const grounding: Grounding = {
     facts: base.trace
       .filter((t) => t.ok)

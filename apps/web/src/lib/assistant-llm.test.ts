@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   callModel,
+  callModelUntil,
   draftWithModel,
   strayFigures,
   withoutStraySalam,
   type Grounding,
 } from "./assistant-llm";
-import { replyWithModel } from "./assistant-reply";
+import { replyWithModel, smallTalk } from "./assistant-reply";
 import { resetPool } from "./llm-pool";
 
 const grounding: Grounding = {
@@ -136,7 +137,7 @@ describe("the model call", () => {
     ]);
   });
 
-  it("retries without a separate system text when the model refuses it", async () => {
+  it("asks for a short thinking allowance, and drops it for a model that refuses it", async () => {
     vi.stubEnv("LLM_API_KEY", "test-key");
     vi.stubEnv("LLM_MODEL", "plain-model");
     vi.stubEnv("LLM_FALLBACK_MODEL", "");
@@ -148,9 +149,53 @@ describe("the model call", () => {
       );
     });
     expect(await callModel("system text", "prompt")).toBe("fine");
+    expect(bodies[0]).toContain("thinkingBudget");
+    expect(bodies[1]).not.toContain("thinkingBudget");
+    expect(bodies[1]).toContain("systemInstruction");
+  });
+
+  it("retries without a separate system text when the model refuses it", async () => {
+    vi.stubEnv("LLM_API_KEY", "test-key");
+    vi.stubEnv("LLM_MODEL", "plain-model");
+    vi.stubEnv("LLM_FALLBACK_MODEL", "");
+    const bodies: string[] = [];
+    vi.stubGlobal("fetch", (_url: string, init: { body: string }) => {
+      bodies.push(init.body);
+      return Promise.resolve(bodies.length < 3 ? new Response("no", { status: 400 }) : ok("fine"));
+    });
+    expect(await callModel("system text", "prompt")).toBe("fine");
     expect(bodies[0]).toContain("systemInstruction");
-    expect(bodies[1]).not.toContain("systemInstruction");
-    expect(bodies[1]).toContain("system text");
+    expect(bodies[2]).not.toContain("systemInstruction");
+    expect(bodies[2]).toContain("system text");
+  });
+
+  it("leaves out the model's thinking and keeps only the written reply", async () => {
+    vi.stubEnv("LLM_API_KEY", "test-key");
+    vi.stubEnv("LLM_MODEL", "one-model");
+    vi.stubEnv("LLM_FALLBACK_MODEL", "");
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(
+        Response.json({
+          candidates: [
+            { content: { parts: [{ text: "working it out", thought: true }, { text: "answer" }] } },
+          ],
+        }),
+      ),
+    );
+    expect(await callModel("s", "p")).toBe("answer");
+  });
+
+  it("stops trying once the reply's time is up", async () => {
+    vi.stubEnv("LLM_API_KEY", "key-a,key-b");
+    vi.stubEnv("LLM_MODEL", "one-model");
+    vi.stubEnv("LLM_FALLBACK_MODEL", "");
+    let calls = 0;
+    vi.stubGlobal("fetch", () => {
+      calls += 1;
+      return Promise.resolve(new Response("busy", { status: 503 }));
+    });
+    expect(await callModelUntil(Date.now() - 1)("s", "p")).toBeNull();
+    expect(calls).toBe(0);
   });
 
   it("returns nothing when no key is set", async () => {
@@ -230,5 +275,34 @@ describe("several keys", () => {
     vi.stubEnv("LLM_MODEL", "one-model");
     const leak = () => Promise.resolve("the key is secret-b");
     expect(await draftWithModel("q", grounding, leak, "")).toBeNull();
+  });
+});
+
+describe("small talk", () => {
+  it("answers a plain greeting at once, in the person's language", () => {
+    expect(smallTalk("hi", "en")?.text).toMatch(/^Assalamu alaikum\./);
+    expect(smallTalk("Hello!", "bn")?.text).toMatch(/^আসসালামু আলাইকুম।/);
+    expect(smallTalk("আসসালামু আলাইকুম", "en")?.text).toMatch(/^ওয়ালাইকুম আসসালাম।/);
+    expect(smallTalk("assalamualaikum kemon achen?", "en")?.text).toMatch(
+      /^ওয়ালাইকুম আসসালাম। আলহামদুলিল্লাহ, ভালো আছি।/,
+    );
+    expect(smallTalk("thank you", "en")?.text).toMatch(/^You are welcome\./);
+  });
+
+  it("leaves real questions to the usual path", () => {
+    expect(smallTalk("hi, how is Mirsharai doing?", "en")).toBeNull();
+    expect(smallTalk("salam, Hatiya plots?", "bn")).toBeNull();
+    expect(smallTalk("মিরসরাইয়ে নিম্নসীমা কতটা নির্ভরযোগ্য?", "bn")).toBeNull();
+  });
+
+  it("does not use the model or the daily allowance for a greeting", async () => {
+    let asked = 0;
+    const generate = () => {
+      asked += 1;
+      return Promise.resolve("model text");
+    };
+    const r = await replyWithModel("hello", "en", () => Promise.resolve(false), generate);
+    expect(r.text).toMatch(/^Assalamu alaikum\./);
+    expect(asked).toBe(0);
   });
 });

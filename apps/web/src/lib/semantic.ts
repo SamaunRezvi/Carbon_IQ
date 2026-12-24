@@ -3,7 +3,7 @@ import { apiKeys, pairsFor, rest } from "./llm-pool";
 
 /** Same service and key as the answer model. The embedding model is named in LLM_EMBED_MODEL. */
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
-const TIMEOUT_MS = 15_000;
+const TIMEOUT_MS = 6_000;
 /** Cosine below this is not offered as a passage. Not calibrated on live vectors yet. */
 export const FLOOR = 0.5;
 
@@ -19,7 +19,7 @@ export type Embed = (
 export const embedTexts: Embed = async (texts, task) => {
   const model = embedModel();
   if (model === "" || texts.length === 0) return null;
-  for (const pair of pairsFor([model]).slice(0, 3)) {
+  for (const pair of pairsFor([model]).slice(0, 2)) {
     const rows = await embedOnce(pair.key, model, texts, task);
     if (Array.isArray(rows)) return rows;
     rest(pair, rows);

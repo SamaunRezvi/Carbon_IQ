@@ -6,8 +6,16 @@ import { answerModels, apiKeys, holdsKey, pairsFor, rest } from "./llm-pool";
 export type Generate = (system: string, prompt: string) => Promise<string | null>;
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models";
-const TIMEOUT_MS = 20_000;
+/** The longest one request may take. A model that has not answered by then is dropped. */
+const TIMEOUT_MS = 12_000;
+/** The longest a whole reply may take across every key and model, before the rule answer is used. */
+export const REPLY_BUDGET_MS = 25_000;
 const MAX_REPLY = 1600;
+/**
+ * Models that think before writing can spend most of a minute on it. The answers here are short
+ * and built from lookups, so a small thinking allowance is enough and keeps replies quick.
+ */
+const THINKING_BUDGET = 512;
 
 /** The first model set in LLM_MODEL. There is no default, so nothing runs until it is set. */
 export const modelName = (): string => answerModels()[0] ?? "";
@@ -23,65 +31,91 @@ export function dailyLimit(): number {
 /** At most this many key and model pairs are tried for one reply, to stay within a request's time. */
 const MAX_TRIES = 6;
 
-type Attempt = "ok" | "retry-plain" | "next";
+/**
+ * How a request is shaped. A model that refuses one shape (status 400) is asked again in the next:
+ * first without the thinking allowance (models that do not think reject it), then with the system
+ * text folded into the prompt (models that refuse a separate system text).
+ */
+const SHAPES = [
+  { system: true, think: true },
+  { system: true, think: false },
+  { system: false, think: false },
+] as const;
+type Shape = (typeof SHAPES)[number];
 
-/** One request to one model. `plain` folds the system text into the prompt for models that refuse it. */
+/** One request to one model, cut short at the deadline. */
 async function request(
   model: string,
   key: string,
   system: string,
   prompt: string,
-  plain: boolean,
-): Promise<{ text: string | null; next: Attempt; status: number | null }> {
+  shape: Shape,
+  deadline: number,
+): Promise<{ text: string | null; status: number | null }> {
+  const wait = Math.min(TIMEOUT_MS, deadline - Date.now());
+  if (wait <= 0) return { text: null, status: null };
   try {
     const response = await fetch(`${ENDPOINT}/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify({
-        ...(plain ? {} : { systemInstruction: { parts: [{ text: system }] } }),
-        contents: [{ role: "user", parts: [{ text: plain ? `${system}\n\n${prompt}` : prompt }] }],
-        // Room for models that think before they write; the reply itself is clipped to MAX_REPLY.
-        generationConfig: { temperature: 0.3, maxOutputTokens: 8192 },
+        ...(shape.system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+        contents: [
+          { role: "user", parts: [{ text: shape.system ? prompt : `${system}\n\n${prompt}` }] },
+        ],
+        // The reply itself is clipped to MAX_REPLY; this leaves room for the thinking allowance.
+        generationConfig: {
+          temperature: 0.3,
+          maxOutputTokens: 4096,
+          ...(shape.think ? { thinkingConfig: { thinkingBudget: THINKING_BUDGET } } : {}),
+        },
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(wait),
     });
     if (!response.ok) {
       console.error("Model call failed with status", response.status);
-      // A 400 often means the model does not take a separate system text: try once without.
-      if (response.status === 400 && !plain) {
-        return { text: null, next: "retry-plain", status: 400 };
-      }
-      return { text: null, next: "next", status: response.status };
+      return { text: null, status: response.status };
     }
     const body = (await response.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
+      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
     };
     const text = (body.candidates?.[0]?.content?.parts ?? [])
+      .filter((p) => p.thought !== true)
       .map((p) => p.text ?? "")
       .join("")
       .trim();
-    return { text: text === "" ? null : text, next: text === "" ? "next" : "ok", status: null };
+    return { text: text === "" ? null : text, status: null };
   } catch {
     console.error("Model call failed");
-    return { text: null, next: "next", status: null };
+    return { text: null, status: null };
   }
 }
 
 /**
- * One reply from the language model service. Returns null on any failure; keys are never logged.
- * Key and model pairs are tried in turn: a pair that is busy (a rate limit) or fails rests for a
- * while, and the next free pair answers.
+ * Model replies that all end by the given time. Key and model pairs are tried in turn: a pair that
+ * is busy (a rate limit) or fails rests for a while, and the next free pair answers. Returns null
+ * on any failure; keys are never logged.
  */
-export const callModel: Generate = async (system, prompt) => {
-  const pairs = pairsFor(answerModels()).slice(0, MAX_TRIES);
-  for (const pair of pairs) {
-    let out = await request(pair.model, pair.key, system, prompt, false);
-    if (out.next === "retry-plain") out = await request(pair.model, pair.key, system, prompt, true);
-    if (out.text !== null) return out.text;
-    rest(pair, out.status);
-  }
-  return null;
-};
+export function callModelUntil(deadline: number): Generate {
+  return async (system, prompt) => {
+    const pairs = pairsFor(answerModels()).slice(0, MAX_TRIES);
+    for (const pair of pairs) {
+      if (Date.now() >= deadline) return null;
+      let out: { text: string | null; status: number | null } = { text: null, status: null };
+      for (const shape of SHAPES) {
+        out = await request(pair.model, pair.key, system, prompt, shape, deadline);
+        if (out.status !== 400) break;
+      }
+      if (out.text !== null) return out.text;
+      rest(pair, out.status);
+    }
+    return null;
+  };
+}
+
+/** One reply from the language model service, within the usual reply time. */
+export const callModel: Generate = (system, prompt) =>
+  callModelUntil(Date.now() + REPLY_BUDGET_MS)(system, prompt);
 
 const SYSTEM = `You are the assistant of C6-BD, a prototype carbon platform for mangrove plots in Bangladesh. You talk with farmers, landowners, buyers, officers and judges.
 

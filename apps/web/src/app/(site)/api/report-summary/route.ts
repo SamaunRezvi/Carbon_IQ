@@ -1,5 +1,11 @@
 import { checkLedger, takeAssistantQuota, verifyAudit } from "@carbon-iq/db";
-import { callModel, dailyLimit, draftWithModel, modelConfigured } from "@/lib/assistant-llm";
+import {
+  callModelUntil,
+  dailyLimit,
+  draftWithModel,
+  modelConfigured,
+  REPLY_BUDGET_MS,
+} from "@/lib/assistant-llm";
 import { percent, report } from "@/lib/estimates";
 import { reviewQueue } from "@/lib/review-queue";
 import { read, database } from "@/lib/server/db";
@@ -62,7 +68,7 @@ export async function POST(): Promise<Response> {
   const text = await draftWithModel(
     ASK,
     { facts, passages: [] },
-    callModel,
+    callModelUntil(Date.now() + REPLY_BUDGET_MS),
     process.env.LLM_API_KEY ?? "",
   );
   if (text === null)
