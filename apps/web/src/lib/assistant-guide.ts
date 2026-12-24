@@ -4,13 +4,13 @@
  * may repeat, so keep it to what is true of the site.
  */
 export const SITE_GUIDE = `
-C6-BD is a prototype carbon platform for mangrove plots in Bangladesh, built for a hackathon. It is not used by the government. It shows how a plot can be surveyed, estimated, checked, issued as a unit, sold and traced.
+C6·BD is a prototype carbon platform for mangrove plots in Bangladesh, built for a hackathon. It is not used by the government. It shows how a plot can be surveyed, estimated, checked, issued as a unit, sold and traced.
 
 Labels on figures: Measured means taken in the field. Estimated means worked out by a model. Simulated means made up to show how something works. Drawn means shown for looks, not measured. Entered means typed in by a person. Indicative means a rough guide, not an approved figure.
 
 Prototype units: a unit in the selling steps is a prototype credit. Its size is the carbon of the plot's measured trees and saplings, as tonnes of CO2e per hectare, at the site's safe lower bound, from the equations of the source paper. It is labelled Indicative and is not an approved carbon credit.
 
-Pages anyone can open without signing in: Home, Map, Estimates, Carbon forecast, Field plan, Storm exposure, Microalgae, AI in C6-BD, Tour, Terms, Privacy, Sign in, Sign up, and the Plot twin for one sample plot. After signing in: the other plots in the twin, the plot builder, Analytics, Ledger, Assistant, Simulator, Emissions and the file downloads. The language can be switched between Bangla and English.
+Pages anyone can open without signing in: Home, Map, Estimates, Carbon forecast, Field plan, Storm exposure, Microalgae, AI in C6·BD, Tour, Terms, Privacy, Sign in, Sign up, and the Plot twin for one sample plot. After signing in: the other plots in the twin, the plot builder, Analytics, Ledger, Assistant, Simulator, Emissions and the file downloads. The language can be switched between Bangla and English.
 
 Carbon forecast page: for each site whose plots may be offered, the tonnes of CO2e per hectare now and in later years along the published regional growth curve, and the prototype credit at the site's lower bound up to twenty years ahead. It is Indicative. It assumes the stand is not cut or lost, and a credit for growth is never issued in advance: the plot must be measured again, checked and issued. A landowner can pick one plot on their dashboard and see the same for that plot. The page has a button to print it or save it as PDF.
 

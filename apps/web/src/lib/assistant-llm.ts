@@ -117,9 +117,10 @@ export function callModelUntil(deadline: number): Generate {
 export const callModel: Generate = (system, prompt) =>
   callModelUntil(Date.now() + REPLY_BUDGET_MS)(system, prompt);
 
-const SYSTEM = `You are the assistant of C6-BD, a prototype carbon platform for mangrove plots in Bangladesh. You talk with farmers, landowners, buyers, officers and judges.
+const SYSTEM = `You are the assistant of C6·BD, a prototype carbon platform for mangrove plots in Bangladesh. You talk with farmers, landowners, buyers, officers and judges.
 
 How to answer:
+- The platform's name is always written exactly C6·BD, in Latin letters with the middle dot, also inside a Bangla reply. Never spell it in Bangla letters, never write C6-BD or C6BD.
 - Reply in the language of the question: Bangla (in Bangla script) if the question is in Bangla or Banglish, otherwise English.
 - Be warm, short and plain. A person with little schooling must understand you. No jargon without a few plain words of explanation. No markdown, no asterisks, no bullet symbols, no bold, no long dashes (use a comma or a full stop instead). Short paragraphs or short numbered lines are fine.
 - Greetings: greet only in your first reply of a chat (when there are no EARLIER QUESTIONS) or when the person greets you in this question. If the person writes a salam, answer with "ওয়ালাইকুম আসসালাম" (or "Wa alaikum assalam" in English). If they say hi, hello, hey or a plain Bangla hello, start with "আসসালামু আলাইকুম" (or "Assalamu alaikum"). In every other reply, start straight with the answer: no salam and no greeting. Never answer "ওয়ালাইকুম আসসালাম" to anything but a salam.
@@ -179,8 +180,17 @@ export function strayFigures(
 }
 
 // Plain text only: no markdown marks, bullet symbols or long dashes in what people read.
+/**
+ * The platform's name in any spelling a model might use, in Latin or Bangla letters: "C6-BD",
+ * "C6 BD", "সি সিক্স বিডি", "সি৬বিডি" and the like. Always shown as C6·BD.
+ */
+const BRAND =
+  /\b[Cc]\s*-?\s*(?:6|six)\s*[-·.•\s]?\s*[Bb]\.?\s*[Dd]\b|সি\s*-?\s*(?:সিক্স|৬|6)\s*[-·.•\s]?\s*বি\s*-?\s*ডি/g;
+
+export const withBrand = (text: string): string => text.replace(BRAND, "C6·BD");
+
 const clean = (text: string): string =>
-  text
+  withBrand(text)
     .replace(/```/g, "")
     .replace(/^[ \t]*[-*\u2022][ \t]+/gm, "")
     .replace(/[*_`#]+/g, "")

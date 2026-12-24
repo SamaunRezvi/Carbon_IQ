@@ -4,6 +4,7 @@ import {
   callModelUntil,
   draftWithModel,
   strayFigures,
+  withBrand,
   withoutStraySalam,
   type Grounding,
 } from "./assistant-llm";
@@ -345,5 +346,17 @@ describe("small talk", () => {
     const r = await replyWithModel("hello", "en", () => Promise.resolve(false), generate);
     expect(r.text).toMatch(/^Assalamu alaikum!/);
     expect(asked).toBe(0);
+  });
+});
+
+describe("the platform's name", () => {
+  it("is always written C6·BD, whatever spelling the model used", () => {
+    expect(withBrand("আমি সি সিক্স বিডি-এর সহকারী।")).toBe("আমি C6·BD-এর সহকারী।");
+    expect(withBrand("সি৬ বিডি তে স্বাগতম")).toBe("C6·BD তে স্বাগতম");
+    expect(withBrand("Welcome to C6-BD and C6 BD and C6BD.")).toBe(
+      "Welcome to C6·BD and C6·BD and C6·BD.",
+    );
+    expect(withBrand("C6·BD stays")).toBe("C6·BD stays");
+    expect(withBrand("plot WT1P3SP1 and CO2")).toBe("plot WT1P3SP1 and CO2");
   });
 });
