@@ -18,15 +18,24 @@ const ASK =
 export async function POST(): Promise<Response> {
   if (!(await isSignedIn())) return Response.json({ error: "Sign in first." }, { status: 401 });
   if (!modelConfigured())
-    return Response.json({ error: "The language model is not switched on." }, { status: 503 });
+    return Response.json(
+      { error: "A draft cannot be written right now. Try again later." },
+      { status: 503 },
+    );
   const account = await sessionAccount();
   const db = database();
   if (db !== null && account !== null) {
     try {
       if (!(await takeAssistantQuota(db, account.id, dailyLimit())).allowed)
-        return Response.json({ error: "Today's model replies are used up." }, { status: 429 });
+        return Response.json(
+          { error: "You have used today's drafts. Try again tomorrow." },
+          { status: 429 },
+        );
     } catch {
-      return Response.json({ error: "The reply count is not available." }, { status: 503 });
+      return Response.json(
+        { error: "A draft cannot be written right now. Try again later." },
+        { status: 503 },
+      );
     }
   }
   const outcome = await read(async (q) => ({
@@ -57,6 +66,9 @@ export async function POST(): Promise<Response> {
     process.env.LLM_API_KEY ?? "",
   );
   if (text === null)
-    return Response.json({ error: "The model gave no usable draft." }, { status: 502 });
+    return Response.json(
+      { error: "A draft cannot be written right now. Try again later." },
+      { status: 502 },
+    );
   return Response.json({ text, facts });
 }

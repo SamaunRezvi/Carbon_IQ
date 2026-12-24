@@ -40,13 +40,13 @@ export function ReportDraft() {
             void draft();
           }}
         >
-          <Sparkles /> {busy ? tr("Writing") : tr("Draft with the language model")}
+          <Sparkles /> {busy ? tr("Writing") : tr("Write a draft summary")}
         </Button>
       </div>
       {state === null && (
         <p className="text-sm text-muted-foreground">
           {tr(
-            "A language model writes a few sentences from the figures in this report. Any number it writes that is not among those figures makes the draft be thrown away. Read it before you use it.",
+            "A few sentences written from the figures in this report. Read it before you use it.",
           )}
         </p>
       )}

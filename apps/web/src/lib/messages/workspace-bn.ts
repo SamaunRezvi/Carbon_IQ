@@ -404,15 +404,14 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   "A consent record is required to issue a unit.": "ইউনিট ইস্যু করতে সম্মতির নথি লাগে।",
   "Draft summary": "খসড়া সারাংশ",
   Writing: "লিখছে",
-  "Draft with the language model": "ভাষা মডেল দিয়ে খসড়া লিখুন",
-  "A language model writes a few sentences from the figures in this report. Any number it writes that is not among those figures makes the draft be thrown away. Read it before you use it.":
-    "এই প্রতিবেদনের সংখ্যাগুলো থেকে একটি ভাষা মডেল কয়েকটি বাক্য লেখে। ওই সংখ্যাগুলোর বাইরে কোনো সংখ্যা লিখলে খসড়াটি বাদ দেওয়া হয়। ব্যবহারের আগে পড়ে নিন।",
+  "Write a draft summary": "খসড়া সারাংশ লিখুন",
+  "A few sentences written from the figures in this report. Read it before you use it.":
+    "এই প্রতিবেদনের সংখ্যাগুলো থেকে লেখা কয়েকটি বাক্য। ব্যবহারের আগে পড়ে নিন।",
   "Figures the draft was given": "খসড়াকে দেওয়া সংখ্যাগুলো",
   "No draft.": "কোনো খসড়া নেই।",
   "No connection to the server.": "সার্ভারের সঙ্গে যোগাযোগ হয়নি।",
   "Sign in first.": "আগে সাইন ইন করুন।",
-  "The language model is not switched on.": "ভাষা মডেল চালু করা নেই।",
-  "Today's model replies are used up.": "আজকের মডেল উত্তরের সীমা শেষ।",
-  "The reply count is not available.": "উত্তরের হিসাব এখন পাওয়া যাচ্ছে না।",
-  "The model gave no usable draft.": "মডেল ব্যবহারযোগ্য কোনো খসড়া দেয়নি।",
+  "A draft cannot be written right now. Try again later.":
+    "এখন খসড়া লেখা যাচ্ছে না। পরে আবার চেষ্টা করুন।",
+  "You have used today's drafts. Try again tomorrow.": "আজকের খসড়ার সীমা শেষ। কাল আবার চেষ্টা করুন।",
 };
