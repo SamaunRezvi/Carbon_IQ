@@ -6,7 +6,6 @@
 
 [![Live site](https://img.shields.io/badge/Live_site-14604A?style=for-the-badge&logoColor=white)](https://carbon-iq-fawn.vercel.app)
 [![Full system demonstration](https://img.shields.io/badge/Full_system_demonstration-YouTube-C4302B?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/z9uvdEEFaOA)
-[![YouTube video](https://img.shields.io/badge/Demo_video-YouTube-C4302B?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=_L7ugKWw088)
 [![Facebook video](https://img.shields.io/badge/Demo_video-Facebook-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://www.facebook.com/share/v/1K1rQoLBnA/)
 [![Run it](https://img.shields.io/badge/Run_it-0F172A?style=for-the-badge)](#run-it)
 [![Documents](https://img.shields.io/badge/Documents-0F172A?style=for-the-badge)](#documents)
@@ -35,7 +34,6 @@ A 16 minute 37 second walk through the whole platform, in 24 chapters with Engli
 
 A 2 minute 50 second overview of the platform: the problem, the lower-bound method, the 3D plot twin, the path from survey to sale, the ledger and the assistant. Screens show demonstration data, and units are prototype credits, not approved carbon credits.
 
-- YouTube: https://www.youtube.com/watch?v=_L7ugKWw088
 - Facebook: https://www.facebook.com/share/v/1K1rQoLBnA/
 
 ## From survey to sale
