@@ -305,6 +305,31 @@ describe("small talk", () => {
     );
   });
 
+  it("does not say the welcome again later in a chat", async () => {
+    vi.stubEnv("LLM_API_KEY", "test-key");
+    vi.stubEnv("LLM_MODEL", "one-model");
+    let asked = 0;
+    const generate = () => {
+      asked += 1;
+      return Promise.resolve("ভালো আছি, ধন্যবাদ। আপনি কেমন আছেন?");
+    };
+    const later = await replyWithModel(
+      "kemon acho",
+      "bn",
+      () => Promise.resolve(true),
+      generate,
+      ["hello"],
+      () => Promise.resolve([]),
+    );
+    expect(asked).toBe(1);
+    expect(later.text).not.toContain("আমি C6·BD-এর সহকারী");
+    expect(smallTalk("kemon acho", "bn", { again: true })?.text).toBe(
+      "আলহামদুলিল্লাহ, ভালো আছি। আপনি কেমন আছেন?",
+    );
+    expect(smallTalk("hi", "en", { again: true })?.text).toBe("Yes, what would you like to know?");
+    vi.unstubAllEnvs();
+  });
+
   it("leaves real questions to the usual path", () => {
     expect(smallTalk("hi, how is Mirsharai doing?", "en")).toBeNull();
     expect(smallTalk("salam, Hatiya plots?", "bn")).toBeNull();

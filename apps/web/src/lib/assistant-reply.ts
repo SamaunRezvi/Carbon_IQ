@@ -133,7 +133,12 @@ function firstName(name: string | undefined): string | null {
 export function smallTalk(
   question: string,
   preferred: "en" | "bn",
-  options: { readonly who?: Asker | null; readonly now?: Date } = {},
+  options: {
+    readonly who?: Asker | null;
+    readonly now?: Date;
+    /** Later in a chat: a short reply, with no welcome said again. */
+    readonly again?: boolean;
+  } = {},
 ): Reply | null {
   const t = question
     .toLowerCase()
@@ -174,6 +179,13 @@ export function smallTalk(
         ? `আপনাকেও ধন্যবাদ${to}। আর কিছু জানার থাকলে জিজ্ঞেস করুন।`
         : `You are welcome${to}. Ask if there is anything else.`,
     );
+  } else if (options.again === true) {
+    if (has("salam")) lines.push(bn ? "ওয়ালাইকুম আসসালাম।" : "Wa alaikum assalam.");
+    if (has("how"))
+      lines.push(
+        bn ? "আলহামদুলিল্লাহ, ভালো আছি। আপনি কেমন আছেন?" : "I am well, thank you. How are you?",
+      );
+    else lines.push(bn ? "জি, বলুন, কী জানতে চান?" : "Yes, what would you like to know?");
   } else {
     const hello = has("salam")
       ? bn
@@ -246,8 +258,13 @@ export async function replyWithModel(
 ): Promise<Reply> {
   const q = question.trim().slice(0, MAX_QUESTION);
   const earlier = history.slice(-MAX_HISTORY).map((h) => h.trim().slice(0, MAX_QUESTION));
-  const chat = smallTalk(q, preferred, { who });
-  if (chat !== null) return chat;
+  // The set welcome opens a chat. Later small talk is left to the model, which knows the chat so
+  // far; the short form below is only its stand-in when the model cannot answer.
+  if (earlier.length === 0) {
+    const welcome = smallTalk(q, preferred, { who });
+    if (welcome !== null) return welcome;
+  }
+  const talk = smallTalk(q, preferred, { who, again: true });
   let base = ask(q, evidence, undefined, preferred);
   // A short follow-up such as "and for Hatiya?" finds nothing alone: try it after the last question.
   const last = earlier[earlier.length - 1];
@@ -257,8 +274,9 @@ export async function replyWithModel(
   }
   const plain = toReply(base);
   // A request to change something, or an attempt to bend the rules, is answered by the rules.
-  if (base.outcome === "refuse" || !modelConfigured()) return plain;
-  if (!(await allow())) return { ...plain, notice: "limit" };
+  if (base.outcome === "refuse") return plain;
+  if (!modelConfigured()) return talk ?? plain;
+  if (!(await allow())) return talk ?? { ...plain, notice: "limit" };
   const known = new Set(base.units.map((u) => u.id));
   const extra = (await within(nearest(q), NEAREST_MS, [])).filter((u) => !known.has(u.id));
   const grounding: Grounding = {
@@ -268,7 +286,7 @@ export async function replyWithModel(
     passages: [...base.units, ...extra].map((u) => `${u.id} ${u.title}: ${u.text}`),
   };
   const text = await draftWithModel(q, grounding, generate, process.env.LLM_API_KEY ?? "", earlier);
-  if (text === null) return { ...plain, notice: "unavailable" };
+  if (text === null) return talk ?? { ...plain, notice: "unavailable" };
   const fromRecords = grounding.facts.length > 0 || grounding.passages.length > 0;
   const shown = toReply({ ...base, citations: [...base.citations, ...extra.map((u) => u.id)] });
   return toReply(base, {
