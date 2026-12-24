@@ -44,8 +44,6 @@ export const BN_WORDS: Readonly<Record<string, string>> = {
   "Every answer is a read-only lookup with a citation. It cannot issue, change or retire anything.":
     "প্রতিটি উত্তর শুধু রেকর্ড পড়ে দেওয়া, সঙ্গে উৎস থাকে। এটি কিছু ইস্যু, বদল বা রিটায়ার করতে পারে না।",
   "Cited: {list}.": "উৎস: {list}।",
-  "Rule-based answer, no language model connected yet. Answers are in English.":
-    "নিয়মভিত্তিক উত্তর, এখনও কোনো ভাষা-মডেল যুক্ত নেই। উত্তর ইংরেজিতে দেওয়া হয়।",
   "Ask your own question": "নিজের প্রশ্ন করুন",
   "Review queue": "যাচাইয়ের সারি",
   "Sites where the lower bound held for fewer than nine plots in ten when the site was left out of the model ({count} sites). Start here.":

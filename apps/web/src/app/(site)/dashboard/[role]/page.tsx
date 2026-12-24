@@ -140,12 +140,11 @@ function Assistant({ question, tr }: { readonly question: string; readonly tr: T
       <div className="space-y-2 rounded-lg bg-sidebar p-4 text-sidebar-foreground">
         <p className="text-sm font-medium text-sidebar-primary">{question}</p>
         <p>{answer.text}</p>
-        <p className="text-xs text-sidebar-foreground/70">
-          {answer.citations.length > 0
-            ? tr("Cited: {list}.", { list: answer.citations.join(", ") }) + " "
-            : ""}
-          {tr("Rule-based answer, no language model connected yet. Answers are in English.")}
-        </p>
+        {answer.citations.length > 0 && (
+          <p className="text-xs text-sidebar-foreground/70">
+            {tr("Cited: {list}.", { list: answer.citations.join(", ") })}
+          </p>
+        )}
       </div>
       <Button variant="outline" asChild className="w-fit">
         <Link href={`/assistant?q=${encodeURIComponent(question)}`}>

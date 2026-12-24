@@ -272,13 +272,6 @@ function AssistantBubble({ reply, compact }: { readonly reply: Reply; readonly c
             </Badge>
           )}
           <p className="whitespace-pre-line">{reply.text}</p>
-          {reply.notice !== null && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {reply.notice === "limit"
-                ? tr("You have used today's model replies. This is the basic answer.")
-                : tr("The language model did not answer, so this is the basic answer.")}
-            </p>
-          )}
         </div>
         <ReplyCharts charts={reply.charts} compact={compact} />
       </div>
