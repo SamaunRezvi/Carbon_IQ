@@ -8,7 +8,7 @@ import {
   withoutStraySalam,
   type Grounding,
 } from "./assistant-llm";
-import { replyWithModel, smallTalk } from "./assistant-reply";
+import { callName, replyWithModel, smallTalk } from "./assistant-reply";
 import { resetPool } from "./llm-pool";
 
 const grounding: Grounding = {
@@ -358,5 +358,21 @@ describe("the platform's name", () => {
     );
     expect(withBrand("C6·BD stays")).toBe("C6·BD stays");
     expect(withBrand("plot WT1P3SP1 and CO2")).toBe("plot WT1P3SP1 and CO2");
+  });
+});
+
+describe("what the assistant calls a person", () => {
+  it("takes the first word of the account name in any script, digits allowed", () => {
+    expect(callName("Samaun Rezvi")).toBe("Samaun");
+    expect(callName("Administrator-3")).toBe("Administrator-3");
+    expect(callName("সামাউন রেজভী")).toBe("সামাউন");
+    expect(callName("Md. Rahim Uddin")).toBe("Rahim");
+    expect(callName("মোঃ করিম")).toBe("করিম");
+  });
+
+  it("leaves out what is not a name", () => {
+    expect(callName("rahim@mail.test")).toBeNull();
+    expect(callName("")).toBeNull();
+    expect(callName("12345")).toBeNull();
   });
 });

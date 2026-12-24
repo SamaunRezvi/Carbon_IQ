@@ -118,10 +118,23 @@ const DAY_EN = {
   night: "Good evening.",
 } as const;
 
-/** The first name, when it looks like a name and not an address or a code. */
-function firstName(name: string | undefined): string | null {
-  const first = (name ?? "").trim().split(/\s+/)[0] ?? "";
-  return /^[\p{L}][\p{L}.'-]{1,23}$/u.test(first) ? first : null;
+/** Titles that come before a name in Bangladesh and are not what a person is called by. */
+const TITLE = /^(md|mohd|mst|mrs?|ms|dr|engr|prof|মোঃ|মো\.|মোছাঃ|ডাঃ|ডা\.)\.?$/iu;
+
+/**
+ * What to call the person: the first word of their account name after any title such as "Md.",
+ * in any script, digits allowed ("Administrator-3"). Null when the name looks like an email or
+ * nothing is left.
+ */
+export function callName(name: string | undefined): string | null {
+  const words = (name ?? "")
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w !== "" && !TITLE.test(w));
+  const first = words[0] ?? "";
+  return /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N}.'_-]{0,31}$/u.test(first) && !/^\p{N}+$/u.test(first)
+    ? first
+    : null;
 }
 
 /**
@@ -168,7 +181,7 @@ export function smallTalk(
   if (kinds.some((k) => k === null)) return null;
   const bn = BANGLA.test(question) || BANGLISH.test(t) || preferred === "bn";
   const has = (k: string): boolean => kinds.includes(k as (typeof kinds)[number]);
-  const name = firstName(options.who?.name);
+  const name = callName(options.who?.name);
   const day = partOfDay(options.now ?? new Date());
   const to = name === null ? "" : `, ${name}`;
   const lines: string[] = [];
