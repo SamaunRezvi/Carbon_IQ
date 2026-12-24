@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { KilnView, LabelId } from "@/lib/emissions3d/scene";
-import { LAYOUT, PARTICLES_WHERE, sizeText, type Size } from "@/lib/emissions3d/sizes";
+import { LAYOUT, PARTICLES_WHERE, type Size } from "@/lib/emissions3d/sizes";
 import { useTr } from "@/components/i18n/tr-provider";
 import type { Tr } from "@/lib/messages/workspace";
 
@@ -20,7 +20,12 @@ function labelText(tr: Tr, id: LabelId, kiln: Kiln): string {
     case "chimney":
       return layout.chimney.feet === null
         ? tr("Chimney (height drawn)")
-        : tr("Chimney, {chimney}", { chimney: sizeText(layout.chimney) });
+        : tr("Chimney, {chimney}", {
+            chimney: tr("{ft} ft ({m} m)", {
+              ft: layout.chimney.feet.toLocaleString("en"),
+              m: layout.chimney.metres.toFixed(1),
+            }),
+          });
     case "plume":
       return tr("Smoke: a picture, not a model");
     case "holes":
@@ -40,8 +45,13 @@ function labelText(tr: Tr, id: LabelId, kiln: Kiln): string {
   }
 }
 
-function measure(name: string, size: Size): string {
-  return size.feet === null ? `${name} drawn` : `${name} ${sizeText(size)}`;
+function measure(name: string, size: Size, tr: Tr): string {
+  if (size.feet === null) return tr("{name} drawn", { name: tr(name) });
+  return tr("{name} {ft} ft ({m} m)", {
+    name: tr(name),
+    ft: size.feet.toLocaleString("en"),
+    m: size.metres.toFixed(1),
+  });
 }
 
 type Status = "waiting" | "loading" | "ready" | "failed";
@@ -141,7 +151,9 @@ export function KilnScene({
     <Card className="gap-0 overflow-hidden p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="flex flex-wrap items-center gap-2">
-          <strong className="text-base">{tr("{v}, drawn in 3D", { v: KILN_LABEL[kiln] })}</strong>
+          <strong className="text-base">
+            {tr("{v}, drawn in 3D", { v: tr(KILN_LABEL[kiln]) })}
+          </strong>
           <BasisBadge basis="Drawn" />
         </div>
         <SceneControls
@@ -163,7 +175,7 @@ export function KilnScene({
           role="img"
           aria-label={tr(
             "Drawn three-dimensional view of a {v} in a brickfield. Drag to turn it, scroll or pinch to zoom.",
-            { v: KILN_LABEL[kiln].toLowerCase() },
+            { v: tr(KILN_LABEL[kiln]).toLowerCase() },
           )}
         />
         {status !== "ready" && (
@@ -213,10 +225,10 @@ export function KilnScene({
               <a href={wb.url} target="_blank" rel="noreferrer" className="text-primary underline">
                 {tr("World Bank (2011)")}
               </a>
-              : {measure("length", layout.length)}, {measure("width", layout.width)},{" "}
-              {measure("chimney", layout.chimney)} ({layout.length.section}
+              : {measure("length", layout.length, tr)}, {measure("width", layout.width, tr)},{" "}
+              {measure("chimney", layout.chimney, tr)} ({tr(layout.length.section ?? "")}
               {layout.chimney.section !== null && layout.chimney.section !== layout.length.section
-                ? `; chimney, ${layout.chimney.section}`
+                ? tr("; chimney, {section}", { section: tr(layout.chimney.section) })
                 : ""}
               ).{" "}
             </>
@@ -240,7 +252,7 @@ export function KilnScene({
           </a>{" "}
           {tr(
             "({v}). Carbon dioxide itself cannot be seen, and where the smoke goes is not worked out.",
-            { v: PARTICLES_WHERE.split(": ")[1] ?? "" },
+            { v: tr(PARTICLES_WHERE.split(": ")[1] ?? "") },
           )}
         </p>
       </div>

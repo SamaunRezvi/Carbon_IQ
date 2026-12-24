@@ -168,7 +168,9 @@ export function PaddyScene({
     <Card className="gap-0 overflow-hidden p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="flex flex-wrap items-center gap-2">
-          <strong className="text-base">{tr("{v}, drawn in 3D", { v: WATER_LABEL[water] })}</strong>
+          <strong className="text-base">
+            {tr("{v}, drawn in 3D", { v: tr(WATER_LABEL[water]) })}
+          </strong>
           <BasisBadge basis="Drawn" />
         </div>
         <SceneControls
@@ -190,7 +192,7 @@ export function PaddyScene({
           role="img"
           aria-label={tr(
             "Drawn three-dimensional view of a rice field, {v}, on day {day} of {season}. Drag to turn it, scroll or pinch to zoom.",
-            { v: WATER_LABEL[water].toLowerCase(), day: String(day), season: String(season) },
+            { v: tr(WATER_LABEL[water]).toLowerCase(), day: String(day), season: String(season) },
           )}
         />
         {status !== "ready" && (

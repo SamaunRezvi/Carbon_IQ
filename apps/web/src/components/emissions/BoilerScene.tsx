@@ -128,7 +128,7 @@ export function BoilerScene({
       <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
         <div className="flex flex-wrap items-center gap-2">
           <strong className="text-base">
-            {tr("Boiler on {v}, drawn in 3D", { v: FUEL_LABEL[fuel].toLowerCase() })}
+            {tr("Boiler on {v}, drawn in 3D", { v: tr(FUEL_LABEL[fuel]).toLowerCase() })}
           </strong>
           <BasisBadge basis="Drawn" />
         </div>
@@ -151,7 +151,7 @@ export function BoilerScene({
           role="img"
           aria-label={tr(
             "Drawn three-dimensional view of a factory boiler house burning {v}. Drag to turn it, scroll or pinch to zoom.",
-            { v: FUEL_LABEL[fuel].toLowerCase() },
+            { v: tr(FUEL_LABEL[fuel]).toLowerCase() },
           )}
         />
         {status !== "ready" && (
@@ -201,7 +201,7 @@ export function BoilerScene({
               {" "}
               {tr("The energy entered is about {fuelPerYear} t of {v}", {
                 fuelPerYear: whole(fuelPerYear),
-                v: FUEL_LABEL[fuel].toLowerCase(),
+                v: tr(FUEL_LABEL[fuel]).toLowerCase(),
               })}{" "}
               {tr("a year, at the net calorific value of {value} GJ a tonne in the", {
                 value: ncv.value,

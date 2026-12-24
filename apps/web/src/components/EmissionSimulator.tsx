@@ -312,7 +312,7 @@ export function EmissionSimulator() {
               />
             </Field>
             <p className="text-xs text-muted-foreground">
-              {tr("A typical {v} fires", { v: KILN_LABEL[form.kiln].toLowerCase() })}{" "}
+              {tr("A typical {v} fires", { v: tr(KILN_LABEL[form.kiln]).toLowerCase() })}{" "}
               {tr("{v} bricks a year.", { v: KILN_BRICKS[form.kiln].toLocaleString("en") })}{" "}
               <button
                 type="button"

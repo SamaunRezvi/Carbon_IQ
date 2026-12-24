@@ -1,6 +1,14 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  AMENDMENT_LABEL,
+  DOMAIN_LABEL,
+  FUEL_LABEL,
+  KILN_LABEL,
+  PRE_SEASON_LABEL,
+  WATER_LABEL,
+} from "@carbon-iq/simulator/emissions";
 import { tx } from "./workspace";
 import { AI_BN } from "./ai-bn";
 import { FORECAST_BN } from "./forecast-bn";
@@ -99,5 +107,19 @@ describe("workspace words", () => {
     expect(tx("en")("Unit {code}", { code: "A1" })).toBe("Unit A1");
     expect(tx("bn")("Unit {code}", { code: "A1" })).toBe("ইউনিট A1");
     expect(tx("bn")("Not in the dictionary")).toBe("Not in the dictionary");
+  });
+});
+
+describe("emission simulator choices", () => {
+  it("has Bangla for every kiln, fuel, water, soil and climate choice", () => {
+    const labels = [
+      KILN_LABEL,
+      FUEL_LABEL,
+      WATER_LABEL,
+      PRE_SEASON_LABEL,
+      AMENDMENT_LABEL,
+      DOMAIN_LABEL,
+    ].flatMap((m) => Object.values(m));
+    expect(labels.filter((l) => ALL[l] === undefined)).toEqual([]);
   });
 });

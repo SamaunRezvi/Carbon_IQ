@@ -143,6 +143,19 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
   "No source at hand sizes a tunnel kiln in Bangladesh, so every size is drawn. ":
     "বাংলাদেশে টানেল ভাটার আকারের কোনো উৎস হাতে নেই, তাই সব মাপ আঁকা। ",
   "Sizes from": "আকার নেওয়া হয়েছে",
+  "{name} {ft} ft ({m} m)": "{name} {ft} ফুট ({m} মি)",
+  "{ft} ft ({m} m)": "{ft} ফুট ({m} মি)",
+  "{name} drawn": "{name} আঁকা",
+  length: "দৈর্ঘ্য",
+  width: "প্রস্থ",
+  chimney: "চিমনি",
+  "section 3.1": "অনুচ্ছেদ 3.1",
+  "section 3.2": "অনুচ্ছেদ 3.2",
+  "section 3.3": "অনুচ্ছেদ 3.3",
+  "section 3.1 and Annex B": "অনুচ্ছেদ 3.1 ও সংযুক্তি B",
+  "; chimney, {section}": "; চিমনি, {section}",
+  "1,000+ particles per cubic metre for fixed chimney kilns, 500+ for zig-zag, 150-200 for hybrid Hoffman and 100 for tunnel kilns":
+    "স্থির চিমনির ভাটায় প্রতি ঘনমিটারে 1,000-এর বেশি কণা, জিগজ্যাগে 500-এর বেশি, হাইব্রিড হফম্যানে 150-200 আর টানেল ভাটায় 100",
   "World Bank (2011)": "বিশ্বব্যাংক (২০১১)",
   "The report sizes the gas-fired Hoffman kiln, 300 to 400 ft long, not the hybrid one, so the hall takes the middle of that range; it says the hybrid kiln needs no tall chimney (section 4.4). ":
     "প্রতিবেদনটি গ্যাসচালিত হফম্যান ভাটার আকার দেয়, ৩০০ থেকে ৪০০ ফুট লম্বা, হাইব্রিডটির নয়, তাই ঘরটি সেই সীমার মাঝামাঝি নেওয়া হয়েছে; এটি বলে হাইব্রিড ভাটায় উঁচু চিমনি লাগে না (অংশ ৪.৪)। ",
@@ -812,4 +825,36 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
     "এই প্লটের চারপাশের পাড় আঁকা হয়েছে মহেশখালী চ্যানেলের পাড়ে গোরকঘাটার বর্ণনা মেনে: কচি বাইন, সাথে কিছু কেওড়া, চ্যানেলের ধারে বাঁধা দেশি নৌকা আর শহরের পেছনে মহেশখালীর পাহাড়। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
   "Around this plot the forest is drawn as a natural mangrove forest of sundri, gewa and keora: a closed canopy with young trees crowding beneath, a dense web of creeks with nipa palms on their banks, bare shaded mud and dark water. The tidal position sets how high and wet the flats are.":
     "এই প্লটের চারপাশের বন আঁকা হয়েছে সুন্দরী, গেওয়া ও কেওড়ার প্রাকৃতিক ম্যানগ্রোভ বনের মতো: ঘন বন্ধ চাঁদোয়া, নিচে ঠাসাঠাসি কচি গাছ, পাড়ে গোলপাতাসহ খালের ঘন জাল, ছায়ায় খালি কাদা আর কালচে পানি। চর কতটা উঁচু ও ভেজা, তা ঠিক করে জোয়ারের অবস্থান।",
+  "Natural gas": "প্রাকৃতিক গ্যাস",
+  "Diesel (gas/diesel oil)": "ডিজেল (গ্যাস/ডিজেল অয়েল)",
+  "Furnace oil (residual fuel oil)": "ফার্নেস অয়েল (অবশিষ্ট জ্বালানি তেল)",
+  "Coal (other bituminous)": "কয়লা (অন্যান্য বিটুমিনাস)",
+  "Fixed chimney kiln": "স্থির চিমনি ভাটা",
+  "Zig-zag kiln": "জিগজ্যাগ ভাটা",
+  "Hybrid Hoffman kiln": "হাইব্রিড হফম্যান ভাটা",
+  "Tunnel kiln": "টানেল ভাটা",
+  "Irrigated, continuously flooded": "সেচের জমি, সারাক্ষণ পানিতে ডোবা",
+  "Irrigated, one drainage period": "সেচের জমি, একবার পানি সরানো হয়",
+  "Irrigated, several drainage periods (alternate wetting and drying)":
+    "সেচের জমি, কয়েকবার পানি সরানো হয় (পর্যায়ক্রমে ভেজানো ও শুকানো, AWD)",
+  "Rainfed, regular": "বৃষ্টিনির্ভর, স্বাভাবিক",
+  "Rainfed, drought prone": "বৃষ্টিনির্ভর, খরাপ্রবণ",
+  "Deep water": "গভীর পানির জমি",
+  "Not flooded for under 180 days before planting":
+    "রোপণের আগে 180 দিনের কম সময় পানিতে ডোবা ছিল না",
+  "Not flooded for over 180 days before planting":
+    "রোপণের আগে 180 দিনের বেশি সময় পানিতে ডোবা ছিল না",
+  "Flooded for over 30 days before planting": "রোপণের আগে 30 দিনের বেশি সময় পানিতে ডোবা ছিল",
+  "Not flooded for over 365 days before planting":
+    "রোপণের আগে 365 দিনের বেশি সময় পানিতে ডোবা ছিল না",
+  "Straw worked in under 30 days before planting (dry weight)":
+    "রোপণের 30 দিনের কম আগে খড় মাটিতে মেশানো (শুকনো ওজন)",
+  "Straw worked in over 30 days before planting (dry weight)":
+    "রোপণের 30 দিনের বেশি আগে খড় মাটিতে মেশানো (শুকনো ওজন)",
+  "Compost (fresh weight)": "কম্পোস্ট (কাঁচা ওজন)",
+  "Farmyard manure (fresh weight)": "গোবর সার (কাঁচা ওজন)",
+  "Green manure (fresh weight)": "সবুজ সার (কাঁচা ওজন)",
+  "Tropical wet": "আর্দ্র ক্রান্তীয়",
+  "Tropical dry": "শুষ্ক ক্রান্তীয়",
+  Subtropical: "উপক্রান্তীয়",
 };
