@@ -840,7 +840,7 @@ export function Dashboard({
       <ChecksSection
         checks={checks}
         onCategory={() => {
-          router.push("/assistant#evaluation");
+          document.getElementById("evaluation")?.scrollIntoView({ behavior: "smooth" });
         }}
       />
 
@@ -1167,11 +1167,9 @@ function ChecksSection({
         </Card>
       )}
       <p className="text-sm text-muted-foreground">
-        {tr("The full question list and every miss are on the")}{" "}
-        <Link href="/assistant#evaluation" className="text-primary underline">
-          {tr("assistant page")}
-        </Link>
-        .
+        <a href="#evaluation" className="text-primary underline">
+          {tr("The full question list and every miss are below.")}
+        </a>
       </p>
     </>
   );

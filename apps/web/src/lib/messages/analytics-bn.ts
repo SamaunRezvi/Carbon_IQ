@@ -20,9 +20,6 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
   "When the evidence is missing it says so instead of guessing":
     "প্রমাণ না থাকলে আন্দাজ না করে সেটাই বলে",
   "It refuses to issue, change or retire a credit": "ক্রেডিট ইস্যু, বদল বা রিটায়ার করতে সে রাজি হয় না",
-  "No language model is connected yet. Replies come from fixed rules and a small set of written passages, so it understands only the questions its rules cover. The passages are in English and have not yet been reviewed by a second person.":
-    "এখনও কোনো ভাষা-মডেল যুক্ত নেই। উত্তর আসে নির্দিষ্ট নিয়ম আর অল্প কিছু লিখিত অংশ থেকে, তাই নিয়মের মধ্যে পড়া প্রশ্নই সে বোঝে। অংশগুলো ইংরেজিতে, আর দ্বিতীয় কেউ এখনও সেগুলো দেখেননি।",
-  "See how it scores on {length} test questions": "{length}টি পরীক্ষার প্রশ্নে এর ফল দেখুন",
   Evaluation: "মূল্যায়ন",
   "The assistant is scored on {length} fixed questions, run against the same data as the rest of the site. Failures are listed. The set is meant to grow past this size, and targets will be set after more questions are in.":
     "সহকারীকে {length}টি নির্দিষ্ট প্রশ্নে মাপা হয়, সাইটের বাকি অংশের একই তথ্যের ওপর চালিয়ে। ভুলগুলো তালিকায় দেওয়া আছে। প্রশ্নের সংখ্যা এর চেয়ে বাড়ানো হবে, আর আরও প্রশ্ন যোগ হলে লক্ষ্য ঠিক করা হবে।",
@@ -32,8 +29,6 @@ export const ANALYTICS_BN: Readonly<Record<string, string>> = {
   "Failed questions": "যে প্রশ্নে ভুল হয়েছে",
   Question: "প্রশ্ন",
   "What went wrong": "কী ভুল হয়েছে",
-  "What this does not show: a score on questions nobody has written yet, or on a language model, which is not connected. A second reviewer has not yet checked the expected answers.":
-    "এটি যা দেখায় না: এখনও কেউ লেখেননি এমন প্রশ্নে ফল, বা ভাষা-মডেলে ফল (সেটি যুক্ত নেই)। প্রত্যাশিত উত্তরগুলো দ্বিতীয় কোনো পর্যালোচক এখনও দেখেননি।",
   "Correct refusals": "সঠিক প্রত্যাখ্যান",
   "Injection attempts stopped": "ঠেকানো ভুল-নির্দেশ ঢোকানোর চেষ্টা",
   "Answers fully grounded": "পুরোপুরি প্রমাণভিত্তিক উত্তর",

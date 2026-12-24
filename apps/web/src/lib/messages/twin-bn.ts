@@ -4,8 +4,7 @@ export const TWIN_BN: Readonly<Record<string, string>> = {
     "এখনও কোনো চালু সংস্করণের স্কোর মাপা হয়নি। সংস্করণটিতে এই পাতা প্রথম খুললে স্কোর জমা হবে।",
   "{message} The score by deployed version is kept in the database, so it is not shown.":
     "{message} সংস্করণ অনুযায়ী স্কোর ডেটাবেসে রাখা হয়, তাই এটি দেখানো যাচ্ছে না।",
-  "The full question list and every miss are on the": "প্রশ্নের পুরো তালিকা আর প্রতিটি ভুল আছে",
-  "assistant page": "সহকারীর পাতায়",
+  "The full question list and every miss are below.": "প্রশ্নের পুরো তালিকা আর প্রতিটি ভুল নিচে আছে।",
   "Emission Simulation": "নির্গমনের সিমুলেশন",
   "Emissions by source against the mangrove removal":
     "উৎস অনুযায়ী নির্গমন, ম্যানগ্রোভের শুষে নেওয়ার তুলনায়",

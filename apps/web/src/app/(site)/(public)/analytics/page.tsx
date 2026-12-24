@@ -5,6 +5,7 @@ import { minimumForOwnBound } from "@carbon-iq/core";
 import { assistantRuns, ledgerOverview, recordAssistantRun } from "@carbon-iq/db";
 import { runScoreboard } from "@carbon-iq/simulator";
 import { EXAMPLE, simulate } from "@carbon-iq/simulator/emissions";
+import { AssistantEvaluation } from "@/components/assistant/AssistantEvaluation";
 import { Dashboard, type LedgerPanel, type PlatformChecks } from "@/components/Dashboard";
 import { evidence } from "@/lib/assistant-evidence";
 import { dashPlots } from "@/lib/dashboard-data";
@@ -15,6 +16,8 @@ import { OUTCOME_TEXT, read } from "@/lib/server/db";
 import { mayReadPrivate } from "@/lib/server/identity";
 import { soldPlots } from "@/lib/server/sold";
 import { simRecords } from "@/lib/sim-records";
+import { tx } from "@/lib/messages/workspace";
+import { requestLocale } from "@/lib/server/locale";
 
 export const metadata: Metadata = { title: "Analytics" };
 // The ledger panels read the database on every request, so they are never stale.
@@ -71,22 +74,26 @@ export default async function AnalyticsPage() {
         overview: consentByPlot ? outcome.value : { ...outcome.value, plotConsent: [] },
       }
     : { ok: false, message: OUTCOME_TEXT[outcome.reason] };
+  const tr = tx(await requestLocale());
   return (
-    <Dashboard
-      marks={await soldPlots()}
-      ledger={ledger}
-      checks={platformChecks(
-        scored,
-        runs.ok
-          ? { ok: true, runs: runs.value, updatedAt: new Date().toISOString() }
-          : { ok: false, message: OUTCOME_TEXT[runs.reason] },
-      )}
-      measurement={{
-        steps: measurementValue(dashPlots),
-        draws: DRAWS,
-        ownBound: minimumForOwnBound(report.level),
-      }}
-      emissions={simulate(EXAMPLE)}
-    />
+    <>
+      <Dashboard
+        marks={await soldPlots()}
+        ledger={ledger}
+        checks={platformChecks(
+          scored,
+          runs.ok
+            ? { ok: true, runs: runs.value, updatedAt: new Date().toISOString() }
+            : { ok: false, message: OUTCOME_TEXT[runs.reason] },
+        )}
+        measurement={{
+          steps: measurementValue(dashPlots),
+          draws: DRAWS,
+          ownBound: minimumForOwnBound(report.level),
+        }}
+        emissions={simulate(EXAMPLE)}
+      />
+      <AssistantEvaluation report={scored} tr={tr} />
+    </>
   );
 }
