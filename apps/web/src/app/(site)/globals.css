@@ -275,12 +275,16 @@
  * Bangla letters hang from one top line (matra). Any letter spacing pulls that line apart or
  * piles it up, so Bangla keeps the font's own spacing, and headings get room for vowel signs
  * above and below the line. Unlayered so it wins over the tracking and leading utilities.
+ * Commas and spaces come from the English font, and letters such as য reach left past their
+ * own box, so at large sizes a word can touch the comma before it: words get a little more room.
  */
 :lang(bn) {
   letter-spacing: normal;
+  word-spacing: 0.05em;
 }
 :lang(bn) :is(h1, h2, h3, h4) {
   line-height: 1.4;
+  word-spacing: 0.12em;
 }
 
 /* Map credits and scale in the site font. */
