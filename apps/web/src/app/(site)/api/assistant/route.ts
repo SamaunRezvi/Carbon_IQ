@@ -47,6 +47,14 @@ export async function POST(request: Request): Promise<Response> {
     ? history.slice(-3).filter((h): h is string => typeof h === "string" && h.trim() !== "")
     : [];
   return Response.json(
-    await replyWithModel(question, await requestLocale(), allow, undefined, earlier),
+    await replyWithModel(
+      question,
+      await requestLocale(),
+      allow,
+      undefined,
+      earlier,
+      undefined,
+      account === null ? null : { name: account.name, roles: account.roles },
+    ),
   );
 }

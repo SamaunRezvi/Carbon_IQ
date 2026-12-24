@@ -279,14 +279,35 @@ describe("several keys", () => {
 });
 
 describe("small talk", () => {
-  it("answers a plain greeting at once, in the person's language", () => {
-    expect(smallTalk("hi", "en")?.text).toMatch(/^Assalamu alaikum\./);
-    expect(smallTalk("Hello!", "bn")?.text).toMatch(/^আসসালামু আলাইকুম।/);
-    expect(smallTalk("আসসালামু আলাইকুম", "en")?.text).toMatch(/^ওয়ালাইকুম আসসালাম।/);
-    expect(smallTalk("assalamualaikum kemon achen?", "en")?.text).toMatch(
-      /^ওয়ালাইকুম আসসালাম। আলহামদুলিল্লাহ, ভালো আছি।/,
+  // 03:00 UTC is 9 in the morning in Bangladesh.
+  const morning = new Date("2026-12-24T03:00:00Z");
+  const owner = { name: "Samaun Rezvi", roles: ["landowner"] };
+
+  it("greets by name and by the hour, in the person's language", () => {
+    expect(smallTalk("hi", "en", { who: owner, now: morning })?.text).toMatch(
+      /^Assalamu alaikum, Samaun! Good morning\./,
     );
-    expect(smallTalk("thank you", "en")?.text).toMatch(/^You are welcome\./);
+    expect(smallTalk("Hello!", "bn", { now: morning })?.text).toMatch(/^আসসালামু আলাইকুম! শুভ সকাল।/);
+    expect(smallTalk("আসসালামু আলাইকুম", "en", { now: morning })?.text).toMatch(/^ওয়ালাইকুম আসসালাম!/);
+    expect(smallTalk("assalamualaikum kemon achen?", "en", { now: morning })?.text).toMatch(
+      /আলহামদুলিল্লাহ, ভালো আছি। আপনি কেমন আছেন\?/,
+    );
+    expect(smallTalk("thank you", "en", { who: owner })?.text).toMatch(
+      /^You are welcome, Samaun\./,
+    );
+  });
+
+  it("says what it can do from the real record counts, and offers questions for the role", () => {
+    const r = smallTalk("hello", "bn", { who: owner, now: morning });
+    expect(r?.text).toContain("১৯৯টি প্লটের");
+    expect(r?.suggestions).toContain("২০ বছর পর ক্রেডিট কত হবে?");
+    const buyer = smallTalk("hello", "en", { who: { name: "", roles: ["buyer"] } });
+    expect(buyer?.suggestions).toContain("Is the ledger intact? Verify it.");
+  });
+
+  it("keeps a second greeting in the same chat short", () => {
+    const r = smallTalk("hi", "en", { earlier: ["Mirsharai?"], now: morning });
+    expect(r?.text).toBe("Assalamu alaikum!\nWhat would you like to know?");
   });
 
   it("leaves real questions to the usual path", () => {
@@ -302,7 +323,7 @@ describe("small talk", () => {
       return Promise.resolve("model text");
     };
     const r = await replyWithModel("hello", "en", () => Promise.resolve(false), generate);
-    expect(r.text).toMatch(/^Assalamu alaikum\./);
+    expect(r.text).toMatch(/^Assalamu alaikum!/);
     expect(asked).toBe(0);
   });
 });

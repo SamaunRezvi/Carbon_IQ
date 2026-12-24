@@ -175,7 +175,14 @@ export function ChatPanel({
                 {m.text}
               </p>
             ) : (
-              <AssistantBubble key={m.id} reply={m.reply} compact={compact} />
+              <AssistantBubble
+                key={m.id}
+                reply={m.reply}
+                compact={compact}
+                onPick={(text) => {
+                  void send(text);
+                }}
+              />
             ),
           )
         )}
@@ -256,7 +263,15 @@ export function ChatPanel({
   );
 }
 
-function AssistantBubble({ reply, compact }: { readonly reply: Reply; readonly compact: boolean }) {
+function AssistantBubble({
+  reply,
+  compact,
+  onPick,
+}: {
+  readonly reply: Reply;
+  readonly compact: boolean;
+  readonly onPick: (text: string) => void;
+}) {
   const tr = useTr();
   const flag = OUTCOME[reply.outcome];
   return (
@@ -274,6 +289,22 @@ function AssistantBubble({ reply, compact }: { readonly reply: Reply; readonly c
           <p className="whitespace-pre-line">{reply.text}</p>
         </div>
         <ReplyCharts charts={reply.charts} compact={compact} />
+        {(reply.suggestions ?? []).length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {(reply.suggestions ?? []).map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => {
+                  onPick(q);
+                }}
+                className="rounded-full border bg-background px-3 py-1.5 text-left text-xs hover:bg-muted"
+              >
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
