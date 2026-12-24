@@ -279,35 +279,30 @@ describe("several keys", () => {
 });
 
 describe("small talk", () => {
-  // 03:00 UTC is 9 in the morning in Bangladesh.
+  // 03:00 UTC is 9 in the morning in Bangladesh; 17:00 UTC is 11 at night.
   const morning = new Date("2026-12-24T03:00:00Z");
+  const night = new Date("2026-12-24T17:00:00Z");
   const owner = { name: "Samaun Rezvi", roles: ["landowner"] };
 
-  it("greets by name and by the hour, in the person's language", () => {
-    expect(smallTalk("hi", "en", { who: owner, now: morning })?.text).toMatch(
-      /^Assalamu alaikum, Samaun! Good morning\./,
+  it("greets by name and by the hour, then asks how it can help", () => {
+    expect(smallTalk("hello", "bn", { who: owner, now: morning })?.text).toBe(
+      "আসসালামু আলাইকুম, Samaun! শুভ সকাল।\nআমি C6·BD-এর সহকারী। আমি আপনাকে কীভাবে সহায়তা করতে পারি?",
     );
-    expect(smallTalk("Hello!", "bn", { now: morning })?.text).toMatch(/^আসসালামু আলাইকুম! শুভ সকাল।/);
-    expect(smallTalk("আসসালামু আলাইকুম", "en", { now: morning })?.text).toMatch(/^ওয়ালাইকুম আসসালাম!/);
-    expect(smallTalk("assalamualaikum kemon achen?", "en", { now: morning })?.text).toMatch(
-      /আলহামদুলিল্লাহ, ভালো আছি। আপনি কেমন আছেন\?/,
+    expect(smallTalk("hi", "en", { who: owner, now: night })?.text).toBe(
+      "Assalamu alaikum, Samaun! Good evening.\nI am the C6·BD assistant. How can I help you?",
+    );
+  });
+
+  it("answers a salam, a how-are-you and a thank-you in kind", () => {
+    expect(smallTalk("আসসালামু আলাইকুম", "en", { now: morning })?.text).toMatch(
+      /^ওয়ালাইকুম আসসালাম! শুভ সকাল।/,
+    );
+    expect(smallTalk("assalamualaikum kemon achen?", "en", { now: night })?.text).toContain(
+      "শুভ রাত্রি।\nআলহামদুলিল্লাহ, ভালো আছি।",
     );
     expect(smallTalk("thank you", "en", { who: owner })?.text).toMatch(
       /^You are welcome, Samaun\./,
     );
-  });
-
-  it("says what it can do from the real record counts, and offers questions for the role", () => {
-    const r = smallTalk("hello", "bn", { who: owner, now: morning });
-    expect(r?.text).toContain("১৯৯টি প্লটের");
-    expect(r?.suggestions).toContain("২০ বছর পর ক্রেডিট কত হবে?");
-    const buyer = smallTalk("hello", "en", { who: { name: "", roles: ["buyer"] } });
-    expect(buyer?.suggestions).toContain("Is the ledger intact? Verify it.");
-  });
-
-  it("keeps a second greeting in the same chat short", () => {
-    const r = smallTalk("hi", "en", { earlier: ["Mirsharai?"], now: morning });
-    expect(r?.text).toBe("Assalamu alaikum!\nWhat would you like to know?");
   });
 
   it("leaves real questions to the usual path", () => {

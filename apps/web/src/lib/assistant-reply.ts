@@ -2,7 +2,6 @@ import { ask, unitById, UNITS_BN, type Answer } from "@carbon-iq/assistant";
 import type { KnowledgeUnit } from "@carbon-iq/assistant";
 import { chartsFor, type ReplyChart } from "./assistant-charts";
 import { evidence } from "./assistant-evidence";
-import { report } from "./estimates";
 import {
   callModelUntil,
   draftWithModel,
@@ -41,11 +40,9 @@ export interface Reply {
   readonly notice: "limit" | "unavailable" | null;
   /** Charts of the figures the lookups returned; built here, never written by the model. */
   readonly charts: readonly ReplyChart[];
-  /** Questions the person can tap to ask next. Older saved replies have none. */
-  readonly suggestions?: readonly string[];
 }
 
-/** Who is asking, so a greeting can use their name and suggest questions that fit their work. */
+/** Who is asking, so a greeting can use their name. */
 export interface Asker {
   readonly name: string;
   readonly roles: readonly string[];
@@ -96,17 +93,14 @@ const HOW_ARE_YOU =
 const BANGLA = /[\u0980-\u09FF]/;
 const BANGLISH = /\b(kemon|achen|acho|apni|ami|dhonnobad|nomoskar|adab|obostha)\b/;
 
-const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
-const bnNumber = (n: number): string => String(n).replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
-
 /** The part of the day in Bangladesh (UTC+6), for a greeting that fits the hour. */
-function partOfDay(now: Date): "morning" | "noon" | "afternoon" | "evening" | null {
+function partOfDay(now: Date): "morning" | "noon" | "afternoon" | "evening" | "night" {
   const h = (now.getUTCHours() + 6) % 24;
   if (h >= 5 && h < 12) return "morning";
   if (h >= 12 && h < 16) return "noon";
   if (h >= 16 && h < 18) return "afternoon";
   if (h >= 18 && h < 21) return "evening";
-  return null;
+  return "night";
 }
 
 const DAY_BN = {
@@ -114,65 +108,15 @@ const DAY_BN = {
   noon: "শুভ দুপুর।",
   afternoon: "শুভ বিকাল।",
   evening: "শুভ সন্ধ্যা।",
+  night: "শুভ রাত্রি।",
 } as const;
 const DAY_EN = {
   morning: "Good morning.",
   noon: "Good afternoon.",
   afternoon: "Good afternoon.",
   evening: "Good evening.",
+  night: "Good evening.",
 } as const;
-
-/** Questions that route to a lookup, picked for what each kind of user usually needs. */
-const SUGGEST: Record<"landowner" | "buyer" | "checker" | "other", { bn: string[]; en: string[] }> =
-  {
-    landowner: {
-      bn: ["২০ বছর পর ক্রেডিট কত হবে?", "নিম্নসীমা মানে কী?", "মীরসরাই খুলতে কয়টা প্লট মাপতে হবে?"],
-      en: [
-        "What is the credit forecast for Hatiya?",
-        "Why is the credit lower than the estimate for WT1P3SP1?",
-        "How reliable is the bound at Mirsharai?",
-      ],
-    },
-    buyer: {
-      bn: ["হাতিয়ার ক্রেডিটের পূর্বাভাস কত?", "খাতা ঠিক আছে কি? যাচাই করুন।", "নিম্নসীমা মানে কী?"],
-      en: [
-        "What is the credit forecast for Hatiya?",
-        "Is the ledger intact? Verify it.",
-        "How reliable is the bound at Mirsharai?",
-      ],
-    },
-    checker: {
-      bn: [
-        "মীরসরাইয়ে নিম্নসীমা কতটা নির্ভরযোগ্য?",
-        "খাতা ঠিক আছে কি? যাচাই করুন।",
-        "WT1P3SP1-এর ক্রেডিট হিসাবের চেয়ে কম কেন?",
-      ],
-      en: [
-        "How reliable is the bound at Mirsharai?",
-        "Is the ledger intact? Verify it.",
-        "Why is the credit lower than the estimate for WT1P3SP1?",
-      ],
-    },
-    other: {
-      bn: [
-        "২০ বছর পর ক্রেডিট কত হবে?",
-        "মীরসরাইয়ে নিম্নসীমা কতটা নির্ভরযোগ্য?",
-        "খাতা ঠিক আছে কি? যাচাই করুন।",
-      ],
-      en: [
-        "What is the credit forecast for Hatiya?",
-        "How reliable is the bound at Mirsharai?",
-        "Is the ledger intact? Verify it.",
-      ],
-    },
-  };
-
-function kindOf(roles: readonly string[]): keyof typeof SUGGEST {
-  if (roles.includes("landowner")) return "landowner";
-  if (roles.includes("buyer")) return "buyer";
-  if (roles.some((r) => r === "auditor" || r === "registry" || r === "regulator")) return "checker";
-  return "other";
-}
 
 /** The first name, when it looks like a name and not an address or a code. */
 function firstName(name: string | undefined): string | null {
@@ -182,18 +126,14 @@ function firstName(name: string | undefined): string | null {
 
 /**
  * A message that is only a greeting, a thank-you or "how are you" is answered at once, without
- * any lookup or model, so a plain "hi" never waits on the network. The reply greets by name and
- * by the hour, says in one line what the assistant can do from the records, and offers questions
- * that fit the person's work. Anything with a question in it goes the usual way.
+ * any lookup or model, so a plain "hi" never waits on the network. The reply greets the person
+ * by name and by the hour in Bangladesh, and asks how it can help. Anything with a question in it
+ * goes the usual way.
  */
 export function smallTalk(
   question: string,
   preferred: "en" | "bn",
-  options: {
-    readonly who?: Asker | null;
-    readonly earlier?: readonly string[];
-    readonly now?: Date;
-  } = {},
+  options: { readonly who?: Asker | null; readonly now?: Date } = {},
 ): Reply | null {
   const t = question
     .toLowerCase()
@@ -225,39 +165,29 @@ export function smallTalk(
   const has = (k: string): boolean => kinds.includes(k as (typeof kinds)[number]);
   const name = firstName(options.who?.name);
   const day = partOfDay(options.now ?? new Date());
-  const again = (options.earlier ?? []).length > 0;
-  const suggestions = SUGGEST[kindOf(options.who?.roles ?? [])][bn ? "bn" : "en"];
+  const to = name === null ? "" : `, ${name}`;
   const lines: string[] = [];
 
-  const hello = has("salam")
-    ? bn
-      ? "ওয়ালাইকুম আসসালাম"
-      : "Wa alaikum assalam"
-    : has("hello") || has("how")
-      ? bn
-        ? "আসসালামু আলাইকুম"
-        : "Assalamu alaikum"
-      : null;
-  if (hello !== null) {
-    const opening = `${hello}${name === null ? "" : `, ${name}`}!`;
-    lines.push(day === null || again ? opening : `${opening} ${bn ? DAY_BN[day] : DAY_EN[day]}`);
-  }
-  if (has("how"))
-    lines.push(bn ? "আলহামদুলিল্লাহ, ভালো আছি। আপনি কেমন আছেন?" : "I am well, thank you. And you?");
-  if (has("thanks") && hello === null) {
+  if (has("thanks") && !has("salam") && !has("hello") && !has("how")) {
     lines.push(
       bn
-        ? `আপনাকেও ধন্যবাদ${name === null ? "" : `, ${name}`}। আর কিছু জানার থাকলে জিজ্ঞেস করুন।`
-        : `You are welcome${name === null ? "" : `, ${name}`}. Ask if there is anything else.`,
+        ? `আপনাকেও ধন্যবাদ${to}। আর কিছু জানার থাকলে জিজ্ঞেস করুন।`
+        : `You are welcome${to}. Ask if there is anything else.`,
     );
-  } else if (again) {
-    lines.push(bn ? "বলুন, কী জানতে চান?" : "What would you like to know?");
   } else {
-    const { plots, sites } = report.overall;
+    const hello = has("salam")
+      ? bn
+        ? "ওয়ালাইকুম আসসালাম"
+        : "Wa alaikum assalam"
+      : bn
+        ? "আসসালামু আলাইকুম"
+        : "Assalamu alaikum";
+    lines.push(`${hello}${to}! ${bn ? DAY_BN[day] : DAY_EN[day]}`);
+    if (has("how")) lines.push(bn ? "আলহামদুলিল্লাহ, ভালো আছি।" : "I am well, thank you.");
     lines.push(
       bn
-        ? `আমি C6·BD-এর সহকারী। ${bnNumber(sites)}টি এলাকার ${bnNumber(plots)}টি প্লটের রেকর্ড দেখে উত্তর দিই: প্লটের হিসাব, ২০ বছরের ক্রেডিট, কোন এলাকা কতটা নির্ভরযোগ্য, আর খাতা ঠিক আছে কি না। নিচের যেকোনো একটা দিয়ে শুরু করতে পারেন।`
-        : `I am the C6·BD assistant. I answer from the records of ${String(plots)} plots at ${String(sites)} sites: a plot's estimate, credits over 20 years, how reliable each site is, and whether the ledger is intact. You could start with one of these.`,
+        ? "আমি C6·BD-এর সহকারী। আমি আপনাকে কীভাবে সহায়তা করতে পারি?"
+        : "I am the C6·BD assistant. How can I help you?",
     );
   }
   return {
@@ -271,7 +201,6 @@ export function smallTalk(
     general: true,
     notice: null,
     charts: [],
-    suggestions,
   };
 }
 
@@ -317,7 +246,7 @@ export async function replyWithModel(
 ): Promise<Reply> {
   const q = question.trim().slice(0, MAX_QUESTION);
   const earlier = history.slice(-MAX_HISTORY).map((h) => h.trim().slice(0, MAX_QUESTION));
-  const chat = smallTalk(q, preferred, { who, earlier });
+  const chat = smallTalk(q, preferred, { who });
   if (chat !== null) return chat;
   let base = ask(q, evidence, undefined, preferred);
   // A short follow-up such as "and for Hatiya?" finds nothing alone: try it after the last question.
