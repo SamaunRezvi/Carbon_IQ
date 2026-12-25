@@ -29,7 +29,7 @@ Ask: on the plot twin, which label do the trees' diameters carry, and which the 
 
 Go to Plot twin and pick a plot from the list.
 
-1. Show the 3D stand from the air, then on the ground. Point out that the trees inside the plot stand where the survey put them; the forest beyond is drawn.
+1. Show the 3D stand from the air, then on the ground. Point out that the sizes of the trees inside the plot are measured, but their positions are drawn, because the survey does not record where each stem stood. The forest beyond the plot is drawn too.
 2. Play the plot story once, in English and in Bangla.
 3. Open the records table and press Locate on one tree. The scene moves to that stem.
 4. Scientific inspection: open one stem. Show the diagram and the checks against the paper's size classes. On plot ET3P1SP2, saplings S10 and S11 are flagged: they are 1.0 m tall, below the 1.37 m a sapling needs.
